@@ -179,7 +179,6 @@
     finally { btn.disabled = false; }
   };
 
-  $('go-errors').onclick = open;
   $('errors-back').onclick = function () { A.home(); };
 
   window.TWErrors = { open: open, compute: compute };

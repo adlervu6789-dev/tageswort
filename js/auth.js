@@ -12,7 +12,11 @@
       $(v).classList.toggle('hidden', v !== id);
     });
   }
-  window.twShow = show;
+  window.twShow = function (id) {
+    show(id);
+    // Kính lúp ở đầu trang: chỉ hiện khi đã đăng nhập (ẩn khi học Siêu tập trung, xem learn.js).
+    document.getElementById('hdr-search').hidden = ['auth-view', 'reset-view', 'loading'].indexOf(id) >= 0;
+  };
   function say(boxId, text, ok) {
     var el = $(boxId);
     el.textContent = text || '';
@@ -99,11 +103,11 @@
 
   var recovering = false;
   db.auth.onAuthStateChange(function (event, session) {
-    if (event === 'PASSWORD_RECOVERY') { recovering = true; show('reset-view'); return; }
+    if (event === 'PASSWORD_RECOVERY') { recovering = true; window.twShow('reset-view'); return; }
     if (recovering) return;
     // Gọi ra ngoài callback để tránh khoá phiên của thư viện.
     setTimeout(function () {
-      if (session) loadHome(session); else { show('auth-view'); }
+      if (session) loadHome(session); else { window.twShow('auth-view'); }
     }, 0);
   });
 })();

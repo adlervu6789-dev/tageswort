@@ -8,6 +8,7 @@
 </head>
 <body>
   <main class="card" id="main">
+    <button type="button" class="icon-round hdr-search" id="hdr-search" data-open-search title="Tra cứu từ đã nạp" hidden>🔍</button>
     <h1>Tages<span>wort</span></h1>
     <p class="sub">Kho từ vựng tiếng Đức của riêng bạn.</p>
 
@@ -40,32 +41,48 @@
       <div id="reset-msg" class="msg"></div>
     </section>
 
-    <!-- Trang chủ sau khi đăng nhập -->
+    <!-- Trang chủ: bảng số liệu + các nút chức năng -->
     <section id="home-view" class="hidden">
-      <div class="home-top">
-        <p class="who">Đang đăng nhập: <b id="who-email"></b></p>
-        <button type="button" class="icon-round" data-open-search title="Tra cứu từ đã nạp">🔍</button>
-      </div>
-      <div class="stats">
+      <div class="stats three">
         <div class="stat"><b id="stat-words">–</b><span>từ trong kho</span></div>
-        <div class="stat"><b id="stat-due">–</b><span>từ cần ôn hôm nay</span></div>
+        <div class="stat"><b id="stat-due">–</b><span>cần ôn hôm nay</span></div>
+        <div class="stat"><b id="stat-ready">–</b><span>phiên chờ học</span></div>
       </div>
-      <button class="btn" id="go-prep" type="button">📝 Chuẩn bị phiên mới</button>
-      <button class="btn ghost" id="go-errors" type="button">📕 Sổ lỗi</button>
-      <h2 class="h2">Phiên đã chuẩn bị</h2>
-      <div id="session-list"><p class="muted">Chưa có phiên nào.</p></div>
+      <nav class="nav-grid">
+        <button type="button" data-nav="learn" class="on">📖<span>Học</span></button>
+        <button type="button" data-nav="review">🔁<span>Ôn tập</span></button>
+        <button type="button" data-nav="prep">📝<span>Chuẩn bị phiên mới</span></button>
+        <button type="button" data-nav="search">🔍<span>Tra cứu</span></button>
+        <button type="button" data-nav="errors">📕<span>Sổ lỗi</span></button>
+        <button type="button" data-nav="settings">⚙️<span>Cài đặt</span></button>
+      </nav>
       <div id="home-msg" class="msg"></div>
-      <details class="danger-box">
-        <summary>⚙️ Dữ liệu của tôi</summary>
-        <p class="muted">Chỉ ảnh hưởng tài khoản đang đăng nhập. Không khôi phục được.</p>
-        <label class="radio"><input type="radio" name="reset-kind" value="progress" checked> Xoá lịch sử học, <b>giữ lại kho từ</b> (câu đã viết, kết quả chấm, lượt ôn, lịch ôn; các phiên quay về "chưa học")</label>
-        <label class="radio"><input type="radio" name="reset-kind" value="all"> Xoá <b>toàn bộ</b>: kho từ, phiên, lịch sử học</label>
-        <label for="reset-confirm">Gõ <b>XOA</b> để xác nhận</label>
-        <input id="reset-confirm" autocomplete="off">
-        <button class="btn danger" id="reset-btn" type="button">Xoá dữ liệu</button>
-        <div id="reset-data-msg" class="msg"></div>
-      </details>
-      <button class="btn ghost" id="logout" type="button">Đăng xuất</button>
+
+      <div class="panel" id="panel-learn">
+        <h2 class="h2">Phiên chờ học</h2>
+        <div id="session-list"><p class="muted">Chưa có phiên nào.</p></div>
+      </div>
+
+      <div class="panel" id="panel-review" hidden>
+        <h2 class="h2">Ôn tập</h2>
+        <p class="muted" id="review-info">Phần Ôn tập 5 dạng đang được làm (bước 4).</p>
+      </div>
+
+      <div class="panel" id="panel-settings" hidden>
+        <h2 class="h2">Cài đặt</h2>
+        <p class="who">Đang đăng nhập: <b id="who-email"></b></p>
+        <details class="danger-box">
+          <summary>🗑 Xoá dữ liệu của tôi</summary>
+          <p class="muted">Chỉ ảnh hưởng tài khoản đang đăng nhập. Không khôi phục được.</p>
+          <label class="radio"><input type="radio" name="reset-kind" value="progress" checked> Xoá lịch sử học, <b>giữ lại kho từ</b> (câu đã viết, kết quả chấm, lượt ôn, lịch ôn; các phiên quay về "chưa học")</label>
+          <label class="radio"><input type="radio" name="reset-kind" value="all"> Xoá <b>toàn bộ</b>: kho từ, phiên, lịch sử học</label>
+          <label for="reset-confirm">Gõ <b>XOA</b> để xác nhận</label>
+          <input id="reset-confirm" autocomplete="off">
+          <button class="btn danger" id="reset-btn" type="button">Xoá dữ liệu</button>
+          <div id="reset-data-msg" class="msg"></div>
+        </details>
+        <button class="btn ghost" id="logout" type="button">Đăng xuất</button>
+      </div>
     </section>
 
     <!-- Chuẩn bị phiên: danh sách từ → Prompt 1 → dán kết quả → xem trước → lưu -->
@@ -105,7 +122,6 @@
         <span id="learn-mode" class="mode-badge"></span>
         <span id="learn-left" class="muted"></span>
         <span class="top-actions">
-          <button type="button" class="icon-round flex-only" data-open-search title="Tra cứu">🔍</button>
           <button type="button" class="pill flex-only" id="pause-btn">⏸</button>
           <button type="button" class="pill flex-only" id="menu-btn">← Menu</button>
         </span>

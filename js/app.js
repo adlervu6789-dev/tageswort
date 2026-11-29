@@ -63,6 +63,8 @@
       if (due.error) throw due.error;
       $('stat-words').textContent = all.count || 0;
       $('stat-due').textContent = due.count || 0;
+      $('review-info').textContent = (due.count ? 'Có ' + due.count + ' từ cần ôn hôm nay. ' : 'Hôm nay chưa có từ nào đến hạn ôn. ') +
+        'Phần Ôn tập 5 dạng đang được làm (bước 4).';
       await loadSessions();
     } catch (e) {
       say('home-msg', err(e));
@@ -75,7 +77,8 @@
       .in('status', ['chuan_bi', 'dang_hoc']).order('created_at', { ascending: false });
     if (res.error) throw res.error;
     var box = $('session-list');
-    if (!res.data.length) { box.innerHTML = '<p class="muted">Chưa có phiên nào.</p>'; return; }
+    $('stat-ready').textContent = res.data.length;
+    if (!res.data.length) { box.innerHTML = '<p class="muted">Chưa có phiên nào. Bấm 📝 Chuẩn bị phiên mới.</p>'; return; }
     box.innerHTML = res.data.map(function (s) {
       var d = new Date(s.created_at);
       var when = d.toLocaleDateString('vi-VN') + ' ' + d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
@@ -301,7 +304,22 @@
     } finally { btn.disabled = false; }
   };
 
-  $('go-prep').onclick = openPrep;
+  // ---------- Thanh chức năng ở trang chủ ----------
+  function setPanel(name) {
+    ['learn', 'review', 'settings'].forEach(function (p) { $('panel-' + p).hidden = p !== name; });
+    document.querySelectorAll('.nav-grid button').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-nav') === name);
+    });
+  }
+  document.querySelector('.nav-grid').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-nav]');
+    if (!b) return;
+    var n = b.getAttribute('data-nav');
+    if (n === 'prep') return openPrep();
+    if (n === 'errors') return window.TWErrors.open();
+    if (n === 'search') return document.getElementById('hdr-search').click();
+    setPanel(n);
+  });
   $('prep-back').onclick = loadHome;
 
   window.TWApp = {
