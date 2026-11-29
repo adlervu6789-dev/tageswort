@@ -4,40 +4,59 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tageswort</title>
-  <style>
-    :root { --bg:#0f1115; --card:#181b22; --text:#f2f3f5; --muted:#9aa1ad; --gold:#f2c14e; }
-    * { box-sizing:border-box; }
-    body { margin:0; min-height:100vh; display:grid; place-items:center; padding:16px;
-           background:var(--bg); color:var(--text);
-           font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
-    .card { width:100%; max-width:420px; background:var(--card); border-radius:20px;
-            padding:32px 24px; text-align:center; border:1px solid #ffffff14; }
-    h1 { margin:0 0 8px; font-size:2rem; }
-    h1 span { color:var(--gold); }
-    p { margin:6px 0; color:var(--muted); line-height:1.5; }
-    .de { color:var(--text); font-size:1.15rem; margin-top:20px; }
-    button { margin-top:16px; padding:10px 18px; border-radius:12px; border:0;
-             background:var(--gold); color:#111; font-weight:600; font-size:1rem; cursor:pointer; }
-  </style>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main class="card">
     <h1>Tages<span>wort</span></h1>
-    <p>Kho từ vựng tiếng Đức của riêng bạn.</p>
-    <p class="de">Hallo! Schön, dass du da bist.</p>
-    <p>Xin chào! Rất vui vì bạn ở đây.</p>
-    <button id="speak">🔊 Nghe</button>
-    <p style="margin-top:24px;font-size:.85rem">Bước 0 · trang thử nghiệm</p>
+    <p class="sub">Kho từ vựng tiếng Đức của riêng bạn.</p>
+
+    <!-- Màn hình đăng nhập / đăng ký -->
+    <section id="auth-view" class="hidden">
+      <div class="tabs">
+        <button type="button" id="tab-login" class="on">Đăng nhập</button>
+        <button type="button" id="tab-signup">Đăng ký</button>
+      </div>
+      <form id="auth-form" novalidate>
+        <label for="email">Email</label>
+        <input id="email" type="email" autocomplete="email" required>
+        <div id="pw-wrap">
+          <label for="password">Mật khẩu</label>
+          <input id="password" type="password" autocomplete="current-password" minlength="8" required>
+        </div>
+        <button class="btn" id="auth-submit" type="submit">Đăng nhập</button>
+      </form>
+      <button type="button" class="link" id="forgot">Quên mật khẩu?</button>
+      <div id="auth-msg" class="msg"></div>
+    </section>
+
+    <!-- Màn hình đặt mật khẩu mới (sau khi bấm link trong email) -->
+    <section id="reset-view" class="hidden">
+      <form id="reset-form" novalidate>
+        <label for="new-password">Mật khẩu mới (ít nhất 8 ký tự)</label>
+        <input id="new-password" type="password" autocomplete="new-password" minlength="8" required>
+        <button class="btn" type="submit">Lưu mật khẩu mới</button>
+      </form>
+      <div id="reset-msg" class="msg"></div>
+    </section>
+
+    <!-- Màn hình sau khi đăng nhập -->
+    <section id="home-view" class="hidden">
+      <p class="who">Đang đăng nhập: <b id="who-email"></b></p>
+      <div class="stats">
+        <div class="stat"><b id="stat-words">–</b><span>từ trong kho</span></div>
+        <div class="stat"><b id="stat-due">–</b><span>từ cần ôn hôm nay</span></div>
+      </div>
+      <p class="foot">Bước 1 xong: tài khoản và kho dữ liệu riêng. Phần nạp từ có ở bước 2.</p>
+      <button class="btn ghost" id="logout" type="button">Đăng xuất</button>
+      <div id="home-msg" class="msg"></div>
+    </section>
+
+    <p id="loading" class="foot">Đang tải…</p>
   </main>
-  <script>
-    document.getElementById('speak').addEventListener('click', function () {
-      if (!('speechSynthesis' in window)) { alert('Trình duyệt không hỗ trợ đọc.'); return; }
-      var u = new SpeechSynthesisUtterance('Hallo! Schön, dass du da bist.');
-      u.lang = 'de-DE';
-      var de = speechSynthesis.getVoices().find(function (v) { return v.lang && v.lang.toLowerCase().indexOf('de') === 0; });
-      if (de) u.voice = de;
-      speechSynthesis.cancel(); speechSynthesis.speak(u);
-    });
-  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
 </body>
 </html>
