@@ -205,3 +205,5 @@ select { width:100%; border-radius:10px; border:1px solid var(--line); backgroun
 .sr-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
 .btn.sm { width:auto; padding:6px 10px; font-size:.82rem; margin:0; }
 .wd-grid .stat { padding:8px; } .wd-grid .stat b { font-size:1.1rem; } .wd-grid .stat span { font-size:.75rem; }
+.set-box { border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin:12px 0; }
+.set-box summary { cursor:pointer; font-weight:600; }

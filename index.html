@@ -73,6 +73,23 @@
       <div class="panel" id="panel-settings" hidden>
         <h2 class="h2">Cài đặt</h2>
         <p class="who">Đang đăng nhập: <b id="who-email"></b></p>
+        <details class="set-box">
+          <summary>🎯 Cài đặt học</summary>
+          <label for="set-max">Tối đa lượt ôn mỗi ngày</label>
+          <input id="set-max" type="number" min="1" max="1000">
+          <label for="set-wps">Số từ gợi ý mỗi phiên (không giới hạn cứng; 5 phút/từ cố định)</label>
+          <input id="set-wps" type="number" min="1" max="50">
+          <label for="set-trend">Ngưỡng xu hướng Sổ lỗi (%): tăng/giảm từ mức này mới báo 🔴/🟢</label>
+          <input id="set-trend" type="number" min="5" max="100">
+          <button class="btn" id="set-save" type="button">💾 Lưu cài đặt</button>
+          <div id="set-msg" class="msg"></div>
+        </details>
+        <details class="set-box" open>
+          <summary>📥 Xuất dữ liệu (Excel)</summary>
+          <p class="muted">Tải toàn bộ dữ liệu của tài khoản này về máy: kho từ, câu đã đặt (câu sửa, mã lỗi), lịch sử ôn, các phiên học, tổng hợp lỗi. Nên tải 1 lần/tuần để giữ bản sao riêng — gói miễn phí không tự sao lưu.</p>
+          <button class="btn" id="export-btn" type="button">📥 Tải file Excel</button>
+          <div id="export-msg" class="msg"></div>
+        </details>
         <details class="danger-box">
           <summary>🗑 Xoá dữ liệu của tôi</summary>
           <p class="muted">Chỉ ảnh hưởng tài khoản đang đăng nhập. Không khôi phục được.</p>
@@ -259,6 +276,13 @@
           <option value="den_han">Đến hạn ôn</option>
           <option value="hay_quen">Hay quên / đã tra lại</option>
         </select>
+        <select id="bank-code" title="Từ có câu bị lỗi mã này"></select>
+        <select id="bank-date">
+          <option value="">Mọi ngày nhập</option>
+          <option value="1">Nhập hôm nay</option>
+          <option value="7">7 ngày qua</option>
+          <option value="30">30 ngày qua</option>
+        </select>
         <select id="bank-sort">
           <option value="new">Mới nạp trước</option>
           <option value="az">A → Z</option>
@@ -315,6 +339,7 @@
   <script src="js/review.js"></script>
   <script src="js/search.js"></script>
   <script src="js/bank.js"></script>
+  <script src="js/export.js"></script>
   <script src="js/errors.js"></script>
   <script src="js/auth.js"></script>
 </body>

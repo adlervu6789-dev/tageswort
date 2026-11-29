@@ -44,19 +44,28 @@
     A.say('bank-msg', '');
     $('bank-list').innerHTML = '<p class="muted">Đang tải…</p>';
     var res = await A.db().from('words')
-      .select('id, word, word_type, meaning, status, due_date, interval_days, lapses, created_at, reviews(correct, question_type, reviewed_at)')
-      .order('created_at', { ascending: false }).limit(2000);
+      .select('id, word, word_type, meaning, status, due_date, interval_days, lapses, created_at, reviews(correct, question_type, reviewed_at), sentences(error_codes)')
+      .order('created_at', { ascending: false }).limit(1000);
     if (res.error) { $('bank-list').innerHTML = ''; return A.say('bank-msg', A.err(res.error)); }
-    words = res.data.map(function (w) { w.st = stats(w, w.reviews || []); return w; });
+    words = res.data.map(function (w) {
+      w.st = stats(w, w.reviews || []);
+      w.codes = {};
+      (w.sentences || []).forEach(function (x) { (x.error_codes || []).forEach(function (c) { w.codes[c] = 1; }); });
+      return w;
+    });
     render();
     $('bank-q').focus();
   }
 
   function render() {
     var q = S.norm($('bank-q').value), type = $('bank-type').value, status = $('bank-status').value, sort = $('bank-sort').value;
+    var code = $('bank-code').value, days = parseInt($('bank-date').value, 10);
+    var since = days ? S.localDate(-(days - 1)) : '';
     var today = S.localDate(0);
     var list = words.filter(function (w) {
       if (type && w.word_type !== type) return false;
+      if (code && !w.codes[code]) return false;
+      if (since && S.localDate(0, new Date(w.created_at)) < since) return false;
       if (status === 'den_han') { if (w.status === 'moi' || !w.due_date || w.due_date > today) return false; }
       else if (status === 'hay_quen') { if (!(w.lapses >= 2 || w.st.lookups > 0)) return false; }
       else if (status && w.status !== status) return false;
@@ -216,11 +225,13 @@
     }
   });
 
-  ['bank-q', 'bank-type', 'bank-status', 'bank-sort'].forEach(function (id) {
+  ['bank-q', 'bank-type', 'bank-status', 'bank-sort', 'bank-code', 'bank-date'].forEach(function (id) {
     $(id).addEventListener(id === 'bank-q' ? 'input' : 'change', render);
   });
   $('bank-type').innerHTML = '<option value="">Mọi loại từ</option>' + P.WORD_TYPES.map(function (t) {
     return '<option>' + esc(t) + '</option>'; }).join('');
+  $('bank-code').innerHTML = '<option value="">Mọi mã lỗi</option>' + P.ERROR_CODES.map(function (c) {
+    return '<option>' + esc(c) + '</option>'; }).join('');
   $('bank-back').onclick = function () { A.home(); };
   $('wd-back').onclick = function () { return from === 'bank' ? open() : A.home(); };
 
