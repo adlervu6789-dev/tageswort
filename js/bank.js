@@ -109,7 +109,7 @@
   function paint(w, revs, sents) {
     var st = stats(w, revs);
     var base = w.word.split(',')[0].trim();
-    var canRelearn = w.status !== 'moi';
+    var canRelearn = w.status !== 'moi' && !(w.due_date && w.due_date <= S.localDate(0));
     var h = '<div class="wd-head"><h2 class="h2" style="margin:0">' + esc(w.word) + '</h2>' +
       '<button type="button" class="icon-btn" data-say="' + esc(base) + '">🔊</button>' +
       (w.word_type ? '<span class="tag">' + esc(w.word_type) + '</span>' : '') + statusTag(w, st) + '</div>' +
@@ -164,14 +164,16 @@
 
   // Đã thuộc mà vẫn phải tra → coi như quên (SM-2 q=1), ôn ngay hôm nay.
   async function relearn(w) {
-    var today = S.localDate(0);
+    var today = S.localDate(0), before = w.interval_days || 0;
+    if (w.status === 'moi') throw new Error('Từ này chưa học nên chưa có lịch ôn.');
+    if (w.due_date && w.due_date <= today) return null; // đã nằm trong danh sách ôn hôm nay: không trừ điểm thêm
     var upd = S.sm2(w, 1, today);
     upd.due_date = today;
     upd.status = 'dang_hoc';
     var u = await A.db().from('words').update(upd).eq('id', w.id);
     if (u.error) throw u.error;
     var ins = await A.db().from('reviews').insert({ word_id: w.id, question_type: 'tra_cuu', answer: 'tra cứu lại', correct: false,
-      interval_before: w.interval_days || 0, interval_after: upd.interval_days });
+      interval_before: before, interval_after: upd.interval_days });
     if (ins.error) throw ins.error;
     return upd;
   }
@@ -191,7 +193,7 @@
         var g = await A.db().from('words').select('*').eq('id', rl.getAttribute('data-relearn')).maybeSingle();
         if (g.error) throw g.error;
         await relearn(g.data);
-        rl.outerHTML = '<span class="tag st mid">✓ Đã đưa vào ôn hôm nay</span>';
+        rl.outerHTML = '<span class="tag st mid">✓ Có trong danh sách ôn hôm nay</span>';
       } catch (err) { rl.disabled = false; rl.textContent = '⚠ ' + A.err(err); }
       return;
     }

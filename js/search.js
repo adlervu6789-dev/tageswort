@@ -45,7 +45,7 @@
     lastQ = q;
     var box = $('search-results');
     if (q.length < 2) { box.innerHTML = '<p class="muted">Gõ ít nhất 2 ký tự.</p>'; return; }
-    var like = '%' + q + '%';
+    var like = '%' + q + '%', today = window.TWSrs.localDate(0);
     var res = await A.db().from('words')
       .select('id, word, word_type, ipa, meaning, prep_kasus, example, example_vi, status, due_date, lapses, reviews(correct, question_type, reviewed_at)')
       .or('word.ilike.' + like + ',meaning.ilike.' + like + ',example.ilike.' + like)
@@ -67,7 +67,7 @@
             ' <button type="button" class="icon-btn" data-say="' + A.esc(w.example) + '">🔊</button></div>' +
             '<div class="muted">' + A.esc(w.example_vi || '') + '</div>' : '') +
           '<div class="sr-actions"><button type="button" class="btn ghost sm" data-word="' + w.id + '">📄 Chi tiết & lịch sử</button>' +
-          (w.status !== 'moi' ? '<button type="button" class="btn sm" data-relearn="' + w.id + '">↺ Vẫn phải tra → ôn lại</button>' : '') +
+          (w.status !== 'moi' && w.due_date > today ? '<button type="button" class="btn sm" data-relearn="' + w.id + '">↺ Vẫn phải tra → ôn lại</button>' : '') +
           '</div></div>';
       }).join('');
   }
