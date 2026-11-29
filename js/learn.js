@@ -72,6 +72,7 @@
       A.show('learn-view');
       var focus = S.mode === 'focus';
       $('learn-view').classList.toggle('focus-mode', focus);
+      $('hdr-search').hidden = focus;
       $('learn-mode').textContent = focus ? '🔥 Siêu tập trung' : 'Linh hoạt';
       $('learn-mode').className = 'mode-badge ' + (focus ? 'focus' : 'flex');
       renderWord();

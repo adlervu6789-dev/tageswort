@@ -150,3 +150,19 @@ select { width:100%; border-radius:10px; border:1px solid var(--line); backgroun
 .past { border-left:3px solid var(--red); padding:6px 10px; margin:8px 0; font-size:.88rem; background:#0000002e; border-radius:0 8px 8px 0; }
 .past s { color:var(--muted); }
 .step select { margin-bottom:8px; padding:9px; }
+
+/* Sửa lỗi: phần tử có thuộc tính hidden luôn bị ẩn, kể cả khi CSS đặt display */
+[hidden] { display:none !important; }
+
+/* Đầu trang + điều hướng */
+.card { position:relative; }
+.hdr-search { position:absolute; top:16px; right:16px; }
+.nav-grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:14px; }
+.nav-grid button { display:flex; flex-direction:column; align-items:center; gap:4px; padding:12px 6px;
+                   border-radius:12px; border:1px solid var(--line); background:#0000002e; color:var(--text);
+                   font-size:1.25rem; cursor:pointer; }
+.nav-grid button span { font-size:.8rem; color:var(--muted); line-height:1.2; text-align:center; }
+.nav-grid button.on { border-color:var(--gold); background:#f2c14e1a; }
+.nav-grid button.on span { color:var(--text); }
+.stats.three .stat b { font-size:1.4rem; }
+@media (max-width:380px) { .nav-grid { grid-template-columns:repeat(2, 1fr); } }
