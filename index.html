@@ -50,8 +50,18 @@
       <button class="btn" id="go-prep" type="button">📝 Chuẩn bị phiên mới</button>
       <h2 class="h2">Phiên đã chuẩn bị</h2>
       <div id="session-list"><p class="muted">Chưa có phiên nào.</p></div>
-      <button class="btn ghost" id="logout" type="button">Đăng xuất</button>
       <div id="home-msg" class="msg"></div>
+      <details class="danger-box">
+        <summary>⚙️ Dữ liệu của tôi</summary>
+        <p class="muted">Chỉ ảnh hưởng tài khoản đang đăng nhập. Không khôi phục được.</p>
+        <label class="radio"><input type="radio" name="reset-kind" value="progress" checked> Xoá lịch sử học, <b>giữ lại kho từ</b> (câu đã viết, kết quả chấm, lượt ôn, lịch ôn; các phiên quay về "chưa học")</label>
+        <label class="radio"><input type="radio" name="reset-kind" value="all"> Xoá <b>toàn bộ</b>: kho từ, phiên, lịch sử học</label>
+        <label for="reset-confirm">Gõ <b>XOA</b> để xác nhận</label>
+        <input id="reset-confirm" autocomplete="off">
+        <button class="btn danger" id="reset-btn" type="button">Xoá dữ liệu</button>
+        <div id="reset-data-msg" class="msg"></div>
+      </details>
+      <button class="btn ghost" id="logout" type="button">Đăng xuất</button>
     </section>
 
     <!-- Chuẩn bị phiên: danh sách từ → Prompt 1 → dán kết quả → xem trước → lưu -->
@@ -84,13 +94,91 @@
       <div id="prep-msg" class="msg"></div>
     </section>
 
+    <!-- Phiên nạp từ: 5 phút mỗi từ -->
+    <section id="learn-view" class="hidden">
+      <div class="learn-top">
+        <span id="learn-pos">Từ 1/1</span>
+        <span id="learn-left" class="muted"></span>
+        <button type="button" class="pill" id="pause-btn">⏸ Tạm dừng</button>
+      </div>
+      <div class="bar"><div id="learn-bar"></div></div>
+
+      <div class="timer-wrap">
+        <svg viewBox="0 0 120 120" class="ring"><circle cx="60" cy="60" r="54" class="ring-bg"/><circle cx="60" cy="60" r="54" class="ring-fg" id="ring-fg"/></svg>
+        <div class="timer-text" id="timer-text">5:00</div>
+      </div>
+
+      <div id="learn-body">
+        <div class="wcard learn-card">
+          <div class="learn-type" id="l-type"></div>
+          <div class="learn-word"><span id="l-word" class="hideable"></span>
+            <button type="button" class="icon-btn" id="speak-word" title="Nghe">🔊</button></div>
+          <div class="muted hideable" id="l-ipa"></div>
+          <div class="learn-meaning" id="l-meaning"></div>
+          <div class="learn-prep" id="l-prep"></div>
+          <div class="learn-ex"><span id="l-ex" class="hideable"></span>
+            <button type="button" class="icon-btn" id="speak-ex" title="Nghe câu mẫu">🔊</button></div>
+          <div class="muted" id="l-exvi"></div>
+          <button type="button" class="link" id="toggle-hide">🙈 Che tiếng Đức để tự nhớ</button>
+        </div>
+
+        <div class="step">
+          <div class="step-h"><span class="num">1</span> Đặt câu của bạn (gắn với bản thân, đọc to)</div>
+          <textarea id="my-sentence" rows="2" placeholder="Viết 1 câu đơn giản dựa theo câu mẫu"></textarea>
+          <button class="btn" id="copy-p2" type="button">📋 Copy Prompt 2 (chấm câu)</button>
+        </div>
+        <div class="step">
+          <div class="step-h"><span class="num">2</span> Dán kết quả của Gemini</div>
+          <textarea id="ai-check" rows="3" placeholder="Dán câu trả lời (###KETQUA### … ###ENDE###)"></textarea>
+          <div id="check-note" class="warn"></div>
+        </div>
+        <div class="step">
+          <div class="step-h"><span class="num">3</span> Kết quả</div>
+          <div class="choice">
+            <button type="button" class="choice-btn" data-res="dung">✅ Đúng</button>
+            <button type="button" class="choice-btn" data-res="sai">❌ Sai</button>
+          </div>
+          <div id="wrong-box" hidden>
+            <label for="corrected">Câu đúng</label>
+            <input id="corrected">
+            <label for="explanation">Giải thích lỗi sai</label>
+            <textarea id="explanation" rows="2"></textarea>
+            <label>Mã lỗi</label>
+            <div class="chips" id="code-chips"></div>
+          </div>
+          <button class="btn" id="record-btn" type="button">✓ Ghi nhận</button>
+          <div id="record-msg" class="msg"></div>
+        </div>
+      </div>
+      <div id="paused-box" class="paused" hidden>
+        <p>⏸ Đang tạm dừng. Đồng hồ đứng yên, nội dung được che.</p>
+        <button class="btn" id="resume-btn" type="button">▶ Học tiếp</button>
+      </div>
+    </section>
+
+    <!-- Tổng kết phiên -->
+    <section id="summary-view" class="hidden">
+      <h2 class="h2">🎉 Xong phiên nạp từ</h2>
+      <div class="stats three">
+        <div class="stat"><b id="sum-ok">0</b><span>câu đúng</span></div>
+        <div class="stat"><b id="sum-bad">0</b><span>câu sai</span></div>
+        <div class="stat"><b id="sum-none">0</b><span>chưa chấm</span></div>
+      </div>
+      <div id="sum-codes" class="muted"></div>
+      <ul id="sum-list" class="sum-list"></ul>
+      <p class="muted">Các từ này sẽ vào lịch ôn từ ngày mai.</p>
+      <button class="btn" id="sum-home" type="button">Về trang chủ</button>
+    </section>
+
     <p id="loading" class="foot">Đang tải…</p>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script src="js/config.js"></script>
   <script src="js/prompts.js"></script>
+  <script src="js/speech.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/learn.js"></script>
   <script src="js/auth.js"></script>
 </body>
 </html>
