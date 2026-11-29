@@ -6,7 +6,7 @@
   var LIVE_KEY = 'tw_live_session';
   var RING = 339.3; // chu vi vòng tròn r=54
 
-  var S = null; // { sessionId, words[], index, remaining, perWord, paused }
+  var S = null; // { sessionId, mode:'flex'|'focus', words[], index, remaining, perWord, paused }
   var form = null; // trạng thái ô nhập của từ hiện tại
   var tick = null, endAt = 0;
 
@@ -21,7 +21,8 @@
     if (!S) return;
     try {
       localStorage.setItem(LIVE_KEY, JSON.stringify({
-        sessionId: S.sessionId, index: S.index, remaining: S.remaining, form: form
+        sessionId: S.sessionId, mode: S.mode, index: S.index, remaining: S.remaining,
+        endAt: tick ? endAt : null, form: form
       }));
     } catch (e) {}
   }
@@ -33,7 +34,7 @@
   }
 
   // ---------- Bắt đầu / tiếp tục ----------
-  async function start(sessionId) {
+  async function start(sessionId, mode) {
     try {
       var settings = A.settings();
       var res = await db().from('words')
@@ -44,11 +45,13 @@
 
       var live = readLive();
       var resume = live && live.sessionId === sessionId;
-      S = { sessionId: sessionId, words: res.data, perWord: settings.seconds_per_word || 300,
-            index: 0, remaining: 0, paused: false };
+      S = { sessionId: sessionId, mode: (resume && live.mode) || mode || 'flex', words: res.data,
+            perWord: settings.seconds_per_word || 300, index: 0, remaining: 0, paused: false };
       if (resume) {
         S.index = Math.min(live.index, res.data.length - 1);
         S.remaining = live.remaining;
+        // Siêu tập trung: thời gian vẫn trôi khi đóng trang.
+        if (S.mode === 'focus' && live.endAt) S.remaining = Math.max(0, (live.endAt - Date.now()) / 1000);
         form = live.form || emptyForm();
       } else {
         // Bỏ qua các từ đã học xong (trường hợp mất bản lưu tạm trên trình duyệt).
@@ -67,6 +70,10 @@
       if (st.error) throw st.error;
 
       A.show('learn-view');
+      var focus = S.mode === 'focus';
+      $('learn-view').classList.toggle('focus-mode', focus);
+      $('learn-mode').textContent = focus ? '🔥 Siêu tập trung' : 'Linh hoạt';
+      $('learn-mode').className = 'mode-badge ' + (focus ? 'focus' : 'flex');
       renderWord();
       run();
     } catch (e) {
@@ -99,7 +106,7 @@
   }
 
   function pause() {
-    if (!S || S.paused) return;
+    if (!S || S.paused || S.mode === 'focus') return;
     stop();
     S.paused = true;
     persist();
@@ -197,6 +204,12 @@
     this.textContent = on ? '👁 Hiện lại tiếng Đức' : '🙈 Che tiếng Đức để tự nhớ';
   };
   $('pause-btn').onclick = pause;
+  // Linh hoạt: ra menu = tạm dừng, trang chủ có nút "Học tiếp".
+  $('menu-btn').onclick = function () {
+    if (!S || S.mode === 'focus') return;
+    stop(); S.paused = true; persist();
+    A.home();
+  };
   $('resume-btn').onclick = run;
 
   // ---------- Lưu ----------
@@ -292,7 +305,16 @@
   $('sum-home').onclick = function () { A.home(); };
 
   // Rời trang khi đang học: tự tạm dừng (đồng hồ không chạy khi trang đóng).
-  window.addEventListener('pagehide', function () { if (S && tick) { stop(); S.paused = true; persist(); } });
+  // Linh hoạt: đóng trang = tạm dừng. Siêu tập trung: giữ mốc kết thúc, thời gian vẫn trôi.
+  window.addEventListener('pagehide', function () {
+    if (!S || !tick) return;
+    if (S.mode === 'focus') { persist(); return; }
+    stop(); S.paused = true; persist();
+  });
+
+  window.addEventListener('beforeunload', function (e) {
+    if (S && tick && S.mode === 'focus') { e.preventDefault(); e.returnValue = ''; }
+  });
 
   window.TWLearn = { start: start, pause: pause };
 })();
