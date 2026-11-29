@@ -84,15 +84,28 @@
       return '<div class="sess"><div class="sess-h"><b>' + esc(when) + '</b>' +
         '<span class="muted">' + n + ' từ · khoảng ' + mins + ' phút' + (going ? ' · đang học dở' : '') + '</span>' +
         (going ? '' : '<button class="del" data-del-session="' + s.id + '">Xoá</button>') + '</div>' +
-        '<div class="sess-actions"><button class="btn" data-start-session="' + s.id + '">' +
-        (going ? '▶ Học tiếp' : '▶ Bắt đầu phiên') + '</button></div>' +
+        sessionButtons(s, going) +
         '<ul>' + s.words.map(function (w) { return '<li><b>' + esc(w.word) + '</b> – ' + esc(w.meaning) + '</li>'; }).join('') + '</ul></div>';
     }).join('');
   }
 
+  function liveState() { try { return JSON.parse(localStorage.getItem('tw_live_session') || 'null'); } catch (e) { return null; } }
+  var MODE_NAME = { flex: 'Linh hoạt', focus: 'Siêu tập trung' };
+  function sessionButtons(s, going) {
+    var live = liveState();
+    if (going && live && live.sessionId === s.id && live.mode) {
+      return '<div class="sess-actions"><button class="btn" data-start-session="' + s.id + '" data-mode="' + live.mode + '">▶ Học tiếp (' +
+        MODE_NAME[live.mode] + ')</button></div>';
+    }
+    return '<div class="sess-actions">' +
+      '<button class="btn" data-start-session="' + s.id + '" data-mode="flex">▶ Linh hoạt</button>' +
+      '<button class="btn alt" data-start-session="' + s.id + '" data-mode="focus">🔥 Siêu tập trung</button></div>' +
+      '<p class="muted" style="margin:6px 0 0;font-size:.8rem">Linh hoạt: được tạm dừng, ra menu, tra cứu. Siêu tập trung: không dừng, không thoát; đồng hồ chạy cả khi đóng trang.</p>';
+  }
+
   $('session-list').addEventListener('click', async function (e) {
     var startId = e.target.getAttribute('data-start-session');
-    if (startId) return window.TWLearn.start(startId);
+    if (startId) return window.TWLearn.start(startId, e.target.getAttribute('data-mode') || 'flex');
     var id = e.target.getAttribute('data-del-session');
     if (!id) return;
     if (!window.confirm('Xoá phiên này và các từ trong phiên? Không khôi phục được.')) return;

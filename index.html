@@ -42,12 +42,16 @@
 
     <!-- Trang chủ sau khi đăng nhập -->
     <section id="home-view" class="hidden">
-      <p class="who">Đang đăng nhập: <b id="who-email"></b></p>
+      <div class="home-top">
+        <p class="who">Đang đăng nhập: <b id="who-email"></b></p>
+        <button type="button" class="icon-round" data-open-search title="Tra cứu từ đã nạp">🔍</button>
+      </div>
       <div class="stats">
         <div class="stat"><b id="stat-words">–</b><span>từ trong kho</span></div>
         <div class="stat"><b id="stat-due">–</b><span>từ cần ôn hôm nay</span></div>
       </div>
       <button class="btn" id="go-prep" type="button">📝 Chuẩn bị phiên mới</button>
+      <button class="btn ghost" id="go-errors" type="button">📕 Sổ lỗi</button>
       <h2 class="h2">Phiên đã chuẩn bị</h2>
       <div id="session-list"><p class="muted">Chưa có phiên nào.</p></div>
       <div id="home-msg" class="msg"></div>
@@ -98,8 +102,13 @@
     <section id="learn-view" class="hidden">
       <div class="learn-top">
         <span id="learn-pos">Từ 1/1</span>
+        <span id="learn-mode" class="mode-badge"></span>
         <span id="learn-left" class="muted"></span>
-        <button type="button" class="pill" id="pause-btn">⏸ Tạm dừng</button>
+        <span class="top-actions">
+          <button type="button" class="icon-round flex-only" data-open-search title="Tra cứu">🔍</button>
+          <button type="button" class="pill flex-only" id="pause-btn">⏸</button>
+          <button type="button" class="pill flex-only" id="menu-btn">← Menu</button>
+        </span>
       </div>
       <div class="bar"><div id="learn-bar"></div></div>
 
@@ -156,6 +165,34 @@
       </div>
     </section>
 
+    <!-- Sổ lỗi -->
+    <section id="errors-view" class="hidden">
+      <button type="button" class="link back" id="errors-back">← Trang chủ</button>
+      <h2 class="h2">📕 Sổ lỗi</h2>
+      <p class="muted">Đếm lỗi trong câu tự đặt khi nạp từ. 🔴 = lặp ≥ 3 lần trong 30 ngày. Xu hướng: tỉ lệ lỗi tuần này so với tuần trước.</p>
+      <div id="errors-table"></div>
+      <div id="errors-msg" class="msg"></div>
+
+      <div id="practice-box" hidden>
+        <h2 class="h2" id="practice-title"></h2>
+        <div id="practice-streak" class="streak"></div>
+        <div id="practice-past"></div>
+        <div class="step">
+          <div class="step-h"><span class="num">1</span> Chọn từ và đặt câu mới</div>
+          <select id="practice-word"></select>
+          <textarea id="practice-sentence" rows="2" placeholder="Câu mới, chú ý đúng lỗi này"></textarea>
+          <button class="btn" id="practice-copy" type="button">📋 Copy Prompt 2 (chấm câu)</button>
+        </div>
+        <div class="step">
+          <div class="step-h"><span class="num">2</span> Dán kết quả của Gemini</div>
+          <textarea id="practice-ai" rows="3" placeholder="Dán câu trả lời (###KETQUA### … ###ENDE###)"></textarea>
+          <div id="practice-note" class="warn"></div>
+          <button class="btn" id="practice-save" type="button">✓ Ghi nhận lần luyện</button>
+          <div id="practice-msg" class="msg"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- Tổng kết phiên -->
     <section id="summary-view" class="hidden">
       <h2 class="h2">🎉 Xong phiên nạp từ</h2>
@@ -170,6 +207,17 @@
       <button class="btn" id="sum-home" type="button">Về trang chủ</button>
     </section>
 
+    <!-- Tra cứu -->
+    <div id="search-modal" class="modal" hidden>
+      <div class="modal-card">
+        <div class="search-row">
+          <input id="search-input" placeholder="Tìm từ, nghĩa hoặc câu mẫu…" autocomplete="off">
+          <button type="button" class="pill" id="search-close">Đóng</button>
+        </div>
+        <div id="search-results" class="search-results"><p class="muted">Gõ ít nhất 2 ký tự.</p></div>
+      </div>
+    </div>
+
     <p id="loading" class="foot">Đang tải…</p>
   </main>
 
@@ -179,6 +227,8 @@
   <script src="js/speech.js"></script>
   <script src="js/app.js"></script>
   <script src="js/learn.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/errors.js"></script>
   <script src="js/auth.js"></script>
 </body>
 </html>
