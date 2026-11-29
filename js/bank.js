@@ -43,11 +43,16 @@
     A.show('bank-view');
     A.say('bank-msg', '');
     $('bank-list').innerHTML = '<p class="muted">Đang tải…</p>';
-    var res = await A.db().from('words')
-      .select('id, word, word_type, meaning, status, due_date, interval_days, lapses, created_at, reviews(correct, question_type, reviewed_at), sentences(error_codes)')
-      .order('created_at', { ascending: false }).limit(1000);
-    if (res.error) { $('bank-list').innerHTML = ''; return A.say('bank-msg', A.err(res.error)); }
-    words = res.data.map(function (w) {
+    var all = [];
+    for (var from = 0; ; from += 1000) { // Supabase trả tối đa 1000 dòng/lần
+      var res = await A.db().from('words')
+        .select('id, word, word_type, meaning, status, due_date, interval_days, lapses, created_at, reviews(correct, question_type, reviewed_at), sentences(error_codes)')
+        .order('created_at', { ascending: false }).range(from, from + 999);
+      if (res.error) { $('bank-list').innerHTML = ''; return A.say('bank-msg', A.err(res.error)); }
+      all = all.concat(res.data);
+      if (res.data.length < 1000) break;
+    }
+    words = all.map(function (w) {
       w.st = stats(w, w.reviews || []);
       w.codes = {};
       (w.sentences || []).forEach(function (x) { (x.error_codes || []).forEach(function (c) { w.codes[c] = 1; }); });
