@@ -1,0 +1,129 @@
+// Prompt cố định + bộ tách kết quả AI. Không phụ thuộc trình duyệt để kiểm thử được bằng Node.
+(function (root) {
+  'use strict';
+
+  var ERROR_CODES = ['ART', 'KAS', 'PRAEP', 'POS', 'KONJ', 'TRENN', 'WAHL', 'RECHT', 'ANDERE'];
+  var WORD_TYPES = ['Nomen', 'Verb', 'Adjektiv', 'Adverb', 'Präposition', 'Konjunktion', 'Andere'];
+
+  function prompt1(words) {
+    var list = (words && words.length) ? words.join('\n') : '[12 từ mới, mỗi từ một dòng]';
+    return [
+      'Du bist mein Deutschlehrer (Niveau Goethe B1). Antworte NUR im Format unten, ohne Einleitung, ohne Markdown, ohne zusätzliche Zeilen.',
+      '',
+      'WÖRTER:',
+      list,
+      '',
+      'Schreibe für JEDES Wort einen eigenen Block.',
+      '',
+      'Regeln:',
+      '1. WORTART: Nomen, Verb, Adjektiv, Adverb, Präposition, Konjunktion oder Andere.',
+      '2. WORT: korrekte Schreibweise. Nomen mit Artikel und Plural (z.B. der Antrag, -¨e). Verben: Infinitiv; trennbar mit | (an|rufen); reflexiv mit sich.',
+      '3. IPA: Aussprache in IPA, in eckigen Klammern.',
+      '4. BEDEUTUNG: genau EINE Kernbedeutung auf Vietnamesisch, die häufigste auf Niveau B1.',
+      '5. PRAEP: obligatorische Präposition + Kasus (Akk/Dat/Gen) oder "-" wenn keine.',
+      '6. BEISPIEL: ein kurzer, alltagsnaher Satz (unter 10 Wörtern) | vietnamesische Übersetzung.',
+      '',
+      '###TAGESWORT###',
+      'WORTART:',
+      'WORT:',
+      'IPA:',
+      'BEDEUTUNG:',
+      'PRAEP:',
+      'BEISPIEL:',
+      '###ENDE###'
+    ].join('\n');
+  }
+
+  // Bỏ ký tự markdown hay gặp từ Gemini/ChatGPT: **đậm**, `code`, gạch đầu dòng.
+  function cleanLine(line) {
+    return line.replace(/\r/g, '')
+      .replace(/^\s*[-*•>]\s+/, '')
+      .replace(/\*\*/g, '')
+      .replace(/`/g, '')
+      .trim();
+  }
+
+  function normKey(k) {
+    return k.toUpperCase()
+      .replace(/Ä/g, 'AE').replace(/Ö/g, 'OE').replace(/Ü/g, 'UE')
+      .replace(/[^A-Z ]/g, '').replace(/\s+/g, ' ').trim();
+  }
+
+  // Tách các khối giữa ###MARKER### và ###ENDE###, trả về danh sách {KEY: value}.
+  function parseBlocks(text, marker) {
+    // Dòng ``` (khung code của AI) được coi như kết thúc khối đang mở.
+    var lines = String(text || '').split('\n').map(function (l) {
+      return /^\s*```/.test(l) ? '###ENDE###' : cleanLine(l);
+    });
+    var blocks = [];
+    var cur = null, lastKey = null;
+    var startRe = new RegExp('^#{2,}\\s*' + marker + '\\s*#{2,}$', 'i');
+    var endRe = /^#{2,}\s*ENDE\s*#{2,}$/i;
+    lines.forEach(function (line) {
+      if (startRe.test(line)) { cur = {}; lastKey = null; return; }
+      if (endRe.test(line)) { if (cur) blocks.push(cur); cur = null; return; }
+      if (!cur || !line) return;
+      var m = line.match(/^([A-Za-zÄÖÜäöü ]{2,20}):\s*(.*)$/);
+      if (m) {
+        lastKey = normKey(m[1]);
+        cur[lastKey] = m[2].trim();
+      } else if (lastKey) {
+        // Dòng tiếp nối của ô trước (AI xuống dòng giữa chừng).
+        cur[lastKey] = (cur[lastKey] ? cur[lastKey] + ' ' : '') + line;
+      }
+    });
+    if (cur && Object.keys(cur).length) blocks.push(cur); // thiếu ###ENDE### ở khối cuối
+    return blocks;
+  }
+
+  function dashToEmpty(v) {
+    v = (v || '').trim();
+    return (v === '-' || v === '–' || v === '—') ? '' : v;
+  }
+
+  // Kết quả Prompt 1 → danh sách từ + lỗi của từng từ.
+  function parseWords(text) {
+    return parseBlocks(text, 'TAGESWORT').map(function (b) {
+      var ex = b.BEISPIEL || '';
+      var cut = ex.lastIndexOf('|');
+      var w = {
+        word_type: b.WORTART || '',
+        word: b.WORT || '',
+        ipa: dashToEmpty(b.IPA),
+        meaning: b.BEDEUTUNG || '',
+        prep_kasus: dashToEmpty(b.PRAEP),
+        example: cut >= 0 ? ex.slice(0, cut).trim() : ex.trim(),
+        example_vi: cut >= 0 ? ex.slice(cut + 1).trim() : ''
+      };
+      w.problems = checkWord(w);
+      return w;
+    });
+  }
+
+  function checkWord(w) {
+    var p = [];
+    if (!w.word) p.push('Thiếu từ (WORT)');
+    if (!w.meaning) p.push('Thiếu nghĩa (BEDEUTUNG)');
+    if (!w.example) p.push('Thiếu câu mẫu (BEISPIEL)');
+    if (w.example && !w.example_vi) p.push('Câu mẫu thiếu nghĩa tiếng Việt (sau dấu |)');
+    if (w.word_type && WORD_TYPES.indexOf(w.word_type) < 0) p.push('Loại từ lạ: ' + w.word_type);
+    if (w.word_type === 'Nomen' && w.word && !/^(der|die|das)\s/i.test(w.word)) p.push('Danh từ thiếu mạo từ der/die/das');
+    return p;
+  }
+
+  // Lấy phần "lõi" của từ để so trùng: bỏ mạo từ, số nhiều, "sich", dấu |.
+  function wordKey(word) {
+    return String(word || '').toLowerCase()
+      .split(',')[0]
+      .replace(/^(der|die|das)\s+/, '')
+      .replace(/^sich\s+/, '')
+      .replace(/\|/g, '')
+      .replace(/\[.*?\]/g, '')
+      .trim();
+  }
+
+  var api = { ERROR_CODES: ERROR_CODES, WORD_TYPES: WORD_TYPES, prompt1: prompt1,
+              parseBlocks: parseBlocks, parseWords: parseWords, checkWord: checkWord, wordKey: wordKey };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.TWPrompts = api;
+})(this);

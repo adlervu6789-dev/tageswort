@@ -1,0 +1,271 @@
+// Trang chủ + màn hình Chuẩn bị phiên (bước 2).
+(function () {
+  'use strict';
+  var P = window.TWPrompts;
+  var $ = function (id) { return document.getElementById(id); };
+  var db, session, settings = { words_per_session: 12 };
+  var parsed = [];          // từ đã tách, đang xem trước
+  var bankKeys = {};        // khoá các từ đã có trong kho → để báo trùng
+  var DRAFT_KEY = 'tw_prep_draft';
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function say(id, text, ok) {
+    var el = $(id);
+    el.textContent = text || '';
+    el.className = 'msg' + (text ? (ok ? ' ok' : ' err') : '');
+  }
+  function show(view) {
+    window.twShow(view);
+    $('main').classList.toggle('wide', view === 'prep-view');
+    window.scrollTo(0, 0);
+  }
+  function err(e) { return window.twError(e); }
+
+  // ---------- Bản nháp (giữ lại khi lỡ tải lại trang) ----------
+  function saveDraft() {
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({
+        list: $('word-list').value, result: $('ai-result').value, parsed: parsed
+      }));
+    } catch (e) { /* trình duyệt chặn lưu tạm: bỏ qua */ }
+  }
+  function loadDraft() {
+    try {
+      var d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+      if (!d) return;
+      $('word-list').value = d.list || '';
+      $('ai-result').value = d.result || '';
+      parsed = Array.isArray(d.parsed) ? d.parsed : [];
+    } catch (e) { /* bỏ qua */ }
+  }
+  function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
+
+  // ---------- Trang chủ ----------
+  async function loadHome() {
+    show('home-view');
+    say('home-msg', '');
+    $('who-email').textContent = session.user.email;
+    try {
+      var up = await db.from('settings').upsert({ user_id: session.user.id }, { onConflict: 'user_id', ignoreDuplicates: true });
+      if (up.error) throw up.error;
+      var st = await db.from('settings').select('*').maybeSingle();
+      if (st.error) throw st.error;
+      if (st.data) settings = st.data;
+
+      var today = new Date().toISOString().slice(0, 10);
+      var all = await db.from('words').select('id', { count: 'exact', head: true });
+      if (all.error) throw all.error;
+      var due = await db.from('words').select('id', { count: 'exact', head: true }).lte('due_date', today);
+      if (due.error) throw due.error;
+      $('stat-words').textContent = all.count || 0;
+      $('stat-due').textContent = due.count || 0;
+      await loadSessions();
+    } catch (e) {
+      say('home-msg', err(e));
+    }
+  }
+
+  async function loadSessions() {
+    var res = await db.from('learn_sessions')
+      .select('id, created_at, status, words(word, meaning)')
+      .eq('status', 'chuan_bi').order('created_at', { ascending: false });
+    if (res.error) throw res.error;
+    var box = $('session-list');
+    if (!res.data.length) { box.innerHTML = '<p class="muted">Chưa có phiên nào.</p>'; return; }
+    box.innerHTML = res.data.map(function (s) {
+      var d = new Date(s.created_at);
+      var when = d.toLocaleDateString('vi-VN') + ' ' + d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+      var n = s.words.length, need = settings.words_per_session;
+      return '<div class="sess"><div class="sess-h"><b>' + esc(when) + '</b>' +
+        '<span class="muted">' + n + '/' + need + ' từ' + (n < need ? ' · cần thêm ' + (need - n) : ' · sẵn sàng') + '</span>' +
+        '<button class="del" data-del-session="' + s.id + '">Xoá</button></div>' +
+        '<ul>' + s.words.map(function (w) { return '<li><b>' + esc(w.word) + '</b> – ' + esc(w.meaning) + '</li>'; }).join('') + '</ul></div>';
+    }).join('');
+  }
+
+  $('session-list').addEventListener('click', async function (e) {
+    var id = e.target.getAttribute('data-del-session');
+    if (!id) return;
+    if (!window.confirm('Xoá phiên này và các từ trong phiên? Không khôi phục được.')) return;
+    try {
+      var r1 = await db.from('words').delete().eq('session_id', id);
+      if (r1.error) throw r1.error;
+      var r2 = await db.from('learn_sessions').delete().eq('id', id);
+      if (r2.error) throw r2.error;
+      await loadHome();
+    } catch (ex) { say('home-msg', err(ex)); }
+  });
+
+  // ---------- Chuẩn bị phiên ----------
+  function listWords() {
+    return $('word-list').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+  }
+  function updateCount() {
+    var n = listWords().length, need = settings.words_per_session;
+    $('list-count').textContent = n + '/' + need;
+    $('list-count').classList.toggle('full', n === need);
+    $('p1-text').textContent = P.prompt1(listWords());
+  }
+
+  async function openPrep() {
+    show('prep-view');
+    say('prep-msg', '');
+    loadDraft();
+    updateCount();
+    renderPreview();
+    try {
+      var res = await db.from('words').select('word');
+      if (res.error) throw res.error;
+      bankKeys = {};
+      res.data.forEach(function (w) { bankKeys[P.wordKey(w.word)] = w.word; });
+      renderPreview();
+    } catch (e) { say('prep-msg', err(e)); }
+  }
+
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch (e) {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = false; try { ok = document.execCommand('copy'); } catch (x) {}
+      document.body.removeChild(ta);
+      return ok;
+    }
+  }
+
+  $('word-list').addEventListener('input', function () { updateCount(); saveDraft(); });
+  $('ai-result').addEventListener('input', saveDraft);
+
+  $('copy-p1').onclick = async function () {
+    var words = listWords();
+    if (!words.length) return say('prep-msg', 'Nhập ít nhất 1 từ ở ô số 1 trước.');
+    var ok = await copyText(P.prompt1(words));
+    say('prep-msg', ok ? 'Đã copy prompt với ' + words.length + ' từ. Mở Gemini và dán vào (Ctrl+V).' : 'Không copy được. Mở "Xem nội dung prompt" và copy tay.', ok);
+  };
+
+  $('parse-btn').onclick = function () {
+    var text = $('ai-result').value;
+    if (!text.trim()) return say('prep-msg', 'Chưa dán câu trả lời của Gemini.');
+    var found = P.parseWords(text);
+    if (!found.length) return say('prep-msg', 'Không tìm thấy khối ###TAGESWORT### nào. Kiểm tra Gemini đã trả đúng khuôn chưa.');
+    parsed = found;
+    saveDraft();
+    renderPreview();
+    var bad = parsed.filter(function (w) { return w.problems.length; }).length;
+    say('prep-msg', 'Tách được ' + parsed.length + ' từ' + (bad ? ', ' + bad + ' từ cần sửa (viền đỏ).' : '.'), !bad);
+    $('preview-step').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  var FIELDS = [
+    ['word', 'Từ vựng (mạo từ, số nhiều)', 'full'],
+    ['ipa', 'IPA', ''],
+    ['meaning', 'Nghĩa phổ biến nhất', ''],
+    ['prep_kasus', 'Giới từ + Kasus', 'full'],
+    ['example', 'Câu mẫu', 'full'],
+    ['example_vi', 'Nghĩa câu mẫu', 'full']
+  ];
+
+  function duplicateNote(w, i) {
+    var key = P.wordKey(w.word);
+    if (!key) return '';
+    if (bankKeys[key]) return 'Đã có trong kho: ' + bankKeys[key];
+    for (var j = 0; j < i; j++) if (P.wordKey(parsed[j].word) === key) return 'Trùng với từ số ' + (j + 1) + ' trong danh sách này';
+    return '';
+  }
+
+  function renderPreview() {
+    $('preview-step').hidden = !parsed.length;
+    if (!parsed.length) return;
+    var need = settings.words_per_session;
+    $('preview-count').textContent = parsed.length + '/' + need + ' từ';
+    $('preview-count').classList.toggle('full', parsed.length === need);
+    $('preview').innerHTML = parsed.map(function (w, i) {
+      w.problems = P.checkWord(w);
+      var dup = duplicateNote(w, i);
+      var typeOpts = P.WORD_TYPES.map(function (t) {
+        return '<option' + (t === w.word_type ? ' selected' : '') + '>' + esc(t) + '</option>';
+      }).join('');
+      if (w.word_type && P.WORD_TYPES.indexOf(w.word_type) < 0) typeOpts = '<option selected>' + esc(w.word_type) + '</option>' + typeOpts;
+      if (!w.word_type) typeOpts = '<option value="" selected>— chọn —</option>' + typeOpts;
+      return '<div class="wcard' + (w.problems.length ? ' bad' : '') + '" data-i="' + i + '">' +
+        '<div class="wcard-h"><span class="num">' + (i + 1) + '</span><b>' + esc(w.word || '(chưa có từ)') + '</b>' +
+        '<button class="del" title="Bỏ từ này" data-remove="' + i + '">✕</button></div>' +
+        '<div class="grid2"><div class="full"><label>Loại từ</label><select data-f="word_type">' + typeOpts + '</select></div>' +
+        FIELDS.map(function (f) {
+          return '<div class="' + f[2] + '"><label>' + f[1] + '</label><input data-f="' + f[0] + '" value="' + esc(w[f[0]]) + '"></div>';
+        }).join('') + '</div>' +
+        (w.problems.length ? '<ul class="probs">' + w.problems.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' : '') +
+        (dup ? '<div class="warn">⚠️ ' + esc(dup) + '</div>' : '') +
+        '</div>';
+    }).join('');
+  }
+
+  // Sửa tay: cập nhật dữ liệu, chỉ vẽ lại khi rời ô (để không mất con trỏ khi gõ).
+  $('preview').addEventListener('input', function (e) {
+    var f = e.target.getAttribute('data-f');
+    var card = e.target.closest('.wcard');
+    if (!f || !card) return;
+    parsed[+card.getAttribute('data-i')][f] = e.target.value.trim();
+    saveDraft();
+  });
+  $('preview').addEventListener('change', function () { renderPreview(); });
+  $('preview').addEventListener('click', function (e) {
+    var i = e.target.getAttribute('data-remove');
+    if (i == null) return;
+    parsed.splice(+i, 1);
+    saveDraft();
+    renderPreview();
+  });
+
+  $('save-btn').onclick = async function () {
+    renderPreview();
+    var blocking = parsed.filter(function (w) { return !w.word || !w.meaning || !w.example; });
+    if (blocking.length) return say('prep-msg', 'Còn ' + blocking.length + ' từ thiếu từ/nghĩa/câu mẫu. Sửa hoặc bỏ (✕) trước khi lưu.');
+    var dups = parsed.filter(function (w, i) { return duplicateNote(w, i); });
+    if (dups.length && !window.confirm(dups.length + ' từ bị trùng (xem dòng ⚠️). Vẫn lưu?')) return;
+
+    var btn = $('save-btn');
+    btn.disabled = true;
+    try {
+      var s = await db.from('learn_sessions').insert({}).select('id').single();
+      if (s.error) throw s.error;
+      var rows = parsed.map(function (w) {
+        return { session_id: s.data.id, word_type: w.word_type || null, word: w.word, ipa: w.ipa || null,
+                 meaning: w.meaning, prep_kasus: w.prep_kasus || null, example: w.example, example_vi: w.example_vi || null };
+      });
+      var ins = await db.from('words').insert(rows);
+      if (ins.error) {
+        await db.from('learn_sessions').delete().eq('id', s.data.id);
+        throw ins.error;
+      }
+      var n = rows.length;
+      parsed = []; $('word-list').value = ''; $('ai-result').value = '';
+      clearDraft();
+      await loadHome();
+      say('home-msg', 'Đã lưu ' + n + ' từ vào kho.', true);
+    } catch (e) {
+      say('prep-msg', err(e));
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  $('go-prep').onclick = openPrep;
+  $('prep-back').onclick = loadHome;
+
+  window.TWApp = {
+    start: function (s) {
+      var sameUser = session && session.user.id === s.user.id;
+      session = s; db = window.twDb;
+      // Phiên đăng nhập tự làm mới (mỗi giờ) không được kéo người dùng về trang chủ.
+      var inApp = !$('home-view').classList.contains('hidden') || !$('prep-view').classList.contains('hidden');
+      if (sameUser && inApp) return;
+      loadHome();
+    }
+  };
+})();

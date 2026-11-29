@@ -8,10 +8,11 @@
   var mode = 'login'; // 'login' | 'signup' | 'forgot'
 
   function show(id) {
-    ['auth-view', 'reset-view', 'home-view', 'loading'].forEach(function (v) {
+    ['auth-view', 'reset-view', 'home-view', 'prep-view', 'loading'].forEach(function (v) {
       $(v).classList.toggle('hidden', v !== id);
     });
   }
+  window.twShow = show;
   function say(boxId, text, ok) {
     var el = $(boxId);
     el.textContent = text || '';
@@ -19,6 +20,7 @@
   }
 
   // Dịch các lỗi hay gặp của Supabase sang tiếng Việt.
+  window.twError = function (err) { return viError(err); };
   function viError(err) {
     var m = (err && err.message || '').toLowerCase();
     if (m.indexOf('invalid login credentials') >= 0) return 'Sai email hoặc mật khẩu.';
@@ -93,26 +95,7 @@
     await db.auth.signOut();
   };
 
-  async function loadHome(session) {
-    show('home-view');
-    say('home-msg', '');
-    $('who-email').textContent = session.user.email;
-    try {
-      // Tạo dòng cài đặt mặc định lần đầu đăng nhập (12 từ/phiên, 5 phút/từ, 100 lượt ôn/ngày).
-      var up = await db.from('settings').upsert({ user_id: session.user.id }, { onConflict: 'user_id', ignoreDuplicates: true });
-      if (up.error) throw up.error;
-
-      var today = new Date().toISOString().slice(0, 10);
-      var all = await db.from('words').select('id', { count: 'exact', head: true });
-      if (all.error) throw all.error;
-      var due = await db.from('words').select('id', { count: 'exact', head: true }).lte('due_date', today);
-      if (due.error) throw due.error;
-      $('stat-words').textContent = all.count || 0;
-      $('stat-due').textContent = due.count || 0;
-    } catch (err) {
-      say('home-msg', viError(err));
-    }
-  }
+  function loadHome(session) { window.TWApp.start(session); }
 
   var recovering = false;
   db.auth.onAuthStateChange(function (event, session) {

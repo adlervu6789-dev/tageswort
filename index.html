@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="card">
+  <main class="card" id="main">
     <h1>Tages<span>wort</span></h1>
     <p class="sub">Kho từ vựng tiếng Đức của riêng bạn.</p>
 
@@ -40,16 +40,48 @@
       <div id="reset-msg" class="msg"></div>
     </section>
 
-    <!-- Màn hình sau khi đăng nhập -->
+    <!-- Trang chủ sau khi đăng nhập -->
     <section id="home-view" class="hidden">
       <p class="who">Đang đăng nhập: <b id="who-email"></b></p>
       <div class="stats">
         <div class="stat"><b id="stat-words">–</b><span>từ trong kho</span></div>
         <div class="stat"><b id="stat-due">–</b><span>từ cần ôn hôm nay</span></div>
       </div>
-      <p class="foot">Bước 1 xong: tài khoản và kho dữ liệu riêng. Phần nạp từ có ở bước 2.</p>
+      <button class="btn" id="go-prep" type="button">📝 Chuẩn bị phiên mới</button>
+      <h2 class="h2">Phiên đã chuẩn bị</h2>
+      <div id="session-list"><p class="muted">Chưa có phiên nào.</p></div>
       <button class="btn ghost" id="logout" type="button">Đăng xuất</button>
       <div id="home-msg" class="msg"></div>
+    </section>
+
+    <!-- Chuẩn bị phiên: danh sách từ → Prompt 1 → dán kết quả → xem trước → lưu -->
+    <section id="prep-view" class="hidden">
+      <button type="button" class="link back" id="prep-back">← Trang chủ</button>
+      <h2 class="h2">Chuẩn bị phiên nạp từ</h2>
+
+      <div class="step">
+        <div class="step-h"><span class="num">1</span> Nhập danh sách từ <span class="count" id="list-count">0/12</span></div>
+        <textarea id="word-list" rows="7" placeholder="Mỗi từ một dòng, ví dụ:&#10;Antrag&#10;anrufen&#10;sich bewerben"></textarea>
+      </div>
+
+      <div class="step">
+        <div class="step-h"><span class="num">2</span> Copy prompt, dán vào Gemini</div>
+        <button class="btn" id="copy-p1" type="button">📋 Copy Prompt 1</button>
+        <details class="prompt-box"><summary>Xem nội dung prompt</summary><pre id="p1-text"></pre></details>
+      </div>
+
+      <div class="step">
+        <div class="step-h"><span class="num">3</span> Dán câu trả lời của Gemini</div>
+        <textarea id="ai-result" rows="7" placeholder="Dán toàn bộ câu trả lời vào đây (có ###TAGESWORT### … ###ENDE###)"></textarea>
+        <button class="btn" id="parse-btn" type="button">Tách dữ liệu</button>
+      </div>
+
+      <div class="step" id="preview-step" hidden>
+        <div class="step-h"><span class="num">4</span> Kiểm tra và sửa <span class="count" id="preview-count"></span></div>
+        <div id="preview"></div>
+        <button class="btn" id="save-btn" type="button">💾 Lưu vào kho</button>
+      </div>
+      <div id="prep-msg" class="msg"></div>
     </section>
 
     <p id="loading" class="foot">Đang tải…</p>
@@ -57,6 +89,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script src="js/config.js"></script>
+  <script src="js/prompts.js"></script>
+  <script src="js/app.js"></script>
   <script src="js/auth.js"></script>
 </body>
 </html>
