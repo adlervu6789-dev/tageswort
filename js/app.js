@@ -56,15 +56,22 @@
       if (st.error) throw st.error;
       if (st.data) settings = st.data;
 
-      var today = new Date().toISOString().slice(0, 10);
+      var today = window.TWSrs.localDate(0);
+      var dayStart = new Date(); dayStart.setHours(0, 0, 0, 0);
+      var doneToday = await db.from('reviews').select('id', { count: 'exact', head: true })
+        .neq('question_type', 'tra_cuu').gte('reviewed_at', dayStart.toISOString());
+      if (doneToday.error) throw doneToday.error;
       var all = await db.from('words').select('id', { count: 'exact', head: true });
       if (all.error) throw all.error;
       var due = await db.from('words').select('id', { count: 'exact', head: true }).lte('due_date', today);
       if (due.error) throw due.error;
       $('stat-words').textContent = all.count || 0;
       $('stat-due').textContent = due.count || 0;
+      var cap = settings.max_reviews_per_day || 100, left = Math.max(0, cap - (doneToday.count || 0));
       $('review-info').textContent = (due.count ? 'Có ' + due.count + ' từ cần ôn hôm nay. ' : 'Hôm nay chưa có từ nào đến hạn ôn. ') +
-        'Mỗi ngày tối đa ' + (settings.max_reviews_per_day || 100) + ' lượt ôn.';
+        'Đã ôn ' + (doneToday.count || 0) + '/' + cap + ' lượt hôm nay.' +
+        (due.count > left ? ' ⚠️ Tồn đọng: ' + (due.count - left) + ' từ không kịp ôn hôm nay (sẽ dồn sang mai).' : '');
+      fillSettings();
       $('review-start').disabled = !due.count;
       await loadSessions();
     } catch (e) {
@@ -303,6 +310,25 @@
     } catch (e) {
       say('reset-data-msg', err(e));
     } finally { btn.disabled = false; }
+  };
+
+  // ---------- Cài đặt học ----------
+  function fillSettings() {
+    $('set-max').value = settings.max_reviews_per_day || 100;
+    $('set-wps').value = settings.words_per_session || 12;
+    $('set-trend').value = Math.round((settings.trend_threshold || 0.2) * 100);
+  }
+  $('set-save').onclick = async function () {
+    var max = parseInt($('set-max').value, 10), wps = parseInt($('set-wps').value, 10), tr = parseInt($('set-trend').value, 10);
+    if (!(max >= 1 && max <= 1000) || !(wps >= 1 && wps <= 50) || !(tr >= 5 && tr <= 100))
+      return say('set-msg', 'Giá trị chưa hợp lệ: lượt ôn 1–1000, số từ gợi ý 1–50, ngưỡng 5–100%.');
+    this.disabled = true;
+    var r = await db.from('settings').update({ max_reviews_per_day: max, words_per_session: wps, trend_threshold: tr / 100 })
+      .eq('user_id', session.user.id).select().maybeSingle();
+    this.disabled = false;
+    if (r.error) return say('set-msg', err(r.error));
+    if (r.data) settings = r.data;
+    say('set-msg', 'Đã lưu cài đặt.', true);
   };
 
   // ---------- Thanh chức năng ở trang chủ ----------
