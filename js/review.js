@@ -46,7 +46,7 @@
       var today = S.localDate(0);
       var dayStart = new Date(); dayStart.setHours(0, 0, 0, 0);
 
-      var done = await db().from('reviews').select('id', { count: 'exact', head: true }).gte('reviewed_at', dayStart.toISOString());
+      var done = await db().from('reviews').select('id', { count: 'exact', head: true }).neq('question_type', 'tra_cuu').gte('reviewed_at', dayStart.toISOString());
       if (done.error) throw done.error;
       var left = cap - (done.count || 0);
       if (left <= 0) return A.say('home-msg', 'Hôm nay đã đủ ' + cap + ' lượt ôn. Mai ôn tiếp nhé!', true);
@@ -245,7 +245,7 @@
         if (u.error) throw u.error;
       }
       var ins = await db().from('reviews').insert({
-        word_id: w.id, question_type: q.type === 'gioi_tu' ? 'dien_cau' : q.type, answer: String(given || '').slice(0, 300),
+        word_id: w.id, question_type: q.type, answer: String(given || '').slice(0, 300),
         correct: ok, interval_before: w.interval_days || 0, interval_after: upd ? upd.interval_days : (w.interval_days || 0)
       });
       if (ins.error) throw ins.error;
