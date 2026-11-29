@@ -52,7 +52,7 @@
         <button type="button" data-nav="learn" class="on">📖<span>Học</span></button>
         <button type="button" data-nav="review">🔁<span>Ôn tập</span></button>
         <button type="button" data-nav="prep">📝<span>Chuẩn bị phiên mới</span></button>
-        <button type="button" data-nav="search">🔍<span>Tra cứu</span></button>
+        <button type="button" data-nav="bank">📚<span>Kho từ</span></button>
         <button type="button" data-nav="errors">📕<span>Sổ lỗi</span></button>
         <button type="button" data-nav="settings">⚙️<span>Cài đặt</span></button>
       </nav>
@@ -243,6 +243,40 @@
       </div>
     </section>
 
+    <!-- Kho từ (bước 3) -->
+    <section id="bank-view" class="hidden">
+      <button type="button" class="link back" id="bank-back">← Trang chủ</button>
+      <h2 class="h2">📚 Kho từ</h2>
+      <p class="muted" id="bank-count"></p>
+      <input id="bank-q" placeholder="Tìm từ tiếng Đức hoặc nghĩa tiếng Việt…" autocomplete="off">
+      <div class="bank-filters">
+        <select id="bank-type"></select>
+        <select id="bank-status">
+          <option value="">Mọi trạng thái</option>
+          <option value="moi">Chưa học</option>
+          <option value="dang_hoc">Đang học</option>
+          <option value="da_thuoc">Đã thuộc</option>
+          <option value="den_han">Đến hạn ôn</option>
+          <option value="hay_quen">Hay quên / đã tra lại</option>
+        </select>
+        <select id="bank-sort">
+          <option value="new">Mới nạp trước</option>
+          <option value="az">A → Z</option>
+          <option value="due">Ngày ôn gần nhất</option>
+          <option value="weak">Yếu nhất trước</option>
+        </select>
+      </div>
+      <div id="bank-msg" class="msg"></div>
+      <div id="bank-list" class="bank-list"></div>
+    </section>
+
+    <!-- Chi tiết một từ -->
+    <section id="word-view" class="hidden">
+      <button type="button" class="link back" id="wd-back">← Kho từ</button>
+      <div id="wd-msg" class="msg"></div>
+      <div id="wd-body"></div>
+    </section>
+
     <!-- Tổng kết phiên -->
     <section id="summary-view" class="hidden">
       <h2 class="h2">🎉 Xong phiên nạp từ</h2>
@@ -280,6 +314,7 @@
   <script src="js/learn.js"></script>
   <script src="js/review.js"></script>
   <script src="js/search.js"></script>
+  <script src="js/bank.js"></script>
   <script src="js/errors.js"></script>
   <script src="js/auth.js"></script>
 </body>

@@ -20,7 +20,7 @@
   }
   function show(view) {
     window.twShow(view);
-    $('main').classList.toggle('wide', view === 'prep-view' || view === 'learn-view' || view === 'review-view');
+    $('main').classList.toggle('wide', view === 'prep-view' || view === 'learn-view' || view === 'review-view' || view === 'bank-view' || view === 'word-view');
     window.scrollTo(0, 0);
   }
   function err(e) { return window.twError(e); }
@@ -318,7 +318,7 @@
     var n = b.getAttribute('data-nav');
     if (n === 'prep') return openPrep();
     if (n === 'errors') return window.TWErrors.open();
-    if (n === 'search') return document.getElementById('hdr-search').click();
+    if (n === 'bank') return window.TWBank.open();
     setPanel(n);
   });
   $('prep-back').onclick = loadHome;
@@ -334,7 +334,7 @@
       var sameUser = session && session.user.id === s.user.id;
       session = s; db = window.twDb;
       // Phiên đăng nhập tự làm mới (mỗi giờ) không được kéo người dùng về trang chủ.
-      var inApp = ['home-view', 'prep-view', 'learn-view', 'summary-view', 'errors-view', 'review-view', 'rv-summary-view'].some(function (v) { return !$(v).classList.contains('hidden'); });
+      var inApp = ['home-view', 'prep-view', 'learn-view', 'summary-view', 'errors-view', 'review-view', 'rv-summary-view', 'bank-view', 'word-view'].some(function (v) { return !$(v).classList.contains('hidden'); });
       if (sameUser && inApp) return;
       loadHome();
     }

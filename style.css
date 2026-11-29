@@ -188,3 +188,20 @@ select { width:100%; border-radius:10px; border:1px solid var(--line); backgroun
 .rv-feedback.bad { border-left:4px solid var(--red); }
 .rv-tip { text-align:center; font-size:.78rem; }
 .big-speak { font-size:2rem; padding:14px 22px; border-radius:16px; }
+/* Kho từ (bước 3) */
+.bank-filters { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0; }
+.bank-filters select { flex:1 1 140px; padding:8px 10px; font-size:.88rem; }
+.bank-list { overflow-x:auto; }
+.tag.st.ok { color:var(--green); border-color:var(--green); }
+.tag.st.mid { color:var(--gold); border-color:var(--gold); }
+.wd-head { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.wd-box { border:1px solid var(--line); border-radius:12px; padding:12px; margin:14px 0; background:var(--card); }
+.wd-verdict { margin-bottom:8px; }
+.wd-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:8px; }
+@media (max-width:520px) { .wd-grid { grid-template-columns:repeat(2,1fr); } }
+.h3 { font-size:1rem; margin:18px 0 6px; }
+.wd-edit { margin-top:18px; }
+.wd-edit summary { cursor:pointer; color:var(--muted); }
+.sr-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+.btn.sm { width:auto; padding:6px 10px; font-size:.82rem; margin:0; }
+.wd-grid .stat { padding:8px; } .wd-grid .stat b { font-size:1.1rem; } .wd-grid .stat span { font-size:.75rem; }
