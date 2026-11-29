@@ -166,3 +166,25 @@ select { width:100%; border-radius:10px; border:1px solid var(--line); backgroun
 .nav-grid button.on span { color:var(--text); }
 .stats.three .stat b { font-size:1.4rem; }
 @media (max-width:380px) { .nav-grid { grid-template-columns:repeat(2, 1fr); } }
+
+/* Ôn tập */
+.rv-card { padding:18px 14px; }
+.rv-kind { font-size:.78rem; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+.rv-q { font-size:1.25rem; font-weight:600; margin:8px 0 14px; line-height:1.45; }
+.rv-q .big { font-size:1.6rem; }
+.rv-q .hint { display:block; font-size:.9rem; color:var(--muted); font-weight:400; margin-top:4px; }
+.rv-q .gap { display:inline-block; min-width:70px; border-bottom:2px solid var(--gold); color:var(--gold); text-align:center; }
+.opts { display:grid; gap:8px; }
+.opts.three { grid-template-columns:repeat(3, 1fr); }
+.opt { text-align:left; padding:12px 14px; border-radius:12px; border:1px solid var(--line); background:#0f1115;
+       color:var(--text); font-size:1rem; cursor:pointer; }
+.opts.three .opt { text-align:center; font-weight:700; font-size:1.15rem; }
+.opt .k { color:var(--muted); font-size:.8rem; margin-right:8px; }
+.opt.right { border-color:var(--green); background:#4ade801f; }
+.opt.wrong { border-color:var(--red); background:#ef6b6b1f; }
+.opt:disabled { cursor:default; }
+.rv-feedback { margin-top:14px; padding:12px; border-radius:12px; background:#0000002e; line-height:1.55; }
+.rv-feedback.ok { border-left:4px solid var(--green); }
+.rv-feedback.bad { border-left:4px solid var(--red); }
+.rv-tip { text-align:center; font-size:.78rem; }
+.big-speak { font-size:2rem; padding:14px 22px; border-radius:16px; }

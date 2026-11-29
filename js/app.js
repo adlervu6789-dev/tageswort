@@ -20,7 +20,7 @@
   }
   function show(view) {
     window.twShow(view);
-    $('main').classList.toggle('wide', view === 'prep-view' || view === 'learn-view');
+    $('main').classList.toggle('wide', view === 'prep-view' || view === 'learn-view' || view === 'review-view');
     window.scrollTo(0, 0);
   }
   function err(e) { return window.twError(e); }
@@ -64,7 +64,8 @@
       $('stat-words').textContent = all.count || 0;
       $('stat-due').textContent = due.count || 0;
       $('review-info').textContent = (due.count ? 'Có ' + due.count + ' từ cần ôn hôm nay. ' : 'Hôm nay chưa có từ nào đến hạn ôn. ') +
-        'Phần Ôn tập 5 dạng đang được làm (bước 4).';
+        'Mỗi ngày tối đa ' + (settings.max_reviews_per_day || 100) + ' lượt ôn.';
+      $('review-start').disabled = !due.count;
       await loadSessions();
     } catch (e) {
       say('home-msg', err(e));
@@ -325,6 +326,7 @@
   window.TWApp = {
     esc: esc, say: say, show: show, copyText: copyText, err: err,
     home: function () { return loadHome(); },
+    panel: function (n) { setPanel(n); },
     db: function () { return db; },
     session: function () { return session; },
     settings: function () { return settings; },
@@ -332,7 +334,7 @@
       var sameUser = session && session.user.id === s.user.id;
       session = s; db = window.twDb;
       // Phiên đăng nhập tự làm mới (mỗi giờ) không được kéo người dùng về trang chủ.
-      var inApp = ['home-view', 'prep-view', 'learn-view', 'summary-view'].some(function (v) { return !$(v).classList.contains('hidden'); });
+      var inApp = ['home-view', 'prep-view', 'learn-view', 'summary-view', 'errors-view', 'review-view', 'rv-summary-view'].some(function (v) { return !$(v).classList.contains('hidden'); });
       if (sameUser && inApp) return;
       loadHome();
     }

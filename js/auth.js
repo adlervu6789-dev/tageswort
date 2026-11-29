@@ -8,7 +8,7 @@
   var mode = 'login'; // 'login' | 'signup' | 'forgot'
 
   function show(id) {
-    ['auth-view', 'reset-view', 'home-view', 'prep-view', 'learn-view', 'summary-view', 'errors-view', 'loading'].forEach(function (v) {
+    ['auth-view', 'reset-view', 'home-view', 'prep-view', 'learn-view', 'summary-view', 'errors-view', 'review-view', 'rv-summary-view', 'loading'].forEach(function (v) {
       $(v).classList.toggle('hidden', v !== id);
     });
   }
