@@ -49,3 +49,19 @@ assert.strictEqual(P.wordKey('an|rufen'), 'anrufen');
 assert.ok(P.prompt1(['Antrag', 'Miete']).includes('WÖRTER:\nAntrag\nMiete'));
 
 console.log('OK: tất cả kiểm thử bộ tách đều đạt');
+
+// 6. Prompt 2 + bộ tách kết quả chấm
+assert.ok(P.prompt2('der Antrag, -¨e', 'Ich habe ein Antrag gestellt.').includes('MEIN SATZ: Ich habe ein Antrag gestellt.'));
+let k = P.parseResult("```\n###KETQUA###\nWORT: der Antrag, -¨e\nMEIN SATZ: Ich habe ein Antrag für ein Visum gestellt.\n**ERGEBNIS:** FALSCH\nKORREKTUR: Ich habe einen Antrag auf ein Visum gestellt.\nFEHLER: KAS, PRAEP\nERKLAERUNG: KAS: ein → einen, vì Antrag giống đực (Akk). PRAEP: für → auf.\n###ENDE###\n```");
+assert.strictEqual(k.result, 'sai');
+assert.deepStrictEqual(k.error_codes, ['KAS', 'PRAEP']);
+assert.strictEqual(k.corrected, 'Ich habe einen Antrag auf ein Visum gestellt.');
+assert.deepStrictEqual(k.problems, []);
+k = P.parseResult('###KETQUA###\nERGEBNIS: RICHTIG\nKORREKTUR: Ich rufe dich an.\nFEHLER: KEINE\nERKLAERUNG: -\n###ENDE###');
+assert.strictEqual(k.result, 'dung');
+assert.deepStrictEqual(k.error_codes, []);
+assert.strictEqual(k.explanation, '');
+k = P.parseResult('###KETQUA###\nERGEBNIS: FALSCH\nFEHLER: GRAMMATIK\n###ENDE###');
+assert.ok(k.problems.length === 2);
+assert.strictEqual(P.parseResult('không có khối'), null);
+console.log('OK: kiểm thử Prompt 2 đạt');

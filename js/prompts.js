@@ -122,7 +122,73 @@
       .trim();
   }
 
-  var api = { ERROR_CODES: ERROR_CODES, WORD_TYPES: WORD_TYPES, prompt1: prompt1,
+
+  function prompt2(word, sentence) {
+    return [
+      'Du bist ein strenger, aber fairer Deutschprüfer (Goethe-Zertifikat B1).',
+      'Prüfe MEINEN SATZ. Antworte NUR mit dem Block unten: keine Einleitung, kein Markdown, keine zusätzlichen Zeilen.',
+      '',
+      'WORT: ' + (word || ''),
+      'MEIN SATZ: ' + (sentence || ''),
+      '',
+      'Regeln:',
+      '1. Bewerte NUR echte Fehler: Grammatik, Wortwahl, Rechtschreibung. Stil, Eleganz oder "natürlicher klingen" sind KEINE Fehler. Ein Satz, der grammatisch korrekt und verständlich ist, ist RICHTIG.',
+      '2. Das WORT muss im Satz vorkommen und in der richtigen Bedeutung benutzt werden. Fehlt es oder ist die Bedeutung falsch, ist der Satz FALSCH (Code WAHL).',
+      '3. ERGEBNIS: genau RICHTIG oder FALSCH.',
+      '4. KORREKTUR: bei FALSCH der Satz mit möglichst wenigen Änderungen korrigiert; bei RICHTIG der Satz unverändert.',
+      '5. FEHLER: bei FALSCH 1 bis 3 Codes, durch Komma getrennt, nur aus dieser Liste:',
+      '   ART = Artikel/Genus',
+      '   KAS = Kasus-Endung (auch Adjektivendung)',
+      '   PRAEP = Präposition',
+      '   POS = Verbposition (V2, Verb am Ende im Nebensatz)',
+      '   KONJ = Konjugation, Zeitform, Partizip',
+      '   TRENN = trennbares oder reflexives Verb',
+      '   WAHL = Wortwahl, Kollokation, falsche Bedeutung',
+      '   RECHT = Rechtschreibung, Großschreibung, Umlaut',
+      '   ANDERE = anderer Fehler',
+      '   Bei RICHTIG: KEINE.',
+      '6. ERKLAERUNG: auf Vietnamesisch, pro Fehler 1 kurzer Satz (max. 3 Sätze insgesamt), im Format "Mã: sai → đúng, vì …". Bei RICHTIG: "-".',
+      '',
+      '###KETQUA###',
+      'WORT:',
+      'MEIN SATZ:',
+      'ERGEBNIS:',
+      'KORREKTUR:',
+      'FEHLER:',
+      'ERKLAERUNG:',
+      '###ENDE###'
+    ].join('\n');
+  }
+
+  // Kết quả Prompt 2 → {result:'dung'|'sai'|'', corrected, explanation, error_codes[], unknownCodes[], problems[]}
+  function parseResult(text) {
+    var b = parseBlocks(text, 'KETQUA')[0];
+    if (!b) return null;
+    var erg = (b.ERGEBNIS || '').toUpperCase();
+    var result = /FALSCH/.test(erg) ? 'sai' : /RICHTIG/.test(erg) ? 'dung' : '';
+    var codes = [], unknown = [];
+    (b.FEHLER || '').toUpperCase().split(/[,;\s]+/).forEach(function (c) {
+      c = c.replace(/[^A-Z]/g, '');
+      if (!c || c === 'KEINE') return;
+      if (ERROR_CODES.indexOf(c) >= 0) { if (codes.indexOf(c) < 0) codes.push(c); }
+      else unknown.push(c);
+    });
+    var r = {
+      result: result,
+      sentence: b['MEIN SATZ'] || '',
+      corrected: dashToEmpty(b.KORREKTUR),
+      explanation: dashToEmpty(b.ERKLAERUNG),
+      error_codes: codes,
+      unknownCodes: unknown,
+      problems: []
+    };
+    if (!result) r.problems.push('Không đọc được ERGEBNIS (RICHTIG/FALSCH)');
+    if (result === 'sai' && !codes.length) r.problems.push('Câu sai nhưng không có mã lỗi hợp lệ');
+    if (unknown.length) r.problems.push('Mã lỗi lạ: ' + unknown.join(', '));
+    return r;
+  }
+
+  var api = { ERROR_CODES: ERROR_CODES, WORD_TYPES: WORD_TYPES, prompt1: prompt1, prompt2: prompt2, parseResult: parseResult,
               parseBlocks: parseBlocks, parseWords: parseWords, checkWord: checkWord, wordKey: wordKey };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.TWPrompts = api;

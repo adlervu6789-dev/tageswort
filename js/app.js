@@ -20,7 +20,7 @@
   }
   function show(view) {
     window.twShow(view);
-    $('main').classList.toggle('wide', view === 'prep-view');
+    $('main').classList.toggle('wide', view === 'prep-view' || view === 'learn-view');
     window.scrollTo(0, 0);
   }
   function err(e) { return window.twError(e); }
@@ -72,22 +72,27 @@
   async function loadSessions() {
     var res = await db.from('learn_sessions')
       .select('id, created_at, status, words(word, meaning)')
-      .eq('status', 'chuan_bi').order('created_at', { ascending: false });
+      .in('status', ['chuan_bi', 'dang_hoc']).order('created_at', { ascending: false });
     if (res.error) throw res.error;
     var box = $('session-list');
     if (!res.data.length) { box.innerHTML = '<p class="muted">Chưa có phiên nào.</p>'; return; }
     box.innerHTML = res.data.map(function (s) {
       var d = new Date(s.created_at);
       var when = d.toLocaleDateString('vi-VN') + ' ' + d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
-      var n = s.words.length, need = settings.words_per_session;
+      var n = s.words.length, mins = Math.round(n * settings.seconds_per_word / 60);
+      var going = s.status === 'dang_hoc';
       return '<div class="sess"><div class="sess-h"><b>' + esc(when) + '</b>' +
-        '<span class="muted">' + n + '/' + need + ' từ' + (n < need ? ' · cần thêm ' + (need - n) : ' · sẵn sàng') + '</span>' +
-        '<button class="del" data-del-session="' + s.id + '">Xoá</button></div>' +
+        '<span class="muted">' + n + ' từ · khoảng ' + mins + ' phút' + (going ? ' · đang học dở' : '') + '</span>' +
+        (going ? '' : '<button class="del" data-del-session="' + s.id + '">Xoá</button>') + '</div>' +
+        '<div class="sess-actions"><button class="btn" data-start-session="' + s.id + '">' +
+        (going ? '▶ Học tiếp' : '▶ Bắt đầu phiên') + '</button></div>' +
         '<ul>' + s.words.map(function (w) { return '<li><b>' + esc(w.word) + '</b> – ' + esc(w.meaning) + '</li>'; }).join('') + '</ul></div>';
     }).join('');
   }
 
   $('session-list').addEventListener('click', async function (e) {
+    var startId = e.target.getAttribute('data-start-session');
+    if (startId) return window.TWLearn.start(startId);
     var id = e.target.getAttribute('data-del-session');
     if (!id) return;
     if (!window.confirm('Xoá phiên này và các từ trong phiên? Không khôi phục được.')) return;
@@ -255,15 +260,48 @@
     }
   };
 
+  // ---------- Xoá dữ liệu do người dùng chọn ----------
+  $('reset-btn').onclick = async function () {
+    if ($('reset-confirm').value.trim().toUpperCase() !== 'XOA') return say('reset-data-msg', 'Gõ đúng chữ XOA để xác nhận.');
+    var kind = document.querySelector('input[name="reset-kind"]:checked').value;
+    var uid = session.user.id, btn = $('reset-btn');
+    btn.disabled = true;
+    try {
+      var r;
+      r = await db.from('reviews').delete().eq('user_id', uid); if (r.error) throw r.error;
+      r = await db.from('sentences').delete().eq('user_id', uid); if (r.error) throw r.error;
+      if (kind === 'all') {
+        r = await db.from('words').delete().eq('user_id', uid); if (r.error) throw r.error;
+        r = await db.from('learn_sessions').delete().eq('user_id', uid); if (r.error) throw r.error;
+      } else {
+        r = await db.from('words').update({ status: 'moi', due_date: null, ease: 2.5, interval_days: 0, reps: 0, lapses: 0 })
+          .eq('user_id', uid); if (r.error) throw r.error;
+        r = await db.from('learn_sessions').update({ status: 'chuan_bi', started_at: null, ended_at: null })
+          .eq('user_id', uid); if (r.error) throw r.error;
+      }
+      try { localStorage.removeItem('tw_live_session'); } catch (x) {}
+      $('reset-confirm').value = '';
+      await loadHome();
+      say('home-msg', kind === 'all' ? 'Đã xoá toàn bộ dữ liệu.' : 'Đã xoá lịch sử học, kho từ vẫn giữ nguyên.', true);
+    } catch (e) {
+      say('reset-data-msg', err(e));
+    } finally { btn.disabled = false; }
+  };
+
   $('go-prep').onclick = openPrep;
   $('prep-back').onclick = loadHome;
 
   window.TWApp = {
+    esc: esc, say: say, show: show, copyText: copyText, err: err,
+    home: function () { return loadHome(); },
+    db: function () { return db; },
+    session: function () { return session; },
+    settings: function () { return settings; },
     start: function (s) {
       var sameUser = session && session.user.id === s.user.id;
       session = s; db = window.twDb;
       // Phiên đăng nhập tự làm mới (mỗi giờ) không được kéo người dùng về trang chủ.
-      var inApp = !$('home-view').classList.contains('hidden') || !$('prep-view').classList.contains('hidden');
+      var inApp = ['home-view', 'prep-view', 'learn-view', 'summary-view'].some(function (v) { return !$(v).classList.contains('hidden'); });
       if (sameUser && inApp) return;
       loadHome();
     }
