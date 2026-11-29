@@ -65,7 +65,9 @@
 
       <div class="panel" id="panel-review" hidden>
         <h2 class="h2">Ôn tập</h2>
-        <p class="muted" id="review-info">Phần Ôn tập 5 dạng đang được làm (bước 4).</p>
+        <p class="muted" id="review-info"></p>
+        <button class="btn" id="review-start" type="button">▶ Bắt đầu ôn (tối đa 20 câu)</button>
+        <p class="muted" style="font-size:.82rem">5 dạng câu hỏi, khó dần theo mức nhớ: chọn mạo từ · nghe chọn nghĩa · trắc nghiệm · gõ từ · điền vào câu của chính bạn. Trả lời nhanh = nhớ chắc hơn. 🗣 Nói to đáp án trước khi chọn.</p>
       </div>
 
       <div class="panel" id="panel-settings" hidden>
@@ -181,6 +183,38 @@
       </div>
     </section>
 
+    <!-- Ôn tập -->
+    <section id="review-view" class="hidden">
+      <div class="learn-top">
+        <span id="rv-pos">Câu 1/20</span>
+        <span id="rv-streak" class="mode-badge flex">🔥 0</span>
+        <span id="rv-clock" class="muted">0s</span>
+        <span class="top-actions"><button type="button" class="pill" id="rv-quit">← Menu</button></span>
+      </div>
+      <div class="bar"><div id="rv-bar"></div></div>
+      <div class="wcard rv-card">
+        <div class="rv-kind" id="rv-kind"></div>
+        <div class="rv-q" id="rv-q"></div>
+        <div id="rv-answer"></div>
+        <div id="rv-feedback" class="rv-feedback" hidden></div>
+        <button class="btn" id="rv-next" type="button" hidden>Tiếp →</button>
+      </div>
+      <p class="muted rv-tip">Phím tắt: 1–4 chọn đáp án · Enter để kiểm tra / sang câu tiếp.</p>
+    </section>
+
+    <section id="rv-summary-view" class="hidden">
+      <h2 class="h2">✅ Xong lượt ôn</h2>
+      <div class="stats three">
+        <div class="stat"><b id="rs-ok">0</b><span>đúng</span></div>
+        <div class="stat"><b id="rs-bad">0</b><span>sai</span></div>
+        <div class="stat"><b id="rs-fast">0</b><span>trả lời nhanh</span></div>
+      </div>
+      <div id="rs-detail" class="muted"></div>
+      <ul id="rs-list" class="sum-list"></ul>
+      <button class="btn" id="rs-more" type="button">▶ Ôn tiếp</button>
+      <button class="btn ghost" id="rs-home" type="button">Về trang chủ</button>
+    </section>
+
     <!-- Sổ lỗi -->
     <section id="errors-view" class="hidden">
       <button type="button" class="link back" id="errors-back">← Trang chủ</button>
@@ -242,7 +276,9 @@
   <script src="js/prompts.js"></script>
   <script src="js/speech.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/srs.js"></script>
   <script src="js/learn.js"></script>
+  <script src="js/review.js"></script>
   <script src="js/search.js"></script>
   <script src="js/errors.js"></script>
   <script src="js/auth.js"></script>

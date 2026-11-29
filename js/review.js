@@ -1,0 +1,306 @@
+// Ôn tập 5 dạng, khó dần theo mức nhớ, lịch SM-2 (bước 4).
+(function () {
+  'use strict';
+  var A = window.TWApp, S = window.TWSrs;
+  var $ = function (id) { return document.getElementById(id); };
+  var ROUND = 20;
+  var GENERIC_PREP = ['mit + Dat', 'auf + Akk', 'für + Akk', 'an + Dat', 'über + Akk', 'von + Dat', 'zu + Dat',
+                      'nach + Dat', 'um + Akk', 'in + Dat', 'an + Akk', 'bei + Dat'];
+  var GENERIC_VI = ['ngôi nhà', 'công việc', 'gia đình', 'thời tiết', 'cuộc hẹn', 'đi du lịch', 'giải thích', 'quan trọng'];
+  var KIND = { mao_tu: 'Chọn mạo từ', nghe_nghia: 'Nghe và chọn nghĩa', trac_nghiem: 'Trắc nghiệm',
+               go_tu: 'Gõ từ tiếng Đức', dien_cau: 'Điền vào câu', gioi_tu: 'Giới từ + Kasus' };
+  var FAST = { mao_tu: 4, nghe_nghia: 6, trac_nghiem: 6, gioi_tu: 6, go_tu: 12, dien_cau: 12 };
+
+  var R = null;
+
+  function db() { return A.db(); }
+  function esc(s) { return A.esc(s); }
+  function baseWord(w) { return String(w.word || '').split(',')[0].trim(); }
+  function isNoun(w) { return /^(der|die|das)\s/i.test(baseWord(w)); }
+  function rest(w) { return baseWord(w).replace(/^(der|die|das)\s+/i, ''); }
+
+  function clozeFor(w) {
+    var src = R.sent[w.id];
+    var c = src ? S.findCloze(src, w.word) : null;
+    if (!c && w.example) c = S.findCloze(w.example, w.word);
+    return c;
+  }
+
+  // Chọn dạng câu hỏi theo mức nhớ, không lặp dạng ngay trước.
+  function chooseType(w, last) {
+    var hard = (w.interval_days || 0) >= 7;
+    var types = hard ? ['go_tu'] : ['trac_nghiem', 'nghe_nghia'];
+    if (!hard && isNoun(w)) types.push('mao_tu');
+    if (hard && clozeFor(w)) types.push('dien_cau');
+    if (hard && w.prep_kasus) types.push('gioi_tu');
+    var pool = types.filter(function (t) { return t !== last; });
+    if (!pool.length) pool = types;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  // ---------- Bắt đầu ----------
+  async function start() {
+    try {
+      var settings = A.settings() || {};
+      var cap = settings.max_reviews_per_day || 100;
+      var today = S.localDate(0);
+      var dayStart = new Date(); dayStart.setHours(0, 0, 0, 0);
+
+      var done = await db().from('reviews').select('id', { count: 'exact', head: true }).gte('reviewed_at', dayStart.toISOString());
+      if (done.error) throw done.error;
+      var left = cap - (done.count || 0);
+      if (left <= 0) return A.say('home-msg', 'Hôm nay đã đủ ' + cap + ' lượt ôn. Mai ôn tiếp nhé!', true);
+
+      var due = await db().from('words').select('*').in('status', ['dang_hoc', 'da_thuoc'])
+        .lte('due_date', today).order('due_date', { ascending: true }).limit(200);
+      if (due.error) throw due.error;
+      if (!due.data.length) return A.say('home-msg', 'Hôm nay không có từ nào đến hạn ôn.', true);
+
+      var bank = await db().from('words').select('id, word, meaning, word_type, prep_kasus').limit(500);
+      if (bank.error) throw bank.error;
+
+      var size = Math.min(ROUND, left, due.data.length);
+      var pick = S.shuffle(due.data.slice(0, Math.max(size, Math.min(due.data.length, size * 2)))).slice(0, size);
+      var ids = pick.map(function (w) { return w.id; });
+      var sres = await db().from('sentences').select('word_id, sentence, corrected, result, created_at')
+        .in('word_id', ids).order('created_at', { ascending: true });
+      if (sres.error) throw sres.error;
+      var sent = {};
+      sres.data.forEach(function (r) { // câu mới nhất; nếu câu sai thì dùng câu đã sửa
+        var t = r.result === 'sai' ? r.corrected : r.sentence;
+        if (t) sent[r.word_id] = t;
+      });
+
+      R = { cap: cap, left: left, bank: bank.data, sent: sent, queue: [], i: 0, streak: 0,
+            log: [], retried: {}, t0: 0, timer: null, answered: false, lastType: '' };
+      var last = '';
+      pick.forEach(function (w) { var t = chooseType(w, last); last = t; R.queue.push({ w: w, type: t, retry: false }); });
+      A.show('review-view');
+      render();
+    } catch (e) { A.say('home-msg', A.err(e)); }
+  }
+
+  // ---------- Đáp án nhiễu ----------
+  function others(w, n, fn, filter) {
+    var seen = {}, out = [];
+    seen[fn(w)] = 1;
+    S.shuffle(R.bank).forEach(function (x) {
+      if (out.length >= n || x.id === w.id) return;
+      if (filter && !filter(x)) return;
+      var v = fn(x);
+      if (v && !seen[v]) { seen[v] = 1; out.push(v); }
+    });
+    return out;
+  }
+  function fill(list, n, generic) {
+    S.shuffle(generic).forEach(function (g) { if (list.length < n && list.indexOf(g) < 0) list.push(g); });
+    return list;
+  }
+
+  // ---------- Hiển thị câu hỏi ----------
+  function render() {
+    var q = R.queue[R.i];
+    var w = q.w;
+    R.answered = false;
+    $('rv-pos').textContent = 'Câu ' + (R.i + 1) + '/' + R.queue.length;
+    $('rv-bar').style.width = (R.i / R.queue.length * 100) + '%';
+    $('rv-streak').textContent = '🔥 ' + R.streak;
+    $('rv-kind').textContent = KIND[q.type] + (q.retry ? ' · làm lại' : '');
+    $('rv-feedback').hidden = true;
+    $('rv-next').hidden = true;
+    var qh = '', ah = '', opts = null, answerText = '';
+
+    if (q.type === 'mao_tu') {
+      qh = '<span class="big">___ ' + esc(rest(w)) + '</span><span class="hint">' + esc(w.meaning) + '</span>';
+      opts = ['der', 'die', 'das']; answerText = baseWord(w).split(' ')[0].toLowerCase();
+      ah = '<div class="opts three">' + opts.map(function (o, i) {
+        return '<button type="button" class="opt" data-opt="' + o + '"><span class="k">' + (i + 1) + '</span>' + o + '</button>';
+      }).join('') + '</div>';
+    } else if (q.type === 'nghe_nghia') {
+      qh = '<button type="button" class="icon-btn big-speak" id="rv-say">🔊</button><span class="hint">Nghe từ tiếng Đức, chọn nghĩa đúng (bấm 🔊 để nghe lại)</span>';
+      answerText = w.meaning;
+      opts = S.shuffle(fill([w.meaning].concat(others(w, 3, function (x) { return x.meaning; })), 4, GENERIC_VI));
+    } else if (q.type === 'trac_nghiem') {
+      qh = esc(w.meaning) + '<span class="hint">' + esc(w.word_type || '') + ' · chọn từ tiếng Đức đúng</span>';
+      answerText = baseWord(w);
+      var d = [];
+      if (isNoun(w)) ['der', 'die', 'das'].forEach(function (a) { var v = a + ' ' + rest(w); if (v.toLowerCase() !== answerText.toLowerCase()) d.push(v); });
+      d = d.slice(0, 2).concat(others(w, 4 - 1 - Math.min(2, d.length), function (x) { return baseWord(x); },
+        function (x) { return !w.word_type || x.word_type === w.word_type; }));
+      if (d.length < 3) d = d.concat(others(w, 3 - d.length, function (x) { return baseWord(x); }).filter(function (v) { return d.indexOf(v) < 0; }));
+      opts = S.shuffle([answerText].concat(d.slice(0, 3)));
+    } else if (q.type === 'gioi_tu') {
+      qh = esc(baseWord(w)) + ' + ___ ?<span class="hint">' + esc(w.meaning) + ' · chọn giới từ + Kasus đi kèm</span>';
+      answerText = w.prep_kasus;
+      opts = S.shuffle(fill([w.prep_kasus].concat(others(w, 3, function (x) { return x.prep_kasus; })), 4, GENERIC_PREP));
+    } else if (q.type === 'go_tu') {
+      qh = esc(w.meaning) + '<span class="hint">' + esc(w.word_type || '') +
+        (isNoun(w) ? ' · gõ kèm mạo từ' : '') + (w.prep_kasus ? ' · đi với ' + esc(w.prep_kasus) : '') + '</span>';
+      answerText = baseWord(w);
+      ah = '<input id="rv-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="🗣 Nói to, rồi gõ…">' +
+        '<div class="choice" style="margin-top:8px"><button type="button" class="btn" id="rv-check">Kiểm tra</button>' +
+        '<button type="button" class="btn ghost" id="rv-dunno">Không nhớ</button></div>';
+    } else if (q.type === 'dien_cau') {
+      var c = clozeFor(w); q.cloze = c;
+      answerText = c.answer;
+      qh = esc(c.before) + '<span class="gap">' + esc(c.answer[0]) + '…</span>' + esc(c.after) +
+        '<span class="hint">Từ cần điền: ' + esc(w.meaning) + ' (' + esc(baseWord(w)) + ' – chia đúng dạng trong câu)</span>';
+      ah = '<input id="rv-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ đúng dạng của từ trong câu">' +
+        '<div class="choice" style="margin-top:8px"><button type="button" class="btn" id="rv-check">Kiểm tra</button>' +
+        '<button type="button" class="btn ghost" id="rv-dunno">Không nhớ</button></div>';
+    }
+    if (opts && !ah) {
+      ah = '<div class="opts">' + opts.map(function (o, i) {
+        return '<button type="button" class="opt" data-opt="' + esc(o) + '"><span class="k">' + (i + 1) + '</span>' + esc(o) + '</button>';
+      }).join('') + '</div>';
+    }
+    q.answerText = answerText;
+    $('rv-q').innerHTML = qh;
+    $('rv-answer').innerHTML = ah;
+    if (q.type === 'nghe_nghia') { window.twSpeak(baseWord(w)); $('rv-say').onclick = function () { window.twSpeak(baseWord(w), true); }; }
+    var inp = $('rv-input'); if (inp) inp.focus();
+    R.t0 = Date.now();
+    clearInterval(R.timer);
+    R.timer = setInterval(function () { $('rv-clock').textContent = Math.floor((Date.now() - R.t0) / 1000) + 's'; }, 500);
+    $('rv-clock').textContent = '0s';
+  }
+
+  // ---------- Chấm ----------
+  $('rv-answer').addEventListener('click', function (e) {
+    var b = e.target.closest('.opt');
+    if (b && !R.answered) return judgeOption(b.getAttribute('data-opt'));
+    if (e.target.id === 'rv-check' && !R.answered) return judgeTyped(false);
+    if (e.target.id === 'rv-dunno' && !R.answered) return judgeTyped(true);
+  });
+
+  function judgeOption(val) {
+    var q = R.queue[R.i];
+    var ok = String(val) === String(q.answerText);
+    document.querySelectorAll('#rv-answer .opt').forEach(function (b) {
+      b.disabled = true;
+      var v = b.getAttribute('data-opt');
+      if (v === String(q.answerText)) b.classList.add('right');
+      else if (v === String(val)) b.classList.add('wrong');
+    });
+    finish(ok, false, val, '');
+  }
+
+  function judgeTyped(dunno) {
+    var q = R.queue[R.i];
+    var val = dunno ? '' : ($('rv-input').value || '').trim();
+    if (!dunno && !val) return;
+    var res, note = '';
+    if (q.type === 'go_tu') {
+      res = S.checkTyped(val, q.w.word);
+      if (res.articleWrong) note = 'Sai mạo từ.';
+      else if (res.missingArticle) note = 'Thiếu mạo từ.';
+      else if (res.nearly) note = 'Gần đúng: kiểm tra lại chính tả.';
+    } else {
+      var a = S.norm(val), t = S.norm(q.answerText);
+      var fold = function (s) { return s.replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss'); };
+      var same = fold(a) === fold(t), near = !same && t.length >= 6 && S.lev(fold(a), fold(t)) <= 1;
+      res = { ok: same || near, nearly: near };
+      if (near) note = 'Gần đúng: kiểm tra lại chính tả.';
+    }
+    $('rv-input').disabled = true;
+    finish(!dunno && res.ok, !!res.nearly, val, note);
+  }
+
+  async function finish(ok, nearly, given, note) {
+    R.answered = true;
+    clearInterval(R.timer);
+    var q = R.queue[R.i], w = q.w;
+    var secs = (Date.now() - R.t0) / 1000;
+    var fast = ok && !nearly && secs <= FAST[q.type];
+    R.streak = ok ? R.streak + 1 : 0;
+    $('rv-streak').textContent = '🔥 ' + R.streak;
+    R.log.push({ w: w, ok: ok, fast: fast, retry: q.retry });
+
+    var fb = '<b>' + (ok ? (fast ? '✅ Đúng, nhanh!' : '✅ Đúng') : '❌ Chưa đúng') + '</b> <span class="muted">(' + Math.round(secs) + 's)</span>' +
+      (note ? '<br>' + esc(note) : '') +
+      (!ok && q.type !== 'mao_tu' && q.type !== 'gioi_tu' ? '<br>Đáp án: <b>' + esc(q.answerText) + '</b>' : '') +
+      '<br><b>' + esc(w.word) + '</b> ' + (w.ipa ? '<span class="muted">' + esc(w.ipa) + '</span>' : '') +
+      ' <button type="button" class="icon-btn" data-say="' + esc(baseWord(w)) + '">🔊</button>' +
+      '<br><span style="color:var(--gold)">' + esc(w.meaning) + '</span>' + (w.prep_kasus ? ' · ' + esc(w.prep_kasus) : '') +
+      (w.example ? '<br>' + esc(w.example) + ' <button type="button" class="icon-btn" data-say="' + esc(w.example) + '">🔊</button><br><span class="muted">' + esc(w.example_vi || '') + '</span>' : '') +
+      (!ok && !q.retry ? '<br><span class="muted">Từ này sẽ được hỏi lại ở cuối lượt.</span>' : '');
+    $('rv-feedback').innerHTML = fb;
+    $('rv-feedback').className = 'rv-feedback ' + (ok ? 'ok' : 'bad');
+    $('rv-feedback').hidden = false;
+    $('rv-next').hidden = false;
+    $('rv-next').focus();
+    window.twSpeak(baseWord(w)); // nghe lại cách đọc để nhớ âm
+
+    if (!ok && !q.retry && !R.retried[w.id]) {
+      R.retried[w.id] = 1;
+      var alt = q.type === 'go_tu' || q.type === 'dien_cau' ? 'trac_nghiem' : (isNoun(w) && q.type !== 'mao_tu' ? 'mao_tu' : 'go_tu');
+      R.queue.push({ w: w, type: alt, retry: true });
+    }
+
+    try {
+      var upd = null;
+      if (!q.retry) {
+        upd = S.sm2(w, S.quality(ok, secs, FAST[q.type], nearly));
+        var u = await db().from('words').update(upd).eq('id', w.id);
+        if (u.error) throw u.error;
+      }
+      var ins = await db().from('reviews').insert({
+        word_id: w.id, question_type: q.type === 'gioi_tu' ? 'dien_cau' : q.type, answer: String(given || '').slice(0, 300),
+        correct: ok, interval_before: w.interval_days || 0, interval_after: upd ? upd.interval_days : (w.interval_days || 0)
+      });
+      if (ins.error) throw ins.error;
+      if (upd) Object.assign(w, upd);
+    } catch (e) {
+      $('rv-feedback').innerHTML += '<br><span class="up">Lỗi lưu: ' + esc(A.err(e)) + '</span>';
+    }
+  }
+
+  function next() {
+    if (!R || !R.answered) return;
+    R.i += 1;
+    if (R.i >= R.queue.length) return summary();
+    render();
+  }
+  $('rv-next').onclick = next;
+
+  document.addEventListener('keydown', function (e) {
+    if (!R || $('review-view').classList.contains('hidden')) return;
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (R.answered) return next();
+      if ($('rv-input')) return judgeTyped(false);
+    }
+    if (!R.answered && /^[1-4]$/.test(e.key) && !$('rv-input')) {
+      var b = document.querySelectorAll('#rv-answer .opt')[+e.key - 1];
+      if (b) b.click();
+    }
+  });
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('#rv-feedback [data-say]');
+    if (t) window.twSpeak(t.getAttribute('data-say'), true);
+  });
+
+  function summary() {
+    clearInterval(R.timer);
+    var first = R.log.filter(function (l) { return !l.retry; });
+    var ok = first.filter(function (l) { return l.ok; }).length;
+    $('rs-ok').textContent = ok;
+    $('rs-bad').textContent = first.length - ok;
+    $('rs-fast').textContent = first.filter(function (l) { return l.fast; }).length;
+    var learned = first.filter(function (l) { return l.w.status === 'da_thuoc'; }).length;
+    $('rs-detail').textContent = (learned ? '🏆 ' + learned + ' từ đạt "đã thuộc" (khoảng ôn > 30 ngày). ' : '') +
+      'Lượt ôn còn lại hôm nay: ' + Math.max(0, R.left - R.log.length) + '.';
+    $('rs-list').innerHTML = first.map(function (l) {
+      return '<li>' + (l.ok ? (l.fast ? '⚡' : '✅') : '❌') + ' <b>' + esc(l.w.word) + '</b> – ' + esc(l.w.meaning) +
+        ' <span class="muted">· ôn lại ' + esc(l.w.due_date || '') + '</span></li>';
+    }).join('');
+    A.show('rv-summary-view');
+  }
+
+  $('review-start').onclick = start;
+  $('rs-more').onclick = start;
+  $('rs-home').onclick = function () { A.home(); };
+  $('rv-quit').onclick = function () { clearInterval(R && R.timer); R = null; A.home(); };
+
+  window.TWReview = { start: start };
+})();
