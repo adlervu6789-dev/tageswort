@@ -45,9 +45,49 @@
   function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
 
   // ---------- Trang chủ ----------
+  var DAYS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+  var DAYS_LONG = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+  function dayKey(d) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+
+  // 7 ngày qua + tỉ lệ nhớ 30 ngày + chuỗi ngày học + lỗi hay gặp nhất (30 ngày).
+  async function loadWeek() {
+    var since = new Date(); since.setHours(0, 0, 0, 0); since.setDate(since.getDate() - 29);
+    var r = await Promise.all([
+      db.from('reviews').select('reviewed_at, correct').neq('question_type', 'tra_cuu').gte('reviewed_at', since.toISOString()).limit(5000),
+      db.from('sentences').select('created_at, error_codes').eq('result', 'sai').gte('created_at', since.toISOString()).limit(2000),
+      db.from('words').select('updated_at').neq('status', 'moi').gte('updated_at', since.toISOString()).limit(2000)
+    ]);
+    if (r[0].error) throw r[0].error;
+    var per = {}, ok = 0;
+    r[0].data.forEach(function (x) { var k = dayKey(new Date(x.reviewed_at)); per[k] = (per[k] || 0) + 1; if (x.correct) ok++; });
+    (r[2].data || []).forEach(function (x) { var k = dayKey(new Date(x.updated_at)); if (!per[k]) per[k] = 0.5; });
+    $('stat-rate').textContent = r[0].data.length ? Math.round(ok / r[0].data.length * 100) + '%' : '–';
+    var bars = '', days = '', max = 1, vals = [];
+    for (var i = 6; i >= 0; i--) {
+      var d = new Date(); d.setDate(d.getDate() - i);
+      var v = Math.floor(per[dayKey(d)] || 0); vals.push({ v: v, d: d, now: i === 0 }); if (v > max) max = v;
+    }
+    vals.forEach(function (x) {
+      bars += '<i class="' + (x.now ? 'now' : '') + '" style="height:' + Math.max(4, Math.round(x.v / max * 100)) + '%" title="' + x.v + ' lượt ôn"></i>';
+      days += '<span class="' + (x.now ? 'now' : '') + '">' + DAYS[x.d.getDay()] + '</span>';
+    });
+    $('week-bars').innerHTML = bars; $('week-days').innerHTML = days;
+    var streak = 0, c = new Date();
+    if (!per[dayKey(c)]) c.setDate(c.getDate() - 1); // hôm nay chưa học: tính tới hôm qua
+    while (per[dayKey(c)] && streak < 30) { streak++; c.setDate(c.getDate() - 1); }
+    $('streak-days').textContent = streak + ' ngày';
+    var codes = {};
+    (r[1].data || []).forEach(function (x) { (x.error_codes || []).forEach(function (k) { codes[k] = (codes[k] || 0) + 1; }); });
+    var top = Object.keys(codes).sort(function (a, b) { return codes[b] - codes[a]; })[0];
+    $('top-error').hidden = !top;
+    if (top) $('top-error-tag').textContent = top + ' · ' + codes[top] + ' lần';
+  }
+
   async function loadHome() {
     show('home-view');
     say('home-msg', '');
+    var now = new Date();
+    $('home-date').textContent = DAYS_LONG[now.getDay()] + ', ' + now.getDate() + '/' + (now.getMonth() + 1);
     $('who-email').textContent = session.user.email;
     try {
       var up = await db.from('settings').upsert({ user_id: session.user.id }, { onConflict: 'user_id', ignoreDuplicates: true });
@@ -67,14 +107,17 @@
       if (due.error) throw due.error;
       $('stat-words').textContent = all.count || 0;
       $('stat-due').textContent = due.count || 0;
-      var cap = settings.max_reviews_per_day || 100, left = Math.max(0, cap - (doneToday.count || 0));
-      $('review-info').textContent = (due.count ? 'Có ' + due.count + ' từ cần ôn hôm nay. ' : 'Hôm nay chưa có từ nào đến hạn ôn. ') +
-        'Đã ôn ' + (doneToday.count || 0) + '/' + cap + ' lượt hôm nay.' +
-        (due.count > left ? ' ⚠️ Tồn đọng: ' + (due.count - left) + ' từ không kịp ôn hôm nay (sẽ dồn sang mai).' : '');
+      var cap = settings.max_reviews_per_day || 100, done = doneToday.count || 0, left = Math.max(0, cap - done);
+      var n = due.count || 0;
+      $('review-info').textContent = n ? n + ' từ đến hạn · khoảng ' + Math.max(1, Math.round(Math.min(n, left) * 20 / 60)) + ' phút' +
+        (done ? ' · đã ôn ' + done + '/' + cap + ' lượt' : '') : 'Hôm nay chưa có từ nào đến hạn ôn';
+      $('review-backlog').hidden = !(n > left);
+      $('review-backlog').textContent = n > left ? 'Tồn đọng: ' + (n - left) + ' từ không kịp ôn hôm nay (tối đa ' + cap + ' lượt/ngày), sẽ dồn sang mai.' : '';
+      $('review-start').disabled = !n || !left;
       fillSettings();
       if (window.TWVerbs) window.TWVerbs.homeInfo();
-      $('review-start').disabled = !due.count;
       await loadSessions();
+      loadWeek().catch(function () {});
     } catch (e) {
       say('home-msg', err(e));
     }
@@ -86,24 +129,45 @@
       .in('status', ['chuan_bi', 'dang_hoc']).order('created_at', { ascending: false });
     if (res.error) throw res.error;
     var box = $('session-list');
-    $('stat-ready').textContent = res.data.length;
-    if (!res.data.length) { box.innerHTML = '<p class="muted">Chưa có phiên nào. Bấm 📝 Chuẩn bị phiên mới.</p>'; return; }
+    $('stat-ready').textContent = res.data.length ? '· ' + res.data.length : '';
+    sessions = res.data;
+    var first = res.data.slice().sort(function (a, b) { return (b.status === 'dang_hoc') - (a.status === 'dang_hoc'); })[0];
+    $('go-learn').disabled = !first;
+    $('go-learn').setAttribute('data-start-session', first ? first.id : '');
+    if (first) {
+      var fd = new Date(first.created_at), live = liveState();
+      var resume = first.status === 'dang_hoc' && live && live.sessionId === first.id;
+      $('learn-title').textContent = (resume ? 'Học tiếp phiên ' : 'Học phiên ') + fd.getDate() + '/' + (fd.getMonth() + 1);
+      $('learn-info').textContent = first.words.length + ' từ · ' + (learnPrefs().timer === 'bam_gio' ? 'bấm giờ chủ động' : '5 phút/từ') +
+        (first.status === 'dang_hoc' ? ' · đang học dở' : ' · chưa học');
+    } else {
+      $('learn-title').textContent = 'Học phiên đã chuẩn bị';
+      $('learn-info').textContent = 'Chưa có phiên nào. Hãy chuẩn bị phiên mới.';
+    }
+    $('panel-learn').hidden = res.data.length < 2;
+    if (!res.data.length) { box.innerHTML = ''; return; }
     box.innerHTML = res.data.map(function (s) {
       var d = new Date(s.created_at);
-      var when = d.toLocaleDateString('vi-VN') + ' ' + d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+      var when = 'Phiên ' + d.getDate() + '/' + (d.getMonth() + 1) + ' · ' + d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
       var n = s.words.length, mins = Math.round(n * settings.seconds_per_word / 60);
       var going = s.status === 'dang_hoc';
       return '<div class="sess"><div class="sess-h"><b>' + esc(when) + '</b>' +
-        '<span class="muted">' + n + ' từ · khoảng ' + mins + ' phút' + (going ? ' · đang học dở' : '') + '</span>' +
+        '<span class="muted small">' + n + ' từ · khoảng ' + mins + ' phút' + (going ? ' · đang học dở' : '') + '</span>' +
         (going ? '' : '<button class="del" data-del-session="' + s.id + '">Xoá</button>') + '</div>' +
-        sessionButtons(s, going) +
-        '<ul>' + s.words.map(function (w) { return '<li><b>' + esc(w.word) + '</b> – ' + esc(w.meaning) + '</li>'; }).join('') + '</ul></div>';
+        '<div class="sess-words">' + s.words.map(function (w) { return esc(w.word); }).join(' · ') + '</div>' +
+        sessionButtons(s, going) + '</div>';
     }).join('');
   }
+  var sessions = [];
+  $('go-learn').onclick = function () {
+    var id = this.getAttribute('data-start-session');
+    if (!id) return openPrep();
+    var pr = learnPrefs(); window.TWLearn.start(id, pr.mode, pr.timer);
+  };
 
   function liveState() { try { return JSON.parse(localStorage.getItem('tw_live_session') || 'null'); } catch (e) { return null; } }
-  var MODE_NAME = { flex: 'Linh hoạt', focus: '🔥 Siêu tập trung' };
-  var TIMER_NAME = { dem_nguoc: '⏳ Đếm ngược 5 phút', bam_gio: '⏱ Bấm giờ chủ động' };
+  var MODE_NAME = { flex: 'Linh hoạt', focus: 'Siêu tập trung' };
+  var TIMER_NAME = { dem_nguoc: 'Đếm ngược 5 phút', bam_gio: 'Bấm giờ chủ động' };
   // Cách học hiện tại: lấy từ Cài đặt (tài khoản); nếu chưa có thì từ trình duyệt; mặc định linh hoạt + đếm ngược.
   function localPref(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function learnPrefs() {
@@ -113,8 +177,8 @@
   function sessionButtons(s, going) {
     var live = liveState(), pr = learnPrefs();
     var resume = going && live && live.sessionId === s.id;
-    return '<div class="sess-actions"><button class="btn' + (pr.mode === 'focus' ? ' alt' : '') + '" data-start-session="' + s.id + '">' +
-      (resume ? '▶ Học tiếp' : '▶ Bắt đầu học') + '</button></div>' +
+    return '<div class="sess-actions"><button class="btn sec" data-start-session="' + s.id + '">' +
+      window.TWIcon('play') + (resume ? 'Học tiếp' : 'Bắt đầu học') + '</button></div>' +
       '<p class="muted sess-mode">' + MODE_NAME[pr.mode] + ' · ' + TIMER_NAME[pr.timer] +
       ' · <button type="button" class="link" data-open-settings="1">đổi trong Cài đặt</button></p>';
   }
@@ -122,7 +186,7 @@
   $('session-list').addEventListener('click', async function (e) {
     var startId = e.target.getAttribute('data-start-session');
     if (startId) { var pr = learnPrefs(); return window.TWLearn.start(startId, pr.mode, pr.timer); }
-    if (e.target.getAttribute('data-open-settings')) { setPanel('settings'); return $('panel-settings').scrollIntoView({ behavior: 'smooth' }); }
+    if (e.target.getAttribute('data-open-settings')) return openSettings();
     var id = e.target.getAttribute('data-del-session');
     if (!id) return;
     if (!window.confirm('Xoá phiên này và các từ trong phiên? Không khôi phục được.')) return;
@@ -195,7 +259,7 @@
     if (!P.looksGerman(q)) return '';
     return '<div class="add-prep" data-add-box>' +
       '<div>"<b>' + esc(q) + '</b>" chưa có trong kho từ.</div>' +
-      '<button type="button" class="btn sm" data-add-prep="' + esc(q) + '">➕ Thêm vào danh sách chuẩn bị</button></div>';
+      '<button type="button" class="btn sm" data-add-prep="' + esc(q) + '">' + window.TWIcon('plus') + 'Thêm vào danh sách chuẩn bị</button></div>';
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-add-prep]');
@@ -205,9 +269,9 @@
       var go = ' <button type="button" class="link" data-goto-prep>Mở Chuẩn bị phiên →</button>';
       if (r.status === 'fail') box.innerHTML = '<div class="msg err" style="display:block">Trình duyệt chặn lưu tạm, không thêm được. Hãy gõ từ trực tiếp ở màn Chuẩn bị.</div>';
       else box.innerHTML = '<div>' + (r.status === 'added'
-        ? '✅ Đã thêm "<b>' + esc(b.getAttribute('data-add-prep')) + '</b>" vào danh sách chuẩn bị (' + r.count + ' từ).'
-        : 'ℹ️ Từ này đã có sẵn trong danh sách chuẩn bị (' + r.count + ' từ).') +
-        (r.hasResult ? '<div class="muted" style="font-size:.8rem">Danh sách đã có kết quả Gemini: nhớ copy lại Prompt 1 để tra cả từ mới.</div>' : '') +
+        ? 'Đã thêm "<b>' + esc(b.getAttribute('data-add-prep')) + '</b>" vào danh sách chuẩn bị (' + r.count + ' từ).'
+        : 'Từ này đã có sẵn trong danh sách chuẩn bị (' + r.count + ' từ).') +
+        (r.hasResult ? '<div class="muted small">Danh sách đã có kết quả Gemini: nhớ copy lại Prompt 1 để tra cả từ mới.</div>' : '') +
         go + '</div>';
       return;
     }
@@ -273,13 +337,13 @@
       if (!w.word_type) typeOpts = '<option value="" selected>— chọn —</option>' + typeOpts;
       return '<div class="wcard' + (w.problems.length ? ' bad' : '') + '" data-i="' + i + '">' +
         '<div class="wcard-h"><span class="num">' + (i + 1) + '</span><b>' + esc(w.word || '(chưa có từ)') + '</b>' +
-        '<button class="del" title="Bỏ từ này" data-remove="' + i + '">✕</button></div>' +
+        '<button class="del" title="Bỏ từ này" aria-label="Bỏ từ này" data-remove="' + i + '">' + window.TWIcon('x') + '</button></div>' +
         '<div class="grid2"><div class="full"><label>Loại từ</label><select data-f="word_type">' + typeOpts + '</select></div>' +
         FIELDS.map(function (f) {
           return '<div class="' + f[2] + '"><label>' + f[1] + '</label><input data-f="' + f[0] + '" value="' + esc(w[f[0]]) + '"></div>';
         }).join('') + '</div>' +
         (w.problems.length ? '<ul class="probs">' + w.problems.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' : '') +
-        (dup ? '<div class="warn">⚠️ ' + esc(dup) + '</div>' : '') +
+        (dup ? '<div class="warn">' + esc(dup) + '</div>' : '') +
         '</div>';
     }).join('');
   }
@@ -306,7 +370,7 @@
     var blocking = parsed.filter(function (w) { return !w.word || !w.meaning || !w.example; });
     if (blocking.length) return say('prep-msg', 'Còn ' + blocking.length + ' từ thiếu từ/nghĩa/câu mẫu. Sửa hoặc bỏ (✕) trước khi lưu.');
     var dups = parsed.filter(function (w, i) { return duplicateNote(w, i); });
-    if (dups.length && !window.confirm(dups.length + ' từ bị trùng (xem dòng ⚠️). Vẫn lưu?')) return;
+    if (dups.length && !window.confirm(dups.length + ' từ bị trùng (xem dòng ghi chú màu vàng). Vẫn lưu?')) return;
 
     var btn = $('save-btn');
     btn.disabled = true;
@@ -326,7 +390,7 @@
       parsed = []; $('word-list').value = ''; $('ai-result').value = '';
       clearDraft();
       await loadHome();
-      say('home-msg', 'Đã lưu ' + n + ' từ vào kho.', true);
+      window.TWUi.toast('Đã lưu ' + n + ' từ vào kho');
     } catch (e) {
       say('prep-msg', err(e));
     } finally {
@@ -356,7 +420,7 @@
       try { localStorage.removeItem('tw_live_session'); } catch (x) {}
       $('reset-confirm').value = '';
       await loadHome();
-      say('home-msg', kind === 'all' ? 'Đã xoá toàn bộ dữ liệu.' : 'Đã xoá lịch sử học, kho từ vẫn giữ nguyên.', true);
+      window.TWUi.toast(kind === 'all' ? 'Đã xoá toàn bộ dữ liệu' : 'Đã xoá lịch sử học, kho từ vẫn giữ nguyên');
     } catch (e) {
       say('reset-data-msg', err(e));
     } finally { btn.disabled = false; }
@@ -395,7 +459,8 @@
       paintModes();
       return say('mode-msg', 'Chưa lưu lên tài khoản được (' + err(r.error) + '). Lựa chọn vẫn dùng trên trình duyệt này.');
     }
-    say('mode-msg', 'Đã lưu. Áp dụng khi bắt đầu hoặc học tiếp phiên.', true);
+    say('mode-msg', '');
+    window.TWUi.toast('Đã lưu. Áp dụng khi bắt đầu hoặc học tiếp phiên');
     loadSessions().catch(function () {});
   }
   document.querySelector('.mode-box').addEventListener('click', function (e) {
@@ -421,31 +486,65 @@
     this.disabled = false;
     if (r.error) return say('set-msg', err(r.error));
     if (r.data) settings = r.data;
-    say('set-msg', 'Đã lưu cài đặt.', true);
+    say('set-msg', '');
+    window.TWUi.toast('Đã lưu cài đặt');
   };
 
-  // ---------- Thanh chức năng ở trang chủ ----------
-  function setPanel(name) {
-    ['learn', 'review', 'settings'].forEach(function (p) { $('panel-' + p).hidden = p !== name; });
-    document.querySelectorAll('.nav-grid button').forEach(function (b) {
-      b.classList.toggle('on', b.getAttribute('data-nav') === name);
+  // ---------- Giao diện: Sáng / Tối / Tự động theo giờ ----------
+  function paintTheme() {
+    var t = window.TWTheme.prefs();
+    document.querySelectorAll('[data-theme-mode]').forEach(function (b) {
+      var on = b.getAttribute('data-theme-mode') === t.mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
     });
+    document.querySelectorAll('[data-auto-row]').forEach(function (r) { r.hidden = t.mode !== 'auto'; });
+    $('theme-light').value = t.light; $('theme-dark').value = t.dark;
+    $('theme-note').textContent = t.mode === 'auto' ? 'Tự động: đổi theo giờ trên điện thoại của bạn. Lưu trên thiết bị này.' :
+      'Lựa chọn này lưu trên thiết bị này.';
   }
-  document.querySelector('.nav-grid').addEventListener('click', function (e) {
-    var b = e.target.closest('button[data-nav]');
+  document.querySelector('.theme-pick').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-theme-mode]');
     if (!b) return;
-    var n = b.getAttribute('data-nav');
-    if (n === 'prep') return openPrep();
-    if (n === 'errors') return window.TWErrors.open();
-    if (n === 'bank') return window.TWBank.open();
-    setPanel(n);
+    window.TWTheme.setMode(b.getAttribute('data-theme-mode'));
+    paintTheme();
   });
+  ['theme-light', 'theme-dark'].forEach(function (id) {
+    $(id).addEventListener('change', function () {
+      window.TWTheme.setTimes($('theme-light').value, $('theme-dark').value);
+      paintTheme();
+      window.TWUi.toast('Đã lưu giờ đổi nền');
+    });
+  });
+
+  // ---------- Điều hướng: thanh tab dưới ----------
+  function openSettings() {
+    show('settings-view');
+    $('who-email').textContent = session.user.email;
+    fillSettings();
+    paintTheme();
+  }
+  function leaving() { if (window.TWVerbs && window.TWVerbs.leave) window.TWVerbs.leave(); }
+  $('tabbar').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-tab]');
+    if (!b || !session) return;
+    var t = b.getAttribute('data-tab');
+    if (t !== 'verbs') leaving();
+    if (t === 'home') return loadHome();
+    if (t === 'bank') return window.TWBank.open();
+    if (t === 'verbs') return window.TWVerbs.open();
+    if (t === 'errors') return window.TWErrors.open();
+    if (t === 'settings') return openSettings();
+  });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-nav]');
+    if (b && b.getAttribute('data-nav') === 'prep') openPrep();
+  });
+  $('top-error').onclick = function () { window.TWErrors.open(); };
   $('prep-back').onclick = loadHome;
 
   window.TWApp = {
     esc: esc, say: say, show: show, copyText: copyText, err: err, addBox: addBox,
     home: function () { return loadHome(); },
-    panel: function (n) { setPanel(n); },
+    settingsView: openSettings,
     db: function () { return db; },
     session: function () { return session; },
     settings: function () { return settings; },
@@ -453,7 +552,7 @@
       var sameUser = session && session.user.id === s.user.id;
       session = s; db = window.twDb;
       // Phiên đăng nhập tự làm mới (mỗi giờ) không được kéo người dùng về trang chủ.
-      var inApp = ['home-view', 'prep-view', 'learn-view', 'summary-view', 'errors-view', 'review-view', 'rv-summary-view', 'bank-view', 'word-view', 'verbs-view', 'verb-view', 'vrv-view', 'vrv-summary-view'].some(function (v) { return !$(v).classList.contains('hidden'); });
+      var inApp = ['home-view', 'settings-view', 'prep-view', 'learn-view', 'summary-view', 'errors-view', 'review-view', 'rv-summary-view', 'bank-view', 'word-view', 'verbs-view', 'verb-view', 'vrv-view', 'vrv-summary-view'].some(function (v) { return !$(v).classList.contains('hidden'); });
       if (sameUser && inApp) return;
       loadHome();
     }
