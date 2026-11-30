@@ -101,47 +101,27 @@
   }
 
   function liveState() { try { return JSON.parse(localStorage.getItem('tw_live_session') || 'null'); } catch (e) { return null; } }
-  var MODE_NAME = { flex: 'Linh hoạt', focus: 'Siêu tập trung' };
-  var TIMER_NAME = { dem_nguoc: '⏳ Đếm ngược', bam_gio: '⏱ Bấm giờ' };
-  function timerPref() { try { return localStorage.getItem('tw_timer_pref') === 'bam_gio' ? 'bam_gio' : 'dem_nguoc'; } catch (e) { return 'dem_nguoc'; } }
-  function timerHint(t) {
-    return (t === 'bam_gio' ? 'Đồng hồ đếm lên; thấy đã thuộc thì tự bấm sang từ tiếp theo.' :
-      'Mỗi từ 5 phút, hết giờ tự sang từ sau.') + ' Thời gian học từng từ đều được ghi lại.';
+  var MODE_NAME = { flex: 'Linh hoạt', focus: '🔥 Siêu tập trung' };
+  var TIMER_NAME = { dem_nguoc: '⏳ Đếm ngược 5 phút', bam_gio: '⏱ Bấm giờ chủ động' };
+  // Cách học hiện tại: lấy từ Cài đặt (tài khoản); nếu chưa có thì từ trình duyệt; mặc định linh hoạt + đếm ngược.
+  function localPref(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function learnPrefs() {
+    var t = settings.timer_mode || localPref('tw_timer_pref'), m = settings.learn_mode || localPref('tw_mode_pref');
+    return { timer: t === 'bam_gio' ? 'bam_gio' : 'dem_nguoc', mode: m === 'focus' ? 'focus' : 'flex' };
   }
   function sessionButtons(s, going) {
-    var live = liveState();
-    if (going && live && live.sessionId === s.id && live.mode) {
-      var tm = live.timer || 'dem_nguoc';
-      return '<div class="sess-actions"><button class="btn" data-start-session="' + s.id + '" data-mode="' + live.mode +
-        '" data-timer="' + tm + '">▶ Học tiếp (' + MODE_NAME[live.mode] + ' · ' + TIMER_NAME[tm] + ')</button></div>';
-    }
-    var pref = timerPref();
-    return '<div class="timer-pick" role="radiogroup" aria-label="Kiểu đồng hồ">' +
-      ['dem_nguoc', 'bam_gio'].map(function (t) {
-        return '<button type="button" class="seg' + (t === pref ? ' on' : '') + '" data-timer-pick="' + t + '" aria-pressed="' + (t === pref) + '">' +
-          (t === 'dem_nguoc' ? '⏳ Đếm ngược 5 phút' : '⏱ Bấm giờ chủ động') + '</button>';
-      }).join('') + '</div>' +
-      '<p class="muted timer-hint">' + timerHint(pref) + '</p>' +
-      '<div class="sess-actions">' +
-      '<button class="btn" data-start-session="' + s.id + '" data-mode="flex">▶ Linh hoạt</button>' +
-      '<button class="btn alt" data-start-session="' + s.id + '" data-mode="focus">🔥 Siêu tập trung</button></div>' +
-      '<p class="muted" style="margin:6px 0 0;font-size:.8rem">Linh hoạt: được tạm dừng, ra menu, tra cứu. Siêu tập trung: không dừng, không thoát; đồng hồ đếm ngược chạy cả khi đóng trang.</p>';
+    var live = liveState(), pr = learnPrefs();
+    var resume = going && live && live.sessionId === s.id;
+    return '<div class="sess-actions"><button class="btn' + (pr.mode === 'focus' ? ' alt' : '') + '" data-start-session="' + s.id + '">' +
+      (resume ? '▶ Học tiếp' : '▶ Bắt đầu học') + '</button></div>' +
+      '<p class="muted sess-mode">' + MODE_NAME[pr.mode] + ' · ' + TIMER_NAME[pr.timer] +
+      ' · <button type="button" class="link" data-open-settings="1">đổi trong Cài đặt</button></p>';
   }
 
   $('session-list').addEventListener('click', async function (e) {
     var startId = e.target.getAttribute('data-start-session');
-    if (startId) return window.TWLearn.start(startId, e.target.getAttribute('data-mode') || 'flex',
-      e.target.getAttribute('data-timer') || timerPref());
-    var pick = e.target.getAttribute('data-timer-pick');
-    if (pick) {
-      try { localStorage.setItem('tw_timer_pref', pick); } catch (x) {}
-      document.querySelectorAll('[data-timer-pick]').forEach(function (b) {
-        var on = b.getAttribute('data-timer-pick') === pick;
-        b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
-      });
-      document.querySelectorAll('.timer-hint').forEach(function (h) { h.textContent = timerHint(pick); });
-      return;
-    }
+    if (startId) { var pr = learnPrefs(); return window.TWLearn.start(startId, pr.mode, pr.timer); }
+    if (e.target.getAttribute('data-open-settings')) { setPanel('settings'); return $('panel-settings').scrollIntoView({ behavior: 'smooth' }); }
     var id = e.target.getAttribute('data-del-session');
     if (!id) return;
     if (!window.confirm('Xoá phiên này và các từ trong phiên? Không khôi phục được.')) return;
@@ -337,8 +317,51 @@
     } finally { btn.disabled = false; }
   };
 
+  // ---------- Cách học: đồng hồ + chế độ (đổi lúc nào cũng được, lưu ngay) ----------
+  var HINT_TIMER = {
+    dem_nguoc: 'Mỗi từ 5 phút, hết giờ tự sang từ sau.',
+    bam_gio: 'Đồng hồ đếm lên; thấy đã thuộc thì tự bấm "Từ tiếp theo". Đóng trang thì đồng hồ dừng.'
+  };
+  var HINT_MODE = {
+    flex: 'Được tạm dừng, ra menu, tra cứu. Đổi cài đặt giữa chừng: tạm dừng → Cài đặt → Học tiếp.',
+    focus: 'Không dừng, không thoát, không tra cứu; đồng hồ đếm ngược chạy cả khi đóng trang.'
+  };
+  function paintModes() {
+    var pr = learnPrefs();
+    document.querySelectorAll('[data-set-timer]').forEach(function (b) {
+      var on = b.getAttribute('data-set-timer') === pr.timer; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+    });
+    document.querySelectorAll('[data-set-mode]').forEach(function (b) {
+      var on = b.getAttribute('data-set-mode') === pr.mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+    });
+    $('hint-timer').textContent = HINT_TIMER[pr.timer];
+    $('hint-mode').textContent = HINT_MODE[pr.mode];
+  }
+  async function saveMode(field, value) {
+    var old = settings[field];
+    settings[field] = value;
+    try { localStorage.setItem(field === 'timer_mode' ? 'tw_timer_pref' : 'tw_mode_pref', value); } catch (x) {}
+    paintModes();
+    var upd = {}; upd[field] = value;
+    var r = await db.from('settings').update(upd).eq('user_id', session.user.id);
+    if (r.error) {
+      // Chưa lưu được lên tài khoản: vẫn dùng trên trình duyệt này.
+      if (old === undefined) delete settings[field]; else settings[field] = old;
+      paintModes();
+      return say('mode-msg', 'Chưa lưu lên tài khoản được (' + err(r.error) + '). Lựa chọn vẫn dùng trên trình duyệt này.');
+    }
+    say('mode-msg', 'Đã lưu. Áp dụng khi bắt đầu hoặc học tiếp phiên.', true);
+    loadSessions().catch(function () {});
+  }
+  document.querySelector('.mode-box').addEventListener('click', function (e) {
+    var t = e.target.getAttribute('data-set-timer'), m = e.target.getAttribute('data-set-mode');
+    if (t) saveMode('timer_mode', t);
+    else if (m) saveMode('learn_mode', m);
+  });
+
   // ---------- Cài đặt học ----------
   function fillSettings() {
+    paintModes();
     $('set-max').value = settings.max_reviews_per_day || 100;
     $('set-wps').value = settings.words_per_session || 12;
     $('set-trend').value = Math.round((settings.trend_threshold || 0.2) * 100);

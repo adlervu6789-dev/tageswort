@@ -58,8 +58,9 @@
 
       var live = readLive();
       var resume = live && live.sessionId === sessionId;
-      S = { sessionId: sessionId, mode: (resume && live.mode) || mode || 'flex',
-            timer: (resume && live.timer) || timer || 'dem_nguoc', words: res.data,
+      // Luôn dùng cài đặt hiện tại (có thể đã đổi trong lúc tạm dừng).
+      S = { sessionId: sessionId, mode: mode || (resume && live.mode) || 'flex',
+            timer: timer || (resume && live.timer) || 'dem_nguoc', words: res.data,
             perWord: settings.seconds_per_word || 300, index: 0, elapsed: 0, paused: false, doneSec: 0 };
       if (resume) {
         S.index = Math.min(live.index, res.data.length - 1);
@@ -69,7 +70,9 @@
         // Siêu tập trung + đếm ngược: thời gian vẫn trôi khi đóng trang.
         // (Bấm giờ chủ động luôn dừng khi đóng trang, để không ghi khống thời gian.)
         var oldEnd = live.endAt; // bản lưu cũ
-        if (S.mode === 'focus' && S.timer === 'dem_nguoc') {
+        // Chỉ tính thời gian trôi khi đóng trang nếu lúc đó đang Siêu tập trung + đếm ngược.
+        var wasFocusCd = live.mode === 'focus' && (live.timer || 'dem_nguoc') === 'dem_nguoc';
+        if (wasFocusCd && S.mode === 'focus' && S.timer === 'dem_nguoc') {
           if (live.startAt) S.elapsed = (Date.now() - live.startAt) / 1000;
           else if (oldEnd) S.elapsed = S.perWord - (oldEnd - Date.now()) / 1000;
         }
