@@ -211,7 +211,10 @@
     R.answered = true;
     clearInterval(R.timer);
     var q = R.queue[R.i], w = q.w;
-    var secs = (Date.now() - R.t0) / 1000;
+    var now = Date.now(), secs = (now - R.t0) / 1000;
+    // Thời gian học thật của câu này: tính từ lần trả lời trước (gồm đọc phản hồi), nghỉ quá 5 phút thì chỉ tính lúc trả lời.
+    var spent = R.lastAt && now - R.lastAt <= 300000 ? (now - R.lastAt) / 1000 : secs;
+    R.lastAt = now;
     var fast = ok && !nearly && secs <= FAST[q.type];
     R.streak = ok ? R.streak + 1 : 0;
     $('rv-streak').textContent = R.streak;
@@ -248,7 +251,8 @@
       }
       var ins = await db().from('reviews').insert({
         word_id: w.id, question_type: q.type, answer: String(given || '').slice(0, 300),
-        correct: ok, interval_before: w.interval_days || 0, interval_after: upd ? upd.interval_days : (w.interval_days || 0)
+        correct: ok, interval_before: w.interval_days || 0, interval_after: upd ? upd.interval_days : (w.interval_days || 0),
+        seconds: Math.round(Math.min(spent, 3600) * 10) / 10
       });
       if (ins.error) throw ins.error;
       if (upd) Object.assign(w, upd);
