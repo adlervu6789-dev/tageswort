@@ -20,7 +20,7 @@
   }
   function show(view) {
     window.twShow(view);
-    $('main').classList.toggle('wide', view === 'prep-view' || view === 'learn-view' || view === 'review-view' || view === 'bank-view' || view === 'word-view');
+    $('main').classList.toggle('wide', view === 'prep-view' || view === 'learn-view' || view === 'review-view' || view === 'bank-view' || view === 'word-view' || /^(verbs|verb|vrv)-view$/.test(view));
     window.scrollTo(0, 0);
   }
   function err(e) { return window.twError(e); }
@@ -72,6 +72,7 @@
         'Đã ôn ' + (doneToday.count || 0) + '/' + cap + ' lượt hôm nay.' +
         (due.count > left ? ' ⚠️ Tồn đọng: ' + (due.count - left) + ' từ không kịp ôn hôm nay (sẽ dồn sang mai).' : '');
       fillSettings();
+      if (window.TWVerbs) window.TWVerbs.homeInfo();
       $('review-start').disabled = !due.count;
       await loadSessions();
     } catch (e) {
@@ -452,7 +453,7 @@
       var sameUser = session && session.user.id === s.user.id;
       session = s; db = window.twDb;
       // Phiên đăng nhập tự làm mới (mỗi giờ) không được kéo người dùng về trang chủ.
-      var inApp = ['home-view', 'prep-view', 'learn-view', 'summary-view', 'errors-view', 'review-view', 'rv-summary-view', 'bank-view', 'word-view'].some(function (v) { return !$(v).classList.contains('hidden'); });
+      var inApp = ['home-view', 'prep-view', 'learn-view', 'summary-view', 'errors-view', 'review-view', 'rv-summary-view', 'bank-view', 'word-view', 'verbs-view', 'verb-view', 'vrv-view', 'vrv-summary-view'].some(function (v) { return !$(v).classList.contains('hidden'); });
       if (sameUser && inApp) return;
       loadHome();
     }
