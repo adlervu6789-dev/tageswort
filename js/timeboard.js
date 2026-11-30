@@ -2,15 +2,15 @@
 // Kho từ (nạp từ trong phiên), Ôn tập từ vựng, Động từ.
 // Nguồn dữ liệu:
 //  - Kho từ: words.learn_seconds, tính vào ngày bắt đầu phiên (learn_sessions.started_at).
-//  - Ôn tập: chưa lưu thời gian từng câu, nên ƯỚC TÍNH từ khoảng cách giữa hai lần trả lời liên tiếp
-//    (tối đa 3 phút; câu đầu mỗi lượt tính 20 giây).
+//  - Ôn tập: reviews.seconds (ghi chính xác từ 30/11/2026). Các lượt cũ chưa có số giây thì ƯỚC TÍNH
+//    từ khoảng cách giữa hai lần trả lời liên tiếp (tối đa 3 phút; câu đầu mỗi lượt tính 20 giây).
 //  - Động từ: bảng verb_time (đã ghi chính xác theo ngày).
 (function (root) {
   'use strict';
   var GAP_MAX = 180, FIRST = 20;
   var PARTS = [
     { key: 'bank', name: 'Kho từ', sub: 'nạp từ mới' },
-    { key: 'review', name: 'Ôn tập', sub: 'ôn từ vựng · ước tính' },
+    { key: 'review', name: 'Ôn tập', sub: 'ôn từ vựng' },
     { key: 'verbs', name: 'Động từ', sub: 'học + ôn' }
   ];
 
@@ -18,21 +18,27 @@
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
 
-  // Ước tính số giây ôn tập theo ngày từ danh sách thời điểm trả lời (ISO).
-  function reviewSeconds(times) {
-    var t = times.map(function (x) { return new Date(x).getTime(); }).filter(function (x) { return !isNaN(x); }).sort(function (a, b) { return a - b; });
+  // Số giây ôn tập theo ngày. rows: [{reviewed_at, seconds}] hoặc chuỗi ISO.
+  // Có seconds thì dùng luôn; không có thì ước tính từ khoảng cách với lần trả lời trước.
+  function reviewSeconds(rows) {
+    var t = rows.map(function (x) {
+      return typeof x === 'string' ? { t: new Date(x).getTime(), s: null } : { t: new Date(x.reviewed_at).getTime(), s: x.seconds == null ? null : +x.seconds };
+    }).filter(function (x) { return !isNaN(x.t); }).sort(function (a, b) { return a.t - b.t; });
     var per = {};
     for (var i = 0; i < t.length; i++) {
-      var gap = i ? (t[i] - t[i - 1]) / 1000 : Infinity;
-      var s = gap <= GAP_MAX ? gap : FIRST;
-      var k = dayKey(new Date(t[i]));
+      var s = t[i].s;
+      if (s == null) {
+        var gap = i ? (t[i].t - t[i - 1].t) / 1000 : Infinity;
+        s = gap <= GAP_MAX ? gap : FIRST;
+      }
+      var k = dayKey(new Date(t[i].t));
       per[k] = (per[k] || 0) + s;
     }
     return per;
   }
 
   // Gộp 3 nguồn thành { today: {bank, review, verbs}, total: {...} }.
-  function compute(learnRows, reviewTimes, verbRows, now) {
+  function compute(learnRows, reviewRows, verbRows, now) {
     var today = dayKey(now || new Date());
     var out = { today: { bank: 0, review: 0, verbs: 0 }, total: { bank: 0, review: 0, verbs: 0 } };
     (learnRows || []).forEach(function (w) {
@@ -42,7 +48,7 @@
       out.total.bank += s;
       if (when && dayKey(new Date(when)) === today) out.today.bank += s;
     });
-    var rs = reviewSeconds(reviewTimes || []);
+    var rs = reviewSeconds(reviewRows || []);
     Object.keys(rs).forEach(function (k) { out.total.review += rs[k]; if (k === today) out.today.review += rs[k]; });
     (verbRows || []).forEach(function (v) {
       out.total.verbs += v.seconds || 0;
@@ -124,10 +130,10 @@
   async function load(db, el) {
     var r = await Promise.all([
       all(function () { return db.from('words').select('learn_seconds, updated_at, learn_sessions(started_at, ended_at, created_at)').not('learn_seconds', 'is', null).order('id'); }),
-      all(function () { return db.from('reviews').select('reviewed_at').neq('question_type', 'tra_cuu').order('reviewed_at'); }),
+      all(function () { return db.from('reviews').select('reviewed_at, seconds').neq('question_type', 'tra_cuu').order('reviewed_at'); }),
       db.from('verb_time').select('day, kind, seconds').then(function (x) { return x.error ? [] : x.data; })
     ]);
-    render(el, compute(r[0], r[1].map(function (x) { return x.reviewed_at; }), r[2]));
+    render(el, compute(r[0], r[1], r[2]));
   }
 
   var api = { compute: compute, reviewSeconds: reviewSeconds, fmt: fmt, clock: clock, load: load, render: render };

@@ -8,6 +8,9 @@ const at = (d, h, m, s) => new Date(2026, 10, d, h, m, s || 0).toISOString();
 let rs = T.reviewSeconds([at(30, 9, 0), at(30, 9, 0, 30), at(30, 9, 1, 10), at(30, 10, 0), at(29, 8, 0)]);
 assert.strictEqual(rs['2026-11-30'], 20 + 30 + 40 + 20);
 assert.strictEqual(rs['2026-11-29'], 20);
+// Có số giây thật thì dùng số đó, dòng cũ không có thì ước tính.
+rs = T.reviewSeconds([{ reviewed_at: at(30, 9, 0), seconds: 12.5 }, { reviewed_at: at(30, 9, 0, 30), seconds: null }, { reviewed_at: at(30, 9, 5), seconds: 40 }]);
+assert.strictEqual(rs['2026-11-30'], 12.5 + 30 + 40);
 
 const out = T.compute(
   [{ learn_seconds: 300, learn_sessions: { started_at: at(30, 7, 0) } }, { learn_seconds: 240, learn_sessions: { started_at: at(28, 7, 0) } }, { learn_seconds: null }],
