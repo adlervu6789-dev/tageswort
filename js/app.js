@@ -118,6 +118,7 @@
       if (window.TWVerbs) window.TWVerbs.homeInfo();
       await loadSessions();
       loadWeek().catch(function () {});
+      window.TWTime.load(db, $('time-board')).catch(function (e) { $('time-board').innerHTML = '<p class="muted small" style="margin:0">Chưa tải được thời gian học: ' + esc(err(e)) + '</p>'; });
     } catch (e) {
       say('home-msg', err(e));
     }

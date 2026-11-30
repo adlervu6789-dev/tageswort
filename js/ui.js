@@ -165,7 +165,22 @@
     });
   }
 
+  // ---------- Màu cho tag (loại từ, trình độ, nhóm động từ) ----------
+  var TAGC = {
+    Nomen: 'blue', Verb: 'green', Adjektiv: 'orange', Adverb: 'teal', 'Präposition': 'purple', Konjunktion: 'pink', Andere: 'slate',
+    A1: 'green', A2: 'teal', B1: 'blue', B2: 'purple', C1: 'indigo',
+    thuong: 'slate', manh: 'orange', tro: 'indigo', modal: 'purple', tach: 'teal', khong_tach: 'cyan',
+    dativ: 'blue', sich: 'pink', hon_hop: 'brown', gioi_tu: 'indigo'
+  };
+  function tag(text, key) {
+    var c = TAGC[key || text] || 'slate';
+    var e = String(text == null ? '' : text).replace(/[&<>"']/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; });
+    return '<span class="tag c-' + c + '">' + e + '</span>';
+  }
+  function tagClass(key) { return 'tag c-' + (TAGC[key] || 'slate'); }
+
   window.TWUi = {
+    tag: tag, tagClass: tagClass,
     toast: toast, haptic: haptic, openSheet: openSheet, closeSheet: closeSheet, draggableSheet: draggableSheet,
     swipeCard: swipeCard, resetCard: resetCard, swipeRows: swipeRows, syncTabbar: syncTabbar, reduceMotion: reduce
   };

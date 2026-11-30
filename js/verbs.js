@@ -235,7 +235,7 @@
     var shown = st.list.slice(0, st.shown);
     $('vb-count').textContent = st.list.length + ' động từ' + (st.list.length > shown.length ? ' · đang hiện ' + shown.length : '');
     $('vb-list').innerHTML = shown.length ? shown.map(function (v) {
-      return '<button type="button" class="vitem" data-verb="' + v.id + '"><span class="tag">' + v.lv + '</span><b>' + esc(v.v) + '</b>' +
+      return '<button type="button" class="vitem" data-verb="' + v.id + '">' + window.TWUi.tag(v.lv) + '<b>' + esc(v.v) + '</b>' +
         '<span class="muted">' + esc(v.m) + '</span>' + ST_LABEL[statusOf(v)] + (isDue(v) ? '<span class="tag st due">ôn</span>' : '') + '</button>';
     }).join('') : '<p class="muted">Không có động từ nào khớp bộ lọc.</p>';
     $('vb-more').hidden = st.list.length <= st.shown;
@@ -272,7 +272,7 @@
     var auxName = { haben: 'đi với <b class="aux-h">haben</b>', sein: 'đi với <b class="aux-s">sein</b>', ca_hai: 'đi với <b class="aux-h">haben</b> hoặc <b class="aux-s">sein</b> (tuỳ nghĩa)' }[I.aux] || '';
     var hasIrr = [0, 1, 2, 3, 4, 5].some(function (i) { return C.irregular(v, i); });
     var h = '<div class="vhead">' +
-      '<div class="vchips"><span class="tag">' + v.lv + '</span>' + v.g.map(function (g) { return '<span class="tag">' + esc(C.GROUPS[g]) + '</span>'; }).join('') + '</div>' +
+      '<div class="vchips">' + window.TWUi.tag(v.lv) + v.g.map(function (g) { return window.TWUi.tag(C.GROUPS[g], g); }).join('') + '</div>' +
       '<div class="vinf">' + esc((I.inf.refl ? 'sich ' : '') + I.inf.verb) + ' <button type="button" class="icon-btn" data-say="' + esc(I.inf.plain) + '" aria-label="Nghe">' + window.TWIcon('volume-2') + '</button></div>' +
       (I.inf.extra || I.note ? '<div class="vextra">' + esc([I.inf.extra, I.note].filter(Boolean).join(' · ')) + '</div>' : '') +
       '<div class="vmean">' + esc(v.m) + '</div></div>';
