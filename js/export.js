@@ -61,7 +61,8 @@
         'Trạng thái': STATUS[w.status] || w.status, 'Số lần ôn': o.n, 'Số lần đúng': o.ok,
         'Tỉ lệ đúng (%)': o.n ? Math.round(o.ok * 100 / o.n) : '', 'Số lần quên': w.lapses || 0, 'Số lần tra lại': o.look,
         'Khoảng cách ôn (ngày)': w.interval_days || 0, 'Ngày ôn tiếp': w.status === 'moi' ? '' : w.due_date || '',
-        'Ôn gần nhất': t(o.last), 'Độ dễ (ease)': w.ease, 'Ngày nạp': t(w.created_at)
+        'Ôn gần nhất': t(o.last), 'Độ dễ (ease)': w.ease, 'Ngày nạp': t(w.created_at),
+        'Thời gian nạp (phút)': w.learn_seconds == null ? '' : Math.round(w.learn_seconds / 6) / 10
       };
     });
     var sRows = sents.map(function (s) {
@@ -82,7 +83,9 @@
     words.forEach(function (w) { if (w.session_id) cnt[w.session_id] = (cnt[w.session_id] || 0) + 1; });
     var pRows = sess.map(function (p) {
       return { 'Tạo lúc': t(p.created_at), 'Bắt đầu': t(p.started_at), 'Kết thúc': t(p.ended_at),
-               'Trạng thái': SESSION[p.status] || p.status, 'Số từ': cnt[p.id] || 0 };
+               'Trạng thái': SESSION[p.status] || p.status, 'Số từ': cnt[p.id] || 0,
+               'Kiểu đồng hồ': p.timer_mode === 'bam_gio' ? 'bấm giờ chủ động' : 'đếm ngược 5 phút',
+               'Tổng thời gian học (phút)': p.total_seconds == null ? '' : Math.round(p.total_seconds / 6) / 10 };
     });
     // Tổng hợp lỗi theo mã: câu sai khi nạp/luyện.
     var now = Date.now(), errs = {};
@@ -108,7 +111,7 @@
         fetchAll('words', '*', 'created_at'),
         fetchAll('sentences', 'word_id, context, sentence, result, corrected, explanation, error_codes, target_code, created_at', 'created_at'),
         fetchAll('reviews', 'word_id, question_type, answer, correct, interval_before, interval_after, reviewed_at', 'reviewed_at'),
-        fetchAll('learn_sessions', 'id, created_at, started_at, ended_at, status', 'created_at')
+        fetchAll('learn_sessions', 'id, created_at, started_at, ended_at, status, timer_mode, total_seconds', 'created_at')
       ]);
       var sheets = build(r[0], r[1], r[2], r[3]);
       var wb = XLSX.utils.book_new();

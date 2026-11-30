@@ -1,4 +1,7 @@
-// Phiên nạp từ: mỗi từ đúng 5 phút, hết giờ tự chuyển sang từ sau (bước 5).
+// Phiên nạp từ (bước 5). Hai kiểu đồng hồ:
+//  - dem_nguoc: mỗi từ đúng 5 phút, hết giờ tự chuyển sang từ sau.
+//  - bam_gio:   đồng hồ đếm lên, người học tự bấm "Từ tiếp theo" khi thấy đã thuộc.
+// Cả hai đều ghi số giây học thực tế của từng từ (words.learn_seconds) và cả phiên (learn_sessions.total_seconds).
 (function () {
   'use strict';
   var P = window.TWPrompts, A = window.TWApp;
@@ -6,9 +9,9 @@
   var LIVE_KEY = 'tw_live_session';
   var RING = 339.3; // chu vi vòng tròn r=54
 
-  var S = null; // { sessionId, mode:'flex'|'focus', words[], index, remaining, perWord, paused }
+  var S = null; // { sessionId, mode:'flex'|'focus', timer:'dem_nguoc'|'bam_gio', words[], index, elapsed, perWord, paused, doneSec }
   var form = null; // trạng thái ô nhập của từ hiện tại
-  var tick = null, endAt = 0;
+  var tick = null, startAt = 0, busy = false, nextArmed = false;
 
   function db() { return A.db(); }
   function localDate(offsetDays) {
@@ -16,13 +19,23 @@
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
   function mmss(sec) { sec = Math.max(0, Math.ceil(sec)); return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); }
+  function mmssDown(sec) { sec = Math.max(0, Math.floor(sec)); return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); }
+  // "12 phút 5 giây", "45 giây", "1 giờ 3 phút"
+  function human(sec) {
+    sec = Math.max(0, Math.round(sec || 0));
+    var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), x = sec % 60;
+    if (h) return h + ' giờ ' + m + ' phút';
+    if (m) return m + ' phút' + (x ? ' ' + x + ' giây' : '');
+    return x + ' giây';
+  }
+  function isWatch() { return S && S.timer === 'bam_gio'; }
 
   function persist() {
     if (!S) return;
     try {
       localStorage.setItem(LIVE_KEY, JSON.stringify({
-        sessionId: S.sessionId, mode: S.mode, index: S.index, remaining: S.remaining,
-        endAt: tick ? endAt : null, form: form
+        sessionId: S.sessionId, mode: S.mode, timer: S.timer, index: S.index, elapsed: S.elapsed,
+        startAt: tick ? startAt : null, form: form
       }));
     } catch (e) {}
   }
@@ -34,46 +47,58 @@
   }
 
   // ---------- Bắt đầu / tiếp tục ----------
-  async function start(sessionId, mode) {
+  async function start(sessionId, mode, timer) {
     try {
       var settings = A.settings();
       var res = await db().from('words')
-        .select('id, word_type, word, ipa, meaning, prep_kasus, example, example_vi, status')
+        .select('id, word_type, word, ipa, meaning, prep_kasus, example, example_vi, status, learn_seconds')
         .eq('session_id', sessionId).order('created_at', { ascending: true });
       if (res.error) throw res.error;
       if (!res.data.length) return A.say('home-msg', 'Phiên này chưa có từ nào.');
 
       var live = readLive();
       var resume = live && live.sessionId === sessionId;
-      S = { sessionId: sessionId, mode: (resume && live.mode) || mode || 'flex', words: res.data,
-            perWord: settings.seconds_per_word || 300, index: 0, remaining: 0, paused: false };
+      S = { sessionId: sessionId, mode: (resume && live.mode) || mode || 'flex',
+            timer: (resume && live.timer) || timer || 'dem_nguoc', words: res.data,
+            perWord: settings.seconds_per_word || 300, index: 0, elapsed: 0, paused: false, doneSec: 0 };
       if (resume) {
         S.index = Math.min(live.index, res.data.length - 1);
-        S.remaining = live.remaining;
-        // Siêu tập trung: thời gian vẫn trôi khi đóng trang.
-        if (S.mode === 'focus' && live.endAt) S.remaining = Math.max(0, (live.endAt - Date.now()) / 1000);
+        // Bản lưu cũ (trước khi có bấm giờ) chỉ có "remaining".
+        S.elapsed = typeof live.elapsed === 'number' ? live.elapsed :
+          typeof live.remaining === 'number' ? S.perWord - live.remaining : 0;
+        // Siêu tập trung + đếm ngược: thời gian vẫn trôi khi đóng trang.
+        // (Bấm giờ chủ động luôn dừng khi đóng trang, để không ghi khống thời gian.)
+        var oldEnd = live.endAt; // bản lưu cũ
+        if (S.mode === 'focus' && S.timer === 'dem_nguoc') {
+          if (live.startAt) S.elapsed = (Date.now() - live.startAt) / 1000;
+          else if (oldEnd) S.elapsed = S.perWord - (oldEnd - Date.now()) / 1000;
+        }
+        if (S.timer === 'dem_nguoc') S.elapsed = Math.min(S.perWord, S.elapsed);
+        S.elapsed = Math.max(0, S.elapsed);
         form = live.form || emptyForm();
       } else {
         // Bỏ qua các từ đã học xong (trường hợp mất bản lưu tạm trên trình duyệt).
         var firstNew = res.data.findIndex(function (w) { return w.status === 'moi'; });
         S.index = firstNew < 0 ? res.data.length : firstNew;
-        S.remaining = S.perWord;
+        S.elapsed = 0;
         form = emptyForm();
       }
+      S.doneSec = res.data.slice(0, S.index).reduce(function (a, w) { return a + (w.learn_seconds || 0); }, 0);
       if (S.index >= S.words.length) return finish();
 
       var up = await db().from('learn_sessions')
         .update({ status: 'dang_hoc', started_at: new Date().toISOString() })
         .eq('id', sessionId).is('started_at', null);
       if (up.error) throw up.error;
-      var st = await db().from('learn_sessions').update({ status: 'dang_hoc' }).eq('id', sessionId);
+      var st = await db().from('learn_sessions').update({ status: 'dang_hoc', timer_mode: S.timer }).eq('id', sessionId);
       if (st.error) throw st.error;
 
       A.show('learn-view');
       var focus = S.mode === 'focus';
       $('learn-view').classList.toggle('focus-mode', focus);
       $('hdr-search').hidden = focus;
-      $('learn-mode').textContent = focus ? '🔥 Siêu tập trung' : 'Linh hoạt';
+      $('learn-mode').textContent = (focus ? '🔥 Siêu tập trung' : 'Linh hoạt') + (isWatch() ? ' · ⏱ Bấm giờ' : ' · ⏳ 5 phút');
+      $('next-btn').hidden = !isWatch();
       $('learn-mode').className = 'mode-badge ' + (focus ? 'focus' : 'flex');
       renderWord();
       run();
@@ -88,22 +113,35 @@
     S.paused = false;
     $('paused-box').hidden = true;
     $('learn-body').hidden = false;
-    endAt = Date.now() + S.remaining * 1000;
+    startAt = Date.now() - S.elapsed * 1000;
     tick = setInterval(onTick, 250);
     onTick();
   }
   function stop() { if (tick) clearInterval(tick); tick = null; }
 
   function onTick() {
-    S.remaining = Math.max(0, (endAt - Date.now()) / 1000);
-    $('timer-text').textContent = mmss(S.remaining);
+    S.elapsed = Math.max(0, (Date.now() - startAt) / 1000);
     var fg = $('ring-fg');
-    fg.style.strokeDashoffset = String(RING * (1 - S.remaining / S.perWord));
-    fg.classList.toggle('low', S.remaining <= 30);
+    if (isWatch()) {
+      // Đếm lên; vòng tròn chạy hết 1 vòng mỗi phút.
+      $('timer-text').textContent = mmssDown(S.elapsed);
+      fg.style.strokeDashoffset = String(RING * (1 - (S.elapsed % 60) / 60));
+      fg.classList.remove('low');
+      fg.classList.add('watch');
+      $('learn-left').textContent = 'cả phiên: ' + human(S.doneSec + S.elapsed);
+      persist();
+      return;
+    }
+    if (S.elapsed >= S.perWord) S.elapsed = S.perWord;
+    var remaining = S.perWord - S.elapsed;
+    $('timer-text').textContent = mmss(remaining);
+    fg.classList.remove('watch');
+    fg.style.strokeDashoffset = String(RING * (1 - remaining / S.perWord));
+    fg.classList.toggle('low', remaining <= 30);
     var wordsLeft = S.words.length - S.index - 1;
-    $('learn-left').textContent = 'còn khoảng ' + Math.ceil((wordsLeft * S.perWord + S.remaining) / 60) + ' phút';
+    $('learn-left').textContent = 'còn khoảng ' + Math.ceil((wordsLeft * S.perWord + remaining) / 60) + ' phút';
     persist();
-    if (S.remaining <= 0) { stop(); nextWord(); }
+    if (remaining <= 0) { stop(); nextWord(); }
   }
 
   function pause() {
@@ -137,6 +175,8 @@
     renderChoice();
     A.say('record-msg', form.saved ? 'Đã ghi nhận ✓' : '', true);
     $('check-note').textContent = '';
+    nextArmed = false;
+    A.say('next-msg', '');
     window.scrollTo(0, 0);
   }
 
@@ -245,24 +285,43 @@
     var btn = this; btn.disabled = true;
     try {
       await saveSentence();
-      A.say('record-msg', 'Đã ghi nhận ✓ (' + (form.result === 'dung' ? 'pha Đúng' : 'pha Sai') + '). Tiếp tục ôn từ này đến hết giờ.', true);
+      A.say('record-msg', 'Đã ghi nhận ✓ (' + (form.result === 'dung' ? 'pha Đúng' : 'pha Sai') + '). ' +
+        (isWatch() ? 'Ôn tiếp đến khi thấy thuộc rồi bấm "Từ tiếp theo".' : 'Tiếp tục ôn từ này đến hết giờ.'), true);
     } catch (e) { A.say('record-msg', A.err(e)); }
     finally { btn.disabled = false; }
   };
 
+  // Bấm giờ chủ động: người học tự sang từ sau.
+  $('next-btn').onclick = function () {
+    if (!S || !isWatch() || busy) return;
+    if (!form.saved && !nextArmed) {
+      nextArmed = true;
+      return A.say('next-msg', form.sentence.trim() ?
+        'Câu của từ này chưa được Ghi nhận (sẽ lưu là "chưa chấm"). Bấm lần nữa để vẫn sang từ sau.' :
+        'Anh chưa đặt câu cho từ này. Bấm lần nữa để vẫn sang từ sau.');
+    }
+    stop();
+    nextWord();
+  };
+
   // ---------- Chuyển từ ----------
   async function nextWord() {
+    if (busy) return;
+    busy = true;
     var w = S.words[S.index];
+    var spent = Math.round(S.timer === 'dem_nguoc' ? Math.min(S.perWord, S.elapsed) : S.elapsed);
     try {
       if (!form.saved) await saveSentence(); // tự lưu phần đang làm dở (chưa chấm nếu chưa chọn)
-      var up = await db().from('words').update({ status: 'dang_hoc', due_date: localDate(1) }).eq('id', w.id);
+      var up = await db().from('words').update({ status: 'dang_hoc', due_date: localDate(1), learn_seconds: spent }).eq('id', w.id);
       if (up.error) throw up.error;
     } catch (e) {
       // Không chặn đồng hồ: báo lỗi nhưng vẫn sang từ sau.
       console.error(e);
-    }
+    } finally { busy = false; }
+    w.learn_seconds = spent;
+    S.doneSec += spent;
     S.index += 1;
-    S.remaining = S.perWord;
+    S.elapsed = 0;
     form = emptyForm();
     persist();
     if (S.index >= S.words.length) return finish();
@@ -274,8 +333,14 @@
     stop();
     clearLive();
     try {
-      var up = await db().from('learn_sessions').update({ status: 'xong', ended_at: new Date().toISOString() }).eq('id', S.sessionId);
+      var total = S.words.reduce(function (a, w) { return a + (w.learn_seconds || 0); }, 0);
+      var up = await db().from('learn_sessions')
+        .update({ status: 'xong', ended_at: new Date().toISOString(), total_seconds: total }).eq('id', S.sessionId);
       if (up.error) throw up.error;
+      var timed = S.words.filter(function (w) { return w.learn_seconds != null; });
+      $('sum-time').innerHTML = '⏱ Thời gian học: <b>' + human(total) + '</b>' +
+        (timed.length ? ' · trung bình ' + human(total / timed.length) + '/từ' : '') +
+        ' <span class="muted">(' + (S.timer === 'bam_gio' ? 'bấm giờ chủ động' : 'đếm ngược 5 phút') + ')</span>';
       var ids = S.words.map(function (w) { return w.id; });
       var res = await db().from('sentences').select('word_id, result, error_codes').in('word_id', ids).eq('context', 'nap');
       if (res.error) throw res.error;
@@ -294,7 +359,8 @@
       $('sum-list').innerHTML = S.words.map(function (w) {
         var r = byWord[w.id];
         var icon = r === 'dung' ? '✅' : r === 'sai' ? '❌' : '⏳';
-        return '<li>' + icon + ' <b>' + A.esc(w.word) + '</b> – ' + A.esc(w.meaning) + '</li>';
+        return '<li>' + icon + ' <b>' + A.esc(w.word) + '</b> – ' + A.esc(w.meaning) +
+          (w.learn_seconds != null ? ' <span class="sum-time">⏱ ' + mmssDown(w.learn_seconds) + '</span>' : '') + '</li>';
       }).join('');
       A.show('summary-view');
     } catch (e) {
@@ -309,7 +375,7 @@
   // Linh hoạt: đóng trang = tạm dừng. Siêu tập trung: giữ mốc kết thúc, thời gian vẫn trôi.
   window.addEventListener('pagehide', function () {
     if (!S || !tick) return;
-    if (S.mode === 'focus') { persist(); return; }
+    if (S.mode === 'focus' && !isWatch()) { persist(); return; }
     stop(); S.paused = true; persist();
   });
 

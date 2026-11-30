@@ -139,6 +139,7 @@
       cell(st.ok + ' / ' + st.bad, 'đúng / sai') + cell(w.lapses || 0, 'lần quên') +
       cell(st.lookups, 'lần tra cứu lại') + cell((w.interval_days || 0) + ' ngày', 'khoảng cách ôn') +
       cell(w.status === 'moi' ? '–' : (w.due_date || '–'), 'ôn tiếp') + cell(st.last ? fmtTime(st.last).slice(0, 10) : '–', 'ôn gần nhất') +
+      cell(w.learn_seconds == null ? '–' : Math.floor(w.learn_seconds / 60) + ':' + String(w.learn_seconds % 60).padStart(2, '0'), 'thời gian nạp') +
       '</div><div class="muted" style="font-size:.78rem">Nạp vào kho: ' + fmtTime(w.created_at) + ' · độ dễ (ease) ' + (w.ease || 2.5) + '</div>' +
       (canRelearn ? '<button class="btn" id="wd-relearn" type="button">↺ Tôi vẫn phải tra từ này → ôn lại</button>' +
         '<p class="muted" style="font-size:.8rem;margin:6px 0 0">Tính như một lần quên trong SM-2: khoảng cách ôn về 1 ngày, từ vào danh sách ôn <b>ngay hôm nay</b>, rồi giãn dần lại nếu anh nhớ. Không tính vào 100 lượt/ngày.</p>' : '') +

@@ -207,3 +207,12 @@ select { width:100%; border-radius:10px; border:1px solid var(--line); backgroun
 .wd-grid .stat { padding:8px; } .wd-grid .stat b { font-size:1.1rem; } .wd-grid .stat span { font-size:.75rem; }
 .set-box { border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin:12px 0; }
 .set-box summary { cursor:pointer; font-weight:600; }
+.timer-pick { display:flex; gap:6px; background:#0000002e; padding:4px; border-radius:12px; margin-top:10px; }
+.timer-pick .seg { flex:1; background:none; color:var(--muted); border:0; padding:8px 6px; border-radius:9px;
+                   font-size:.86rem; cursor:pointer; }
+.timer-pick .seg.on { background:var(--card); color:var(--text); box-shadow:0 0 0 1px var(--gold) inset; }
+.timer-hint { margin:6px 0 0; font-size:.8rem; }
+.ring-fg.watch { stroke:var(--green); }
+#next-btn { background:var(--green); color:#0f1115; }
+.sum-time { color:var(--muted); font-size:.82rem; margin-left:4px; }
+.sum-total { margin:10px 0 4px; font-size:1rem; }
