@@ -172,6 +172,50 @@
     }
   }
 
+  // ---------- Thêm từ chưa có (từ ô tìm kiếm) vào danh sách chuẩn bị ----------
+  // Ghi thẳng vào bản nháp danh sách từ (ô số 1 của màn Chuẩn bị). Không đụng tới kho từ.
+  function addToPrep(word) {
+    var prepOpen = !$('prep-view').classList.contains('hidden');
+    var d = null;
+    try { d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); } catch (e) {}
+    d = d || {};
+    var r = P.addToList(prepOpen ? $('word-list').value : (d.list || ''), word);
+    if (!r.added) return { status: 'in_list', count: r.count };
+    if (prepOpen) { $('word-list').value = r.text; updateCount(); saveDraft(); }
+    else {
+      d.list = r.text;
+      try { localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); } catch (e) { return { status: 'fail' }; }
+    }
+    return { status: 'added', count: r.count, hasResult: !!(prepOpen ? $('ai-result').value.trim() : d.result) };
+  }
+  // Ô gợi ý hiện dưới ô tìm kiếm khi từ chưa có trong kho.
+  function addBox(q) {
+    q = String(q || '').trim().replace(/\s+/g, ' ');
+    if (!P.looksGerman(q)) return '';
+    return '<div class="add-prep" data-add-box>' +
+      '<div>"<b>' + esc(q) + '</b>" chưa có trong kho từ.</div>' +
+      '<button type="button" class="btn sm" data-add-prep="' + esc(q) + '">➕ Thêm vào danh sách chuẩn bị</button></div>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-add-prep]');
+    if (b) {
+      var r = addToPrep(b.getAttribute('data-add-prep'));
+      var box = b.closest('[data-add-box]');
+      var go = ' <button type="button" class="link" data-goto-prep>Mở Chuẩn bị phiên →</button>';
+      if (r.status === 'fail') box.innerHTML = '<div class="msg err" style="display:block">Trình duyệt chặn lưu tạm, không thêm được. Hãy gõ từ trực tiếp ở màn Chuẩn bị.</div>';
+      else box.innerHTML = '<div>' + (r.status === 'added'
+        ? '✅ Đã thêm "<b>' + esc(b.getAttribute('data-add-prep')) + '</b>" vào danh sách chuẩn bị (' + r.count + ' từ).'
+        : 'ℹ️ Từ này đã có sẵn trong danh sách chuẩn bị (' + r.count + ' từ).') +
+        (r.hasResult ? '<div class="muted" style="font-size:.8rem">Danh sách đã có kết quả Gemini: nhớ copy lại Prompt 1 để tra cả từ mới.</div>' : '') +
+        go + '</div>';
+      return;
+    }
+    if (e.target.closest('[data-goto-prep]')) {
+      $('search-modal').hidden = true;
+      openPrep();
+    }
+  });
+
   $('word-list').addEventListener('input', function () { updateCount(); saveDraft(); });
   $('ai-result').addEventListener('input', saveDraft);
 
@@ -398,7 +442,7 @@
   $('prep-back').onclick = loadHome;
 
   window.TWApp = {
-    esc: esc, say: say, show: show, copyText: copyText, err: err,
+    esc: esc, say: say, show: show, copyText: copyText, err: err, addBox: addBox,
     home: function () { return loadHome(); },
     panel: function (n) { setPanel(n); },
     db: function () { return db; },

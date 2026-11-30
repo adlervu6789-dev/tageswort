@@ -43,6 +43,23 @@
       .trim();
   }
 
+  // Từ gõ trong ô tìm kiếm có trông như một từ tiếng Đức không (để hiện nút "thêm vào danh sách").
+  // Chặn chữ có dấu tiếng Việt (ă, ơ, ê, ạ…) vì đó là tìm theo nghĩa.
+  function looksGerman(q) {
+    q = String(q || '').trim();
+    return q.length >= 2 && q.length <= 60 && /^[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß|\s\-]*$/.test(q);
+  }
+  // Thêm 1 từ vào cuối danh sách (mỗi từ 1 dòng), không thêm nếu đã có (so theo wordKey).
+  function addToList(text, word) {
+    word = String(word || '').trim().replace(/\s+/g, ' ');
+    var lines = String(text || '').split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+    var key = wordKey(word);
+    if (!key) return { text: lines.join('\n'), added: false, count: lines.length };
+    if (lines.some(function (l) { return wordKey(l) === key; })) return { text: lines.join('\n'), added: false, count: lines.length };
+    lines.push(word);
+    return { text: lines.join('\n'), added: true, count: lines.length };
+  }
+
   function normKey(k) {
     return k.toUpperCase()
       .replace(/Ä/g, 'AE').replace(/Ö/g, 'OE').replace(/Ü/g, 'UE')
@@ -189,7 +206,8 @@
   }
 
   var api = { ERROR_CODES: ERROR_CODES, WORD_TYPES: WORD_TYPES, prompt1: prompt1, prompt2: prompt2, parseResult: parseResult,
-              parseBlocks: parseBlocks, parseWords: parseWords, checkWord: checkWord, wordKey: wordKey };
+              parseBlocks: parseBlocks, parseWords: parseWords, checkWord: checkWord, wordKey: wordKey,
+              looksGerman: looksGerman, addToList: addToList };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.TWPrompts = api;
 })(this);
