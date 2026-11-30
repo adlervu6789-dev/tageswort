@@ -56,6 +56,7 @@
         <button type="button" data-nav="errors">📕<span>Sổ lỗi</span></button>
         <button type="button" data-nav="settings">⚙️<span>Cài đặt</span></button>
       </nav>
+      <button type="button" class="verb-entry" id="open-verbs">🔤 <b>Động từ</b> <span id="verb-entry-info" class="muted">chia ngôi · dùng thì · A1–B2</span><span class="arr">›</span></button>
       <div id="home-msg" class="msg"></div>
 
       <div class="panel" id="panel-learn">
@@ -333,6 +334,101 @@
       <button class="btn" id="sum-home" type="button">Về trang chủ</button>
     </section>
 
+    <!-- Động từ: mục riêng, độc lập với Kho từ -->
+    <section id="verbs-view" class="hidden">
+      <button type="button" class="link back" id="vb-back">← Trang chủ</button>
+      <h2 class="h2">🔤 Động từ</h2>
+      <div class="tabs vb-tabs" role="tablist">
+        <button type="button" data-vtab="dash" class="on">📊 Tổng quan</button>
+        <button type="button" data-vtab="learn">📖 Học</button>
+        <button type="button" data-vtab="review">🔁 Ôn tập</button>
+      </div>
+      <div id="vb-msg" class="msg"></div>
+
+      <div id="vtab-dash"></div>
+
+      <div id="vtab-learn" hidden>
+        <input id="vb-q" placeholder="Tìm động từ hoặc nghĩa tiếng Việt…" autocomplete="off">
+        <div class="bank-filters">
+          <select id="vb-level"><option value="">A1 – B2</option><option>A1</option><option>A2</option><option>B1</option><option>B2</option></select>
+          <select id="vb-group"></select>
+          <select id="vb-status">
+            <option value="">Mọi trạng thái</option>
+            <option value="moi">Chưa học</option>
+            <option value="dang_hoc">Đang học</option>
+            <option value="da_thuoc">Đã thuộc</option>
+            <option value="den_han">Đến hạn ôn</option>
+            <option value="yeu">Hay sai</option>
+          </select>
+        </div>
+        <p class="muted" id="vb-count"></p>
+        <div id="vb-list" class="vb-list"></div>
+        <button class="btn ghost" id="vb-more" type="button" hidden>Xem thêm</button>
+      </div>
+
+      <div id="vtab-review" hidden>
+        <div class="step">
+          <div class="step-h"><span class="num">1</span> Ôn theo lịch</div>
+          <p class="muted" id="vr-info"></p>
+          <button class="btn" id="vr-start" type="button">▶ Ôn động từ đến hạn (tối đa 20 câu)</button>
+        </div>
+        <div class="step">
+          <div class="step-h"><span class="num">2</span> Luyện tự do</div>
+          <p class="muted">Luyện bất kỳ động từ nào theo bộ lọc trình độ / loại / trạng thái ở tab 📖 Học (đang chọn: <b id="vf-scope"></b>). Không làm đổi lịch ôn.</p>
+          <div class="timer-pick" role="radiogroup" aria-label="Độ khó">
+            <button type="button" class="seg on" data-vlevel="1">Dễ</button>
+            <button type="button" class="seg" data-vlevel="2">Vừa</button>
+            <button type="button" class="seg" data-vlevel="3">Khó</button>
+          </div>
+          <p class="muted timer-hint">Dễ: trắc nghiệm ngôi, haben/sein · Vừa: gõ Präsens, Präteritum, Perfekt (ich/er) · Khó: gõ mọi ngôi, điền vào câu.</p>
+          <button class="btn" id="vf-start" type="button">🎯 Luyện 20 câu</button>
+        </div>
+        <p class="muted" style="font-size:.82rem">Hai mục tiêu: <b>chia đúng ngôi</b> (ich/du/er…) và <b>dùng đúng thì</b> (Präsens · Präteritum · Perfekt với haben/sein). Câu hỏi khó dần: trắc nghiệm → gõ dạng chia → chia mọi ngôi, điền vào câu.</p>
+      </div>
+    </section>
+
+    <!-- Chi tiết 1 động từ -->
+    <section id="verb-view" class="hidden">
+      <div class="vd-nav">
+        <button type="button" class="link back" id="vd-back">← Danh sách</button>
+        <span class="vd-arrows"><button type="button" class="pill" id="vd-prev">‹ Trước</button><button type="button" class="pill" id="vd-next">Sau ›</button></span>
+      </div>
+      <div id="vd-msg" class="msg"></div>
+      <div id="vd-body"></div>
+    </section>
+
+    <!-- Ôn / luyện động từ -->
+    <section id="vrv-view" class="hidden">
+      <div class="learn-top">
+        <span id="vrv-pos">Câu 1/20</span>
+        <span id="vrv-mode" class="mode-badge flex"></span>
+        <span id="vrv-clock" class="muted">0s</span>
+        <span class="top-actions"><button type="button" class="pill" id="vrv-quit">← Động từ</button></span>
+      </div>
+      <div class="bar"><div id="vrv-bar"></div></div>
+      <div class="wcard rv-card">
+        <div class="rv-kind" id="vrv-kind"></div>
+        <div class="rv-q" id="vrv-q"></div>
+        <div id="vrv-answer"></div>
+        <div id="vrv-feedback" class="rv-feedback" hidden></div>
+        <button class="btn" id="vrv-next" type="button" hidden>Tiếp →</button>
+      </div>
+      <p class="muted rv-tip">Phím tắt: 1–4 chọn đáp án · Enter để kiểm tra / sang câu tiếp. Không có ä ö ü ß? Gõ ae oe ue ss.</p>
+    </section>
+
+    <section id="vrv-summary-view" class="hidden">
+      <h2 class="h2" id="vs-title">✅ Xong lượt ôn động từ</h2>
+      <div class="stats three">
+        <div class="stat"><b id="vs-ok">0</b><span>đúng</span></div>
+        <div class="stat"><b id="vs-bad">0</b><span>sai</span></div>
+        <div class="stat"><b id="vs-time">0</b><span>thời gian</span></div>
+      </div>
+      <div id="vs-errors" class="muted"></div>
+      <ul id="vs-list" class="sum-list"></ul>
+      <button class="btn" id="vs-more" type="button">▶ Làm tiếp</button>
+      <button class="btn ghost" id="vs-back" type="button">Về mục Động từ</button>
+    </section>
+
     <!-- Tra cứu -->
     <div id="search-modal" class="modal" hidden>
       <div class="modal-card">
@@ -359,6 +455,9 @@
   <script src="js/bank.js"></script>
   <script src="js/export.js"></script>
   <script src="js/errors.js"></script>
+  <script src="js/verbs-data.js"></script>
+  <script src="js/verbcore.js"></script>
+  <script src="js/verbs.js"></script>
   <script src="js/auth.js"></script>
 </body>
 </html>

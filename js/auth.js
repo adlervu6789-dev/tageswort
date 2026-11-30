@@ -8,7 +8,7 @@
   var mode = 'login'; // 'login' | 'signup' | 'forgot'
 
   function show(id) {
-    ['auth-view', 'reset-view', 'home-view', 'prep-view', 'learn-view', 'summary-view', 'errors-view', 'review-view', 'rv-summary-view', 'bank-view', 'word-view', 'loading'].forEach(function (v) {
+    ['auth-view', 'reset-view', 'home-view', 'prep-view', 'learn-view', 'summary-view', 'errors-view', 'review-view', 'rv-summary-view', 'bank-view', 'word-view', 'verbs-view', 'verb-view', 'vrv-view', 'vrv-summary-view', 'loading'].forEach(function (v) {
       $(v).classList.toggle('hidden', v !== id);
     });
   }
