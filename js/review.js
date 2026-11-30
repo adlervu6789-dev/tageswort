@@ -102,9 +102,10 @@
     var q = R.queue[R.i];
     var w = q.w;
     R.answered = false;
+    if (R.i > 0) window.TWUi.resetCard($('rv-card'));
     $('rv-pos').textContent = 'Câu ' + (R.i + 1) + '/' + R.queue.length;
     $('rv-bar').style.width = (R.i / R.queue.length * 100) + '%';
-    $('rv-streak').textContent = '🔥 ' + R.streak;
+    $('rv-streak').textContent = R.streak;
     $('rv-kind').textContent = KIND[q.type] + (q.retry ? ' · làm lại' : '');
     $('rv-feedback').hidden = true;
     $('rv-next').hidden = true;
@@ -117,7 +118,7 @@
         return '<button type="button" class="opt" data-opt="' + o + '"><span class="k">' + (i + 1) + '</span>' + o + '</button>';
       }).join('') + '</div>';
     } else if (q.type === 'nghe_nghia') {
-      qh = '<button type="button" class="icon-btn big-speak" id="rv-say">🔊</button><span class="hint">Nghe từ tiếng Đức, chọn nghĩa đúng (bấm 🔊 để nghe lại)</span>';
+      qh = '<button type="button" class="icon-btn big-speak" id="rv-say" aria-label="Nghe lại">' + window.TWIcon('volume-2') + '</button><span class="hint">Nghe từ tiếng Đức, chọn nghĩa đúng (chạm loa để nghe lại)</span>';
       answerText = w.meaning;
       opts = S.shuffle(fill([w.meaning].concat(others(w, 3, function (x) { return x.meaning; })), 4, GENERIC_VI));
     } else if (q.type === 'trac_nghiem') {
@@ -137,7 +138,7 @@
       qh = esc(w.meaning) + '<span class="hint">' + esc(w.word_type || '') +
         (isNoun(w) ? ' · gõ kèm mạo từ' : '') + (w.prep_kasus ? ' · đi với ' + esc(w.prep_kasus) : '') + '</span>';
       answerText = baseWord(w);
-      ah = '<input id="rv-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="🗣 Nói to, rồi gõ…">' +
+      ah = '<input id="rv-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Nói to, rồi gõ…">' +
         '<div class="choice" style="margin-top:8px"><button type="button" class="btn" id="rv-check">Kiểm tra</button>' +
         '<button type="button" class="btn ghost" id="rv-dunno">Không nhớ</button></div>';
     } else if (q.type === 'dien_cau') {
@@ -213,22 +214,23 @@
     var secs = (Date.now() - R.t0) / 1000;
     var fast = ok && !nearly && secs <= FAST[q.type];
     R.streak = ok ? R.streak + 1 : 0;
-    $('rv-streak').textContent = '🔥 ' + R.streak;
+    $('rv-streak').textContent = R.streak;
     R.log.push({ w: w, ok: ok, fast: fast, retry: q.retry });
 
-    var fb = '<b>' + (ok ? (fast ? '✅ Đúng, nhanh!' : '✅ Đúng') : '❌ Chưa đúng') + '</b> <span class="muted">(' + Math.round(secs) + 's)</span>' +
+    window.TWUi.haptic(ok ? 'ok' : 'bad');
+    var fb = '<b class="' + (ok ? 'ok' : 'bad') + '">' + window.TWIcon(ok ? 'circle-check' : 'circle-x') + ' ' + (ok ? (fast ? 'Đúng, nhanh!' : 'Đúng') : 'Chưa đúng') + '</b> <span class="muted">· ' + Math.round(secs) + ' giây</span>' +
       (note ? '<br>' + esc(note) : '') +
       (!ok && q.type !== 'mao_tu' && q.type !== 'gioi_tu' ? '<br>Đáp án: <b>' + esc(q.answerText) + '</b>' : '') +
       '<br><b>' + esc(w.word) + '</b> ' + (w.ipa ? '<span class="muted">' + esc(w.ipa) + '</span>' : '') +
-      ' <button type="button" class="icon-btn" data-say="' + esc(baseWord(w)) + '">🔊</button>' +
-      '<br><span style="color:var(--gold)">' + esc(w.meaning) + '</span>' + (w.prep_kasus ? ' · ' + esc(w.prep_kasus) : '') +
-      (w.example ? '<br>' + esc(w.example) + ' <button type="button" class="icon-btn" data-say="' + esc(w.example) + '">🔊</button><br><span class="muted">' + esc(w.example_vi || '') + '</span>' : '') +
+      ' <button type="button" class="icon-btn" data-say="' + esc(baseWord(w)) + '" aria-label="Nghe">' + window.TWIcon('volume-2') + '</button>' +
+      '<br><b>' + esc(w.meaning) + '</b>' + (w.prep_kasus ? ' · ' + esc(w.prep_kasus) : '') +
+      (w.example ? '<br>' + esc(w.example) + ' <button type="button" class="icon-btn" data-say="' + esc(w.example) + '" aria-label="Nghe câu">' + window.TWIcon('volume-2') + '</button><br><span class="muted">' + esc(w.example_vi || '') + '</span>' : '') +
       (!ok && !q.retry ? '<br><span class="muted">Từ này sẽ được hỏi lại ở cuối lượt.</span>' : '');
     $('rv-feedback').innerHTML = fb;
     $('rv-feedback').className = 'rv-feedback ' + (ok ? 'ok' : 'bad');
     $('rv-feedback').hidden = false;
     $('rv-next').hidden = false;
-    $('rv-next').focus();
+    if (!$('rv-input')) $('rv-next').focus({ preventScroll: true });
     window.twSpeak(baseWord(w)); // nghe lại cách đọc để nhớ âm
 
     if (!ok && !q.retry && !R.retried[w.id]) {
@@ -262,6 +264,9 @@
     render();
   }
   $('rv-next').onclick = next;
+  function shortDate(d) { if (!d) return ''; var p = String(d).split('-'); return p.length === 3 ? +p[2] + '/' + +p[1] : d; }
+  // Vuốt thẻ lên để sang câu tiếp (chỉ khi đã trả lời)
+  window.TWUi.swipeCard($('rv-card'), function () { return R && R.answered; }, next);
 
   document.addEventListener('keydown', function (e) {
     if (!R || $('review-view').classList.contains('hidden')) return;
@@ -288,11 +293,13 @@
     $('rs-bad').textContent = first.length - ok;
     $('rs-fast').textContent = first.filter(function (l) { return l.fast; }).length;
     var learned = first.filter(function (l) { return l.w.status === 'da_thuoc'; }).length;
-    $('rs-detail').textContent = (learned ? '🏆 ' + learned + ' từ đạt "đã thuộc" (khoảng ôn > 30 ngày). ' : '') +
+    $('rs-detail').textContent = 'Bạn đã xong ' + first.length + ' câu. ' + (learned ? learned + ' từ đạt "đã thuộc" (khoảng ôn > 30 ngày). ' : '') +
       'Lượt ôn còn lại hôm nay: ' + Math.max(0, R.left - R.log.length) + '.';
-    $('rs-list').innerHTML = first.map(function (l) {
-      return '<li>' + (l.ok ? (l.fast ? '⚡' : '✅') : '❌') + ' <b>' + esc(l.w.word) + '</b> – ' + esc(l.w.meaning) +
-        ' <span class="muted">· ôn lại ' + esc(l.w.due_date || '') + '</span></li>';
+    var sorted = first.slice().sort(function (a, b) { return a.ok - b.ok; });
+    $('rs-list').innerHTML = sorted.map(function (l) {
+      var col = l.ok ? 'var(--ok)' : 'var(--bad)';
+      return '<div class="li" style="cursor:default"><span class="dot" style="background:' + col + '"></span><span class="li-t"><b>' + esc(l.w.word) + '</b><small>' + esc(l.w.meaning) +
+        (l.fast ? ' · nhanh' : '') + '</small></span><span class="tag">ôn ' + esc(shortDate(l.w.due_date)) + '</span></div>';
     }).join('');
     A.show('rv-summary-view');
   }

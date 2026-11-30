@@ -100,7 +100,8 @@
       var focus = S.mode === 'focus';
       $('learn-view').classList.toggle('focus-mode', focus);
       $('hdr-search').hidden = focus;
-      $('learn-mode').textContent = (focus ? '🔥 Siêu tập trung' : 'Linh hoạt') + (isWatch() ? ' · ⏱ Bấm giờ' : ' · ⏳ 5 phút');
+      $('learn-mode').textContent = '';
+      $('learn-mode-txt').textContent = (focus ? 'Siêu tập trung' : 'Linh hoạt') + (isWatch() ? ' · bấm giờ' : ' · 5 phút/từ');
       $('next-btn').hidden = !isWatch();
       $('learn-mode').className = 'mode-badge ' + (focus ? 'focus' : 'flex');
       renderWord();
@@ -128,6 +129,7 @@
     if (isWatch()) {
       // Đếm lên; vòng tròn chạy hết 1 vòng mỗi phút.
       $('timer-text').textContent = mmssDown(S.elapsed);
+      $('timer-text').className = 'clock-pill watch';
       fg.style.strokeDashoffset = String(RING * (1 - (S.elapsed % 60) / 60));
       fg.classList.remove('low');
       fg.classList.add('watch');
@@ -141,6 +143,7 @@
     fg.classList.remove('watch');
     fg.style.strokeDashoffset = String(RING * (1 - remaining / S.perWord));
     fg.classList.toggle('low', remaining <= 30);
+    $('timer-text').className = 'clock-pill' + (remaining <= 30 ? ' low' : '');
     var wordsLeft = S.words.length - S.index - 1;
     $('learn-left').textContent = 'còn khoảng ' + Math.ceil((wordsLeft * S.perWord + remaining) / 60) + ' phút';
     persist();
@@ -165,18 +168,20 @@
     $('l-word').textContent = w.word;
     $('l-ipa').textContent = w.ipa || '';
     $('l-meaning').textContent = w.meaning;
-    $('l-prep').textContent = w.prep_kasus ? 'Giới từ + Kasus: ' + w.prep_kasus : '';
+    $('l-prep').textContent = w.prep_kasus || '';
+    $('l-prep-row').hidden = !w.prep_kasus;
     $('l-ex').textContent = w.example || '';
     $('l-exvi').textContent = w.example_vi || '';
     $('learn-body').querySelector('.learn-card').classList.remove('hidden-de');
-    $('toggle-hide').textContent = '🙈 Che tiếng Đức để tự nhớ';
+    paintHide(false);
 
     $('my-sentence').value = form.sentence;
     $('ai-check').value = form.ai;
     $('corrected').value = form.corrected;
     $('explanation').value = form.explanation;
     renderChoice();
-    A.say('record-msg', form.saved ? 'Đã ghi nhận ✓' : '', true);
+    A.say('record-msg', '');
+    $('result-sheet').hidden = true;
     $('check-note').textContent = '';
     nextArmed = false;
     A.say('next-msg', '');
@@ -184,6 +189,7 @@
   }
 
   function renderChoice() {
+    paintPeek();
     document.querySelectorAll('.choice-btn').forEach(function (b) {
       b.classList.toggle('on', b.getAttribute('data-res') === form.result);
     });
@@ -194,7 +200,7 @@
   }
 
   // ---------- Nhập liệu ----------
-  function markDirty() { form.saved = false; A.say('record-msg', ''); persist(); }
+  function markDirty() { form.saved = false; A.say('record-msg', ''); persist(); paintPeek(); }
 
   $('my-sentence').addEventListener('input', function () { form.sentence = this.value; markDirty(); });
   $('corrected').addEventListener('input', function () { form.corrected = this.value; markDirty(); });
@@ -212,8 +218,8 @@
     $('corrected').value = form.corrected;
     $('explanation').value = form.explanation;
     renderChoice();
-    $('check-note').textContent = r.problems.length ? '⚠️ ' + r.problems.join('. ') + '. Kiểm tra và chọn tay.' :
-      'Đã đọc kết quả: ' + (r.result === 'dung' ? 'ĐÚNG' : 'SAI') + '. Bấm Ghi nhận để lưu.';
+    $('check-note').textContent = r.problems.length ? r.problems.join('. ') + '. Kiểm tra và chọn tay.' :
+      'Đã đọc kết quả: ' + (r.result === 'dung' ? 'ĐÚNG' : 'SAI') + '. Chạm Ghi nhận để lưu.';
     persist();
   });
 
@@ -244,9 +250,37 @@
   $('speak-ex').onclick = function () { window.twSpeak(S.words[S.index].example, true); };
   $('toggle-hide').onclick = function () {
     var card = $('learn-body').querySelector('.learn-card');
-    var on = card.classList.toggle('hidden-de');
-    this.textContent = on ? '👁 Hiện lại tiếng Đức' : '🙈 Che tiếng Đức để tự nhớ';
+    paintHide(card.classList.toggle('hidden-de'));
   };
+  function paintHide(on) {
+    var b = $('toggle-hide'), t = on ? 'Hiện lại tiếng Đức' : 'Che tiếng Đức để tự nhớ';
+    b.innerHTML = window.TWIcon(on ? 'eye' : 'eye-off');
+    b.setAttribute('aria-label', t); b.title = t;
+  }
+
+  // ---------- Sheet kết quả Gemini ----------
+  var UI = window.TWUi;
+  function openResult() { UI.openSheet($('result-sheet')); setTimeout(function () { if (!$('ai-check').value) $('ai-check').focus(); }, 350); }
+  function closeResult() { UI.closeSheet($('result-sheet')); }
+  UI.draggableSheet($('result-sheet'), closeResult);
+  $('open-result').onclick = openResult;
+  $('close-result').onclick = closeResult;
+  $('paste-ai').onclick = async function () {
+    try {
+      var t = await navigator.clipboard.readText();
+      if (!t) return;
+      $('ai-check').value = t;
+      $('ai-check').dispatchEvent(new Event('input'));
+    } catch (e) { $('check-note').textContent = 'Trình duyệt không cho dán tự động. Chạm giữ vào ô trên rồi chọn Dán.'; }
+  };
+  function paintPeek() {
+    var t;
+    if (form.saved && form.result) t = 'Đã ghi nhận: ' + (form.result === 'dung' ? 'Đúng' : 'Sai' + (form.codes.length ? ' · ' + form.codes.join(', ') : ''));
+    else if (form.result) t = 'Đã đọc: ' + (form.result === 'dung' ? 'Đúng' : 'Sai') + ' · chạm để Ghi nhận';
+    else t = 'Chạm để dán kết quả và chấm Đúng / Sai';
+    $('result-peek').textContent = t;
+    $('result-peek').className = form.saved && form.result ? (form.result === 'dung' ? 'ok' : 'bad') : '';
+  }
   $('pause-btn').onclick = pause;
   // Linh hoạt: ra menu = tạm dừng, trang chủ có nút "Học tiếp".
   $('menu-btn').onclick = function () {
@@ -282,15 +316,17 @@
   }
 
   $('record-btn').onclick = async function () {
-    if (!form.sentence.trim()) return A.say('record-msg', 'Chưa có câu để ghi nhận.');
-    if (!form.result) return A.say('record-msg', 'Chọn Đúng hoặc Sai trước.');
-    if (form.result === 'sai' && !form.corrected.trim()) return A.say('record-msg', 'Câu sai: nhập câu đúng trước khi ghi nhận.');
+    if (!form.sentence.trim()) { closeResult(); return A.say('record-msg', 'Viết câu của bạn ở ô số 1 trước.'); }
+    if (!form.result) return $('check-note').textContent = 'Chọn Đúng hoặc Sai trước.';
+    if (form.result === 'sai' && !form.corrected.trim()) return $('check-note').textContent = 'Câu sai: nhập câu đúng trước khi ghi nhận.';
     var btn = this; btn.disabled = true;
     try {
       await saveSentence();
-      A.say('record-msg', 'Đã ghi nhận ✓ (' + (form.result === 'dung' ? 'pha Đúng' : 'pha Sai') + '). ' +
-        (isWatch() ? 'Ôn tiếp đến khi thấy thuộc rồi bấm "Từ tiếp theo".' : 'Tiếp tục ôn từ này đến hết giờ.'), true);
-    } catch (e) { A.say('record-msg', A.err(e)); }
+      UI.haptic(form.result === 'dung' ? 'ok' : 'bad');
+      closeResult();
+      paintPeek();
+      UI.toast('Đã ghi nhận · ' + (isWatch() ? 'ôn tiếp đến khi thuộc' : 'ôn tiếp đến hết giờ'));
+    } catch (e) { $('check-note').textContent = A.err(e); }
     finally { btn.disabled = false; }
   };
 
@@ -301,7 +337,7 @@
       nextArmed = true;
       return A.say('next-msg', form.sentence.trim() ?
         'Câu của từ này chưa được Ghi nhận (sẽ lưu là "chưa chấm"). Bấm lần nữa để vẫn sang từ sau.' :
-        'Anh chưa đặt câu cho từ này. Bấm lần nữa để vẫn sang từ sau.');
+        'Bạn chưa đặt câu cho từ này. Bấm lần nữa để vẫn sang từ sau.');
     }
     stop();
     nextWord();
@@ -341,7 +377,7 @@
         .update({ status: 'xong', ended_at: new Date().toISOString(), total_seconds: total }).eq('id', S.sessionId);
       if (up.error) throw up.error;
       var timed = S.words.filter(function (w) { return w.learn_seconds != null; });
-      $('sum-time').innerHTML = '⏱ Thời gian học: <b>' + human(total) + '</b>' +
+      $('sum-time').innerHTML = 'Thời gian học: <b>' + human(total) + '</b>' +
         (timed.length ? ' · trung bình ' + human(total / timed.length) + '/từ' : '') +
         ' <span class="muted">(' + (S.timer === 'bam_gio' ? 'bấm giờ chủ động' : 'đếm ngược 5 phút') + ')</span>';
       var ids = S.words.map(function (w) { return w.id; });
@@ -359,11 +395,13 @@
       var codeTxt = Object.keys(codes).sort(function (a, b) { return codes[b] - codes[a]; })
         .map(function (c) { return c + ' ×' + codes[c]; }).join(' · ');
       $('sum-codes').textContent = codeTxt ? 'Lỗi trong phiên: ' + codeTxt : '';
+      $('sum-list').className = 'list';
       $('sum-list').innerHTML = S.words.map(function (w) {
         var r = byWord[w.id];
-        var icon = r === 'dung' ? '✅' : r === 'sai' ? '❌' : '⏳';
-        return '<li>' + icon + ' <b>' + A.esc(w.word) + '</b> – ' + A.esc(w.meaning) +
-          (w.learn_seconds != null ? ' <span class="sum-time">⏱ ' + mmssDown(w.learn_seconds) + '</span>' : '') + '</li>';
+        var col = r === 'dung' ? 'var(--ok)' : r === 'sai' ? 'var(--bad)' : 'var(--muted)';
+        return '<li class="li" style="cursor:default"><span class="dot" style="background:' + col + '"></span><span class="li-t"><b>' + A.esc(w.word) + '</b><small>' + A.esc(w.meaning) +
+          (r ? '' : ' · chưa chấm') + '</small></span>' +
+          (w.learn_seconds != null ? '<span class="muted small mono">' + mmssDown(w.learn_seconds) + '</span>' : '') + '</li>';
       }).join('');
       A.show('summary-view');
     } catch (e) {
