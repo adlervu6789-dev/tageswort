@@ -123,7 +123,7 @@
       (w.status !== 'moi' ? '<button type="button" class="a-rev" data-relearn="' + w.id + '">' + window.TWIcon('repeat-2') + 'Ôn lại</button>' : '') +
       '<button type="button" class="a-edit" data-edit="' + w.id + '">' + window.TWIcon('pencil') + 'Sửa</button></div>' +
       '<div class="brow" data-word="' + w.id + '" role="button" tabindex="0"><div class="bw"><b>' + artWord(w.word) + '</b>' +
-      (w.word_type ? ' <span class="tag">' + esc(w.word_type) + '</span>' : '') +
+      (w.word_type ? ' ' + window.TWUi.tag(w.word_type) : '') +
       (w.st.lookups ? ' <span class="tag gold" title="Số lần tra cứu lại">tra lại ' + w.st.lookups + '</span>' : '') +
       '<small>' + esc(sub) + '</small></div>' +
       '<div class="mem" aria-label="Độ nhớ ' + m.pct + '%"><div class="prog"><b class="' + m.cls + '" style="width:' + m.pct + '%"></b></div></div>' +
@@ -158,7 +158,7 @@
     var I = window.TWIcon;
     var h = '<div class="card" style="padding:18px 16px"><div class="wd-head"><h1 class="lt" style="font-size:30px">' + artWord(w.word) + '</h1>' +
       '<button type="button" class="icon-btn" data-say="' + esc(base) + '" aria-label="Nghe">' + I('volume-2') + '</button></div>' +
-      '<div class="wd-tags">' + (w.word_type ? '<span class="tag">' + esc(w.word_type) + '</span> ' : '') + statusTag(w, st) +
+      '<div class="wd-tags">' + (w.word_type ? window.TWUi.tag(w.word_type) + ' ' : '') + statusTag(w, st) +
       (w.ipa ? ' <span class="muted small">' + esc(w.ipa) + '</span>' : '') + '</div>' +
       '<div class="wd-mean">' + esc(w.meaning) + '</div>' +
       (w.prep_kasus ? '<div class="muted small">Giới từ + Kasus: <b style="color:var(--text)">' + esc(w.prep_kasus) + '</b></div>' : '') +

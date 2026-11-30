@@ -61,7 +61,7 @@
       res.data.map(function (w) {
         return '<div class="wcard"><div class="sr-head"><b>' + A.esc(w.word) + '</b>' +
           '<button type="button" class="icon-btn" data-say="' + A.esc(w.word.split(',')[0]) + '" aria-label="Nghe">' + window.TWIcon('volume-2') + '</button>' +
-          (w.word_type ? '<span class="tag">' + A.esc(w.word_type) + '</span>' : '') +
+          (w.word_type ? window.TWUi.tag(w.word_type) : '') +
           '<span class="tag">' + (STATUS[w.status] || w.status) + (w.due_date && w.status !== 'moi' ? ' · ôn ' + A.esc(w.due_date.slice(8, 10) + '/' + w.due_date.slice(5, 7)) : '') + '</span></div>' +
           histLine(w) +
           (w.ipa ? '<div class="muted">' + A.esc(w.ipa) + '</div>' : '') +

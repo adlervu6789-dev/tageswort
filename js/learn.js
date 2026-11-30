@@ -165,6 +165,7 @@
     $('learn-pos').textContent = 'Từ ' + (S.index + 1) + '/' + S.words.length;
     $('learn-bar').style.width = (S.index / S.words.length * 100) + '%';
     $('l-type').textContent = w.word_type || '—';
+    $('l-type').className = 'learn-type ' + window.TWUi.tagClass(w.word_type);
     $('l-word').textContent = w.word;
     $('l-ipa').textContent = w.ipa || '';
     $('l-meaning').textContent = w.meaning;
