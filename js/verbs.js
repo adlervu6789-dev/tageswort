@@ -1,4 +1,4 @@
-// Mục 🔤 Động từ: tổng quan, học (danh sách + chi tiết theo khối), ôn theo lịch SM-2, luyện tự do, ghi thời gian học.
+// Mục Động từ: tổng quan, học (danh sách + chi tiết theo khối), ôn theo lịch SM-2, luyện tự do, ghi thời gian học.
 // Độc lập với Kho từ: dữ liệu riêng ở verb_progress / verb_reviews / verb_time.
 (function () {
   'use strict';
@@ -146,22 +146,22 @@
       '<div class="stat"><b>' + learned.length + '</b><span>đã học / ' + VERBS.length + '</span></div>' +
       '<div class="stat"><b>' + due + '</b><span>cần ôn hôm nay</span></div>' +
       '<div class="stat"><b>' + mastered + '</b><span>đã thuộc</span></div></div>';
-    h += '<div class="vrow">' + (due ? '<button class="btn" data-go="due">▶ Ôn ' + Math.min(due, ROUND) + ' động từ đến hạn</button>' : '') +
-      '<button class="btn' + (due ? ' ghost' : '') + '" data-go="learn">📖 Học động từ</button></div>';
+    h += '<div class="vrow">' + (due ? '<button class="btn" data-go="due">' + window.TWIcon('play') + 'Ôn ' + Math.min(due, ROUND) + ' động từ đến hạn</button>' : '') +
+      '<button class="btn' + (due ? ' sec' : '') + '" data-go="learn">' + window.TWIcon('book-open') + 'Học động từ</button></div>';
 
-    h += '<div class="vbox"><div class="vbox-h">⏱ Thời gian học phần Động từ</div>' +
+    h += '<div class="vbox"><div class="vbox-h">Thời gian học phần Động từ</div>' +
       '<div class="vgrid4"><div><b>' + fmtTime(tHoc) + '</b><span>học hôm nay</span></div><div><b>' + fmtTime(tOn) + '</b><span>ôn hôm nay</span></div>' +
       '<div><b>' + fmtTime(t7) + '</b><span>7 ngày</span></div><div><b>' + fmtTime(tAll) + '</b><span>tổng</span></div></div>' +
       '<p class="muted vnote">Chỉ tính khi đang mở mục Động từ và có thao tác (dừng sau 2 phút không chạm).</p></div>';
 
-    h += '<div class="vbox"><div class="vbox-h">🎯 Hai mục tiêu · 7 ngày qua</div>' +
+    h += '<div class="vbox"><div class="vbox-h">Hai mục tiêu · 7 ngày qua</div>' +
       (r7.length ? '<div class="vgoal"><span>Chia đúng ngôi <small>(Präsens)</small></span><b>' + pct(okN, ngoi.length) + '%</b></div>' + bar(pct(okN, ngoi.length), 'g') +
         '<p class="muted vnote">' + okN + '/' + ngoi.length + ' câu đúng</p>' +
         '<div class="vgoal"><span>Dùng đúng thì <small>(Präteritum, Perfekt)</small></span><b>' + pct(okT, thi.length) + '%</b></div>' + bar(pct(okT, thi.length), 'g') +
         '<p class="muted vnote">' + okT + '/' + thi.length + ' câu đúng · tổng ' + ok7 + '/' + r7.length + ' (' + pct(ok7, r7.length) + '%)</p>'
         : '<p class="muted">Chưa có lượt ôn nào trong 7 ngày.</p>') + '</div>';
 
-    h += '<div class="vbox"><div class="vbox-h">📈 Tiến độ theo trình độ</div>' + LEVELS.map(function (lv) {
+    h += '<div class="vbox"><div class="vbox-h">Tiến độ theo trình độ</div>' + LEVELS.map(function (lv) {
       var all = VERBS.filter(function (v) { return v.lv === lv; }), n = all.filter(function (v) { return st.prog[v.id]; }).length;
       return '<div class="vgoal"><span>' + lv + '</span><span class="muted">' + n + '/' + all.length + '</span></div>' + bar(pct(n, all.length));
     }).join('') + '</div>';
@@ -170,7 +170,7 @@
     var wrong = st.reviews.filter(function (r) { return !r.correct && r.error_code; });
     var byCode = {}; wrong.forEach(function (r) { byCode[r.error_code] = (byCode[r.error_code] || 0) + 1; });
     var codes = Object.keys(byCode).sort(function (a, b) { return byCode[b] - byCode[a]; });
-    h += '<div class="vbox"><div class="vbox-h">📕 Lỗi hay gặp · 30 ngày</div>' + (codes.length
+    h += '<div class="vbox"><div class="vbox-h">Lỗi hay gặp · 30 ngày</div>' + (codes.length
       ? '<table class="etable"><tr><th>Loại lỗi</th><th class="n">Số lần</th></tr>' + codes.map(function (c) {
           return '<tr><td>' + esc(C.ERRORS[c] || c) + '</td><td class="n">' + byCode[c] + '</td></tr>';
         }).join('') + '</table>'
@@ -188,7 +188,7 @@
     // Hay sai nhất
     var weak = learned.filter(function (v) { return st.prog[v.id].wrong_count > 0; })
       .sort(function (a, b) { return st.prog[b.id].wrong_count - st.prog[a.id].wrong_count; }).slice(0, 8);
-    if (weak.length) h += '<div class="vbox"><div class="vbox-h">⚠️ Động từ hay sai</div>' + weak.map(function (v) {
+    if (weak.length) h += '<div class="vbox"><div class="vbox-h">Động từ hay sai</div>' + weak.map(function (v) {
       var p = st.prog[v.id];
       return '<button type="button" class="vitem" data-verb="' + v.id + '"><b>' + esc(v.v) + '</b><span class="muted">' + esc(v.m) + '</span>' +
         '<span class="tag st">' + p.wrong_count + ' sai · ' + p.correct_count + ' đúng</span></button>';
@@ -273,10 +273,10 @@
     var hasIrr = [0, 1, 2, 3, 4, 5].some(function (i) { return C.irregular(v, i); });
     var h = '<div class="vhead">' +
       '<div class="vchips"><span class="tag">' + v.lv + '</span>' + v.g.map(function (g) { return '<span class="tag">' + esc(C.GROUPS[g]) + '</span>'; }).join('') + '</div>' +
-      '<div class="vinf">' + esc((I.inf.refl ? 'sich ' : '') + I.inf.verb) + ' <button type="button" class="icon-btn" data-say="' + esc(I.inf.plain) + '">🔊</button></div>' +
+      '<div class="vinf">' + esc((I.inf.refl ? 'sich ' : '') + I.inf.verb) + ' <button type="button" class="icon-btn" data-say="' + esc(I.inf.plain) + '" aria-label="Nghe">' + window.TWIcon('volume-2') + '</button></div>' +
       (I.inf.extra || I.note ? '<div class="vextra">' + esc([I.inf.extra, I.note].filter(Boolean).join(' · ')) + '</div>' : '') +
       '<div class="vmean">' + esc(v.m) + '</div></div>';
-    if (v.r) h += '<div class="vblock note"><div class="vb-h">📌 Quy tắc · giới từ · Kasus</div><div>' + esc(v.r).replace(/\s\|\s/g, '<br>') + '</div></div>';
+    if (v.r) h += '<div class="vblock note"><div class="vb-h">Quy tắc · giới từ · Kasus</div><div>' + esc(v.r).replace(/\s\|\s/g, '<br>') + '</div></div>';
     h += '<div class="vblock pres"><div class="vb-h">Präsens <span>hiện tại</span></div>' +
       personCells(v.p, { hl: function (i) { return C.irregular(v, i); } }) +
       (hasIrr ? '<div class="vb-f"><span class="dot"></span> ngôi đổi nguyên âm / bất quy tắc, cần nhớ riêng</div>' : '') + '</div>';
@@ -290,28 +290,28 @@
         }
       }) +
       '<div class="vb-f">' + auxName + ' · Partizip II: <b>' + esc(I.pii) + '</b>' + (/\//.test(v.pf) && /\.\.\./.test(v.pf) ? '<br>Gốc: ' + esc(v.pf) : '') + '</div></div>';
-    if (v.ex) h += '<div class="vblock ex"><div class="vb-h">💬 Ví dụ</div>' + v.ex.split(' / ').map(function (e) {
-      return '<div class="vex">' + esc(e) + ' <button type="button" class="icon-btn" data-say="' + esc(e) + '">🔊</button></div>';
+    if (v.ex) h += '<div class="vblock ex"><div class="vb-h">Ví dụ</div>' + v.ex.split(' / ').map(function (e) {
+      return '<div class="vex">' + esc(e) + ' <button type="button" class="icon-btn" data-say="' + esc(e) + '" aria-label="Nghe">' + window.TWIcon('volume-2') + '</button></div>';
     }).join('') + (v.src ? '<div class="vb-f">Nguồn: ' + esc(v.src) + '</div>' : '') + '</div>';
 
     // Hành động: lịch ôn của phần Động từ + (tuỳ chọn) đưa vào Kho từ
     h += '<div class="vblock act">';
-    if (!p) h += '<button class="btn" id="vd-learned" type="button">✓ Đã học xong → đưa vào lịch ôn</button>' +
+    if (!p) h += '<button class="btn" id="vd-learned" type="button">' + window.TWIcon('check') + 'Đã học xong, đưa vào lịch ôn</button>' +
       '<p class="muted vnote">Ngày mai bắt đầu ôn: trắc nghiệm trước, rồi gõ, rồi chia mọi ngôi và điền câu.</p>';
-    else h += '<div class="vstatus">' + (p.status === 'da_thuoc' ? '🏆 Đã thuộc' : '📖 Đang học') + ' · ôn lại ' + esc(p.due_date || '') +
-      ' · ✅ ' + p.correct_count + ' · ❌ ' + p.wrong_count + '</div>' +
+    else h += '<div class="vstatus">' + (p.status === 'da_thuoc' ? '<span class="tag green">Đã thuộc</span>' : '<span class="tag gold">Đang học</span>') + ' ôn lại ' + esc(p.due_date || '') +
+      ' · <span class="ok">' + p.correct_count + ' đúng</span> · <span class="bad">' + p.wrong_count + ' sai</span></div>' +
       '<button type="button" class="link" id="vd-unlearn">Bỏ khỏi lịch ôn</button>';
     var WK = window.TWPrompts.wordKey;
     var inBank = st.bank[WK((I.inf.refl ? 'sich ' : '') + I.inf.verb)] || st.bank[WK(I.inf.plain)] || st.bank[WK(I.inf.verb)];
-    h += inBank ? '<p class="muted vnote">📚 Động từ này đã có trong Kho từ.</p>'
+    h += inBank ? '<p class="muted vnote">Động từ này đã có trong Kho từ.</p>'
       : '<div class="add-prep" data-add-box><div class="muted" style="font-size:.85rem">Muốn đặt câu riêng và theo dõi trong Kho từ? (không bắt buộc)</div>' +
-        '<button type="button" class="btn sm" data-add-prep="' + esc((I.inf.refl ? 'sich ' : '') + I.inf.verb) + '">📚 Đưa vào Kho từ (danh sách chuẩn bị)</button></div>';
+        '<button type="button" class="btn sm" data-add-prep="' + esc((I.inf.refl ? 'sich ' : '') + I.inf.verb) + '">' + window.TWIcon('plus') + 'Đưa vào Kho từ (danh sách chuẩn bị)</button></div>';
     h += '</div>';
 
     // Lịch sử gần đây
     var hist = st.reviews.filter(function (r) { return r.verb_id === v.id; }).slice(0, 8);
-    if (hist.length) h += '<div class="vblock"><div class="vb-h">🕘 Lần trả lời gần đây</div><ul class="sum-list">' + hist.map(function (r) {
-      return '<li>' + (r.correct ? '✅' : '❌') + ' ' + esc(C.KINDS[r.question_type] || r.question_type) +
+    if (hist.length) h += '<div class="vblock"><div class="vb-h">Lần trả lời gần đây</div><ul class="sum-list">' + hist.map(function (r) {
+      return '<li>' + (r.correct ? window.TWIcon('circle-check', 'ok') : window.TWIcon('circle-x', 'bad')) + ' ' + esc(C.KINDS[r.question_type] || r.question_type) +
         (r.person != null ? ' · ' + esc(C.PERSONS[r.person]) : '') +
         (!r.correct ? ' · gõ <s>' + esc(r.answer || '–') + '</s> → <b>' + esc(r.expected || '') + '</b>' + (r.error_code ? ' <span class="muted">(' + esc(C.ERRORS[r.error_code]) + ')</span>' : '') : '') + '</li>';
     }).join('') + '</ul></div>';
@@ -349,7 +349,7 @@
   // ================= Ôn tập =================
   function renderReviewTab() {
     var due = dueList().length, learned = Object.keys(st.prog).length;
-    $('vr-info').textContent = !learned ? 'Chưa có động từ nào trong lịch ôn. Vào 📖 Học, mở một động từ và bấm "✓ Đã học xong".'
+    $('vr-info').textContent = !learned ? 'Chưa có động từ nào trong lịch ôn. Vào tab Học, mở một động từ và bấm "Đã học xong".'
       : due ? 'Có ' + due + ' động từ đến hạn hôm nay.' : 'Hôm nay không có động từ nào đến hạn. Có thể luyện tự do bên dưới.';
     $('vr-start').disabled = !due;
     $('vf-scope').textContent = scopeText() + ' (' + filtered(true).length + ' động từ)';
@@ -371,7 +371,7 @@
       if (!pool.length) { open('review'); return say('Hôm nay không có động từ nào đến hạn.', true); }
     } else {
       pool = S.shuffle(filtered(true)).slice(0, ROUND);
-      if (!pool.length) return say('Bộ lọc ở tab 📖 Học không có động từ nào.');
+      if (!pool.length) return say('Bộ lọc ở tab Học không có động từ nào.');
     }
     R = { mode: mode, queue: [], i: 0, log: [], retried: {}, t0: 0, start: Date.now(), timer: null, answered: false };
     var last = '';
@@ -422,9 +422,9 @@
       var tn = { ngoi_go: 'Präsens', thi_praet: 'Präteritum', thi_perfekt: 'Perfekt' }[q.type];
       if (q.type === 'thi_perfekt') tip.unshift('gõ trợ động từ + Partizip II, vd. "bin gefahren"');
       qh = '<span class="hint">' + tn + '</span><span class="big">' + esc(pr) + ' <span class="gap">?</span></span><span class="hint">' + infTxt + '</span>';
-      ah = inputBox('🗣 Nói to, rồi gõ…');
+      ah = inputBox('Nói to, rồi gõ…');
     }
-    if (tip.length && q.type !== 'ngoi_tn' && q.type !== 'thi_tro') qh += '<span class="hint">💡 ' + esc(tip.join(' · ')) + '</span>';
+    if (tip.length && q.type !== 'ngoi_tn' && q.type !== 'thi_tro') qh += '<span class="hint">' + esc(tip.join(' · ')) + '</span>';
     $('vrv-q').innerHTML = qh;
     $('vrv-answer').innerHTML = ah;
     var inp = $('vrv-input'); if (inp) inp.focus();
@@ -459,7 +459,7 @@
     // Phản hồi: đáp án + bảng 3 thì của đúng ngôi đó (để nối ngôi ↔ thì)
     var i = q.person, pr = C.PERSONS[i];
     var expected = q.type === 'thi_tro' ? q.answer + ' ' + q.rest : q.type === 'dien_cau' ? q.answer : q.answer;
-    var fb = '<b>' + (res.ok ? '✅ Đúng' : '❌ Chưa đúng') + '</b> <span class="muted">(' + Math.round(secs) + 's)</span>' +
+    var fb = '<b>' + (res.ok ? '<span class="ok">' + window.TWIcon('circle-check') + ' Đúng</span>' : '<span class="bad">' + window.TWIcon('circle-x') + ' Chưa đúng</span>') + '</b> <span class="muted">(' + Math.round(secs) + 's)</span>' +
       (!res.ok ? '<br>Đáp án: <b>' + esc(q.type === 'dien_cau' ? expected : pr + ' ' + expected) + '</b>' +
         (res.code ? '<br><span class="up">Lỗi: ' + esc(C.ERRORS[res.code]) + '</span>' : '') : '') +
       (q.type === 'dien_cau' ? '<br>' + esc(q.cloze.before + q.cloze.answer + q.cloze.after) : '') +
@@ -471,6 +471,7 @@
     $('vrv-feedback').innerHTML = fb;
     $('vrv-feedback').className = 'rv-feedback ' + (res.ok ? 'ok' : 'bad');
     $('vrv-feedback').hidden = false;
+    window.TWUi.haptic(res.ok ? 'ok' : 'bad');
     $('vrv-next').hidden = false;
     $('vrv-next').focus();
     var sayTxt = q.type === 'dien_cau' ? q.cloze.before + q.cloze.answer + q.cloze.after : (pr.split('/')[0] + ' ' + expected).replace(/\.\.\./g, '');
@@ -512,6 +513,7 @@
     renderQ();
   }
   $('vrv-next').onclick = nextQ;
+  window.TWUi.swipeCard($('vrv-card'), function () { return R && R.answered; }, nextQ);
   document.addEventListener('keydown', function (e) {
     if (!R || $('vrv-view').classList.contains('hidden')) return;
     if (e.key === 'Enter') {
@@ -531,14 +533,14 @@
   function summary() {
     clearInterval(R.timer);
     var first = R.log.filter(function (l) { return !l.retry; }), ok = first.filter(function (l) { return l.ok; }).length;
-    $('vs-title').textContent = R.mode === 'lich' ? '✅ Xong lượt ôn động từ' : '✅ Xong lượt luyện tự do';
+    $('vs-title').textContent = R.mode === 'lich' ? 'Xong lượt ôn động từ' : 'Xong lượt luyện tự do';
     $('vs-ok').textContent = ok; $('vs-bad').textContent = first.length - ok;
     $('vs-time').textContent = fmtTime((Date.now() - R.start) / 1000);
     var codes = {}; R.log.forEach(function (l) { if (l.code) codes[l.code] = (codes[l.code] || 0) + 1; });
     $('vs-errors').innerHTML = Object.keys(codes).length ? 'Lỗi lượt này: ' + Object.keys(codes).map(function (c) { return esc(C.ERRORS[c]) + ' ×' + codes[c]; }).join(' · ') : '🎉 Không có lỗi nào.';
     $('vs-list').innerHTML = first.map(function (l) {
       var p = st.prog[l.v.id];
-      return '<li>' + (l.ok ? '✅' : '❌') + ' <b>' + esc(l.v.v) + '</b> – ' + esc(C.KINDS[l.q.type]) +
+      return '<li>' + (l.ok ? window.TWIcon('circle-check', 'ok') : window.TWIcon('circle-x', 'bad')) + ' <b>' + esc(l.v.v) + '</b> – ' + esc(C.KINDS[l.q.type]) +
         (R.mode === 'lich' && p ? ' <span class="muted">· ôn lại ' + esc(p.due_date || '') + '</span>' : '') + '</li>';
     }).join('');
     A.show('vrv-summary-view');
@@ -558,5 +560,5 @@
     } catch (e) {}
   }
 
-  window.TWVerbs = { open: open, homeInfo: homeInfo };
+  window.TWVerbs = { open: open, homeInfo: homeInfo, leave: function () { return flushTime(); } };
 })();

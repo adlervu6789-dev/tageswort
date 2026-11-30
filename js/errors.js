@@ -85,25 +85,33 @@
   }
 
   function pct(v) { return v === null ? '–' : Math.round(v * 100) + '%'; }
-  var TREND = { up: '<span class="up">↑ Tăng</span>', down: '<span class="down">↓ Giảm</span>', flat: '→ Đi ngang', '': '<span class="muted">chưa đủ dữ liệu</span>' };
+  var TREND = { up: ['trending-up', 'up', 'Tăng'], down: ['trending-down', 'down', 'Giảm'], flat: ['', 'muted', 'Đi ngang'], '': ['', 'muted', 'Chưa đủ dữ liệu'] };
 
   function renderTable() {
+    var I = window.TWIcon, sum = { last30: 0, flag: 0, fixed: 0 };
     var anyErr = P.ERROR_CODES.some(function (c) { return stats[c].total || stats[c].practice.length; });
-    var head = '<table class="etable"><tr><th>Mã lỗi</th><th class="n">30 ngày</th><th class="n">Tổng</th><th>Tuần này / trước</th><th>Trạng thái</th></tr>';
-    var body = P.ERROR_CODES.map(function (c) {
-      var o = stats[c];
-      var status = o.fixed ? '✅ Đã khắc phục' : o.flag ? '🔴 Cần luyện' : (o.streak ? 'Chuỗi đúng ' + o.streak + '/3' : '—');
-      return '<tr class="click" data-code="' + c + '"><td><b>' + c + '</b><br><span class="muted">' + LABEL[c] + '</span></td>' +
-        '<td class="n">' + o.last30 + '</td><td class="n">' + o.total + '</td>' +
-        '<td>' + pct(o.rateCur) + ' / ' + pct(o.ratePrev) + '<br>' + TREND[o.trend] + '</td>' +
-        '<td>' + status + '</td></tr>';
-    }).join('');
-    $('errors-table').innerHTML = (anyErr ? '' : '<p class="muted">Chưa có câu sai nào được ghi nhận. Bảng sẽ có số liệu sau các phiên nạp từ.</p>') +
-      head + body + '</table><p class="muted" style="font-size:.8rem">Bấm vào một dòng để xem câu sai cũ và luyện. Khắc phục = 3 lần luyện đúng liên tiếp.</p>';
+    P.ERROR_CODES.forEach(function (c) { var o = stats[c]; sum.last30 += o.last30; if (o.flag) sum.flag++; if (o.fixed) sum.fixed++; });
+    $('errors-sum').innerHTML = '<div class="stat3 card"><div><b' + (sum.last30 ? ' class="bad"' : '') + '>' + sum.last30 + '</b><span>lỗi trong 30 ngày</span></div>' +
+      '<div><b>' + sum.flag + '</b><span>mã cần luyện</span></div><div><b class="ok">' + sum.fixed + '</b><span>đã khắc phục</span></div></div>';
+    // Mã có lỗi lên trước, nhiều lỗi trước.
+    var codes = P.ERROR_CODES.slice().sort(function (a, b) {
+      return (stats[b].flag - stats[a].flag) || (stats[b].last30 - stats[a].last30) || (stats[b].total - stats[a].total);
+    });
+    $('errors-table').innerHTML = (anyErr ? '' : '<p class="muted" style="margin:0 4px 10px">Chưa có câu sai nào được ghi nhận. Sổ lỗi sẽ có số liệu sau các phiên nạp từ.</p>') +
+      '<div class="list">' + codes.map(function (c) {
+        var o = stats[c], t = TREND[o.trend];
+        var status = o.fixed ? '<span class="tag green">Đã khắc phục</span>' : o.flag ? '<span class="tag red">Cần luyện</span>' :
+          (o.streak ? '<span class="tag">Chuỗi đúng ' + o.streak + '/3</span>' : '');
+        var sub = 'Tuần này ' + pct(o.rateCur) + ' · trước ' + pct(o.ratePrev) + ' · <span class="' + t[1] + '">' +
+          (t[0] ? I(t[0], 'ic-s') : '') + t[2] + '</span>';
+        return '<button type="button" class="li" data-code="' + c + '"><span class="ecode' + (o.flag ? ' on' : '') + '">' + c + '</span>' +
+          '<div class="li-t"><b>' + LABEL[c] + ' ' + status + '</b><small>' + sub + '</small></div>' +
+          '<div class="ecount"><b>' + o.last30 + '</b><small>tổng ' + o.total + '</small></div>' + I('chevron-right', 'chev') + '</button>';
+      }).join('') + '</div>';
   }
 
   $('errors-table').addEventListener('click', function (e) {
-    var tr = e.target.closest('tr[data-code]');
+    var tr = e.target.closest('[data-code]');
     if (!tr) return;
     current = tr.getAttribute('data-code');
     $('practice-sentence').value = '';
@@ -112,17 +120,17 @@
     A.say('practice-msg', '');
     renderPractice();
     $('practice-box').hidden = false;
-    $('practice-box').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('practice-box').scrollIntoView({ behavior: window.TWUi.reduceMotion ? 'auto' : 'smooth', block: 'start' });
   });
 
   function renderPractice() {
     var c = current, o = stats[c];
     $('practice-title').textContent = 'Luyện lỗi ' + c + ' – ' + LABEL[c];
-    $('practice-streak').textContent = o.fixed ? '✅ Đã khắc phục (3 lần đúng liên tiếp)' : 'Chuỗi đúng: ' + Math.min(o.streak, 3) + '/3';
+    $('practice-streak').textContent = o.fixed ? 'Đã khắc phục (3 lần đúng liên tiếp)' : 'Chuỗi đúng: ' + Math.min(o.streak, 3) + '/3';
     var past = rows.filter(function (r) { return r.result === 'sai' && (r.error_codes || []).indexOf(c) >= 0; }).slice(-5).reverse();
     $('practice-past').innerHTML = past.length ? '<p class="muted">Câu sai gần đây:</p>' + past.map(function (r) {
-      return '<div class="past"><b>' + A.esc(r.words ? r.words.word : '') + '</b><br><s>' + A.esc(r.sentence) + '</s><br>→ ' +
-        A.esc(r.corrected || '') + (r.explanation ? '<br><span class="muted">' + A.esc(r.explanation) + '</span>' : '') + '</div>';
+      return '<div class="past"><b>' + A.esc(r.words ? r.words.word : '') + '</b><br><s>' + A.esc(r.sentence) + '</s><br><span class="ok">' +
+        A.esc(r.corrected || '') + '</span>' + (r.explanation ? '<br><span class="muted">' + A.esc(r.explanation) + '</span>' : '') + '</div>';
     }).join('') : '<p class="muted">Chưa có câu sai nào với mã này. Vẫn có thể luyện thử.</p>';
     // Ưu tiên các từ từng sai lỗi này, sau đó đến các từ khác trong kho.
     var seen = {}, opts = [];
@@ -146,13 +154,13 @@
     if (!w) return A.say('practice-msg', 'Chưa có từ để luyện.');
     if (!sent) return A.say('practice-msg', 'Viết câu mới trước.');
     var ok = await A.copyText(P.prompt2(w.word, sent));
-    A.say('practice-msg', ok ? 'Đã copy. Dán vào Gemini rồi dán kết quả vào ô số 2.' : 'Không copy được, thử lại.', ok);
+    if (ok) window.TWUi.toast('Đã copy. Dán vào Gemini rồi dán kết quả vào ô số 2'); else A.say('practice-msg', 'Không copy được, thử lại.');
   };
 
   $('practice-ai').addEventListener('input', function () {
     var r = P.parseResult(this.value);
     $('practice-note').textContent = !r ? (this.value.trim() ? 'Chưa thấy khối ###KETQUA### … ###ENDE###.' : '') :
-      (r.problems.length ? '⚠️ ' + r.problems.join('. ') : 'Kết quả: ' + (r.result === 'dung' ? 'ĐÚNG ✅' : 'SAI ❌'));
+      (r.problems.length ? r.problems.join('. ') : 'Kết quả: ' + (r.result === 'dung' ? 'ĐÚNG' : 'SAI'));
   });
 
   $('practice-save').onclick = async function () {
@@ -172,9 +180,10 @@
       $('practice-sentence').value = ''; $('practice-ai').value = ''; $('practice-note').textContent = '';
       await load();
       var o = stats[current];
+      window.TWUi.haptic(r.result === 'dung' ? 'ok' : 'bad');
       A.say('practice-msg', r.result === 'dung'
-        ? (o.fixed ? '🎉 3 lần đúng liên tiếp: đã khắc phục lỗi ' + current + '!' : 'Đúng ✅ Chuỗi: ' + Math.min(o.streak, 3) + '/3')
-        : 'Sai ❌ Chuỗi đúng về 0. Xem câu đúng trong danh sách và thử lại.', r.result === 'dung');
+        ? (o.fixed ? '3 lần đúng liên tiếp: bạn đã khắc phục lỗi ' + current + '!' : 'Đúng. Chuỗi: ' + Math.min(o.streak, 3) + '/3')
+        : 'Sai. Chuỗi đúng về 0. Xem câu đúng ở trên và thử lại.', r.result === 'dung');
     } catch (e) { A.say('practice-msg', A.err(e)); }
     finally { btn.disabled = false; }
   };

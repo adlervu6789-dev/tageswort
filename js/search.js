@@ -1,4 +1,4 @@
-// Tra cứu nhanh các từ đã nạp (nút 🔍).
+// Tra cứu nhanh các từ đã nạp (nút kính lúp).
 (function () {
   'use strict';
   var A = window.TWApp;
@@ -33,8 +33,8 @@
   // Một dòng tóm tắt lịch sử: số lần ôn, tỉ lệ đúng, số lần quên / tra lại.
   function histLine(w) {
     var st = window.TWBank.stats(w, w.reviews || []);
-    if (w.status === 'moi') return '<div class="muted" style="font-size:.8rem">Chưa học trong phiên nên chưa ôn.</div>';
-    return '<div class="muted" style="font-size:.8rem">Đã ôn ' + st.total + ' lần' + (st.rate == null ? '' : ' · đúng ' + st.rate + '%') +
+    if (w.status === 'moi') return '<div class="muted small">Chưa học trong phiên nên chưa ôn.</div>';
+    return '<div class="muted small">Đã ôn ' + st.total + ' lần' + (st.rate == null ? '' : ' · đúng ' + st.rate + '%') +
       ' · quên ' + (w.lapses || 0) + ' lần' + (st.lookups ? ' · tra lại ' + st.lookups + ' lần' : '') + '</div>';
   }
 
@@ -60,18 +60,18 @@
     box.innerHTML = add + '<p class="muted">' + res.data.length + ' kết quả' + (res.data.length === 30 ? ' (hiện tối đa 30)' : '') + '</p>' +
       res.data.map(function (w) {
         return '<div class="wcard"><div class="sr-head"><b>' + A.esc(w.word) + '</b>' +
-          '<button type="button" class="icon-btn" data-say="' + A.esc(w.word.split(',')[0]) + '">🔊</button>' +
+          '<button type="button" class="icon-btn" data-say="' + A.esc(w.word.split(',')[0]) + '" aria-label="Nghe">' + window.TWIcon('volume-2') + '</button>' +
           (w.word_type ? '<span class="tag">' + A.esc(w.word_type) + '</span>' : '') +
-          '<span class="tag">' + (STATUS[w.status] || w.status) + (w.due_date && w.status !== 'moi' ? ' · ôn ' + A.esc(w.due_date) : '') + '</span></div>' +
+          '<span class="tag">' + (STATUS[w.status] || w.status) + (w.due_date && w.status !== 'moi' ? ' · ôn ' + A.esc(w.due_date.slice(8, 10) + '/' + w.due_date.slice(5, 7)) : '') + '</span></div>' +
           histLine(w) +
           (w.ipa ? '<div class="muted">' + A.esc(w.ipa) + '</div>' : '') +
-          '<div style="color:var(--gold);margin-top:4px">' + A.esc(w.meaning) + '</div>' +
+          '<div style="font-weight:600;margin-top:4px">' + A.esc(w.meaning) + '</div>' +
           (w.prep_kasus ? '<div class="muted">Giới từ + Kasus: ' + A.esc(w.prep_kasus) + '</div>' : '') +
           (w.example ? '<div style="margin-top:6px">' + A.esc(w.example) +
-            ' <button type="button" class="icon-btn" data-say="' + A.esc(w.example) + '">🔊</button></div>' +
+            ' <button type="button" class="icon-btn" data-say="' + A.esc(w.example) + '" aria-label="Nghe câu mẫu">' + window.TWIcon('volume-2') + '</button></div>' +
             '<div class="muted">' + A.esc(w.example_vi || '') + '</div>' : '') +
-          '<div class="sr-actions"><button type="button" class="btn ghost sm" data-word="' + w.id + '">📄 Chi tiết & lịch sử</button>' +
-          (w.status !== 'moi' && w.due_date > today ? '<button type="button" class="btn sm" data-relearn="' + w.id + '">↺ Vẫn phải tra → ôn lại</button>' : '') +
+          '<div class="sr-actions"><button type="button" class="btn ghost sm" data-word="' + w.id + '">Chi tiết & lịch sử</button>' +
+          (w.status !== 'moi' && w.due_date > today ? '<button type="button" class="btn sm" data-relearn="' + w.id + '">' + window.TWIcon('repeat-2') + 'Vẫn phải tra, ôn lại</button>' : '') +
           '</div></div>';
       }).join('');
   }

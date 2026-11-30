@@ -8,14 +8,23 @@
   var mode = 'login'; // 'login' | 'signup' | 'forgot'
 
   function show(id) {
-    ['auth-view', 'reset-view', 'home-view', 'prep-view', 'learn-view', 'summary-view', 'errors-view', 'review-view', 'rv-summary-view', 'bank-view', 'word-view', 'verbs-view', 'verb-view', 'vrv-view', 'vrv-summary-view', 'loading'].forEach(function (v) {
+    ['auth-view', 'reset-view', 'home-view', 'settings-view', 'prep-view', 'learn-view', 'summary-view', 'errors-view', 'review-view', 'rv-summary-view', 'bank-view', 'word-view', 'verbs-view', 'verb-view', 'vrv-view', 'vrv-summary-view', 'loading'].forEach(function (v) {
       $(v).classList.toggle('hidden', v !== id);
     });
   }
+  var NO_SEARCH = ['auth-view', 'reset-view', 'loading', 'settings-view', 'bank-view', 'review-view', 'rv-summary-view',
+                   'summary-view', 'vrv-view', 'vrv-summary-view'];
   window.twShow = function (id) {
+    var was = document.querySelector('#main > section:not(.hidden)');
     show(id);
     // Kính lúp ở đầu trang: chỉ hiện khi đã đăng nhập (ẩn khi học Siêu tập trung, xem learn.js).
-    document.getElementById('hdr-search').hidden = ['auth-view', 'reset-view', 'loading'].indexOf(id) >= 0;
+    document.getElementById('hdr-search').hidden = NO_SEARCH.indexOf(id) >= 0;
+    if (window.TWUi) window.TWUi.syncTabbar(id);
+    // Hiện mục mới bằng chuyển động nhẹ (không áp dụng khi bật Giảm chuyển động).
+    var el = $(id);
+    if (el && el.tagName === 'SECTION' && (!was || was.id !== id) && !(window.TWUi && window.TWUi.reduceMotion)) {
+      el.classList.remove('view-in'); void el.offsetWidth; el.classList.add('view-in');
+    }
   };
   function say(boxId, text, ok) {
     var el = $(boxId);
@@ -28,7 +37,7 @@
   function viError(err) {
     var m = (err && err.message || '').toLowerCase();
     if (m.indexOf('invalid login credentials') >= 0) return 'Sai email hoặc mật khẩu.';
-    if (m.indexOf('email not confirmed') >= 0) return 'Email chưa được xác nhận. Anh/chị mở hộp thư và bấm link xác nhận trước.';
+    if (m.indexOf('email not confirmed') >= 0) return 'Email chưa được xác nhận. Bạn mở hộp thư và bấm link xác nhận trước.';
     if (m.indexOf('already registered') >= 0) return 'Email này đã có tài khoản. Hãy chuyển sang Đăng nhập.';
     if (m.indexOf('password should be') >= 0 || m.indexOf('at least') >= 0) return 'Mật khẩu cần ít nhất 8 ký tự.';
     if (m.indexOf('rate limit') >= 0 || m.indexOf('security purposes') >= 0) return 'Gửi quá nhiều lần. Chờ vài phút rồi thử lại.';
@@ -43,7 +52,7 @@
     $('pw-wrap').classList.toggle('hidden', mode === 'forgot');
     $('password').autocomplete = mode === 'signup' ? 'new-password' : 'current-password';
     $('auth-submit').textContent = mode === 'login' ? 'Đăng nhập' : mode === 'signup' ? 'Tạo tài khoản' : 'Gửi link đặt lại mật khẩu';
-    $('forgot').textContent = mode === 'forgot' ? '← Quay lại đăng nhập' : 'Quên mật khẩu?';
+    $('forgot').textContent = mode === 'forgot' ? 'Quay lại đăng nhập' : 'Quên mật khẩu?';
     say('auth-msg', '');
   }
 

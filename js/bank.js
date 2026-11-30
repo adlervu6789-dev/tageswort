@@ -6,7 +6,7 @@
   var esc = function (s) { return A.esc(s); };
   var STATUS = { moi: 'Chưa học', dang_hoc: 'Đang học', da_thuoc: 'Đã thuộc' };
   var KIND = { mao_tu: 'Chọn mạo từ', nghe_nghia: 'Nghe → nghĩa', trac_nghiem: 'Trắc nghiệm', go_tu: 'Gõ từ',
-               dien_cau: 'Điền vào câu', gioi_tu: 'Giới từ + Kasus', tra_cuu: '🔎 Tra cứu lại' };
+               dien_cau: 'Điền vào câu', gioi_tu: 'Giới từ + Kasus', tra_cuu: 'Tra cứu lại' };
   var words = [], from = 'bank', current = null;
 
   // ---------- Tính trạng thái nhớ từ lịch sử ôn ----------
@@ -32,9 +32,9 @@
   }
   function verdict(w, st) {
     if (w.status === 'moi') return 'Từ này chưa được học trong phiên 5 phút nên chưa có lịch ôn.';
-    if (w.status === 'da_thuoc') return '✅ Đã thuộc: khoảng cách ôn đã trên 30 ngày.';
+    if (w.status === 'da_thuoc') return 'Đã thuộc: khoảng cách ôn đã trên 30 ngày.';
     var need = Math.max(0, 31 - (w.interval_days || 0));
-    return '⏳ Đang học: ôn đúng liên tục để khoảng cách ôn vượt 30 ngày (còn thiếu ~' + need + ' ngày).';
+    return 'Đang học: ôn đúng liên tục để khoảng cách ôn vượt 30 ngày (còn thiếu ~' + need + ' ngày).';
   }
 
   // ---------- Danh sách ----------
@@ -46,7 +46,7 @@
     var all = [];
     for (var from = 0; ; from += 1000) { // Supabase trả tối đa 1000 dòng/lần
       var res = await A.db().from('words')
-        .select('id, word, word_type, meaning, status, due_date, interval_days, lapses, created_at, reviews(correct, question_type, reviewed_at), sentences(error_codes)')
+        .select('id, word, word_type, meaning, prep_kasus, status, due_date, interval_days, lapses, created_at, reviews(correct, question_type, reviewed_at), sentences(error_codes)')
         .order('created_at', { ascending: false }).range(from, from + 999);
       if (res.error) { $('bank-list').innerHTML = ''; return A.say('bank-msg', A.err(res.error)); }
       all = all.concat(res.data);
@@ -58,8 +58,8 @@
       (w.sentences || []).forEach(function (x) { (x.error_codes || []).forEach(function (c) { w.codes[c] = 1; }); });
       return w;
     });
+    limit = 200;
     render();
-    $('bank-q').focus();
   }
 
   function render() {
@@ -85,33 +85,58 @@
     });
     var cnt = { moi: 0, dang_hoc: 0, da_thuoc: 0 };
     words.forEach(function (w) { cnt[w.status] = (cnt[w.status] || 0) + 1; });
-    $('bank-count').textContent = words.length + ' từ · ' + cnt.moi + ' chưa học · ' + cnt.dang_hoc + ' đang học · ' +
-      cnt.da_thuoc + ' đã thuộc' + (list.length !== words.length ? ' — đang hiện ' + list.length : '');
+    $('bank-count').textContent = words.length + ' từ' + (list.length !== words.length ? ' · đang hiện ' + list.length : '');
+    $('bank-count').title = cnt.moi + ' chưa học · ' + cnt.dang_hoc + ' đang học · ' + cnt.da_thuoc + ' đã thuộc';
     var raw = $('bank-q').value.trim(), add = '';
     if (raw) {
       var key = P.wordKey(raw);
       if (!words.some(function (w) { return P.wordKey(w.word) === key; })) add = A.addBox(raw);
     }
-    if (!list.length) { $('bank-list').innerHTML = '<p class="muted">Không có từ nào khớp.</p>' + add; return; }
-    $('bank-list').innerHTML = add + '<table class="etable"><thead><tr><th>Từ</th><th>Nghĩa</th><th>Trạng thái</th>' +
-      '<th class="n">Ôn</th><th class="n">Đúng</th><th>Ôn tiếp</th></tr></thead><tbody>' +
-      list.map(function (w) {
-        return '<tr class="click" data-word="' + w.id + '"><td><b>' + esc(w.word) + '</b>' +
-          (w.word_type ? '<div class="muted" style="font-size:.75rem">' + esc(w.word_type) + '</div>' : '') + '</td>' +
-          '<td>' + esc(w.meaning) + '</td><td>' + statusTag(w, w.st) +
-          (w.st.lookups ? ' <span class="tag" title="Số lần tra cứu lại">🔎' + w.st.lookups + '</span>' : '') + '</td>' +
-          '<td class="n">' + w.st.total + '</td><td class="n">' + (w.st.rate == null ? '–' : w.st.rate + '%') + '</td>' +
-          '<td>' + (w.status === 'moi' ? '–' : esc(w.due_date || '–')) + '</td></tr>';
-      }).join('') + '</tbody></table>';
+    if (!list.length) { $('bank-list').innerHTML = '<p class="muted" style="padding:16px 4px">Không có từ nào khớp.</p>' + add; return; }
+    var shown = list.slice(0, limit);
+    $('bank-list').innerHTML = add + '<div class="bank-head"><span>Từ</span><span style="width:54px">Độ nhớ</span>' +
+      '<span style="width:58px;text-align:right">Ôn tiếp</span></div><div class="list">' +
+      shown.map(function (w) { return rowHtml(w, today); }).join('') + '</div>' +
+      (list.length > shown.length ? '<button type="button" class="btn sec" id="bank-more" style="margin-top:12px">Xem thêm ' +
+        Math.min(200, list.length - shown.length) + ' từ</button>' : '') +
+      '<p class="muted small" style="text-align:center;margin-top:10px">Vuốt trái một từ để Ôn lại hoặc Sửa.</p>';
+  }
+  var limit = 200;
+
+  // Mạo từ der/die/das tô màu theo giống.
+  function artWord(word) {
+    var m = /^(der|die|das)\s+(.*)$/i.exec(word || '');
+    return m ? '<span class="' + m[1].toLowerCase() + '">' + esc(m[1]) + '</span> ' + esc(m[2]) : esc(word);
+  }
+  function memory(w) {
+    if (w.status === 'moi') return { pct: 0, cls: '' };
+    if (w.status === 'da_thuoc') return { pct: 100, cls: 'ok' };
+    var byInt = Math.min(100, Math.round((w.interval_days || 0) * 100 / 30));
+    var pct = w.st.rate == null ? Math.max(8, byInt) : Math.max(8, Math.round((byInt + w.st.rate) / 2));
+    return { pct: pct, cls: pct >= 70 ? 'ok' : pct >= 40 ? 'warn' : 'bad' };
+  }
+  function shortDate(d) { return d ? d.slice(8, 10) + '/' + d.slice(5, 7) : '–'; }
+  function rowHtml(w, today) {
+    var m = memory(w), due = w.status === 'moi' ? 'Chưa học' : !w.due_date ? '–' : w.due_date <= today ? 'Hôm nay' : shortDate(w.due_date);
+    var sub = [w.meaning, w.prep_kasus].filter(Boolean).join(' · ');
+    return '<div class="brow-wrap"><div class="brow-acts">' +
+      (w.status !== 'moi' ? '<button type="button" class="a-rev" data-relearn="' + w.id + '">' + window.TWIcon('repeat-2') + 'Ôn lại</button>' : '') +
+      '<button type="button" class="a-edit" data-edit="' + w.id + '">' + window.TWIcon('pencil') + 'Sửa</button></div>' +
+      '<div class="brow" data-word="' + w.id + '" role="button" tabindex="0"><div class="bw"><b>' + artWord(w.word) + '</b>' +
+      (w.word_type ? ' <span class="tag">' + esc(w.word_type) + '</span>' : '') +
+      (w.st.lookups ? ' <span class="tag gold" title="Số lần tra cứu lại">tra lại ' + w.st.lookups + '</span>' : '') +
+      '<small>' + esc(sub) + '</small></div>' +
+      '<div class="mem" aria-label="Độ nhớ ' + m.pct + '%"><div class="prog"><b class="' + m.cls + '" style="width:' + m.pct + '%"></b></div></div>' +
+      '<div class="due' + (due === 'Hôm nay' ? ' today' : '') + (w.status === 'moi' ? ' muted' : '') + '">' + due + '</div></div></div>';
   }
 
   // ---------- Chi tiết ----------
-  async function detail(id, origin) {
+  async function detail(id, origin, edit) {
     if (origin) from = origin;
     A.show('word-view');
     A.say('wd-msg', '');
     $('wd-body').innerHTML = '<p class="muted">Đang tải…</p>';
-    $('wd-back').textContent = from === 'bank' ? '← Kho từ' : '← Trang chủ';
+    $('wd-back').innerHTML = window.TWIcon('chevron-left') + (from === 'bank' ? 'Kho từ' : 'Hôm nay');
     var r = await Promise.all([
       A.db().from('words').select('*').eq('id', id).maybeSingle(),
       A.db().from('reviews').select('question_type, answer, correct, interval_before, interval_after, reviewed_at')
@@ -123,60 +148,66 @@
     if (!r[0].data) { $('wd-body').innerHTML = ''; return A.say('wd-msg', 'Không tìm thấy từ này.'); }
     current = r[0].data;
     paint(current, r[1].data, r[2].data);
+    if (edit) { var d = $('wd-edit'); d.open = true; d.scrollIntoView({ block: 'start', behavior: window.TWUi.reduceMotion ? 'auto' : 'smooth' }); }
   }
 
   function paint(w, revs, sents) {
     var st = stats(w, revs);
     var base = w.word.split(',')[0].trim();
     var canRelearn = w.status !== 'moi' && !(w.due_date && w.due_date <= S.localDate(0));
-    var h = '<div class="wd-head"><h2 class="h2" style="margin:0">' + esc(w.word) + '</h2>' +
-      '<button type="button" class="icon-btn" data-say="' + esc(base) + '">🔊</button>' +
-      (w.word_type ? '<span class="tag">' + esc(w.word_type) + '</span>' : '') + statusTag(w, st) + '</div>' +
-      (w.ipa ? '<div class="muted">' + esc(w.ipa) + '</div>' : '') +
-      '<div style="color:var(--gold);margin-top:4px;font-size:1.05rem">' + esc(w.meaning) + '</div>' +
-      (w.prep_kasus ? '<div class="muted">Giới từ + Kasus: ' + esc(w.prep_kasus) + '</div>' : '') +
-      (w.example ? '<div style="margin-top:6px">' + esc(w.example) + ' <button type="button" class="icon-btn" data-say="' +
-        esc(w.example) + '">🔊</button></div><div class="muted">' + esc(w.example_vi || '') + '</div>' : '');
-
-    // Trạng thái nhớ
-    h += '<div class="wd-box"><div class="wd-verdict">' + verdict(w, st) + '</div><div class="wd-grid">' +
-      cell(st.total, 'lần ôn') + cell(st.rate == null ? '–' : st.rate + '%', 'trả lời đúng') +
-      cell(st.ok + ' / ' + st.bad, 'đúng / sai') + cell(w.lapses || 0, 'lần quên') +
-      cell(st.lookups, 'lần tra cứu lại') + cell((w.interval_days || 0) + ' ngày', 'khoảng cách ôn') +
-      cell(w.status === 'moi' ? '–' : (w.due_date || '–'), 'ôn tiếp') + cell(st.last ? fmtTime(st.last).slice(0, 10) : '–', 'ôn gần nhất') +
-      cell(w.learn_seconds == null ? '–' : Math.floor(w.learn_seconds / 60) + ':' + String(w.learn_seconds % 60).padStart(2, '0'), 'thời gian nạp') +
-      '</div><div class="muted" style="font-size:.78rem">Nạp vào kho: ' + fmtTime(w.created_at) + ' · độ dễ (ease) ' + (w.ease || 2.5) + '</div>' +
-      (canRelearn ? '<button class="btn" id="wd-relearn" type="button">↺ Tôi vẫn phải tra từ này → ôn lại</button>' +
-        '<p class="muted" style="font-size:.8rem;margin:6px 0 0">Tính như một lần quên trong SM-2: khoảng cách ôn về 1 ngày, từ vào danh sách ôn <b>ngay hôm nay</b>, rồi giãn dần lại nếu anh nhớ. Không tính vào 100 lượt/ngày.</p>' : '') +
+    var I = window.TWIcon;
+    var h = '<div class="card" style="padding:18px 16px"><div class="wd-head"><h1 class="lt" style="font-size:30px">' + artWord(w.word) + '</h1>' +
+      '<button type="button" class="icon-btn" data-say="' + esc(base) + '" aria-label="Nghe">' + I('volume-2') + '</button></div>' +
+      '<div class="wd-tags">' + (w.word_type ? '<span class="tag">' + esc(w.word_type) + '</span> ' : '') + statusTag(w, st) +
+      (w.ipa ? ' <span class="muted small">' + esc(w.ipa) + '</span>' : '') + '</div>' +
+      '<div class="wd-mean">' + esc(w.meaning) + '</div>' +
+      (w.prep_kasus ? '<div class="muted small">Giới từ + Kasus: <b style="color:var(--text)">' + esc(w.prep_kasus) + '</b></div>' : '') +
+      (w.example ? '<div class="wd-ex"><div>' + esc(w.example) + '<div class="muted small">' + esc(w.example_vi || '') + '</div></div>' +
+        '<button type="button" class="icon-btn" data-say="' + esc(w.example) + '" aria-label="Nghe câu mẫu">' + I('volume-2') + '</button></div>' : '') +
       '</div>';
 
-    // Lịch sử ôn
-    h += '<h3 class="h3">Lịch sử ôn (' + revs.length + ')</h3>' + (revs.length ? '<table class="etable"><thead><tr><th>Thời gian</th>' +
-      '<th>Dạng</th><th>Kết quả</th><th>Trả lời</th><th class="n">Khoảng cách</th></tr></thead><tbody>' +
-      revs.map(function (r) {
-        var res = r.question_type === 'tra_cuu' ? '<span class="muted">đặt ôn lại</span>' : r.correct ? '✅' : '❌';
-        return '<tr><td>' + fmtTime(r.reviewed_at) + '</td><td>' + esc(KIND[r.question_type] || r.question_type) + '</td><td>' + res +
-          '</td><td>' + esc(r.answer || '') + '</td><td class="n">' + (r.interval_before == null ? '' : r.interval_before + ' → ' + r.interval_after + ' ng') + '</td></tr>';
-      }).join('') + '</tbody></table>' : '<p class="muted">Chưa ôn lần nào.</p>');
+    // Trạng thái nhớ
+    var m = memory({ status: w.status, interval_days: w.interval_days, st: st });
+    h += '<h3 class="sec-h">Độ nhớ</h3><div class="card wd-box"><div class="wd-verdict">' + verdict(w, st) + '</div>' +
+      '<div class="prog" style="margin-bottom:12px"><b class="' + m.cls + '" style="width:' + m.pct + '%"></b></div><div class="wd-grid">' +
+      cell(st.total, 'lần ôn') + cell(st.rate == null ? '–' : st.rate + '%', 'trả lời đúng') +
+      cell(st.ok + ' / ' + st.bad, 'đúng / sai') + cell(w.lapses || 0, 'lần quên') +
+      cell(st.lookups, 'lần tra lại') + cell((w.interval_days || 0) + ' ngày', 'khoảng cách ôn') +
+      cell(w.status === 'moi' ? '–' : shortDate(w.due_date), 'ôn tiếp') + cell(st.last ? shortDate(fmtTime(st.last).slice(0, 10)) : '–', 'ôn gần nhất') +
+      '</div><div class="muted small">Nạp vào kho: ' + fmtTime(w.created_at) +
+      (w.learn_seconds == null ? '' : ' · thời gian nạp ' + Math.floor(w.learn_seconds / 60) + ':' + String(w.learn_seconds % 60).padStart(2, '0')) +
+      ' · độ dễ ' + (w.ease || 2.5) + '</div>' +
+      (canRelearn ? '<button class="btn sec" id="wd-relearn" type="button" style="margin-top:12px">' + I('repeat-2') + 'Mình vẫn phải tra từ này, ôn lại</button>' +
+        '<p class="muted small" style="margin:6px 0 0">Tính như một lần quên trong SM-2: khoảng cách ôn về 1 ngày, từ vào danh sách ôn <b>ngay hôm nay</b>, rồi giãn dần lại nếu bạn nhớ. Không tính vào giới hạn lượt ôn mỗi ngày.</p>' : '') +
+      '</div>';
 
     // Câu đã đặt
-    h += '<h3 class="h3">Câu đã đặt (' + sents.length + ')</h3>' + (sents.length ? sents.map(function (s) {
-      var res = s.result === 'dung' ? '✅ Đúng' : s.result === 'sai' ? '❌ Sai' : '⏳ Chưa chấm';
-      return '<div class="wcard"><div class="muted" style="font-size:.78rem">' + fmtTime(s.created_at) + ' · ' +
-        (s.context === 'luyen_loi' ? 'Luyện lỗi ' + esc(s.target_code || '') : 'Phiên học') + ' · ' + res + '</div>' +
-        '<div>' + esc(s.sentence) + '</div>' +
-        (s.result === 'sai' && s.corrected ? '<div style="color:var(--green)">→ ' + esc(s.corrected) + '</div>' : '') +
-        (s.error_codes && s.error_codes.length ? '<div>' + s.error_codes.map(function (c) { return '<span class="tag">' + esc(c) + '</span>'; }).join(' ') + '</div>' : '') +
-        (s.explanation ? '<div class="muted">' + esc(s.explanation) + '</div>' : '') + '</div>';
+    h += '<h3 class="sec-h">Câu của bạn (' + sents.length + ')</h3>' + (sents.length ? sents.map(function (s) {
+      var res = s.result === 'dung' ? '<span class="tag green">Đúng</span>' : s.result === 'sai' ? '<span class="tag red">Sai</span>' : '<span class="tag">Chưa chấm</span>';
+      return '<div class="wcard' + (s.result === 'sai' ? ' bad' : '') + '"><div class="muted small">' + res + ' ' + fmtTime(s.created_at) + ' · ' +
+        (s.context === 'luyen_loi' ? 'Luyện lỗi ' + esc(s.target_code || '') : 'Phiên học') + '</div>' +
+        '<div style="margin-top:6px">' + esc(s.sentence) + '</div>' +
+        (s.result === 'sai' && s.corrected ? '<div class="ok" style="margin-top:4px">' + esc(s.corrected) + '</div>' : '') +
+        (s.error_codes && s.error_codes.length ? '<div style="margin-top:6px">' + s.error_codes.map(function (c) { return '<span class="tag red">' + esc(c) + '</span>'; }).join(' ') + '</div>' : '') +
+        (s.explanation ? '<div class="muted small" style="margin-top:4px">' + esc(s.explanation) + '</div>' : '') + '</div>';
     }).join('') : '<p class="muted">Chưa có câu nào.</p>');
 
+    // Lịch sử ôn
+    h += '<h3 class="sec-h">Lịch sử ôn (' + revs.length + ')</h3>' + (revs.length ? '<div class="list">' +
+      revs.map(function (r) {
+        var ic = r.question_type === 'tra_cuu' ? I('rotate-ccw', 'muted') : r.correct ? I('circle-check', 'ok') : I('circle-x', 'bad');
+        return '<div class="li" style="cursor:default">' + ic + '<div class="li-t"><b>' + esc(KIND[r.question_type] || r.question_type) + '</b>' +
+          '<small>' + fmtTime(r.reviewed_at) + (r.answer ? ' · ' + esc(r.answer) : '') + '</small></div>' +
+          (r.interval_before == null ? '' : '<span class="muted small" style="white-space:nowrap">' + r.interval_before + ' → ' + r.interval_after + ' ngày</span>') + '</div>';
+      }).join('') + '</div>' : '<p class="muted">Chưa ôn lần nào.</p>');
+
     // Sửa từ
-    h += '<details class="wd-edit"><summary>✏️ Sửa thông tin từ</summary>' +
-      '<label>Loại từ</label><select id="we-type">' + ['<option value=""></option>'].concat(P.WORD_TYPES.map(function (t) {
+    h += '<details class="wd-edit card" id="wd-edit"><summary>' + I('pencil') + 'Sửa thông tin từ</summary><div style="padding:0 14px 14px">' +
+      '<label for="we-type">Loại từ</label><select id="we-type">' + ['<option value=""></option>'].concat(P.WORD_TYPES.map(function (t) {
         return '<option' + (t === w.word_type ? ' selected' : '') + '>' + esc(t) + '</option>'; })).join('') + '</select>' +
       field('we-word', 'Từ (mạo từ, số nhiều…)', w.word) + field('we-ipa', 'IPA', w.ipa) + field('we-meaning', 'Nghĩa', w.meaning) +
       field('we-prep', 'Giới từ + Kasus', w.prep_kasus) + field('we-ex', 'Câu mẫu', w.example) + field('we-exvi', 'Nghĩa câu mẫu', w.example_vi) +
-      '<button class="btn" id="we-save" type="button">💾 Lưu thay đổi</button></details>';
+      '<button class="btn" id="we-save" type="button" style="margin-top:14px">Lưu thay đổi</button></div></details>';
     $('wd-body').innerHTML = h;
   }
   function cell(v, l) { return '<div class="stat"><b>' + esc(v) + '</b><span>' + esc(l) + '</span></div>'; }
@@ -199,8 +230,13 @@
   }
 
   document.addEventListener('click', async function (e) {
+    var ed = e.target.closest('[data-edit]');
+    if (ed) return detail(ed.getAttribute('data-edit'), 'bank', true);
     var row = e.target.closest('[data-word]');
     if (row) {
+      if (row.dataset.swiped) return;
+      var wrapOpen = row.classList.contains('open');
+      if (wrapOpen) { row.classList.remove('open'); row.style.transform = ''; return; }
       var org = row.closest('#search-modal') ? 'search' : 'bank';
       if (org === 'search') $('search-modal').hidden = true;
       return detail(row.getAttribute('data-word'), org);
@@ -212,14 +248,21 @@
       try {
         var g = await A.db().from('words').select('*').eq('id', rl.getAttribute('data-relearn')).maybeSingle();
         if (g.error) throw g.error;
-        await relearn(g.data);
-        rl.outerHTML = '<span class="tag st mid">✓ Có trong danh sách ôn hôm nay</span>';
-      } catch (err) { rl.disabled = false; rl.textContent = '⚠ ' + A.err(err); }
+        var done = await relearn(g.data);
+        window.TWUi.haptic('ok');
+        window.TWUi.toast(done ? 'Đã đưa vào danh sách ôn hôm nay' : 'Từ này đã có trong danh sách ôn hôm nay');
+        var inBank = rl.closest('.brow-wrap');
+        if (inBank) {
+          var w0 = words.filter(function (x) { return x.id === g.data.id; })[0];
+          if (w0 && done) { w0.due_date = done.due_date; w0.interval_days = done.interval_days; w0.status = done.status; w0.lapses = done.lapses; w0.st.lookups++; }
+          render();
+        } else rl.outerHTML = '<span class="tag st mid">Có trong danh sách ôn hôm nay</span>';
+      } catch (err) { rl.disabled = false; window.TWUi.toast(A.err(err)); }
       return;
     }
     if (e.target.id === 'wd-relearn' && current) {
       e.target.disabled = true;
-      try { await relearn(current); await detail(current.id); A.say('wd-msg', 'Đã đưa vào danh sách ôn hôm nay.', true); }
+      try { await relearn(current); await detail(current.id); window.TWUi.haptic('ok'); window.TWUi.toast('Đã đưa vào danh sách ôn hôm nay'); }
       catch (err) { e.target.disabled = false; A.say('wd-msg', A.err(err)); }
     }
     if (e.target.id === 'we-save' && current) {
@@ -232,7 +275,7 @@
       e.target.disabled = false;
       if (u.error) return A.say('wd-msg', A.err(u.error));
       await detail(current.id);
-      A.say('wd-msg', 'Đã lưu.', true);
+      window.TWUi.toast('Đã lưu thay đổi');
     }
   });
 
@@ -244,6 +287,31 @@
   $('bank-code').innerHTML = '<option value="">Mọi mã lỗi</option>' + P.ERROR_CODES.map(function (c) {
     return '<option>' + esc(c) + '</option>'; }).join('');
   $('bank-back').onclick = function () { A.home(); };
+  // Bộ lọc nhanh (chip) điều khiển ô Trạng thái; "Lọc thêm" mở các bộ lọc còn lại.
+  $('bank-quick').addEventListener('click', function (e) {
+    var c = e.target.closest('[data-quick]');
+    if (c) {
+      $('bank-status').value = c.getAttribute('data-quick');
+      syncQuick(); limit = 200; render(); return;
+    }
+    if (e.target.closest('#bank-more-filters')) {
+      var f = $('bank-filters'); f.hidden = !f.hidden;
+      $('bank-more-filters').classList.toggle('on', !f.hidden);
+    }
+  });
+  function syncQuick() {
+    var v = $('bank-status').value;
+    $('bank-quick').querySelectorAll('[data-quick]').forEach(function (c) { c.classList.toggle('on', c.getAttribute('data-quick') === v); });
+  }
+  $('bank-status').addEventListener('change', syncQuick);
+  $('bank-list').addEventListener('click', function (e) {
+    if (e.target.id === 'bank-more') { limit += 200; render(); }
+  });
+  $('bank-list').addEventListener('keydown', function (e) {
+    var r = e.target.closest('.brow');
+    if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); detail(r.getAttribute('data-word'), 'bank'); }
+  });
+  window.TWUi.swipeRows($('bank-list'), '.brow');
   $('wd-back').onclick = function () { return from === 'bank' ? open() : A.home(); };
 
   window.TWBank = { open: open, detail: detail, stats: stats, relearn: relearn };

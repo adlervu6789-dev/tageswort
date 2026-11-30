@@ -2,37 +2,50 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FAFAF7">
   <title>Tageswort</title>
+  <script src="js/theme.js"></script>
+  <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="card" id="main">
-    <button type="button" class="icon-round hdr-search" id="hdr-search" data-open-search title="Tra cứu từ đã nạp" hidden>🔍</button>
-    <h1>Tages<span>wort</span></h1>
-    <p class="sub">Kho từ vựng tiếng Đức của riêng bạn.</p>
+  <script src="js/icons.js"></script>
+  <main id="main">
+    <button type="button" class="icon-round hdr-search" id="hdr-search" data-open-search aria-label="Tra cứu từ đã nạp" hidden><svg class="ic"><use href="#i-search"/></svg></button>
 
-    <!-- Màn hình đăng nhập / đăng ký -->
+    <!-- Đăng nhập / đăng ký -->
     <section id="auth-view" class="hidden">
-      <div class="tabs">
+      <div class="auth-head">
+        <div class="brand"><span class="flag"><i></i><i></i><i></i></span>Tageswort</div>
+        <h1 class="lt">Chào bạn!</h1>
+        <p>Kho từ vựng tiếng Đức của riêng bạn.</p>
+      </div>
+      <div class="tabs" role="tablist">
         <button type="button" id="tab-login" class="on">Đăng nhập</button>
         <button type="button" id="tab-signup">Đăng ký</button>
       </div>
       <form id="auth-form" novalidate>
         <label for="email">Email</label>
-        <input id="email" type="email" autocomplete="email" required>
+        <input id="email" type="email" autocomplete="email" inputmode="email" required>
         <div id="pw-wrap">
           <label for="password">Mật khẩu</label>
           <input id="password" type="password" autocomplete="current-password" minlength="8" required>
         </div>
         <button class="btn" id="auth-submit" type="submit">Đăng nhập</button>
       </form>
-      <button type="button" class="link" id="forgot">Quên mật khẩu?</button>
+      <div style="text-align:center"><button type="button" class="link" id="forgot">Quên mật khẩu?</button></div>
       <div id="auth-msg" class="msg"></div>
+      <p class="auth-foot">Dữ liệu của bạn chỉ bạn xem được. Không quảng cáo.</p>
     </section>
 
-    <!-- Màn hình đặt mật khẩu mới (sau khi bấm link trong email) -->
+    <!-- Đặt mật khẩu mới (sau khi bấm link trong email) -->
     <section id="reset-view" class="hidden">
+      <div class="auth-head">
+        <div class="brand"><span class="flag"><i></i><i></i><i></i></span>Tageswort</div>
+        <h1 class="lt">Mật khẩu mới</h1>
+      </div>
       <form id="reset-form" novalidate>
         <label for="new-password">Mật khẩu mới (ít nhất 8 ký tự)</label>
         <input id="new-password" type="password" autocomplete="new-password" minlength="8" required>
@@ -41,74 +54,116 @@
       <div id="reset-msg" class="msg"></div>
     </section>
 
-    <!-- Trang chủ: bảng số liệu + các nút chức năng -->
+    <!-- Hôm nay (dashboard) -->
     <section id="home-view" class="hidden">
-      <div class="stats three">
-        <div class="stat"><b id="stat-words">–</b><span>từ trong kho</span></div>
-        <div class="stat"><b id="stat-due">–</b><span>cần ôn hôm nay</span></div>
-        <div class="stat"><b id="stat-ready">–</b><span>phiên chờ học</span></div>
+      <div class="brand" style="min-height:40px"><span class="flag"><i></i><i></i><i></i></span>Tageswort</div>
+      <div class="page-h" style="margin-top:2px"><h1 class="lt">Hôm nay</h1><span class="sp"></span><span class="home-date" id="home-date"></span></div>
+      <div class="stat3 card">
+        <div><b id="stat-words">–</b><span>từ trong kho</span></div>
+        <div><b id="stat-due">–</b><span>cần ôn</span></div>
+        <div><b id="stat-rate" class="ok">–</b><span>tỉ lệ nhớ (30 ngày)</span></div>
       </div>
-      <nav class="nav-grid">
-        <button type="button" data-nav="learn" class="on">📖<span>Học</span></button>
-        <button type="button" data-nav="review">🔁<span>Ôn tập</span></button>
-        <button type="button" data-nav="prep">📝<span>Chuẩn bị phiên mới</span></button>
-        <button type="button" data-nav="bank">📚<span>Kho từ</span></button>
-        <button type="button" data-nav="errors">📕<span>Sổ lỗi</span></button>
-        <button type="button" data-nav="settings">⚙️<span>Cài đặt</span></button>
-      </nav>
-      <button type="button" class="verb-entry" id="open-verbs">🔤 <b>Động từ</b> <span id="verb-entry-info" class="muted">chia ngôi · dùng thì · A1–B2</span><span class="arr">›</span></button>
       <div id="home-msg" class="msg"></div>
 
-      <div class="panel" id="panel-learn">
-        <h2 class="h2">Phiên chờ học</h2>
+      <div class="sec-h">Việc hôm nay</div>
+      <div class="list">
+        <button type="button" class="li" id="review-start">
+          <span class="tile main"><svg class="ic"><use href="#i-repeat-2"/></svg></span>
+          <span class="li-t"><b>Ôn tập từ vựng</b><small id="review-info">Đang tải…</small></span>
+          <svg class="ic chev"><use href="#i-chevron-right"/></svg>
+        </button>
+        <button type="button" class="li" id="go-learn">
+          <span class="tile"><svg class="ic"><use href="#i-book-open"/></svg></span>
+          <span class="li-t"><b id="learn-title">Học phiên đã chuẩn bị</b><small id="learn-info">Đang tải…</small></span>
+          <svg class="ic chev"><use href="#i-chevron-right"/></svg>
+        </button>
+        <button type="button" class="li" id="open-verbs">
+          <span class="tile"><svg class="ic"><use href="#i-languages"/></svg></span>
+          <span class="li-t"><b>Ôn động từ</b><small id="verb-entry-info">chia ngôi · dùng thì · A1–B2</small></span>
+          <svg class="ic chev"><use href="#i-chevron-right"/></svg>
+        </button>
+        <button type="button" class="li" data-nav="prep">
+          <span class="tile"><svg class="ic"><use href="#i-plus"/></svg></span>
+          <span class="li-t"><b>Chuẩn bị phiên mới</b><small>Nhập từ → Gemini → dán kết quả</small></span>
+          <svg class="ic chev"><use href="#i-chevron-right"/></svg>
+        </button>
+      </div>
+      <p class="set-note" id="review-backlog" hidden></p>
+
+      <div id="panel-learn">
+        <div class="sec-h">Phiên chờ học <span id="stat-ready" class="mono"></span></div>
         <div id="session-list"><p class="muted">Chưa có phiên nào.</p></div>
       </div>
 
-      <div class="panel" id="panel-review" hidden>
-        <h2 class="h2">Ôn tập</h2>
-        <p class="muted" id="review-info"></p>
-        <button class="btn" id="review-start" type="button">▶ Bắt đầu ôn (tối đa 20 câu)</button>
-        <p class="muted" style="font-size:.82rem">5 dạng câu hỏi, khó dần theo mức nhớ: chọn mạo từ · nghe chọn nghĩa · trắc nghiệm · gõ từ · điền vào câu của chính bạn. Trả lời nhanh = nhớ chắc hơn. 🗣 Nói to đáp án trước khi chọn.</p>
+      <div class="sec-h">7 ngày qua</div>
+      <div class="card" style="padding:14px">
+        <div class="bars" id="week-bars"></div>
+        <div class="bar-days" id="week-days"></div>
+        <div class="row small" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><span class="muted">Chuỗi ngày học</span><span class="sp"></span><b id="streak-days">–</b></div>
       </div>
+      <button type="button" class="list li" id="top-error" style="margin-top:10px" hidden>
+        <span class="li-t"><small style="font-size:14px">Lỗi bạn hay gặp</small></span>
+        <span class="tag red" id="top-error-tag"></span>
+        <svg class="ic chev"><use href="#i-chevron-right"/></svg>
+      </button>
+    </section>
 
-      <div class="panel" id="panel-settings" hidden>
-        <h2 class="h2">Cài đặt</h2>
-        <p class="who">Đang đăng nhập: <b id="who-email"></b></p>
-        <div class="set-box mode-box">
-          <div class="mode-h">⏱ Đồng hồ khi nạp từ</div>
-          <div class="timer-pick" role="radiogroup" aria-label="Kiểu đồng hồ">
-            <button type="button" class="seg" data-set-timer="dem_nguoc">⏳ Đếm ngược 5 phút</button>
-            <button type="button" class="seg" data-set-timer="bam_gio">⏱ Bấm giờ chủ động</button>
+    <!-- Cài đặt -->
+    <section id="settings-view" class="hidden">
+      <div class="page-h"><h1 class="lt">Cài đặt</h1></div>
+      <div id="panel-settings">
+        <div class="sec-h" style="margin-top:4px">Giao diện</div>
+        <div class="set-group">
+          <div class="set-row col">
+            <div class="theme-pick" role="radiogroup" aria-label="Giao diện">
+              <button type="button" class="theme-opt" data-theme-mode="light"><span class="pv light"><i></i><i></i></span>Sáng</button>
+              <button type="button" class="theme-opt" data-theme-mode="dark"><span class="pv dark"><i></i><i></i></span>Tối</button>
+              <button type="button" class="theme-opt" data-theme-mode="auto"><span class="pv auto"></span>Tự động</button>
+            </div>
           </div>
-          <p class="muted timer-hint" id="hint-timer"></p>
-          <div class="mode-h">🎯 Chế độ học</div>
+          <div class="set-row" data-auto-row><svg class="ic muted"><use href="#i-sun"/></svg><label class="lbl" for="theme-light" style="margin:0;color:var(--text)">Nền sáng từ</label><input id="theme-light" type="time" step="300"></div>
+          <div class="set-row" data-auto-row><svg class="ic muted"><use href="#i-moon"/></svg><label class="lbl" for="theme-dark" style="margin:0;color:var(--text)">Nền tối từ</label><input id="theme-dark" type="time" step="300"></div>
+        </div>
+        <p class="set-note" id="theme-note">Tự động: đổi theo giờ trên điện thoại của bạn.</p>
+
+        <div class="sec-h">Khi nạp từ</div>
+        <div class="set-group mode-box">
+          <div class="mode-h">Đồng hồ</div>
+          <div class="timer-pick" role="radiogroup" aria-label="Kiểu đồng hồ">
+            <button type="button" class="seg" data-set-timer="dem_nguoc">Đếm ngược 5 phút</button>
+            <button type="button" class="seg" data-set-timer="bam_gio">Bấm giờ chủ động</button>
+          </div>
+          <p class="timer-hint" id="hint-timer"></p>
+          <div class="mode-h">Chế độ học</div>
           <div class="timer-pick" role="radiogroup" aria-label="Chế độ học">
             <button type="button" class="seg" data-set-mode="flex">Linh hoạt</button>
-            <button type="button" class="seg" data-set-mode="focus">🔥 Siêu tập trung</button>
+            <button type="button" class="seg" data-set-mode="focus">Siêu tập trung</button>
           </div>
-          <p class="muted timer-hint" id="hint-mode"></p>
+          <p class="timer-hint" id="hint-mode"></p>
           <div id="mode-msg" class="msg"></div>
         </div>
-        <details class="set-box">
-          <summary>🎯 Cài đặt học</summary>
-          <label for="set-max">Tối đa lượt ôn mỗi ngày</label>
-          <input id="set-max" type="number" min="1" max="1000">
-          <label for="set-wps">Số từ gợi ý mỗi phiên (không giới hạn cứng; chế độ đếm ngược: 5 phút/từ)</label>
-          <input id="set-wps" type="number" min="1" max="50">
-          <label for="set-trend">Ngưỡng xu hướng Sổ lỗi (%): tăng/giảm từ mức này mới báo 🔴/🟢</label>
-          <input id="set-trend" type="number" min="5" max="100">
-          <button class="btn" id="set-save" type="button">💾 Lưu cài đặt</button>
-          <div id="set-msg" class="msg"></div>
-        </details>
-        <details class="set-box" open>
-          <summary>📥 Xuất dữ liệu (Excel)</summary>
-          <p class="muted">Tải toàn bộ dữ liệu của tài khoản này về máy: kho từ, câu đã đặt (câu sửa, mã lỗi), lịch sử ôn, các phiên học, tổng hợp lỗi. Nên tải 1 lần/tuần để giữ bản sao riêng — gói miễn phí không tự sao lưu.</p>
-          <button class="btn" id="export-btn" type="button">📥 Tải file Excel</button>
-          <div id="export-msg" class="msg"></div>
-        </details>
+
+        <div class="sec-h">Ôn tập &amp; Sổ lỗi</div>
+        <div class="set-group">
+          <div class="set-row"><label class="lbl" for="set-max" style="margin:0;color:var(--text)">Tối đa lượt ôn mỗi ngày</label><input id="set-max" type="number" inputmode="numeric" min="1" max="1000"></div>
+          <div class="set-row"><label class="lbl" for="set-wps" style="margin:0;color:var(--text)">Số từ gợi ý mỗi phiên<small>Không giới hạn cứng; đếm ngược: 5 phút/từ</small></label><input id="set-wps" type="number" inputmode="numeric" min="1" max="50"></div>
+          <div class="set-row"><label class="lbl" for="set-trend" style="margin:0;color:var(--text)">Ngưỡng báo xu hướng lỗi (%)<small>Tăng/giảm từ mức này mới báo</small></label><input id="set-trend" type="number" inputmode="numeric" min="5" max="100"></div>
+        </div>
+        <button class="btn" id="set-save" type="button">Lưu cài đặt</button>
+        <div id="set-msg" class="msg"></div>
+
+        <div class="sec-h">Dữ liệu của bạn</div>
+        <div class="set-group">
+          <div class="set-row col">
+            <div class="row"><svg class="ic"><use href="#i-download"/></svg><b class="sp">Tải file Excel</b></div>
+            <p class="timer-hint">Tải toàn bộ dữ liệu về máy: kho từ, câu bạn đã đặt (câu sửa, mã lỗi), lịch sử ôn, các phiên học, tổng hợp lỗi. Nên tải 1 lần/tuần vì gói miễn phí không tự sao lưu.</p>
+            <button class="btn soft" id="export-btn" type="button" style="margin-top:10px"><svg class="ic"><use href="#i-download"/></svg>Tải file Excel</button>
+            <div id="export-msg" class="msg"></div>
+          </div>
+        </div>
         <details class="danger-box">
-          <summary>🗑 Xoá dữ liệu của tôi</summary>
-          <p class="muted">Chỉ ảnh hưởng tài khoản đang đăng nhập. Không khôi phục được.</p>
+          <summary><svg class="ic" style="margin-right:8px"><use href="#i-trash-2"/></svg>Xoá dữ liệu của bạn</summary>
+          <p class="muted small">Chỉ ảnh hưởng tài khoản đang đăng nhập. Không khôi phục được.</p>
           <label class="radio"><input type="radio" name="reset-kind" value="progress" checked> Xoá lịch sử học, <b>giữ lại kho từ</b> (câu đã viết, kết quả chấm, lượt ôn, lịch ôn; các phiên quay về "chưa học")</label>
           <label class="radio"><input type="radio" name="reset-kind" value="all"> Xoá <b>toàn bộ</b>: kho từ, phiên, lịch sử học</label>
           <label for="reset-confirm">Gõ <b>XOA</b> để xác nhận</label>
@@ -116,14 +171,23 @@
           <button class="btn danger" id="reset-btn" type="button">Xoá dữ liệu</button>
           <div id="reset-data-msg" class="msg"></div>
         </details>
-        <button class="btn ghost" id="logout" type="button">Đăng xuất</button>
+
+        <div class="sec-h">Tài khoản</div>
+        <div class="set-group">
+          <div class="set-row"><span class="lbl">Đang đăng nhập<small id="who-email"></small></span></div>
+          <button type="button" class="li" id="logout"><svg class="ic"><use href="#i-log-out"/></svg><span class="li-t">Đăng xuất</span></button>
+        </div>
       </div>
     </section>
 
     <!-- Chuẩn bị phiên: danh sách từ → Prompt 1 → dán kết quả → xem trước → lưu -->
     <section id="prep-view" class="hidden">
-      <button type="button" class="link back" id="prep-back">← Trang chủ</button>
-      <h2 class="h2">Chuẩn bị phiên nạp từ</h2>
+      <div class="top-bar">
+        <button type="button" class="icon-round" id="prep-back" aria-label="Về Hôm nay" style="background:none"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
+        <div class="sp"><span class="title">Chuẩn bị phiên mới</span><span class="sub">4 bước · khoảng 5 phút</span></div>
+      </div>
+      <h2 class="lt" style="font-size:26px">Hôm nay bạn muốn học từ nào?</h2>
+      <p class="muted small" style="margin-top:4px">Mỗi từ một dòng. Nên học khoảng 12 từ mỗi phiên.</p>
 
       <div class="step">
         <div class="step-h"><span class="num">1</span> Nhập danh sách từ <span class="count" id="list-count">0/12</span></div>
@@ -132,20 +196,20 @@
 
       <div class="step">
         <div class="step-h"><span class="num">2</span> Copy prompt, dán vào Gemini</div>
-        <button class="btn" id="copy-p1" type="button">📋 Copy Prompt 1</button>
+        <button class="btn soft" id="copy-p1" type="button"><svg class="ic"><use href="#i-clipboard-copy"/></svg>Copy Prompt 1</button>
         <details class="prompt-box"><summary>Xem nội dung prompt</summary><pre id="p1-text"></pre></details>
       </div>
 
       <div class="step">
         <div class="step-h"><span class="num">3</span> Dán câu trả lời của Gemini</div>
         <textarea id="ai-result" rows="7" placeholder="Dán toàn bộ câu trả lời vào đây (có ###TAGESWORT### … ###ENDE###)"></textarea>
-        <button class="btn" id="parse-btn" type="button">Tách dữ liệu</button>
+        <button class="btn soft" id="parse-btn" type="button">Tách dữ liệu</button>
       </div>
 
       <div class="step" id="preview-step" hidden>
         <div class="step-h"><span class="num">4</span> Kiểm tra và sửa <span class="count" id="preview-count"></span></div>
         <div id="preview"></div>
-        <button class="btn" id="save-btn" type="button">💾 Lưu vào kho</button>
+        <button class="btn" id="save-btn" type="button">Lưu vào kho</button>
       </div>
       <div id="prep-msg" class="msg"></div>
     </section>
@@ -153,52 +217,58 @@
     <!-- Phiên nạp từ: đếm ngược 5 phút/từ hoặc bấm giờ chủ động -->
     <section id="learn-view" class="hidden">
       <div class="learn-top">
-        <span id="learn-pos">Từ 1/1</span>
-        <span id="learn-mode" class="mode-badge"></span>
-        <span id="learn-left" class="muted"></span>
-        <span class="top-actions">
-          <button type="button" class="pill flex-only" id="pause-btn">⏸</button>
-          <button type="button" class="pill flex-only" id="menu-btn">← Menu</button>
-        </span>
+        <button type="button" class="icon-round flex-only" id="menu-btn" aria-label="Thoát ra Hôm nay (tạm dừng)" style="background:none"><svg class="ic"><use href="#i-x"/></svg></button>
+        <div class="lt-t"><b id="learn-pos">Từ 1/1</b><small><span id="learn-mode" class="mode-badge"></span><span id="learn-mode-txt"></span> · <span id="learn-left"></span></small></div>
+        <span class="clock-pill" id="timer-text">5:00</span>
+        <button type="button" class="icon-round flex-only" id="pause-btn" aria-label="Tạm dừng" style="background:none"><svg class="ic"><use href="#i-pause"/></svg></button>
       </div>
       <div class="bar"><div id="learn-bar"></div></div>
-
-      <div class="timer-wrap">
-        <svg viewBox="0 0 120 120" class="ring"><circle cx="60" cy="60" r="54" class="ring-bg"/><circle cx="60" cy="60" r="54" class="ring-fg" id="ring-fg"/></svg>
-        <div class="timer-text" id="timer-text">5:00</div>
-      </div>
-      <button class="btn" id="next-btn" type="button" hidden>✓ Đã thuộc → Từ tiếp theo</button>
-      <div id="next-msg" class="msg"></div>
+      <div class="timer-wrap" aria-hidden="true"><svg viewBox="0 0 120 120" class="ring"><circle cx="60" cy="60" r="54" class="ring-bg"/><circle cx="60" cy="60" r="54" class="ring-fg" id="ring-fg"/></svg></div>
 
       <div id="learn-body">
-        <div class="wcard learn-card">
-          <div class="learn-type" id="l-type"></div>
+        <div class="card learn-card">
+          <div class="lc-top"><span class="learn-type" id="l-type"></span><span class="sp"></span>
+            <button type="button" class="icon-btn" id="toggle-hide" aria-label="Che tiếng Đức để tự nhớ" title="Che tiếng Đức để tự nhớ"><svg class="ic"><use href="#i-eye-off"/></svg></button></div>
           <div class="learn-word"><span id="l-word" class="hideable"></span>
-            <button type="button" class="icon-btn" id="speak-word" title="Nghe">🔊</button></div>
-          <div class="muted hideable" id="l-ipa"></div>
-          <div class="learn-meaning" id="l-meaning"></div>
-          <div class="learn-prep" id="l-prep"></div>
-          <div class="learn-ex"><span id="l-ex" class="hideable"></span>
-            <button type="button" class="icon-btn" id="speak-ex" title="Nghe câu mẫu">🔊</button></div>
-          <div class="muted" id="l-exvi"></div>
-          <button type="button" class="link" id="toggle-hide">🙈 Che tiếng Đức để tự nhớ</button>
+            <button type="button" class="icon-btn" id="speak-word" aria-label="Nghe từ"><svg class="ic"><use href="#i-volume-2"/></svg></button></div>
+          <div class="learn-ipa hideable" id="l-ipa"></div>
+          <table class="ltable">
+            <tr><td>Nghĩa</td><td class="learn-meaning" id="l-meaning"></td></tr>
+            <tr id="l-prep-row"><td>Präp + Kasus</td><td id="l-prep"></td></tr>
+            <tr><td>Ví dụ</td><td><span id="l-ex" class="hideable"></span>
+              <button type="button" class="icon-btn" id="speak-ex" aria-label="Nghe câu mẫu" style="width:30px;height:30px;font-size:14px;margin-left:4px"><svg class="ic"><use href="#i-volume-2"/></svg></button>
+              <div class="ex-vi" id="l-exvi"></div></td></tr>
+          </table>
         </div>
 
         <div class="step">
-          <div class="step-h"><span class="num">1</span> Đặt câu của bạn (gắn với bản thân, đọc to)</div>
+          <div class="step-h"><span class="num">1</span> Câu của bạn <span class="count">gắn với bản thân, đọc to</span></div>
           <textarea id="my-sentence" rows="2" placeholder="Viết 1 câu đơn giản dựa theo câu mẫu"></textarea>
-          <button class="btn" id="copy-p2" type="button">📋 Copy Prompt 2 (chấm câu)</button>
+          <button class="btn soft" id="copy-p2" type="button"><svg class="ic"><use href="#i-clipboard-copy"/></svg>Copy Prompt 2 (chấm câu)</button>
         </div>
-        <div class="step">
-          <div class="step-h"><span class="num">2</span> Dán kết quả của Gemini</div>
-          <textarea id="ai-check" rows="3" placeholder="Dán câu trả lời (###KETQUA### … ###ENDE###)"></textarea>
+        <button type="button" class="step li" id="open-result" style="margin-top:10px;border-radius:var(--r-card)">
+          <span class="num" style="background:var(--surface2);color:var(--muted)">2</span>
+          <span class="li-t"><b>Kết quả từ Gemini</b><small id="result-peek">Chạm để dán kết quả và chấm Đúng / Sai</small></span>
+          <svg class="ic chev"><use href="#i-chevron-right"/></svg>
+        </button>
+        <div id="record-msg" class="msg"></div>
+        <div class="learn-actions">
+          <button class="btn" id="next-btn" type="button" hidden><svg class="ic"><use href="#i-check"/></svg>Đã thuộc, sang từ tiếp theo</button>
+          <div id="next-msg" class="msg"></div>
+        </div>
+      </div>
+
+      <!-- Sheet: dán kết quả Gemini + chấm -->
+      <div id="result-sheet" class="modal" hidden>
+        <div class="sheet" role="dialog" aria-modal="true" aria-label="Kết quả từ Gemini">
+          <div class="grabber"></div>
+          <div class="sheet-h"><b>Kết quả từ Gemini</b><button type="button" class="icon-btn" id="close-result" aria-label="Đóng"><svg class="ic"><use href="#i-x"/></svg></button></div>
+          <textarea id="ai-check" rows="4" placeholder="Dán câu trả lời (###KETQUA### … ###ENDE###)" style="font-family:ui-monospace,Menlo,monospace;font-size:13px"></textarea>
+          <button type="button" class="btn soft sm" id="paste-ai" style="margin-top:8px"><svg class="ic"><use href="#i-clipboard-paste"/></svg>Dán từ bộ nhớ</button>
           <div id="check-note" class="warn"></div>
-        </div>
-        <div class="step">
-          <div class="step-h"><span class="num">3</span> Kết quả</div>
-          <div class="choice">
-            <button type="button" class="choice-btn" data-res="dung">✅ Đúng</button>
-            <button type="button" class="choice-btn" data-res="sai">❌ Sai</button>
+          <div class="choice" style="margin-top:14px">
+            <button type="button" class="choice-btn" data-res="dung"><svg class="ic"><use href="#i-circle-check"/></svg>Đúng</button>
+            <button type="button" class="choice-btn" data-res="sai"><svg class="ic"><use href="#i-circle-x"/></svg>Sai</button>
           </div>
           <div id="wrong-box" hidden>
             <label for="corrected">Câu đúng</label>
@@ -208,54 +278,60 @@
             <label>Mã lỗi</label>
             <div class="chips" id="code-chips"></div>
           </div>
-          <button class="btn" id="record-btn" type="button">✓ Ghi nhận</button>
-          <div id="record-msg" class="msg"></div>
+          <button class="btn" id="record-btn" type="button"><svg class="ic"><use href="#i-check"/></svg>Ghi nhận</button>
         </div>
       </div>
+
       <div id="paused-box" class="paused" hidden>
-        <p>⏸ Đang tạm dừng. Đồng hồ đứng yên, nội dung được che.</p>
-        <button class="btn" id="resume-btn" type="button">▶ Học tiếp</button>
+        <svg class="ic" style="width:40px;height:40px;color:var(--muted)"><use href="#i-pause"/></svg>
+        <h2 class="h2" style="margin-top:12px">Đang tạm dừng</h2>
+        <p>Đồng hồ đứng yên, nội dung được che.</p>
+        <button class="btn" id="resume-btn" type="button"><svg class="ic"><use href="#i-play"/></svg>Học tiếp</button>
       </div>
     </section>
 
     <!-- Ôn tập -->
     <section id="review-view" class="hidden">
       <div class="learn-top">
-        <span id="rv-pos">Câu 1/20</span>
-        <span id="rv-streak" class="mode-badge flex">🔥 0</span>
-        <span id="rv-clock" class="muted">0s</span>
-        <span class="top-actions"><button type="button" class="pill" id="rv-quit">← Menu</button></span>
+        <button type="button" class="icon-round" id="rv-quit" aria-label="Thoát ôn tập" style="background:none"><svg class="ic"><use href="#i-x"/></svg></button>
+        <div class="lt-t"><b id="rv-pos">Câu 1/20</b><small><span id="rv-clock">0s</span></small></div>
+        <span class="row small" style="gap:4px;font-weight:600;padding-right:8px"><svg class="ic bad"><use href="#i-flame"/></svg><span id="rv-streak">0</span></span>
       </div>
       <div class="bar"><div id="rv-bar"></div></div>
-      <div class="wcard rv-card">
+      <div class="card rv-card" id="rv-card">
         <div class="rv-kind" id="rv-kind"></div>
         <div class="rv-q" id="rv-q"></div>
         <div id="rv-answer"></div>
         <div id="rv-feedback" class="rv-feedback" hidden></div>
-        <button class="btn" id="rv-next" type="button" hidden>Tiếp →</button>
       </div>
-      <p class="muted rv-tip">Phím tắt: 1–4 chọn đáp án · Enter để kiểm tra / sang câu tiếp.</p>
+      <p class="muted rv-tip">Vuốt thẻ lên hoặc chạm Tiếp · phím 1–4 chọn, Enter để kiểm tra / sang câu tiếp</p>
+      <div class="learn-actions"><button class="btn" id="rv-next" type="button" hidden>Tiếp<svg class="ic"><use href="#i-chevron-right"/></svg></button></div>
     </section>
 
     <section id="rv-summary-view" class="hidden">
-      <h2 class="h2">✅ Xong lượt ôn</h2>
-      <div class="stats three">
-        <div class="stat"><b id="rs-ok">0</b><span>đúng</span></div>
-        <div class="stat"><b id="rs-bad">0</b><span>sai</span></div>
-        <div class="stat"><b id="rs-fast">0</b><span>trả lời nhanh</span></div>
+      <h1 class="lt" style="margin-top:12px">Gut gemacht!</h1>
+      <p class="muted" id="rs-detail" style="margin-top:4px"></p>
+      <div class="stat3 card" style="margin-top:14px">
+        <div><b id="rs-ok" class="ok">0</b><span>đúng</span></div>
+        <div><b id="rs-bad" class="bad">0</b><span>sai</span></div>
+        <div><b id="rs-fast">0</b><span>trả lời nhanh</span></div>
       </div>
-      <div id="rs-detail" class="muted"></div>
-      <ul id="rs-list" class="sum-list"></ul>
-      <button class="btn" id="rs-more" type="button">▶ Ôn tiếp</button>
-      <button class="btn ghost" id="rs-home" type="button">Về trang chủ</button>
+      <div class="sec-h">Từng từ</div>
+      <div class="list" id="rs-list"></div>
+      <div class="learn-actions" style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px">
+        <button class="btn sec" id="rs-home" type="button">Về Hôm nay</button>
+        <button class="btn" id="rs-more" type="button"><svg class="ic"><use href="#i-play"/></svg>Ôn tiếp</button>
+      </div>
     </section>
 
     <!-- Sổ lỗi -->
     <section id="errors-view" class="hidden">
-      <button type="button" class="link back" id="errors-back">← Trang chủ</button>
-      <h2 class="h2">📕 Sổ lỗi</h2>
-      <p class="muted">Đếm lỗi trong câu tự đặt khi nạp từ. 🔴 = lặp ≥ 3 lần trong 30 ngày. Xu hướng: tỉ lệ lỗi tuần này so với tuần trước.</p>
+      <button type="button" class="link back" id="errors-back" hidden><svg class="ic"><use href="#i-chevron-left"/></svg>Hôm nay</button>
+      <div class="page-h"><h1 class="lt">Sổ lỗi</h1><span class="muted">30 ngày qua</span></div>
+      <div id="errors-sum"></div>
+      <div class="sec-h">Theo mã lỗi</div>
       <div id="errors-table"></div>
+      <p class="set-note">Lỗi trong câu bạn tự đặt khi nạp từ. Chạm một dòng để luyện. Xu hướng: tỉ lệ lỗi tuần này so với tuần trước.</p>
       <div id="errors-msg" class="msg"></div>
 
       <div id="practice-box" hidden>
@@ -266,27 +342,34 @@
           <div class="step-h"><span class="num">1</span> Chọn từ và đặt câu mới</div>
           <select id="practice-word"></select>
           <textarea id="practice-sentence" rows="2" placeholder="Câu mới, chú ý đúng lỗi này"></textarea>
-          <button class="btn" id="practice-copy" type="button">📋 Copy Prompt 2 (chấm câu)</button>
+          <button class="btn soft" id="practice-copy" type="button"><svg class="ic"><use href="#i-clipboard-copy"/></svg>Copy Prompt 2 (chấm câu)</button>
         </div>
         <div class="step">
           <div class="step-h"><span class="num">2</span> Dán kết quả của Gemini</div>
           <textarea id="practice-ai" rows="3" placeholder="Dán câu trả lời (###KETQUA### … ###ENDE###)"></textarea>
           <div id="practice-note" class="warn"></div>
-          <button class="btn" id="practice-save" type="button">✓ Ghi nhận lần luyện</button>
+          <button class="btn" id="practice-save" type="button">Ghi nhận lần luyện</button>
           <div id="practice-msg" class="msg"></div>
         </div>
       </div>
     </section>
 
-    <!-- Kho từ (bước 3) -->
+    <!-- Kho từ -->
     <section id="bank-view" class="hidden">
-      <button type="button" class="link back" id="bank-back">← Trang chủ</button>
-      <h2 class="h2">📚 Kho từ</h2>
-      <p class="muted" id="bank-count"></p>
-      <input id="bank-q" placeholder="Tìm từ tiếng Đức hoặc nghĩa tiếng Việt…" autocomplete="off">
-      <div class="bank-filters">
-        <select id="bank-type"></select>
-        <select id="bank-status">
+      <button type="button" class="link back" id="bank-back" hidden><svg class="ic"><use href="#i-chevron-left"/></svg>Hôm nay</button>
+      <div class="page-h"><h1 class="lt">Kho từ</h1><span class="muted" id="bank-count"></span></div>
+      <div class="search-field"><svg class="ic"><use href="#i-search"/></svg><input id="bank-q" type="search" placeholder="Tìm từ Đức hoặc nghĩa Việt" autocomplete="off"></div>
+      <div class="chips scroll" id="bank-quick" style="margin-top:10px">
+        <button type="button" class="chip on" data-quick="">Tất cả</button>
+        <button type="button" class="chip" data-quick="den_han">Đến hạn</button>
+        <button type="button" class="chip" data-quick="dang_hoc">Đang học</button>
+        <button type="button" class="chip" data-quick="hay_quen">Hay quên</button>
+        <button type="button" class="chip" data-quick="moi">Chưa học</button>
+        <button type="button" class="chip" id="bank-more-filters"><svg class="ic"><use href="#i-list-filter"/></svg>Lọc thêm</button>
+      </div>
+      <div class="bank-filters" id="bank-filters" hidden>
+        <select id="bank-type" aria-label="Loại từ"></select>
+        <select id="bank-status" aria-label="Trạng thái">
           <option value="">Mọi trạng thái</option>
           <option value="moi">Chưa học</option>
           <option value="dang_hoc">Đang học</option>
@@ -294,14 +377,14 @@
           <option value="den_han">Đến hạn ôn</option>
           <option value="hay_quen">Hay quên / đã tra lại</option>
         </select>
-        <select id="bank-code" title="Từ có câu bị lỗi mã này"></select>
-        <select id="bank-date">
+        <select id="bank-code" aria-label="Mã lỗi"></select>
+        <select id="bank-date" aria-label="Ngày nhập">
           <option value="">Mọi ngày nhập</option>
           <option value="1">Nhập hôm nay</option>
           <option value="7">7 ngày qua</option>
           <option value="30">30 ngày qua</option>
         </select>
-        <select id="bank-sort">
+        <select id="bank-sort" aria-label="Sắp xếp">
           <option value="new">Mới nạp trước</option>
           <option value="az">A → Z</option>
           <option value="due">Ngày ôn gần nhất</option>
@@ -314,45 +397,45 @@
 
     <!-- Chi tiết một từ -->
     <section id="word-view" class="hidden">
-      <button type="button" class="link back" id="wd-back">← Kho từ</button>
+      <button type="button" class="link back" id="wd-back"><svg class="ic"><use href="#i-chevron-left"/></svg>Kho từ</button>
       <div id="wd-msg" class="msg"></div>
       <div id="wd-body"></div>
     </section>
 
-    <!-- Tổng kết phiên -->
+    <!-- Tổng kết phiên nạp từ -->
     <section id="summary-view" class="hidden">
-      <h2 class="h2">🎉 Xong phiên nạp từ</h2>
-      <div class="stats three">
-        <div class="stat"><b id="sum-ok">0</b><span>câu đúng</span></div>
-        <div class="stat"><b id="sum-bad">0</b><span>câu sai</span></div>
-        <div class="stat"><b id="sum-none">0</b><span>chưa chấm</span></div>
+      <h1 class="lt" style="margin-top:12px">Xong phiên nạp từ!</h1>
+      <p class="muted" style="margin-top:4px">Các từ này sẽ vào lịch ôn từ ngày mai.</p>
+      <div class="stat3 card" style="margin-top:14px">
+        <div><b id="sum-ok" class="ok">0</b><span>câu đúng</span></div>
+        <div><b id="sum-bad" class="bad">0</b><span>câu sai</span></div>
+        <div><b id="sum-none">0</b><span>chưa chấm</span></div>
       </div>
       <div id="sum-time" class="sum-total"></div>
-      <div id="sum-codes" class="muted"></div>
+      <div id="sum-codes" class="muted small"></div>
       <ul id="sum-list" class="sum-list"></ul>
-      <p class="muted">Các từ này sẽ vào lịch ôn từ ngày mai.</p>
-      <button class="btn" id="sum-home" type="button">Về trang chủ</button>
+      <div class="learn-actions"><button class="btn" id="sum-home" type="button">Về Hôm nay</button></div>
     </section>
 
-    <!-- Động từ: mục riêng, độc lập với Kho từ -->
+    <!-- Động từ -->
     <section id="verbs-view" class="hidden">
-      <button type="button" class="link back" id="vb-back">← Trang chủ</button>
-      <h2 class="h2">🔤 Động từ</h2>
+      <button type="button" class="link back" id="vb-back" hidden><svg class="ic"><use href="#i-chevron-left"/></svg>Hôm nay</button>
+      <div class="page-h"><h1 class="lt">Động từ</h1><span class="muted">461 từ A1–B2</span></div>
       <div class="tabs vb-tabs" role="tablist">
-        <button type="button" data-vtab="dash" class="on">📊 Tổng quan</button>
-        <button type="button" data-vtab="learn">📖 Học</button>
-        <button type="button" data-vtab="review">🔁 Ôn tập</button>
+        <button type="button" data-vtab="dash" class="on">Tổng quan</button>
+        <button type="button" data-vtab="learn">Học</button>
+        <button type="button" data-vtab="review">Ôn tập</button>
       </div>
       <div id="vb-msg" class="msg"></div>
 
       <div id="vtab-dash"></div>
 
       <div id="vtab-learn" hidden>
-        <input id="vb-q" placeholder="Tìm động từ hoặc nghĩa tiếng Việt…" autocomplete="off">
+        <div class="search-field"><svg class="ic"><use href="#i-search"/></svg><input id="vb-q" type="search" placeholder="Tìm động từ hoặc nghĩa tiếng Việt" autocomplete="off"></div>
         <div class="bank-filters">
-          <select id="vb-level"><option value="">A1 – B2</option><option>A1</option><option>A2</option><option>B1</option><option>B2</option></select>
-          <select id="vb-group"></select>
-          <select id="vb-status">
+          <select id="vb-level" aria-label="Trình độ"><option value="">A1 – B2</option><option>A1</option><option>A2</option><option>B1</option><option>B2</option></select>
+          <select id="vb-group" aria-label="Loại động từ"></select>
+          <select id="vb-status" aria-label="Trạng thái">
             <option value="">Mọi trạng thái</option>
             <option value="moi">Chưa học</option>
             <option value="dang_hoc">Đang học</option>
@@ -361,7 +444,7 @@
             <option value="yeu">Hay sai</option>
           </select>
         </div>
-        <p class="muted" id="vb-count"></p>
+        <p class="muted small" id="vb-count"></p>
         <div id="vb-list" class="vb-list"></div>
         <button class="btn ghost" id="vb-more" type="button" hidden>Xem thêm</button>
       </div>
@@ -369,29 +452,29 @@
       <div id="vtab-review" hidden>
         <div class="step">
           <div class="step-h"><span class="num">1</span> Ôn theo lịch</div>
-          <p class="muted" id="vr-info"></p>
-          <button class="btn" id="vr-start" type="button">▶ Ôn động từ đến hạn (tối đa 20 câu)</button>
+          <p class="muted small" id="vr-info"></p>
+          <button class="btn" id="vr-start" type="button"><svg class="ic"><use href="#i-repeat-2"/></svg>Ôn động từ đến hạn (tối đa 20 câu)</button>
         </div>
         <div class="step">
           <div class="step-h"><span class="num">2</span> Luyện tự do</div>
-          <p class="muted">Luyện bất kỳ động từ nào theo bộ lọc trình độ / loại / trạng thái ở tab 📖 Học (đang chọn: <b id="vf-scope"></b>). Không làm đổi lịch ôn.</p>
+          <p class="muted small">Luyện bất kỳ động từ nào theo bộ lọc trình độ / loại / trạng thái ở tab Học (đang chọn: <b id="vf-scope"></b>). Không làm đổi lịch ôn.</p>
           <div class="timer-pick" role="radiogroup" aria-label="Độ khó">
             <button type="button" class="seg on" data-vlevel="1">Dễ</button>
             <button type="button" class="seg" data-vlevel="2">Vừa</button>
             <button type="button" class="seg" data-vlevel="3">Khó</button>
           </div>
-          <p class="muted timer-hint">Dễ: trắc nghiệm ngôi, haben/sein · Vừa: gõ Präsens, Präteritum, Perfekt (ich/er) · Khó: gõ mọi ngôi, điền vào câu.</p>
-          <button class="btn" id="vf-start" type="button">🎯 Luyện 20 câu</button>
+          <p class="timer-hint">Dễ: trắc nghiệm ngôi, haben/sein · Vừa: gõ Präsens, Präteritum, Perfekt (ich/er) · Khó: gõ mọi ngôi, điền vào câu.</p>
+          <button class="btn soft" id="vf-start" type="button">Luyện 20 câu</button>
         </div>
-        <p class="muted" style="font-size:.82rem">Hai mục tiêu: <b>chia đúng ngôi</b> (ich/du/er…) và <b>dùng đúng thì</b> (Präsens · Präteritum · Perfekt với haben/sein). Câu hỏi khó dần: trắc nghiệm → gõ dạng chia → chia mọi ngôi, điền vào câu.</p>
+        <p class="set-note">Hai mục tiêu: <b>chia đúng ngôi</b> (ich/du/er…) và <b>dùng đúng thì</b> (Präsens · Präteritum · Perfekt với haben/sein).</p>
       </div>
     </section>
 
     <!-- Chi tiết 1 động từ -->
     <section id="verb-view" class="hidden">
       <div class="vd-nav">
-        <button type="button" class="link back" id="vd-back">← Danh sách</button>
-        <span class="vd-arrows"><button type="button" class="pill" id="vd-prev">‹ Trước</button><button type="button" class="pill" id="vd-next">Sau ›</button></span>
+        <button type="button" class="link back" id="vd-back"><svg class="ic"><use href="#i-chevron-left"/></svg>Danh sách</button>
+        <span class="vd-arrows"><button type="button" class="pill" id="vd-prev" aria-label="Động từ trước"><svg class="ic"><use href="#i-chevron-left"/></svg></button><button type="button" class="pill" id="vd-next" aria-label="Động từ sau"><svg class="ic"><use href="#i-chevron-right"/></svg></button></span>
       </div>
       <div id="vd-msg" class="msg"></div>
       <div id="vd-body"></div>
@@ -400,40 +483,41 @@
     <!-- Ôn / luyện động từ -->
     <section id="vrv-view" class="hidden">
       <div class="learn-top">
-        <span id="vrv-pos">Câu 1/20</span>
-        <span id="vrv-mode" class="mode-badge flex"></span>
-        <span id="vrv-clock" class="muted">0s</span>
-        <span class="top-actions"><button type="button" class="pill" id="vrv-quit">← Động từ</button></span>
+        <button type="button" class="icon-round" id="vrv-quit" aria-label="Về mục Động từ" style="background:none"><svg class="ic"><use href="#i-x"/></svg></button>
+        <div class="lt-t"><b id="vrv-pos">Câu 1/20</b><small><span id="vrv-mode"></span> · <span id="vrv-clock">0s</span></small></div>
       </div>
       <div class="bar"><div id="vrv-bar"></div></div>
-      <div class="wcard rv-card">
+      <div class="card rv-card" id="vrv-card">
         <div class="rv-kind" id="vrv-kind"></div>
         <div class="rv-q" id="vrv-q"></div>
         <div id="vrv-answer"></div>
         <div id="vrv-feedback" class="rv-feedback" hidden></div>
-        <button class="btn" id="vrv-next" type="button" hidden>Tiếp →</button>
       </div>
-      <p class="muted rv-tip">Phím tắt: 1–4 chọn đáp án · Enter để kiểm tra / sang câu tiếp. Không có ä ö ü ß? Gõ ae oe ue ss.</p>
+      <p class="muted rv-tip">Vuốt thẻ lên hoặc chạm Tiếp · phím 1–4, Enter. Không có ä ö ü ß? Gõ ae oe ue ss.</p>
+      <div class="learn-actions"><button class="btn" id="vrv-next" type="button" hidden>Tiếp<svg class="ic"><use href="#i-chevron-right"/></svg></button></div>
     </section>
 
     <section id="vrv-summary-view" class="hidden">
-      <h2 class="h2" id="vs-title">✅ Xong lượt ôn động từ</h2>
-      <div class="stats three">
-        <div class="stat"><b id="vs-ok">0</b><span>đúng</span></div>
-        <div class="stat"><b id="vs-bad">0</b><span>sai</span></div>
-        <div class="stat"><b id="vs-time">0</b><span>thời gian</span></div>
+      <h1 class="lt" style="margin-top:12px" id="vs-title">Xong lượt ôn động từ</h1>
+      <div class="stat3 card" style="margin-top:14px">
+        <div><b id="vs-ok" class="ok">0</b><span>đúng</span></div>
+        <div><b id="vs-bad" class="bad">0</b><span>sai</span></div>
+        <div><b id="vs-time">0</b><span>thời gian</span></div>
       </div>
-      <div id="vs-errors" class="muted"></div>
+      <div id="vs-errors" class="muted small" style="margin-top:12px"></div>
       <ul id="vs-list" class="sum-list"></ul>
-      <button class="btn" id="vs-more" type="button">▶ Làm tiếp</button>
-      <button class="btn ghost" id="vs-back" type="button">Về mục Động từ</button>
+      <div class="learn-actions" style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px">
+        <button class="btn sec" id="vs-back" type="button">Về Động từ</button>
+        <button class="btn" id="vs-more" type="button"><svg class="ic"><use href="#i-play"/></svg>Làm tiếp</button>
+      </div>
     </section>
 
-    <!-- Tra cứu -->
+    <!-- Tra cứu (sheet) -->
     <div id="search-modal" class="modal" hidden>
-      <div class="modal-card">
+      <div class="modal-card" role="dialog" aria-modal="true" aria-label="Tra cứu">
+        <div class="grabber"></div>
         <div class="search-row">
-          <input id="search-input" placeholder="Tìm từ, nghĩa hoặc câu mẫu…" autocomplete="off">
+          <input id="search-input" type="search" placeholder="Tìm từ, nghĩa hoặc câu mẫu…" autocomplete="off">
           <button type="button" class="pill" id="search-close">Đóng</button>
         </div>
         <div id="search-results" class="search-results"><p class="muted">Gõ ít nhất 2 ký tự.</p></div>
@@ -443,8 +527,21 @@
     <p id="loading" class="foot">Đang tải…</p>
   </main>
 
+  <!-- Thanh tab dưới -->
+  <nav class="tabbar" id="tabbar" aria-label="Mục chính">
+    <div class="tabbar-in">
+      <button type="button" class="tab" data-tab="home"><svg class="ic"><use href="#i-house"/></svg>Hôm nay</button>
+      <button type="button" class="tab" data-tab="bank"><svg class="ic"><use href="#i-library-big"/></svg>Kho từ</button>
+      <button type="button" class="tab" data-tab="verbs"><svg class="ic"><use href="#i-languages"/></svg>Động từ</button>
+      <button type="button" class="tab" data-tab="errors"><svg class="ic"><use href="#i-notebook-pen"/></svg>Sổ lỗi</button>
+      <button type="button" class="tab" data-tab="settings"><svg class="ic"><use href="#i-settings"/></svg>Cài đặt</button>
+    </div>
+  </nav>
+  <div class="toast" id="toast" role="status" aria-live="polite"><svg class="ic"><use href="#i-circle-check"/></svg><span id="toast-text"></span></div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script src="js/config.js"></script>
+  <script src="js/ui.js"></script>
   <script src="js/prompts.js"></script>
   <script src="js/speech.js"></script>
   <script src="js/app.js"></script>
