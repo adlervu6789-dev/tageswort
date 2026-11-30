@@ -73,6 +73,21 @@
       <div class="panel" id="panel-settings" hidden>
         <h2 class="h2">Cài đặt</h2>
         <p class="who">Đang đăng nhập: <b id="who-email"></b></p>
+        <div class="set-box mode-box">
+          <div class="mode-h">⏱ Đồng hồ khi nạp từ</div>
+          <div class="timer-pick" role="radiogroup" aria-label="Kiểu đồng hồ">
+            <button type="button" class="seg" data-set-timer="dem_nguoc">⏳ Đếm ngược 5 phút</button>
+            <button type="button" class="seg" data-set-timer="bam_gio">⏱ Bấm giờ chủ động</button>
+          </div>
+          <p class="muted timer-hint" id="hint-timer"></p>
+          <div class="mode-h">🎯 Chế độ học</div>
+          <div class="timer-pick" role="radiogroup" aria-label="Chế độ học">
+            <button type="button" class="seg" data-set-mode="flex">Linh hoạt</button>
+            <button type="button" class="seg" data-set-mode="focus">🔥 Siêu tập trung</button>
+          </div>
+          <p class="muted timer-hint" id="hint-mode"></p>
+          <div id="mode-msg" class="msg"></div>
+        </div>
         <details class="set-box">
           <summary>🎯 Cài đặt học</summary>
           <label for="set-max">Tối đa lượt ôn mỗi ngày</label>
