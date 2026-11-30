@@ -102,21 +102,46 @@
 
   function liveState() { try { return JSON.parse(localStorage.getItem('tw_live_session') || 'null'); } catch (e) { return null; } }
   var MODE_NAME = { flex: 'Linh hoạt', focus: 'Siêu tập trung' };
+  var TIMER_NAME = { dem_nguoc: '⏳ Đếm ngược', bam_gio: '⏱ Bấm giờ' };
+  function timerPref() { try { return localStorage.getItem('tw_timer_pref') === 'bam_gio' ? 'bam_gio' : 'dem_nguoc'; } catch (e) { return 'dem_nguoc'; } }
+  function timerHint(t) {
+    return (t === 'bam_gio' ? 'Đồng hồ đếm lên; thấy đã thuộc thì tự bấm sang từ tiếp theo.' :
+      'Mỗi từ 5 phút, hết giờ tự sang từ sau.') + ' Thời gian học từng từ đều được ghi lại.';
+  }
   function sessionButtons(s, going) {
     var live = liveState();
     if (going && live && live.sessionId === s.id && live.mode) {
-      return '<div class="sess-actions"><button class="btn" data-start-session="' + s.id + '" data-mode="' + live.mode + '">▶ Học tiếp (' +
-        MODE_NAME[live.mode] + ')</button></div>';
+      var tm = live.timer || 'dem_nguoc';
+      return '<div class="sess-actions"><button class="btn" data-start-session="' + s.id + '" data-mode="' + live.mode +
+        '" data-timer="' + tm + '">▶ Học tiếp (' + MODE_NAME[live.mode] + ' · ' + TIMER_NAME[tm] + ')</button></div>';
     }
-    return '<div class="sess-actions">' +
+    var pref = timerPref();
+    return '<div class="timer-pick" role="radiogroup" aria-label="Kiểu đồng hồ">' +
+      ['dem_nguoc', 'bam_gio'].map(function (t) {
+        return '<button type="button" class="seg' + (t === pref ? ' on' : '') + '" data-timer-pick="' + t + '" aria-pressed="' + (t === pref) + '">' +
+          (t === 'dem_nguoc' ? '⏳ Đếm ngược 5 phút' : '⏱ Bấm giờ chủ động') + '</button>';
+      }).join('') + '</div>' +
+      '<p class="muted timer-hint">' + timerHint(pref) + '</p>' +
+      '<div class="sess-actions">' +
       '<button class="btn" data-start-session="' + s.id + '" data-mode="flex">▶ Linh hoạt</button>' +
       '<button class="btn alt" data-start-session="' + s.id + '" data-mode="focus">🔥 Siêu tập trung</button></div>' +
-      '<p class="muted" style="margin:6px 0 0;font-size:.8rem">Linh hoạt: được tạm dừng, ra menu, tra cứu. Siêu tập trung: không dừng, không thoát; đồng hồ chạy cả khi đóng trang.</p>';
+      '<p class="muted" style="margin:6px 0 0;font-size:.8rem">Linh hoạt: được tạm dừng, ra menu, tra cứu. Siêu tập trung: không dừng, không thoát; đồng hồ đếm ngược chạy cả khi đóng trang.</p>';
   }
 
   $('session-list').addEventListener('click', async function (e) {
     var startId = e.target.getAttribute('data-start-session');
-    if (startId) return window.TWLearn.start(startId, e.target.getAttribute('data-mode') || 'flex');
+    if (startId) return window.TWLearn.start(startId, e.target.getAttribute('data-mode') || 'flex',
+      e.target.getAttribute('data-timer') || timerPref());
+    var pick = e.target.getAttribute('data-timer-pick');
+    if (pick) {
+      try { localStorage.setItem('tw_timer_pref', pick); } catch (x) {}
+      document.querySelectorAll('[data-timer-pick]').forEach(function (b) {
+        var on = b.getAttribute('data-timer-pick') === pick;
+        b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+      });
+      document.querySelectorAll('.timer-hint').forEach(function (h) { h.textContent = timerHint(pick); });
+      return;
+    }
     var id = e.target.getAttribute('data-del-session');
     if (!id) return;
     if (!window.confirm('Xoá phiên này và các từ trong phiên? Không khôi phục được.')) return;
@@ -298,9 +323,9 @@
         r = await db.from('words').delete().eq('user_id', uid); if (r.error) throw r.error;
         r = await db.from('learn_sessions').delete().eq('user_id', uid); if (r.error) throw r.error;
       } else {
-        r = await db.from('words').update({ status: 'moi', due_date: null, ease: 2.5, interval_days: 0, reps: 0, lapses: 0 })
+        r = await db.from('words').update({ status: 'moi', due_date: null, ease: 2.5, interval_days: 0, reps: 0, lapses: 0, learn_seconds: null })
           .eq('user_id', uid); if (r.error) throw r.error;
-        r = await db.from('learn_sessions').update({ status: 'chuan_bi', started_at: null, ended_at: null })
+        r = await db.from('learn_sessions').update({ status: 'chuan_bi', started_at: null, ended_at: null, total_seconds: null })
           .eq('user_id', uid); if (r.error) throw r.error;
       }
       try { localStorage.removeItem('tw_live_session'); } catch (x) {}

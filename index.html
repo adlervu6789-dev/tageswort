@@ -77,7 +77,7 @@
           <summary>🎯 Cài đặt học</summary>
           <label for="set-max">Tối đa lượt ôn mỗi ngày</label>
           <input id="set-max" type="number" min="1" max="1000">
-          <label for="set-wps">Số từ gợi ý mỗi phiên (không giới hạn cứng; 5 phút/từ cố định)</label>
+          <label for="set-wps">Số từ gợi ý mỗi phiên (không giới hạn cứng; chế độ đếm ngược: 5 phút/từ)</label>
           <input id="set-wps" type="number" min="1" max="50">
           <label for="set-trend">Ngưỡng xu hướng Sổ lỗi (%): tăng/giảm từ mức này mới báo 🔴/🟢</label>
           <input id="set-trend" type="number" min="5" max="100">
@@ -134,7 +134,7 @@
       <div id="prep-msg" class="msg"></div>
     </section>
 
-    <!-- Phiên nạp từ: 5 phút mỗi từ -->
+    <!-- Phiên nạp từ: đếm ngược 5 phút/từ hoặc bấm giờ chủ động -->
     <section id="learn-view" class="hidden">
       <div class="learn-top">
         <span id="learn-pos">Từ 1/1</span>
@@ -151,6 +151,8 @@
         <svg viewBox="0 0 120 120" class="ring"><circle cx="60" cy="60" r="54" class="ring-bg"/><circle cx="60" cy="60" r="54" class="ring-fg" id="ring-fg"/></svg>
         <div class="timer-text" id="timer-text">5:00</div>
       </div>
+      <button class="btn" id="next-btn" type="button" hidden>✓ Đã thuộc → Từ tiếp theo</button>
+      <div id="next-msg" class="msg"></div>
 
       <div id="learn-body">
         <div class="wcard learn-card">
@@ -309,6 +311,7 @@
         <div class="stat"><b id="sum-bad">0</b><span>câu sai</span></div>
         <div class="stat"><b id="sum-none">0</b><span>chưa chấm</span></div>
       </div>
+      <div id="sum-time" class="sum-total"></div>
       <div id="sum-codes" class="muted"></div>
       <ul id="sum-list" class="sum-list"></ul>
       <p class="muted">Các từ này sẽ vào lịch ôn từ ngày mai.</p>
