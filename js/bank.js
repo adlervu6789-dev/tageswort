@@ -87,8 +87,13 @@
     words.forEach(function (w) { cnt[w.status] = (cnt[w.status] || 0) + 1; });
     $('bank-count').textContent = words.length + ' từ · ' + cnt.moi + ' chưa học · ' + cnt.dang_hoc + ' đang học · ' +
       cnt.da_thuoc + ' đã thuộc' + (list.length !== words.length ? ' — đang hiện ' + list.length : '');
-    if (!list.length) { $('bank-list').innerHTML = '<p class="muted">Không có từ nào khớp.</p>'; return; }
-    $('bank-list').innerHTML = '<table class="etable"><thead><tr><th>Từ</th><th>Nghĩa</th><th>Trạng thái</th>' +
+    var raw = $('bank-q').value.trim(), add = '';
+    if (raw) {
+      var key = P.wordKey(raw);
+      if (!words.some(function (w) { return P.wordKey(w.word) === key; })) add = A.addBox(raw);
+    }
+    if (!list.length) { $('bank-list').innerHTML = '<p class="muted">Không có từ nào khớp.</p>' + add; return; }
+    $('bank-list').innerHTML = add + '<table class="etable"><thead><tr><th>Từ</th><th>Nghĩa</th><th>Trạng thái</th>' +
       '<th class="n">Ôn</th><th class="n">Đúng</th><th>Ôn tiếp</th></tr></thead><tbody>' +
       list.map(function (w) {
         return '<tr class="click" data-word="' + w.id + '"><td><b>' + esc(w.word) + '</b>' +

@@ -52,8 +52,12 @@
       .order('word').limit(30);
     if (q !== lastQ) return; // đã gõ tiếp
     if (res.error) { box.innerHTML = '<p class="msg err" style="display:block">' + A.esc(A.err(res.error)) + '</p>'; return; }
-    if (!res.data.length) { box.innerHTML = '<p class="muted">Không tìm thấy "' + A.esc(q) + '".</p>'; return; }
-    box.innerHTML = '<p class="muted">' + res.data.length + ' kết quả' + (res.data.length === 30 ? ' (hiện tối đa 30)' : '') + '</p>' +
+    // Chỉ coi là "đã có" khi trùng đúng từ (bỏ mạo từ/sich); trùng một phần (Haus ⊂ Haushalt) vẫn cho thêm.
+    var key = window.TWPrompts.wordKey(q);
+    var exact = res.data.some(function (w) { return window.TWPrompts.wordKey(w.word) === key; });
+    var add = exact ? '' : A.addBox(q);
+    if (!res.data.length) { box.innerHTML = '<p class="muted">Không tìm thấy "' + A.esc(q) + '".</p>' + add; return; }
+    box.innerHTML = add + '<p class="muted">' + res.data.length + ' kết quả' + (res.data.length === 30 ? ' (hiện tối đa 30)' : '') + '</p>' +
       res.data.map(function (w) {
         return '<div class="wcard"><div class="sr-head"><b>' + A.esc(w.word) + '</b>' +
           '<button type="button" class="icon-btn" data-say="' + A.esc(w.word.split(',')[0]) + '">🔊</button>' +

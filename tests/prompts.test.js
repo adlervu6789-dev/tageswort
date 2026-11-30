@@ -65,3 +65,22 @@ k = P.parseResult('###KETQUA###\nERGEBNIS: FALSCH\nFEHLER: GRAMMATIK\n###ENDE###
 assert.ok(k.problems.length === 2);
 assert.strictEqual(P.parseResult('không có khối'), null);
 console.log('OK: kiểm thử Prompt 2 đạt');
+
+// 7. Thêm từ chưa có từ ô tìm kiếm vào danh sách chuẩn bị
+let a = P.addToList('Antrag\nanrufen\n', 'sich bewerben');
+assert.strictEqual(a.added, true);
+assert.strictEqual(a.text, 'Antrag\nanrufen\nsich bewerben');
+assert.strictEqual(a.count, 3);
+a = P.addToList(a.text, 'der Antrag');           // trùng (bỏ mạo từ)
+assert.strictEqual(a.added, false);
+assert.strictEqual(a.count, 3);
+a = P.addToList('', '  Wohnung  ');
+assert.strictEqual(a.text, 'Wohnung');
+assert.strictEqual(P.addToList('x', '   ').added, false);
+assert.ok(P.looksGerman('Kündigung'));
+assert.ok(P.looksGerman('sich bewerben'));
+assert.ok(P.looksGerman('an|rufen'));
+assert.ok(!P.looksGerman('nhà ở'));
+assert.ok(!P.looksGerman('a'));
+assert.ok(!P.looksGerman('Haus123'));
+console.log('OK: kiểm thử thêm từ vào danh sách đạt');

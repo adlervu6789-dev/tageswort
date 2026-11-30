@@ -221,3 +221,5 @@ select { width:100%; border-radius:10px; border:1px solid var(--line); backgroun
 #next-btn { background:var(--green); color:#0f1115; }
 .sum-time { color:var(--muted); font-size:.82rem; margin-left:4px; }
 .sum-total { margin:10px 0 4px; font-size:1rem; }
+.add-prep { display:flex; align-items:center; gap:10px; flex-wrap:wrap; border:1px dashed var(--gold); border-radius:12px; padding:10px 12px; margin:8px 0; }
+.add-prep .link { padding:0; margin-left:4px; }
