@@ -372,16 +372,25 @@
       <button type="button" class="link back" id="rank-back"><svg class="ic"><use href="#i-chevron-left"/></svg>Hôm nay</button>
       <div class="page-h"><h1 class="lt">Xếp hạng</h1><span class="muted" id="rk-pos"></span></div>
       <div id="rank-msg" class="msg"></div>
-      <div class="card" id="rk-me"></div>
-      <div class="sec-h">Bảng xếp hạng</div>
-      <div class="list" id="rk-board"></div>
-      <div class="sec-h">Luật chơi</div>
-      <div class="card rk-rules small">
-        <p><b>Bậc hạng:</b> Đồng → Bạc → Vàng → Bạch Kim → Kim Cương → Cao Thủ → Thách Đấu, mỗi hạng 2 bậc (II rồi I). Sau Thách Đấu I là Thách Đấu 1★, 2★… không giới hạn.</p>
-        <p><b>Điểm:</b> ôn theo lịch đúng +5, sai −4 · luyện Kho từ đúng +3, sai −4 · câu đặt trong phiên học chấm Đúng +10 (Sai không trừ).</p>
-        <p><b>Thăng hạng:</b> đủ 100 điểm thì vào chuỗi: đúng 10 câu liên tiếp để lên bậc. Sai 1 câu là mất chuỗi, về 90 điểm.</p>
-        <p><b>Khiên:</b> ở 0 điểm mà trả lời sai thì mất 1 khiên (có 2). Hết khiên mà sai tiếp thì rớt 1 bậc (về 70 điểm). Mỗi bậc mới, dù lên hay xuống, đều được hồi đủ 2 khiên.</p>
-        <p class="muted">Bảng xếp hạng chỉ hiện tên hiển thị và hạng, không hiện email. Động từ chưa tính vào xếp hạng.</p>
+      <div id="rk-me"></div>
+      <div class="sec-h">Bảng vàng</div>
+      <div id="rk-board"></div>
+      <div class="sec-h">Cách lên hạng</div>
+      <div class="vc-rules">
+        <div class="vc-steps">
+          <div class="vc-st"><span class="k">1</span><b>Tích điểm</b><p>Trả lời đúng để đầy 100 điểm mỗi bậc.</p></div>
+          <div class="vc-st"><span class="k">2</span><b>Chuỗi 10 câu</b><p>Đủ 100 điểm thì đúng 10 câu liền. Sai 1 câu: về 90 điểm.</p></div>
+          <div class="vc-st"><span class="k">3</span><b>Lên bậc</b><p>7 hạng từ Đồng đến Thách Đấu, rồi 1★, 2★… vô hạn.</p></div>
+        </div>
+        <div class="vc-tbl">
+          <div class="vc-tr vc-th"><span>Mỗi câu trả lời</span><b>Đúng</b><b>Sai</b></div>
+          <div class="vc-tr"><span>Ôn theo lịch</span><b class="ok">+5</b><b class="bad">−4</b></div>
+          <div class="vc-tr"><span>Luyện Kho từ</span><b class="ok">+3</b><b class="bad">−4</b></div>
+          <div class="vc-tr"><span>Câu đặt trong phiên học</span><b class="ok">+10</b><b class="muted">0</b></div>
+        </div>
+        <div class="vc-sh"><span class="rk-shields"><span class="rk-sh on"><svg class="ic"><use href="#i-shield"/></svg></span><span class="rk-sh on"><svg class="ic"><use href="#i-shield"/></svg></span></span>
+          <p><b>Khiên.</b> Mỗi bậc có 2 khiên. Ở 0 điểm mà trả lời sai thì mất 1 khiên; hết khiên mà sai tiếp thì rớt 1 bậc (về 70 điểm). <i>Khiên bảo vệ hạng. Hồi lại sau khi lên rank.</i></p></div>
+        <p class="vc-foot"><b>x2</b> khi bật Siêu tập trung: mọi điểm cộng nhân đôi. Bảng chỉ hiện tên hiển thị và hạng, không hiện email. Động từ chưa tính điểm.</p>
       </div>
     </section>
 
