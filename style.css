@@ -817,3 +817,17 @@ html[data-theme="dark"] .vb-here { background: #FFD54A; color: #1A1400; }
 @media (prefers-reduced-motion: reduce) { .hl { animation: none; box-shadow: 0 0 0 3px rgba(255,190,0,.45); } }
 /* iPhone tự phóng to khi ô nhập có chữ nhỏ hơn 16px: giữ mọi ô nhập ≥ 16px trên màn cảm ứng */
 @media (pointer: coarse) { input, textarea, select { font-size: 16px !important; } }
+
+/* Ăn mừng lên hạng */
+.rk-promo { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 20px; background: rgba(0,0,0,.6);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: rk-fade .25s ease; }
+.rk-promo-card { width: min(360px, 100%); padding-top: 26px; animation: rk-pop .5s var(--spring); }
+.rk-promo-burst { width: 170px; height: 170px; margin: 0 auto; }
+.rk-promo-burst::before { animation: rk-spin 12s linear infinite; }
+.rk-promo-k { font-size: 13px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #FFD54A; margin-top: 4px; }
+.rk-promo .vb-name { font-size: 38px; margin-top: 2px; }
+.rk-promo .vb-sub { margin-top: 8px; line-height: 1.45; }
+@keyframes rk-fade { from { opacity: 0; } }
+@keyframes rk-pop { from { opacity: 0; transform: scale(.85) translateY(10px); } }
+@keyframes rk-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .rk-promo, .rk-promo-card, .rk-promo-burst::before { animation: none; } }
