@@ -409,7 +409,7 @@
   // ---------- Chế độ học (đổi lúc nào cũng được, lưu ngay) ----------
   var HINT_MODE = {
     flex: 'Được tạm dừng, ra menu, bỏ qua từ (từ bỏ qua quay lại hàng chờ). Đồng hồ chỉ chạy khi bạn đang thao tác.',
-    focus: 'Phải đặt câu, chấm và ghi nhận hết các từ đã chuẩn bị mới xong phiên. Không tạm dừng, không thoát; vẫn tra cứu được. Đóng trang thì đồng hồ dừng.'
+    focus: 'Phải đặt câu, chấm và ghi nhận hết các từ đã chuẩn bị mới xong phiên. Không tạm dừng, không thoát; vẫn tra cứu được. Đóng trang thì đồng hồ dừng. Khi bật Đấu xếp hạng: điểm cộng x2.'
   };
   function paintModes() {
     var pr = learnPrefs();
@@ -432,7 +432,8 @@
       return say('mode-msg', 'Chưa lưu lên tài khoản được (' + err(r.error) + '). Lựa chọn vẫn dùng trên trình duyệt này.');
     }
     say('mode-msg', '');
-    window.TWUi.toast('Đã lưu. Áp dụng khi bắt đầu hoặc học tiếp phiên');
+    if (window.TWRank) window.TWRank.paint();
+    window.TWUi.toast(value === 'focus' && window.TWRank && window.TWRank.on() ? 'Đã bật Siêu tập trung · điểm hạng x2' : 'Đã lưu. Áp dụng khi bắt đầu hoặc học tiếp phiên');
     loadQueue().catch(function () {});
   }
   document.querySelector('.mode-box').addEventListener('click', function (e) {

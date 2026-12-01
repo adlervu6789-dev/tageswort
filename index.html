@@ -79,9 +79,9 @@
           <span class="tile"><svg class="ic"><use href="#i-book-open"/></svg></span>
           <b id="learn-title">Học hàng chờ</b><small id="learn-info">Đang tải…</small>
         </button>
-        <button type="button" class="mtile" data-farm>
+        <button type="button" class="mtile farm" id="farm-tile" data-farm>
           <span class="tile"><svg class="ic"><use href="#i-swords"/></svg></span>
-          <b>Luyện Kho từ</b><small>từ cũ trước · ôn lúc nào cũng được</small>
+          <b id="farm-name">Luyện Thường</b><small id="farm-sub">từ cũ trước · lúc nào cũng được</small>
         </button>
         <button type="button" class="mtile" data-nav="prep">
           <span class="tile"><svg class="ic"><use href="#i-plus"/></svg></span>
@@ -152,11 +152,9 @@
 
         <div class="sec-h">Đấu xếp hạng</div>
         <div class="set-group mode-box" id="rank-toggle">
-          <div class="timer-pick" role="radiogroup" aria-label="Đấu xếp hạng">
-            <button type="button" class="seg" data-rank-set="on">Bật</button>
-            <button type="button" class="seg" data-rank-set="off">Tắt</button>
-          </div>
-          <p class="timer-hint">Bật: mỗi câu trả lời trong Kho từ được cộng/trừ điểm hạng. Lịch ôn không bị ảnh hưởng. Tắt rồi bật lại vẫn giữ hạng.</p>
+          <div class="set-row" style="padding:0"><span class="lbl" style="margin:0;color:var(--text);flex:1">Bật Đấu xếp hạng</span>
+            <label class="ios-switch"><input type="checkbox" data-rank-switch aria-label="Đấu xếp hạng"><span class="sw-track"><span class="sw-knob"></span></span></label></div>
+          <p class="timer-hint">Bật: mỗi câu trả lời trong Kho từ được cộng/trừ điểm hạng; bật thêm Siêu tập trung thì điểm cộng x2. Lịch ôn không bị ảnh hưởng. Tắt rồi bật lại vẫn giữ hạng.</p>
           <div class="mode-h">Tên hiển thị trên bảng xếp hạng</div>
           <div class="row" style="gap:8px"><input id="rank-nick" maxlength="24" placeholder="VD: Adler" autocomplete="nickname" style="flex:1"><button type="button" class="btn sec" id="rank-nick-save" style="width:auto">Lưu</button></div>
           <div id="rank-set-msg" class="msg"></div>
@@ -314,7 +312,9 @@
       <div class="learn-top">
         <button type="button" class="icon-round" id="rv-quit" aria-label="Thoát ôn tập" style="background:none"><svg class="ic"><use href="#i-x"/></svg></button>
         <div class="lt-t"><b id="rv-pos">Câu 1/20</b><small><span id="rv-clock">0s</span></small></div>
-        <span class="row small" style="gap:4px;font-weight:600;padding-right:8px"><svg class="ic bad"><use href="#i-flame"/></svg><span id="rv-streak">0</span></span>
+        <span class="rv-x2" id="rv-x2" hidden>x2</span>
+        <span class="row small" style="gap:4px;font-weight:600;padding-right:4px"><svg class="ic bad"><use href="#i-flame"/></svg><span id="rv-streak">0</span></span>
+        <button type="button" class="btn sm sec rv-end" id="rv-end">Kết thúc</button>
       </div>
       <div class="bar"><div id="rv-bar"></div></div>
       <div class="card rv-card" id="rv-card">
@@ -328,13 +328,14 @@
     </section>
 
     <section id="rv-summary-view" class="hidden">
-      <h1 class="lt" style="margin-top:12px">Gut gemacht!</h1>
+      <h1 class="lt" style="margin-top:12px" id="rs-title">Gut gemacht!</h1>
       <p class="muted" id="rs-detail" style="margin-top:4px"></p>
       <div class="stat3 card" style="margin-top:14px">
         <div><b id="rs-ok" class="ok">0</b><span>đúng</span></div>
         <div><b id="rs-bad" class="bad">0</b><span>sai</span></div>
         <div><b id="rs-fast">0</b><span>trả lời nhanh</span></div>
       </div>
+      <div id="rs-rank"></div>
       <div class="sec-h">Từng từ</div>
       <div class="list" id="rs-list"></div>
       <div class="learn-actions" style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px">
@@ -394,7 +395,7 @@
 
     <section id="bank-view" class="hidden">
       <button type="button" class="link back" id="bank-back" hidden><svg class="ic"><use href="#i-chevron-left"/></svg>Hôm nay</button>
-      <div class="page-h"><h1 class="lt">Kho từ</h1><span class="muted" id="bank-count"></span><span class="sp"></span><button type="button" class="btn sm" data-farm style="width:auto"><svg class="ic"><use href="#i-swords"/></svg>Luyện</button></div>
+      <div class="page-h"><h1 class="lt">Kho từ</h1><span class="muted" id="bank-count"></span><span class="sp"></span><button type="button" class="btn sm" data-farm style="width:auto"><svg class="ic"><use href="#i-swords"/></svg><span data-farm-label>Luyện</span></button></div>
       <div class="search-field"><svg class="ic"><use href="#i-search"/></svg><input id="bank-q" type="search" placeholder="Tìm từ Đức hoặc nghĩa Việt" autocomplete="off"></div>
       <div class="chips scroll" id="bank-quick" style="margin-top:10px">
         <button type="button" class="chip on" data-quick="">Tất cả</button>
