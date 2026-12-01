@@ -85,3 +85,17 @@ const cz = C.findCloze(get('essen'));
 assert.strictEqual(cz.answer, 'esse');
 
 console.log('verbcore: OK');
+
+// Tra cứu động từ (ô 🔍 dùng chung cả ứng dụng)
+const names = (q) => C.search(V, q).map((v) => v.v);
+assert.strictEqual(names('fahren')[0], 'fahren');                  // trùng nguyên mẫu đứng đầu
+assert.ok(names('abfahren').includes('ab|fahren'));                // gõ liền, không cần dấu |
+assert.ok(names('fährt').includes('fahren'));                      // tìm theo dạng chia
+assert.ok(names('faehrt').includes('fahren'));                     // ä = ae
+assert.ok(names('fuhr').includes('fahren'));                       // Präteritum
+assert.ok(names('anziehen').some((n) => n.includes('an|ziehen'))); // bỏ "sich"
+assert.ok(names('khởi hành').includes('ab|fahren'));               // theo nghĩa tiếng Việt
+assert.deepStrictEqual(C.search(V, 'a'), []);                      // dưới 2 ký tự: không tìm
+assert.ok(C.search(V, 'en').length <= 20);
+console.log('verbcore search: OK');
+

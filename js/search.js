@@ -1,9 +1,13 @@
-// Tra cứu nhanh các từ đã nạp (nút kính lúp).
+// Tra cứu nhanh (nút kính lúp), mở được ở mọi màn hình sau khi đăng nhập.
+// Tìm trong toàn bộ Kho từ (bảng words, gồm cả từ nạp sau này) và danh sách Động từ.
+// Mở chi tiết từ kết quả → nút "← Kết quả tra cứu" đưa về đúng màn hình cũ (phiên học, câu ôn đang làm…)
+// và mở lại bảng tra cứu với kết quả cũ.
 (function () {
   'use strict';
   var A = window.TWApp;
   var $ = function (id) { return document.getElementById(id); };
   var timer = null, lastQ = '';
+  var ret = null; // { view, y, tabbar }: màn hình đang dùng trước khi mở chi tiết từ tra cứu
   var STATUS = { moi: 'chưa học', dang_hoc: 'đang học', da_thuoc: 'đã thuộc' };
 
   function open() {
@@ -13,9 +17,39 @@
     $('search-input').select();
   }
   function close() { $('search-modal').hidden = true; }
+  function curView() { var el = document.querySelector('#main > section:not(.hidden)'); return el ? el.id : null; }
+
+  // Mở chi tiết (từ trong Kho từ hoặc động từ) mà không làm mất màn hình đang dùng.
+  function openDetail(kind, id, ids) {
+    var v = curView();
+    // Đang xem chi tiết mở từ tra cứu rồi lại tra tiếp: giữ nguyên chỗ quay về ban đầu.
+    if (!(ret && (v === 'word-view' || v === 'verb-view'))) {
+      ret = { view: v, y: window.scrollY, tabbar: document.body.classList.contains('has-tabbar') };
+    }
+    close();
+    if (kind === 'verb') window.TWVerbs.showFromSearch(id, ids);
+    else window.TWBank.detail(id, 'search');
+    // Đang ở màn không có thanh tab (phiên học, ôn tập…) thì giữ ẩn, tránh lỡ tay thoát ra.
+    if (!ret.tabbar) document.body.classList.remove('has-tabbar');
+  }
+  function back() {
+    if (!ret || !ret.view) return false;
+    var r = ret; ret = null;
+    window.TWApp.show(r.view);
+    window.scrollTo(0, r.y || 0);
+    open();
+    return true;
+  }
 
   document.addEventListener('click', function (e) {
     if (e.target.closest('[data-open-search]')) open();
+    var sw = e.target.closest('[data-sword]');
+    if (sw) return openDetail('word', sw.getAttribute('data-sword'));
+    var sv = e.target.closest('[data-sverb]');
+    if (sv) {
+      var ids = Array.prototype.map.call($('search-results').querySelectorAll('[data-sverb]'), function (b) { return b.getAttribute('data-sverb'); });
+      return openDetail('verb', sv.getAttribute('data-sverb'), ids);
+    }
     if (e.target.id === 'search-modal') close();
     var sp = e.target.getAttribute && e.target.getAttribute('data-say');
     if (sp) window.twSpeak(sp, true);
@@ -48,7 +82,7 @@
     var like = '%' + q + '%', today = window.TWSrs.localDate(0);
     var res = await A.db().from('words')
       .select('id, word, word_type, ipa, meaning, prep_kasus, example, example_vi, status, due_date, lapses, reviews(correct, question_type, reviewed_at)')
-      .or('word.ilike.' + like + ',meaning.ilike.' + like + ',example.ilike.' + like)
+      .or('word.ilike.' + like + ',meaning.ilike.' + like + ',example.ilike.' + like + ',example_vi.ilike.' + like + ',prep_kasus.ilike.' + like)
       .order('word').limit(30);
     if (q !== lastQ) return; // đã gõ tiếp
     if (res.error) { box.innerHTML = '<p class="msg err" style="display:block">' + A.esc(A.err(res.error)) + '</p>'; return; }
@@ -56,8 +90,9 @@
     var key = window.TWPrompts.wordKey(q);
     var exact = res.data.some(function (w) { return window.TWPrompts.wordKey(w.word) === key; });
     var add = exact ? '' : A.addBox(q);
-    if (!res.data.length) { box.innerHTML = '<p class="muted">Không tìm thấy "' + A.esc(q) + '".</p>' + add; return; }
-    box.innerHTML = add + '<p class="muted">' + res.data.length + ' kết quả' + (res.data.length === 30 ? ' (hiện tối đa 30)' : '') + '</p>' +
+    var verbs = window.TWVerb && window.TW_VERBS ? window.TWVerb.search(window.TW_VERBS, q, 20) : [];
+    if (!res.data.length && !verbs.length) { box.innerHTML = '<p class="muted">Không tìm thấy "' + A.esc(q) + '".</p>' + add; return; }
+    box.innerHTML = add + '<h3 class="sr-sec">Kho từ <span class="muted small">' + (res.data.length ? res.data.length + ' kết quả' + (res.data.length === 30 ? ' (hiện tối đa 30)' : '') : 'không có') + '</span></h3>' +
       res.data.map(function (w) {
         return '<div class="wcard"><div class="sr-head"><b>' + A.esc(w.word) + '</b>' +
           '<button type="button" class="icon-btn" data-say="' + A.esc(w.word.split(',')[0]) + '" aria-label="Nghe">' + window.TWIcon('volume-2') + '</button>' +
@@ -70,9 +105,26 @@
           (w.example ? '<div style="margin-top:6px">' + A.esc(w.example) +
             ' <button type="button" class="icon-btn" data-say="' + A.esc(w.example) + '" aria-label="Nghe câu mẫu">' + window.TWIcon('volume-2') + '</button></div>' +
             '<div class="muted">' + A.esc(w.example_vi || '') + '</div>' : '') +
-          '<div class="sr-actions"><button type="button" class="btn ghost sm" data-word="' + w.id + '">Chi tiết & lịch sử</button>' +
+          '<div class="sr-actions"><button type="button" class="btn ghost sm" data-sword="' + w.id + '">Chi tiết & lịch sử</button>' +
           (w.status !== 'moi' && w.due_date > today ? '<button type="button" class="btn sm" data-relearn="' + w.id + '">' + window.TWIcon('repeat-2') + 'Vẫn phải tra, ôn lại</button>' : '') +
           '</div></div>';
+      }).join('') + verbHtml(verbs);
+  }
+
+  function verbHtml(verbs) {
+    if (!verbs.length) return '';
+    return '<h3 class="sr-sec">Động từ <span class="muted small">' + verbs.length + ' kết quả' + (verbs.length === 20 ? ' (hiện tối đa 20)' : '') + '</span></h3>' +
+      verbs.map(function (v) {
+        var inf = v.v.replace(/\|/g, '');
+        return '<div class="wcard"><div class="sr-head"><b>' + A.esc(inf) + '</b>' +
+          '<button type="button" class="icon-btn" data-say="' + A.esc(inf.replace(/\(.*?\)/g, '').trim()) + '" aria-label="Nghe">' + window.TWIcon('volume-2') + '</button>' +
+          window.TWUi.tag(v.lv) + '</div>' +
+          '<div style="font-weight:600;margin-top:4px">' + A.esc(v.m) + '</div>' +
+          '<div class="muted">' + A.esc(v.p[2]) + ' · ' + A.esc(v.pt) + ' · ' + A.esc(v.pf) + '</div>' +
+          (v.ex ? '<div style="margin-top:6px">' + A.esc(v.ex) + '</div>' : '') +
+          '<div class="sr-actions"><button type="button" class="btn ghost sm" data-sverb="' + A.esc(v.id) + '">Chia đủ ngôi & lịch ôn</button></div></div>';
       }).join('');
   }
+
+  window.TWSearch = { open: open, back: back };
 })();
