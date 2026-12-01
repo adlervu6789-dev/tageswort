@@ -3,6 +3,7 @@
 //  - 7 rank × 2 bậc (II → I): Đồng, Bạc, Vàng, Bạch Kim, Kim Cương, Cao Thủ, Thách Đấu; sau đó Thách Đấu 1★, 2★… không giới hạn.
 //  - Mỗi bậc 0–100 điểm. Đủ 100: vào chuỗi thăng hạng, đúng 10 câu liên tiếp thì lên bậc; sai 1 câu: mất chuỗi, về 90 điểm.
 //  - Ở 0 điểm mà trả lời sai: mất 1 khiên (có 2). Hết khiên mà sai tiếp: rớt 1 bậc (70 điểm, hồi 2 khiên).
+//  - Mỗi bậc mới (lên hay xuống) đều được hồi đủ 2 khiên.
 //  - Điểm: ôn theo lịch +5/−4 · luyện tự do +3/−4 · câu đặt trong phiên học Đúng +10, Sai 0.
 (function (root) {
   'use strict';
@@ -65,9 +66,9 @@
   }
 
   function progressHtml(s, big) {
-    var sh = '<span class="rk-shields" title="Khiên bảo vệ khi ở 0 điểm">' + [0, 1].map(function (i) {
+    var sh = '<span class="rk-sh-wrap"><span class="rk-sh-note">Khiên chống rớt hạng<br>mỗi bậc mới hồi đủ 2</span><span class="rk-shields" title="Ở 0 điểm mà sai thì mất 1 khiên. Hết khiên thì rớt hạng. Lên hay xuống bậc đều được hồi đủ 2 khiên.">' + [0, 1].map(function (i) {
       return '<span class="rk-sh' + (i < s.shields ? ' on' : '') + '">' + window.TWIcon('shield') + '</span>';
-    }).join('') + '</span>';
+    }).join('') + '</span></span>';
     if (s.in_series) {
       var dots = '';
       for (var i = 0; i < 10; i++) dots += '<i class="' + (i < s.series ? 'on' : '') + '"></i>';
@@ -86,6 +87,11 @@
     return '<label class="ios-switch' + (cls ? ' ' + cls : '') + '" title="Bật/tắt Đấu xếp hạng"><input type="checkbox" data-rank-switch' + (on() ? ' checked' : '') +
       ' aria-label="Đấu xếp hạng"><span class="sw-track"><span class="sw-knob"></span></span></label>';
   }
+  function switchNote() {
+    return '<p class="rk-sw-note">' + (on()
+      ? 'Công tắc đang <b>bật</b>: trả lời đúng khi ôn, luyện, đặt câu được cộng điểm hạng; sai bị trừ. Tắt để luyện bình thường, hạng vẫn giữ.'
+      : 'Công tắc đang <b>tắt</b>: luyện bình thường, không tính điểm. Bật để lên hạng từ Đồng đến Thách Đấu và thi đua với mọi người.') + '</p>';
+  }
   function x2Html() {
     return on() && focus() ? '<div class="rk-x2">' + window.TWIcon('flame') + '<b>x2 kinh nghiệm</b><span>Siêu tập trung đang bật: mọi điểm cộng nhân đôi</span></div>' : '';
   }
@@ -103,24 +109,19 @@
       '<small>' + (S.in_series ? 'chuỗi ' + S.series + '/10' : S.points + ' điểm') + '</small>' + (x2 ? '<em>x2</em>' : '');
     if (!on()) {
       card.innerHTML = '<div class="card rk-card rk-off"><div class="rk-top">' + badge(0, 48) +
-        '<div class="rk-t"><b>Đấu xếp hạng</b><small>Đang tắt. Bật để trả lời đúng là lên hạng từ Đồng đến Thách Đấu và thi đua với mọi người.</small></div>' + switchHtml() + '</div>' +
+        '<div class="rk-t"><small>Đấu xếp hạng</small><b class="rk-name">Đang tắt</b></div>' + switchHtml() + '</div>' + switchNote() +
         '<div class="rk-actions"><button type="button" class="btn" data-farm>' + window.TWIcon('swords') + farmName() + '</button>' +
         '<button type="button" class="btn sec" data-rank-open>' + window.TWIcon('trophy') + 'Xếp hạng</button></div></div>';
       return;
     }
     card.innerHTML = '<div class="card rk-card rk-' + key(S.tier) + (x2 ? ' rk-hot' : '') + '"><div class="rk-top">' + badge(S.tier, 56) +
       '<div class="rk-t"><small>Hạng của bạn</small><b class="rk-name">' + esc(label(S.tier)) + '</b></div>' + switchHtml() + '</div>' +
-      x2Html() + progressHtml(S, false) +
-      '<div class="rk-actions"><button type="button" class="btn' + (x2 ? ' hot' : '') + '" data-farm>' + window.TWIcon('swords') + farmName() + (x2 ? ' x2' : '') + '</button>' +
+      switchNote() + x2Html() + progressHtml(S, false) +
+      '<div class="rk-actions"><button type="button" class="btn ' + (x2 ? 'hot' : 'gold') + '" data-farm>' + window.TWIcon('swords') + farmName() + (x2 ? ' x2' : '') + '</button>' +
       '<button type="button" class="btn sec" data-rank-open>' + window.TWIcon('trophy') + 'Xếp hạng</button></div></div>';
   }
+  // Nút "Luyện" ở Kho từ đổi tên theo trạng thái xếp hạng.
   function paintFarm() {
-    var t = $('farm-tile');
-    if (!t) return;
-    var x2 = on() && focus();
-    t.classList.toggle('rank', on()); t.classList.toggle('hot', x2);
-    $('farm-name').textContent = farmName();
-    $('farm-sub').textContent = on() ? (x2 ? 'x2 kinh nghiệm · Siêu tập trung' : 'đúng +3 điểm · từ cũ trước') : 'không tính điểm · từ cũ trước';
     document.querySelectorAll('[data-farm-label]').forEach(function (b) { b.textContent = farmName(); });
   }
 
@@ -145,7 +146,7 @@
   function describe(a, b, source, correct) {
     var lb = label(b.tier), d = b.tier === a.tier && !a.in_series && !b.in_series ? b.points - a.points : 0;
     var o;
-    if (b.tier > a.tier) o = { cls: 'up', text: 'Lên hạng ' + lb + '!', big: '🏆 Lên hạng ' + lb + '!', ev: 'Lên hạng ' + lb };
+    if (b.tier > a.tier) o = { cls: 'up', text: 'Lên hạng ' + lb + '! (hồi đủ 2 khiên)', big: '🏆 Lên hạng ' + lb + '!', ev: 'Lên hạng ' + lb };
     else if (b.tier < a.tier) o = { cls: 'down', text: 'Rớt xuống ' + lb + ' (70 điểm, hồi 2 khiên)', big: 'Rớt hạng: ' + lb, ev: 'Rớt xuống ' + lb };
     else if (b.in_series && !a.in_series) { d = 100 - a.points; o = { cls: 'up', text: 'Đủ 100 điểm: vào chuỗi thăng hạng!', big: '⚔ Chuỗi thăng hạng: đúng 10 câu liên tiếp!', ev: 'Vào chuỗi thăng hạng' }; }
     else if (a.in_series && !b.in_series) o = { cls: 'down', text: 'Mất chuỗi thăng hạng, về 90 điểm', big: 'Mất chuỗi, về 90 điểm', ev: 'Mất chuỗi (về 90 điểm)' };
