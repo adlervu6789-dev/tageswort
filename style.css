@@ -677,19 +677,19 @@ html[data-theme="dark"] {
 .rk-sw-row .ios-switch { margin-left: 0; }
 
 /* x2 kinh nghiệm (Siêu tập trung): lửa vàng → đỏ, theo màu cờ Đức */
-:root { --fire: linear-gradient(135deg, #FFCE00 0%, #FF9A00 55%, #DD0000 100%); --fire-soft: linear-gradient(135deg, #FFF6CC, #FFE1B0); --fire-ink: #8A3B00; }
-html[data-theme="dark"] { --fire-soft: linear-gradient(135deg, #3A2C05, #3A1A06); --fire-ink: #FFC46B; }
+:root { --fire: linear-gradient(135deg, #FFE680 0%, #FFC98A 55%, #FFA99A 100%); --fire-line: linear-gradient(135deg, #FFD84D, #FFB070, #FF8F80); --fire-soft: linear-gradient(135deg, #FFFBEA, #FFF1E2); --fire-ink: #9A4A10; }
+html[data-theme="dark"] { --fire-soft: linear-gradient(135deg, #2E2508, #2E1A10); --fire-ink: #FFCF85; }
 .rk-x2 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 8px 10px; margin: 0 0 10px; border-radius: 12px;
-  background: var(--fire-soft); color: var(--fire-ink); font-size: 12.5px; border: 1px solid rgba(255,154,0,.35); }
+  background: var(--fire-soft); color: var(--fire-ink); font-size: 12.5px; border: 1px solid rgba(255,190,90,.35); }
 .rk-x2 b { font-size: 14px; }
 .rk-x2 span { flex-basis: 100%; opacity: .9; }
-.rk-x2 .ic { width: 18px; height: 18px; color: #FF7A00; }
-.rk-card.rk-hot, .rk-sum.rk-hot { border: 1.5px solid transparent; background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--fire) border-box;
-  box-shadow: 0 8px 24px rgba(255,154,0,.18); }
+.rk-x2 .ic { width: 18px; height: 18px; color: #FF9A3D; }
+.rk-card.rk-hot, .rk-sum.rk-hot { border: 1.5px solid transparent; background: linear-gradient(var(--surface), var(--surface)) padding-box, var(--fire-line) border-box;
+  box-shadow: 0 6px 20px rgba(255,180,90,.12); }
 .rk-hot .rk-bar > div { background: var(--fire); }
-.btn.hot { background: var(--fire); color: #1A1000; text-shadow: 0 1px 0 rgba(255,255,255,.35); }
-.rank-chip.x2 { border-color: #FF9A00; }
-.rank-chip em, .x2-tag, .rv-x2 { font-style: normal; font-weight: 800; font-size: 11px; color: #1A1000; background: var(--fire); border-radius: 6px; padding: 1px 6px; }
+.btn.hot { background: var(--fire); color: #4A2400; }
+.rank-chip.x2 { border-color: #FFC27A; }
+.rank-chip em, .x2-tag, .rv-x2 { font-style: normal; font-weight: 800; font-size: 11px; color: #6A3000; background: var(--fire); border-radius: 6px; padding: 1px 6px; }
 .rv-x2 { margin-right: 6px; font-size: 12px; }
 .rv-end { min-height: 34px; padding: 6px 10px; font-size: 13px; margin-left: 4px; }
 
@@ -699,10 +699,10 @@ html[data-theme="dark"] { --fire-soft: linear-gradient(135deg, #3A2C05, #3A1A06)
 .mtile.farm.rank { background: linear-gradient(135deg, #ffe9a8, #ffc66b); border-color: #e09a00; box-shadow: 0 6px 18px rgba(224,154,0,.25); }
 .mtile.farm.rank b { color: #3a2400; }
 .mtile.farm.rank small { color: #6b4a00; }
-.mtile.farm.hot { background: var(--fire); border-color: transparent; box-shadow: 0 6px 20px rgba(255,120,0,.3); }
-.mtile.farm.hot b { color: #1A1000; }
-.mtile.farm.hot small { color: #3A1A00; }
-.mtile.farm.hot .tile { background: rgba(255,255,255,.85); color: #DD0000; }
+.mtile.farm.hot { background: var(--fire); border-color: #FFC98A; box-shadow: 0 6px 18px rgba(255,170,90,.18); }
+.mtile.farm.hot b { color: #4A2400; }
+.mtile.farm.hot small { color: #7A4310; }
+.mtile.farm.hot .tile { background: rgba(255,255,255,.8); color: #E0603A; }
 html[data-theme="dark"] .mtile.farm:not(.rank):not(.hot) { background: linear-gradient(135deg, #3a2e10, #2a2108); border-color: #6b5200; }
 
 /* Tổng kết hạng của phiên */
