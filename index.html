@@ -250,10 +250,13 @@
           </table>
         </div>
 
+        <div class="guide" id="learn-guide" aria-label="Các bước">
+          <span data-g="0"><i>1</i>Viết câu</span><span data-g="1"><i>2</i>Copy prompt</span><span data-g="2"><i>3</i>Dán kết quả</span><span data-g="3"><i>4</i>Ghi nhận</span>
+        </div>
         <div class="step">
           <div class="step-h"><span class="num">1</span> Câu của bạn <span class="count">gắn với bản thân, đọc to</span></div>
           <textarea id="my-sentence" rows="2" placeholder="Viết 1 câu đơn giản dựa theo câu mẫu"></textarea>
-          <button class="btn soft" id="copy-p2" type="button"><svg class="ic"><use href="#i-clipboard-copy"/></svg>Copy Prompt 2 (chấm câu)</button>
+          <button class="btn gold" id="copy-p2" type="button"><svg class="ic"><use href="#i-clipboard-copy"/></svg>Copy Prompt 2 (chấm câu)</button>
         </div>
         <button type="button" class="step li" id="open-result" style="margin-top:10px;border-radius:var(--r-card)">
           <span class="num" style="background:var(--surface2);color:var(--muted)">2</span>
@@ -272,7 +275,7 @@
         <div class="sheet" role="dialog" aria-modal="true" aria-label="Kết quả từ Gemini">
           <div class="grabber"></div>
           <div class="sheet-h"><b>Kết quả từ Gemini</b><button type="button" class="icon-btn" id="close-result" aria-label="Đóng"><svg class="ic"><use href="#i-x"/></svg></button></div>
-          <textarea id="ai-check" rows="4" placeholder="Dán câu trả lời (###KETQUA### … ###ENDE###)" style="font-family:ui-monospace,Menlo,monospace;font-size:13px"></textarea>
+          <textarea id="ai-check" rows="4" placeholder="Dán câu trả lời (###KETQUA### … ###ENDE###)" style="font-family:ui-monospace,Menlo,monospace;font-size:16px"></textarea>
           <button type="button" class="btn soft sm" id="paste-ai" style="margin-top:8px"><svg class="ic"><use href="#i-clipboard-paste"/></svg>Dán từ bộ nhớ</button>
           <div id="check-note" class="warn"></div>
           <div class="choice" style="margin-top:14px">

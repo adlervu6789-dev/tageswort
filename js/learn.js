@@ -222,7 +222,7 @@
   // ---------- Nhập liệu ----------
   function markDirty() { form.saved = false; A.say('record-msg', ''); persist(); paintPeek(); }
 
-  $('my-sentence').addEventListener('input', function () { form.sentence = this.value; markDirty(); });
+  $('my-sentence').addEventListener('input', function () { form.sentence = this.value; form.copied = false; markDirty(); });
   $('corrected').addEventListener('input', function () { form.corrected = this.value; markDirty(); });
   $('explanation').addEventListener('input', function () { form.explanation = this.value; markDirty(); });
 
@@ -264,6 +264,7 @@
     if (!sent) return A.say('record-msg', 'Viết câu của bạn trước rồi mới copy prompt.');
     var ok = await A.copyText(P.prompt2(S.words[S.index].word, sent));
     A.say('record-msg', ok ? 'Đã copy. Dán vào Gemini, rồi dán câu trả lời vào ô số 2.' : 'Không copy được, thử lại.', ok);
+    if (ok) { form.copied = true; persist(); paintGuide(); }
   };
 
   $('speak-word').onclick = function () { window.twSpeak(S.words[S.index].word.split(',')[0]); };
@@ -293,7 +294,30 @@
       $('ai-check').dispatchEvent(new Event('input'));
     } catch (e) { $('check-note').textContent = 'Trình duyệt không cho dán tự động. Chạm giữ vào ô trên rồi chọn Dán.'; }
   };
+  // Hướng dẫn từng bước: làm sáng ô cần bấm tiếp theo.
+  // 0 viết câu → 1 copy prompt → 2 dán kết quả Gemini → 3 ghi nhận → 4 sang từ tiếp theo.
+  function guideStage() {
+    if (!form) return 0;
+    if (recorded()) return 4;
+    if (form.result) return 3;
+    if (form.copied || (form.ai || '').trim()) return 2;
+    if ((form.sentence || '').trim()) return 1;
+    return 0;
+  }
+  function paintGuide() {
+    var g = guideStage();
+    document.querySelectorAll('#learn-guide [data-g]').forEach(function (el) {
+      var i = +el.getAttribute('data-g');
+      el.className = i < g ? 'done' : i === g ? 'cur' : '';
+      el.querySelector('i').textContent = i < g ? '✓' : String(i + 1);
+    });
+    var on = { 'my-sentence': g === 0, 'copy-p2': g === 1, 'open-result': g === 2 || g === 3, 'paste-ai': g === 2, 'record-btn': g === 3, 'next-btn': g === 4 };
+    Object.keys(on).forEach(function (id) { if ($(id)) $(id).classList.toggle('hl', on[id]); });
+    $('paste-ai').classList.toggle('gold', g === 2);
+    $('paste-ai').classList.toggle('soft', g !== 2);
+  }
   function paintPeek() {
+    paintGuide();
     var t;
     if (form.saved && form.result) t = 'Đã ghi nhận: ' + (form.result === 'dung' ? 'Đúng' : 'Sai' + (form.codes.length ? ' · ' + form.codes.join(', ') : ''));
     else if (form.result) t = 'Đã đọc: ' + (form.result === 'dung' ? 'Đúng' : 'Sai') + ' · chạm để Ghi nhận';
