@@ -103,7 +103,10 @@
         if (t) sent[r.word_id] = t;
       });
 
-      R = { mode: mode, cap: cap, left: left, bank: bank.data, sent: sent, queue: [], i: 0, streak: 0,
+      var RK = window.TWRank, rkOn = RK && RK.on();
+      $('rv-x2').hidden = !(rkOn && RK.focus());
+      R = { rk0: rkOn ? Object.assign({}, RK.state()) : null, gain: 0, loss: 0, events: [], secs: 0, x2: !!(rkOn && RK.focus()),
+            mode: mode, cap: cap, left: left, bank: bank.data, sent: sent, queue: [], i: 0, streak: 0,
             log: [], retried: {}, t0: 0, timer: null, answered: false, lastType: '', act: 0 };
       var last = '';
       pick.forEach(function (w) { var t = chooseType(w, last); last = t; R.queue.push({ w: w, type: t, retry: false }); });
@@ -252,6 +255,7 @@
     // Thời gian học thật: số giây đang thao tác kể từ lần trả lời trước (gồm đọc phản hồi), như Phiên học và Động từ.
     var spent = R.act;
     R.act = 0;
+    R.secs += spent;
     var fast = ok && !nearly && secs <= FAST[q.type];
     R.streak = ok ? R.streak + 1 : 0;
     $('rv-streak').textContent = R.streak;
@@ -297,6 +301,7 @@
       if (upd) Object.assign(w, upd);
       if (!q.retry && window.TWRank && window.TWRank.on()) {
         var rk = await window.TWRank.apply(R.mode, ok, w.id);
+        if (rk) { if (rk.d > 0) R.gain += rk.d; else if (rk.d < 0) R.loss -= rk.d; if (rk.ev) R.events.push(rk.ev); }
         if (rk && rk.text) $('rv-feedback').innerHTML += '<span class="rk-note ' + rk.cls + '">' + window.TWIcon('trophy') + ' ' + esc(rk.text) + '</span>';
       }
     } catch (e) {
@@ -340,7 +345,10 @@
     $('rs-bad').textContent = first.length - ok;
     $('rs-fast').textContent = first.filter(function (l) { return l.fast; }).length;
     var learned = first.filter(function (l) { return l.w.status === 'da_thuoc'; }).length;
-    $('rs-detail').textContent = 'Bạn đã xong ' + first.length + ' câu. ' + (R.mode === 'tu_do' ? 'Luyện tự do không làm thay đổi lịch ôn (câu sai được hẹn ôn lại ngày mai).' :
+    $('rs-title').textContent = R.mode === 'tu_do' ? 'Xong phiên ' + (window.TWRank ? window.TWRank.farmName() : 'luyện') + '!' : 'Gut gemacht!';
+    var mins = Math.round(R.secs / 60);
+    $('rs-rank').innerHTML = R.rk0 && window.TWRank.on() ? window.TWRank.sessionHtml(R.rk0, window.TWRank.state(), R.gain, R.loss, R.events, R.x2) : '';
+    $('rs-detail').textContent = 'Bạn đã xong ' + first.length + ' câu' + (R.secs ? ' trong ' + (mins ? mins + ' phút' : Math.round(R.secs) + ' giây') : '') + '. ' + (R.mode === 'tu_do' ? 'Luyện tự do không làm thay đổi lịch ôn (câu sai được hẹn ôn lại ngày mai).' :
       (learned ? learned + ' từ đạt "đã thuộc" (khoảng ôn > 30 ngày). ' : '') + 'Lượt ôn theo lịch còn lại hôm nay: ' + Math.max(0, R.left - R.log.length) + '.');
     var sorted = first.slice().sort(function (a, b) { return a.ok - b.ok; });
     $('rs-list').innerHTML = sorted.map(function (l) {
@@ -355,6 +363,12 @@
   $('rs-more').onclick = function () { start(lastMode); };
   $('rs-home').onclick = function () { A.home(); };
   $('rv-quit').onclick = function () { clearInterval(R && R.timer); R = null; A.home(); };
+  // Kết thúc sớm: xem tổng kết phiên (các câu đã trả lời).
+  $('rv-end').onclick = function () {
+    if (!R) return A.home();
+    if (!R.log.length) { clearInterval(R.timer); R = null; return A.home(); }
+    summary();
+  };
 
   window.TWReview = { start: start };
 })();
