@@ -4,7 +4,7 @@
   var A = window.TWApp;
   var $ = function (id) { return document.getElementById(id); };
   var XLSX_URL = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
-  var STATUS = { moi: 'chưa học', dang_hoc: 'đang học', da_thuoc: 'đã thuộc' };
+  var STATUS = { moi: 'hàng chờ (chưa đặt câu)', dang_hoc: 'đang học', da_thuoc: 'đã thuộc' };
   var KIND = { mao_tu: 'chọn mạo từ', nghe_nghia: 'nghe → nghĩa', trac_nghiem: 'trắc nghiệm', go_tu: 'gõ từ',
                dien_cau: 'điền vào câu', gioi_tu: 'giới từ + Kasus', tra_cuu: 'tra cứu lại' };
   var RESULT = { dung: 'đúng', sai: 'sai', chua_cham: 'chưa chấm' };

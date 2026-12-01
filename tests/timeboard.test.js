@@ -13,7 +13,7 @@ rs = T.reviewSeconds([{ reviewed_at: at(30, 9, 0), seconds: 12.5 }, { reviewed_a
 assert.strictEqual(rs['2026-11-30'], 12.5 + 30 + 40);
 
 const out = T.compute(
-  [{ learn_seconds: 300, learn_sessions: { started_at: at(30, 7, 0) } }, { learn_seconds: 240, learn_sessions: { started_at: at(28, 7, 0) } }, { learn_seconds: null }],
+  [{ total_seconds: 300, started_at: at(30, 7, 0), words: [{ learn_seconds: 999 }] }, { total_seconds: null, started_at: at(28, 7, 0), words: [{ learn_seconds: 200 }, { learn_seconds: 40 }, { learn_seconds: null }] }, { total_seconds: null, created_at: at(30, 6, 0), words: [] }],
   [at(30, 9, 0), at(30, 9, 0, 30)],
   [{ day: '2026-11-30', kind: 'hoc', seconds: 600 }, { day: '2026-11-30', kind: 'on', seconds: 60 }, { day: '2026-11-01', kind: 'hoc', seconds: 100 }],
   now);
