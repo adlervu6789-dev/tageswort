@@ -74,7 +74,7 @@
         </button>
         <button type="button" class="li" id="go-learn">
           <span class="tile"><svg class="ic"><use href="#i-book-open"/></svg></span>
-          <span class="li-t"><b id="learn-title">Học phiên đã chuẩn bị</b><small id="learn-info">Đang tải…</small></span>
+          <span class="li-t"><b id="learn-title">Học từ trong hàng chờ</b><small id="learn-info">Đang tải…</small></span>
           <svg class="ic chev"><use href="#i-chevron-right"/></svg>
         </button>
         <button type="button" class="li" id="open-verbs">
@@ -84,15 +84,17 @@
         </button>
         <button type="button" class="li" data-nav="prep">
           <span class="tile"><svg class="ic"><use href="#i-plus"/></svg></span>
-          <span class="li-t"><b>Chuẩn bị phiên mới</b><small>Nhập từ → Gemini → dán kết quả</small></span>
+          <span class="li-t"><b>Chuẩn bị từ mới</b><small>Nhập từ → Gemini → dán kết quả → vào hàng chờ</small></span>
           <svg class="ic chev"><use href="#i-chevron-right"/></svg>
         </button>
       </div>
       <p class="set-note" id="review-backlog" hidden></p>
 
-      <div id="panel-learn">
-        <div class="sec-h">Phiên chờ học <span id="stat-ready" class="mono"></span></div>
-        <div id="session-list"><p class="muted">Chưa có phiên nào.</p></div>
+      <div id="panel-learn" hidden>
+        <div class="sec-h">Hàng chờ <span id="stat-ready" class="mono"></span></div>
+        <p class="set-note warn-note" id="queue-warn" hidden></p>
+        <div class="card q-card"><div id="queue-list" class="q-list"></div>
+          <p class="muted small" id="queue-note" style="margin:10px 2px 0"></p></div>
       </div>
 
       <div class="sec-h">Thời gian học</div>
@@ -129,14 +131,8 @@
         </div>
         <p class="set-note" id="theme-note">Tự động: đổi theo giờ trên điện thoại của bạn.</p>
 
-        <div class="sec-h">Khi nạp từ</div>
+        <div class="sec-h">Khi học từ mới</div>
         <div class="set-group mode-box">
-          <div class="mode-h">Đồng hồ</div>
-          <div class="timer-pick" role="radiogroup" aria-label="Kiểu đồng hồ">
-            <button type="button" class="seg" data-set-timer="dem_nguoc">Đếm ngược 5 phút</button>
-            <button type="button" class="seg" data-set-timer="bam_gio">Bấm giờ chủ động</button>
-          </div>
-          <p class="timer-hint" id="hint-timer"></p>
           <div class="mode-h">Chế độ học</div>
           <div class="timer-pick" role="radiogroup" aria-label="Chế độ học">
             <button type="button" class="seg" data-set-mode="flex">Linh hoạt</button>
@@ -149,7 +145,7 @@
         <div class="sec-h">Ôn tập &amp; Sổ lỗi</div>
         <div class="set-group">
           <div class="set-row"><label class="lbl" for="set-max" style="margin:0;color:var(--text)">Tối đa lượt ôn mỗi ngày</label><input id="set-max" type="number" inputmode="numeric" min="1" max="1000"></div>
-          <div class="set-row"><label class="lbl" for="set-wps" style="margin:0;color:var(--text)">Số từ gợi ý mỗi phiên<small>Không giới hạn cứng; đếm ngược: 5 phút/từ</small></label><input id="set-wps" type="number" inputmode="numeric" min="1" max="50"></div>
+          <div class="set-row"><label class="lbl" for="set-wps" style="margin:0;color:var(--text)">Số từ gợi ý mỗi phiên<small>Không giới hạn cứng, chỉ để gợi ý</small></label><input id="set-wps" type="number" inputmode="numeric" min="1" max="50"></div>
           <div class="set-row"><label class="lbl" for="set-trend" style="margin:0;color:var(--text)">Ngưỡng báo xu hướng lỗi (%)<small>Tăng/giảm từ mức này mới báo</small></label><input id="set-trend" type="number" inputmode="numeric" min="5" max="100"></div>
         </div>
         <button class="btn" id="set-save" type="button">Lưu cài đặt</button>
@@ -167,7 +163,7 @@
         <details class="danger-box">
           <summary><svg class="ic" style="margin-right:8px"><use href="#i-trash-2"/></svg>Xoá dữ liệu của bạn</summary>
           <p class="muted small">Chỉ ảnh hưởng tài khoản đang đăng nhập. Không khôi phục được.</p>
-          <label class="radio"><input type="radio" name="reset-kind" value="progress" checked> Xoá lịch sử học, <b>giữ lại kho từ</b> (câu đã viết, kết quả chấm, lượt ôn, lịch ôn; các phiên quay về "chưa học")</label>
+          <label class="radio"><input type="radio" name="reset-kind" value="progress" checked> Xoá lịch sử học, <b>giữ lại kho từ</b> (câu đã viết, kết quả chấm, lượt ôn, lịch ôn; mọi từ quay về hàng chờ để đặt câu lại)</label>
           <label class="radio"><input type="radio" name="reset-kind" value="all"> Xoá <b>toàn bộ</b>: kho từ, phiên, lịch sử học</label>
           <label for="reset-confirm">Gõ <b>XOA</b> để xác nhận</label>
           <input id="reset-confirm" autocomplete="off">
@@ -187,10 +183,10 @@
     <section id="prep-view" class="hidden">
       <div class="top-bar">
         <button type="button" class="icon-round" id="prep-back" aria-label="Về Hôm nay" style="background:none"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
-        <div class="sp"><span class="title">Chuẩn bị phiên mới</span><span class="sub">4 bước · khoảng 5 phút</span></div>
+        <div class="sp"><span class="title">Chuẩn bị từ mới</span><span class="sub">4 bước · khoảng 5 phút</span></div>
       </div>
       <h2 class="lt" style="font-size:26px">Hôm nay bạn muốn học từ nào?</h2>
-      <p class="muted small" style="margin-top:4px">Mỗi từ một dòng. Nên học khoảng 12 từ mỗi phiên.</p>
+      <p class="muted small" style="margin-top:4px">Mỗi từ một dòng. Không giới hạn số từ; gợi ý khoảng 12 từ mỗi lần.</p>
 
       <div class="step">
         <div class="step-h"><span class="num">1</span> Nhập danh sách từ <span class="count" id="list-count">0/12</span></div>
@@ -212,17 +208,17 @@
       <div class="step" id="preview-step" hidden>
         <div class="step-h"><span class="num">4</span> Kiểm tra và sửa <span class="count" id="preview-count"></span></div>
         <div id="preview"></div>
-        <button class="btn" id="save-btn" type="button">Lưu vào kho</button>
+        <button class="btn" id="save-btn" type="button">Lưu vào hàng chờ</button>
       </div>
       <div id="prep-msg" class="msg"></div>
     </section>
 
-    <!-- Phiên nạp từ: đếm ngược 5 phút/từ hoặc bấm giờ chủ động -->
+    <!-- Phiên học: đồng hồ đếm lên, chỉ chạy khi đang thao tác -->
     <section id="learn-view" class="hidden">
       <div class="learn-top">
         <button type="button" class="icon-round flex-only" id="menu-btn" aria-label="Thoát ra Hôm nay (tạm dừng)" style="background:none"><svg class="ic"><use href="#i-x"/></svg></button>
         <div class="lt-t"><b id="learn-pos">Từ 1/1</b><small><span id="learn-mode" class="mode-badge"></span><span id="learn-mode-txt"></span> · <span id="learn-left"></span></small></div>
-        <span class="clock-pill" id="timer-text">5:00</span>
+        <span class="clock-pill" id="timer-text">0:00</span>
         <button type="button" class="icon-round flex-only" id="pause-btn" aria-label="Tạm dừng" style="background:none"><svg class="ic"><use href="#i-pause"/></svg></button>
       </div>
       <div class="bar"><div id="learn-bar"></div></div>
@@ -256,7 +252,7 @@
         </button>
         <div id="record-msg" class="msg"></div>
         <div class="learn-actions">
-          <button class="btn" id="next-btn" type="button" hidden><svg class="ic"><use href="#i-check"/></svg>Đã thuộc, sang từ tiếp theo</button>
+          <button class="btn" id="next-btn" type="button" hidden><svg class="ic"><use href="#i-check"/></svg>Sang từ tiếp theo</button>
           <div id="next-msg" class="msg"></div>
         </div>
       </div>
@@ -374,7 +370,6 @@
         <select id="bank-type" aria-label="Loại từ"></select>
         <select id="bank-status" aria-label="Trạng thái">
           <option value="">Mọi trạng thái</option>
-          <option value="moi">Chưa học</option>
           <option value="dang_hoc">Đang học</option>
           <option value="da_thuoc">Đã thuộc</option>
           <option value="den_han">Đến hạn ôn</option>
@@ -407,12 +402,12 @@
 
     <!-- Tổng kết phiên nạp từ -->
     <section id="summary-view" class="hidden">
-      <h1 class="lt" style="margin-top:12px">Xong phiên nạp từ!</h1>
-      <p class="muted" style="margin-top:4px">Các từ này sẽ vào lịch ôn từ ngày mai.</p>
+      <h1 class="lt" style="margin-top:12px">Xong phiên học!</h1>
+      <p class="muted" style="margin-top:4px" id="sum-sub"></p>
       <div class="stat3 card" style="margin-top:14px">
         <div><b id="sum-ok" class="ok">0</b><span>câu đúng</span></div>
         <div><b id="sum-bad" class="bad">0</b><span>câu sai</span></div>
-        <div><b id="sum-none">0</b><span>chưa chấm</span></div>
+        <div><b id="sum-none">0</b><span>về hàng chờ</span></div>
       </div>
       <div id="sum-time" class="sum-total"></div>
       <div id="sum-codes" class="muted small"></div>
@@ -440,8 +435,7 @@
           <select id="vb-group" aria-label="Loại động từ"></select>
           <select id="vb-status" aria-label="Trạng thái">
             <option value="">Mọi trạng thái</option>
-            <option value="moi">Chưa học</option>
-            <option value="dang_hoc">Đang học</option>
+              <option value="dang_hoc">Đang học</option>
             <option value="da_thuoc">Đã thuộc</option>
             <option value="den_han">Đến hạn ôn</option>
             <option value="yeu">Hay sai</option>
@@ -547,6 +541,7 @@
   <script src="js/ui.js"></script>
   <script src="js/prompts.js"></script>
   <script src="js/speech.js"></script>
+  <script src="js/active.js"></script>
   <script src="js/timeboard.js"></script>
   <script src="js/app.js"></script>
   <script src="js/srs.js"></script>

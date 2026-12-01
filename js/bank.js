@@ -4,7 +4,7 @@
   var A = window.TWApp, S = window.TWSrs, P = window.TWPrompts;
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return A.esc(s); };
-  var STATUS = { moi: 'Chưa học', dang_hoc: 'Đang học', da_thuoc: 'Đã thuộc' };
+  var STATUS = { moi: 'Hàng chờ', dang_hoc: 'Đang học', da_thuoc: 'Đã thuộc' };
   var KIND = { mao_tu: 'Chọn mạo từ', nghe_nghia: 'Nghe → nghĩa', trac_nghiem: 'Trắc nghiệm', go_tu: 'Gõ từ',
                dien_cau: 'Điền vào câu', gioi_tu: 'Giới từ + Kasus', tra_cuu: 'Tra cứu lại' };
   var words = [], from = 'bank', current = null;
@@ -31,7 +31,7 @@
     return S.localDate(0, d) + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   }
   function verdict(w, st) {
-    if (w.status === 'moi') return 'Từ này chưa được học trong phiên 5 phút nên chưa có lịch ôn.';
+    if (w.status === 'moi') return 'Từ này đang ở hàng chờ: chưa đặt câu nên chưa vào Kho từ và chưa có lịch ôn.';
     if (w.status === 'da_thuoc') return 'Đã thuộc: khoảng cách ôn đã trên 30 ngày.';
     var need = Math.max(0, 31 - (w.interval_days || 0));
     return 'Đang học: ôn đúng liên tục để khoảng cách ôn vượt 30 ngày (còn thiếu ~' + need + ' ngày).';
@@ -47,6 +47,7 @@
     for (var from = 0; ; from += 1000) { // Supabase trả tối đa 1000 dòng/lần
       var res = await A.db().from('words')
         .select('id, word, word_type, meaning, prep_kasus, status, due_date, interval_days, lapses, created_at, reviews(correct, question_type, reviewed_at), sentences(error_codes)')
+        .neq('status', 'moi') // từ ở hàng chờ (chưa đặt câu) chưa thuộc Kho từ
         .order('created_at', { ascending: false }).range(from, from + 999);
       if (res.error) { $('bank-list').innerHTML = ''; return A.say('bank-msg', A.err(res.error)); }
       all = all.concat(res.data);
@@ -86,7 +87,7 @@
     var cnt = { moi: 0, dang_hoc: 0, da_thuoc: 0 };
     words.forEach(function (w) { cnt[w.status] = (cnt[w.status] || 0) + 1; });
     $('bank-count').textContent = words.length + ' từ' + (list.length !== words.length ? ' · đang hiện ' + list.length : '');
-    $('bank-count').title = cnt.moi + ' chưa học · ' + cnt.dang_hoc + ' đang học · ' + cnt.da_thuoc + ' đã thuộc';
+    $('bank-count').title = cnt.dang_hoc + ' đang học · ' + cnt.da_thuoc + ' đã thuộc';
     var raw = $('bank-q').value.trim(), add = '';
     if (raw) {
       var key = P.wordKey(raw);
@@ -216,7 +217,7 @@
   // Đã thuộc mà vẫn phải tra → coi như quên (SM-2 q=1), ôn ngay hôm nay.
   async function relearn(w) {
     var today = S.localDate(0), before = w.interval_days || 0;
-    if (w.status === 'moi') throw new Error('Từ này chưa học nên chưa có lịch ôn.');
+    if (w.status === 'moi') throw new Error('Từ này đang ở hàng chờ nên chưa có lịch ôn.');
     if (w.due_date && w.due_date <= today) return null; // đã nằm trong danh sách ôn hôm nay: không trừ điểm thêm
     var upd = S.sm2(w, 1, today);
     upd.due_date = today;

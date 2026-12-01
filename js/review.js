@@ -54,7 +54,13 @@
       var due = await db().from('words').select('*').in('status', ['dang_hoc', 'da_thuoc'])
         .lte('due_date', today).order('due_date', { ascending: true }).limit(200);
       if (due.error) throw due.error;
-      if (!due.data.length) return A.say('home-msg', 'Hôm nay không có từ nào đến hạn ôn.', true);
+      if (!due.data.length) {
+        var nx = await db().from('words').select('due_date').in('status', ['dang_hoc', 'da_thuoc']).gt('due_date', today)
+          .order('due_date', { ascending: true }).limit(1);
+        var d = nx.data && nx.data[0] && nx.data[0].due_date;
+        return A.say('home-msg', 'Chưa có từ nào đến hạn ôn theo lịch.' +
+          (d ? ' Lần ôn gần nhất: ' + d.slice(8, 10) + '/' + d.slice(5, 7) + '.' : ' Kho từ chưa có từ nào: hãy học hết hàng chờ trước.'), true);
+      }
 
       var bank = await db().from('words').select('id, word, meaning, word_type, prep_kasus').limit(500);
       if (bank.error) throw bank.error;
@@ -72,13 +78,18 @@
       });
 
       R = { cap: cap, left: left, bank: bank.data, sent: sent, queue: [], i: 0, streak: 0,
-            log: [], retried: {}, t0: 0, timer: null, answered: false, lastType: '' };
+            log: [], retried: {}, t0: 0, timer: null, answered: false, lastType: '', act: 0 };
       var last = '';
       pick.forEach(function (w) { var t = chooseType(w, last); last = t; R.queue.push({ w: w, type: t, retry: false }); });
       A.show('review-view');
       render();
     } catch (e) { A.say('home-msg', A.err(e)); }
   }
+
+  // Đếm giây đang thao tác trong màn Ôn tập (trang mở + có thao tác trong 2 phút).
+  setInterval(function () {
+    if (R && !$('review-view').classList.contains('hidden') && window.TWActive.isActive()) R.act += 1;
+  }, 1000);
 
   // ---------- Đáp án nhiễu ----------
   function others(w, n, fn, filter) {
@@ -212,9 +223,9 @@
     clearInterval(R.timer);
     var q = R.queue[R.i], w = q.w;
     var now = Date.now(), secs = (now - R.t0) / 1000;
-    // Thời gian học thật của câu này: tính từ lần trả lời trước (gồm đọc phản hồi), nghỉ quá 5 phút thì chỉ tính lúc trả lời.
-    var spent = R.lastAt && now - R.lastAt <= 300000 ? (now - R.lastAt) / 1000 : secs;
-    R.lastAt = now;
+    // Thời gian học thật: số giây đang thao tác kể từ lần trả lời trước (gồm đọc phản hồi), như Phiên học và Động từ.
+    var spent = R.act;
+    R.act = 0;
     var fast = ok && !nearly && secs <= FAST[q.type];
     R.streak = ok ? R.streak + 1 : 0;
     $('rv-streak').textContent = R.streak;

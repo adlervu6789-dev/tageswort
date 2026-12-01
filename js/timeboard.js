@@ -1,7 +1,8 @@
 // Thời gian học trên Hôm nay: vòng 24 giờ (hôm nay) + vòng tổng, chia theo 3 phần:
-// Kho từ (nạp từ trong phiên), Ôn tập từ vựng, Động từ.
+// Học từ mới (phiên đặt câu), Ôn tập Kho từ, Động từ. Chỉ tính lúc đang thao tác.
 // Nguồn dữ liệu:
-//  - Kho từ: words.learn_seconds, tính vào ngày bắt đầu phiên (learn_sessions.started_at).
+//  - Phiên học: learn_sessions.total_seconds (giây đang thao tác, gồm cả từ bỏ qua), tính vào ngày bắt đầu phiên.
+//    Phiên cũ chưa có tổng thì cộng words.learn_seconds.
 //  - Ôn tập: reviews.seconds (ghi chính xác từ 30/11/2026). Các lượt cũ chưa có số giây thì ƯỚC TÍNH
 //    từ khoảng cách giữa hai lần trả lời liên tiếp (tối đa 3 phút; câu đầu mỗi lượt tính 20 giây).
 //  - Động từ: bảng verb_time (đã ghi chính xác theo ngày).
@@ -9,8 +10,8 @@
   'use strict';
   var GAP_MAX = 180, FIRST = 20;
   var PARTS = [
-    { key: 'bank', name: 'Kho từ', sub: 'nạp từ mới' },
-    { key: 'review', name: 'Ôn tập', sub: 'ôn từ vựng' },
+    { key: 'bank', name: 'Học từ mới', sub: 'phiên đặt câu' },
+    { key: 'review', name: 'Ôn tập', sub: 'ôn Kho từ' },
     { key: 'verbs', name: 'Động từ', sub: 'học + ôn' }
   ];
 
@@ -41,10 +42,11 @@
   function compute(learnRows, reviewRows, verbRows, now) {
     var today = dayKey(now || new Date());
     var out = { today: { bank: 0, review: 0, verbs: 0 }, total: { bank: 0, review: 0, verbs: 0 } };
-    (learnRows || []).forEach(function (w) {
-      var s = w.learn_seconds || 0; if (!s) return;
-      var ls = w.learn_sessions || {};
-      var when = ls.started_at || ls.ended_at || ls.created_at || w.updated_at;
+    (learnRows || []).forEach(function (ls) {
+      var s = ls.total_seconds != null ? ls.total_seconds :
+        (ls.words || []).reduce(function (a, w) { return a + (w.learn_seconds || 0); }, 0);
+      if (!s) return;
+      var when = ls.started_at || ls.ended_at || ls.created_at;
       out.total.bank += s;
       if (when && dayKey(new Date(when)) === today) out.today.bank += s;
     });
@@ -129,7 +131,7 @@
 
   async function load(db, el) {
     var r = await Promise.all([
-      all(function () { return db.from('words').select('learn_seconds, updated_at, learn_sessions(started_at, ended_at, created_at)').not('learn_seconds', 'is', null).order('id'); }),
+      all(function () { return db.from('learn_sessions').select('total_seconds, started_at, ended_at, created_at, words(learn_seconds)').order('created_at'); }),
       all(function () { return db.from('reviews').select('reviewed_at, seconds').neq('question_type', 'tra_cuu').order('reviewed_at'); }),
       db.from('verb_time').select('day, kind, seconds').then(function (x) { return x.error ? [] : x.data; })
     ]);
