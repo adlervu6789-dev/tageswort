@@ -56,7 +56,8 @@
 
     <!-- Hôm nay (dashboard) -->
     <section id="home-view" class="hidden">
-      <div class="brand" style="min-height:40px"><span class="flag"><i></i><i></i><i></i></span>Tageswort</div>
+      <div class="brand-wrap"><div class="brand" style="min-height:40px"><span class="flag"><i></i><i></i><i></i></span>Tageswort</div>
+        <button type="button" class="rank-chip" id="rank-chip" hidden aria-label="Xem hạng của bạn"></button></div>
       <div class="page-h" style="margin-top:2px"><h1 class="lt">Hôm nay</h1><span class="sp"></span><span class="home-date" id="home-date"></span></div>
       <div class="stat3 card">
         <div><b id="stat-words">–</b><span>từ trong kho</span></div>
@@ -65,27 +66,34 @@
       </div>
       <div id="home-msg" class="msg"></div>
 
-      <div class="sec-h">Việc hôm nay</div>
-      <div class="list">
-        <button type="button" class="li" id="review-start">
-          <span class="tile main"><svg class="ic"><use href="#i-repeat-2"/></svg></span>
-          <span class="li-t"><b>Ôn tập từ vựng</b><small id="review-info">Đang tải…</small></span>
-          <svg class="ic chev"><use href="#i-chevron-right"/></svg>
+      <div class="sec-h">Xếp hạng</div>
+      <div id="rank-card"></div>
+
+      <div class="sec-h">Chức năng</div>
+      <div class="menu-grid">
+        <button type="button" class="mtile main" id="review-start">
+          <span class="tile"><svg class="ic"><use href="#i-repeat-2"/></svg></span>
+          <b>Ôn theo lịch</b><small id="review-info">Đang tải…</small>
         </button>
-        <button type="button" class="li" id="go-learn">
+        <button type="button" class="mtile" id="go-learn">
           <span class="tile"><svg class="ic"><use href="#i-book-open"/></svg></span>
-          <span class="li-t"><b id="learn-title">Học từ trong hàng chờ</b><small id="learn-info">Đang tải…</small></span>
-          <svg class="ic chev"><use href="#i-chevron-right"/></svg>
+          <b id="learn-title">Học hàng chờ</b><small id="learn-info">Đang tải…</small>
         </button>
-        <button type="button" class="li" id="open-verbs">
-          <span class="tile"><svg class="ic"><use href="#i-languages"/></svg></span>
-          <span class="li-t"><b>Ôn động từ</b><small id="verb-entry-info">chia ngôi · dùng thì · A1–B2</small></span>
-          <svg class="ic chev"><use href="#i-chevron-right"/></svg>
+        <button type="button" class="mtile" data-farm>
+          <span class="tile"><svg class="ic"><use href="#i-swords"/></svg></span>
+          <b>Luyện Kho từ</b><small>từ cũ trước · ôn lúc nào cũng được</small>
         </button>
-        <button type="button" class="li" data-nav="prep">
+        <button type="button" class="mtile" data-nav="prep">
           <span class="tile"><svg class="ic"><use href="#i-plus"/></svg></span>
-          <span class="li-t"><b>Chuẩn bị từ mới</b><small>Nhập từ → Gemini → dán kết quả → vào hàng chờ</small></span>
-          <svg class="ic chev"><use href="#i-chevron-right"/></svg>
+          <b>Chuẩn bị từ mới</b><small>Gemini → hàng chờ</small>
+        </button>
+        <button type="button" class="mtile" id="open-verbs">
+          <span class="tile"><svg class="ic"><use href="#i-languages"/></svg></span>
+          <b>Ôn động từ</b><small id="verb-entry-info">chia ngôi · dùng thì · A1–B2</small>
+        </button>
+        <button type="button" class="mtile" data-rank-open>
+          <span class="tile"><svg class="ic"><use href="#i-trophy"/></svg></span>
+          <b>Bảng xếp hạng</b><small>thi đua · khoe thành tích</small>
         </button>
       </div>
       <p class="set-note" id="review-backlog" hidden></p>
@@ -140,6 +148,18 @@
           </div>
           <p class="timer-hint" id="hint-mode"></p>
           <div id="mode-msg" class="msg"></div>
+        </div>
+
+        <div class="sec-h">Đấu xếp hạng</div>
+        <div class="set-group mode-box" id="rank-toggle">
+          <div class="timer-pick" role="radiogroup" aria-label="Đấu xếp hạng">
+            <button type="button" class="seg" data-rank-set="on">Bật</button>
+            <button type="button" class="seg" data-rank-set="off">Tắt</button>
+          </div>
+          <p class="timer-hint">Bật: mỗi câu trả lời trong Kho từ được cộng/trừ điểm hạng. Lịch ôn không bị ảnh hưởng. Tắt rồi bật lại vẫn giữ hạng.</p>
+          <div class="mode-h">Tên hiển thị trên bảng xếp hạng</div>
+          <div class="row" style="gap:8px"><input id="rank-nick" maxlength="24" placeholder="VD: Adler" autocomplete="nickname" style="flex:1"><button type="button" class="btn sec" id="rank-nick-save" style="width:auto">Lưu</button></div>
+          <div id="rank-set-msg" class="msg"></div>
         </div>
 
         <div class="sec-h">Ôn tập &amp; Sổ lỗi</div>
@@ -354,16 +374,33 @@
     </section>
 
     <!-- Kho từ -->
+    <!-- Xếp hạng -->
+    <section id="rank-view" class="hidden">
+      <button type="button" class="link back" id="rank-back"><svg class="ic"><use href="#i-chevron-left"/></svg>Hôm nay</button>
+      <div class="page-h"><h1 class="lt">Xếp hạng</h1><span class="muted" id="rk-pos"></span></div>
+      <div id="rank-msg" class="msg"></div>
+      <div class="card" id="rk-me"></div>
+      <div class="sec-h">Bảng xếp hạng</div>
+      <div class="list" id="rk-board"></div>
+      <div class="sec-h">Luật chơi</div>
+      <div class="card rk-rules small">
+        <p><b>Bậc hạng:</b> Đồng → Bạc → Vàng → Bạch Kim → Kim Cương → Cao Thủ → Thách Đấu, mỗi hạng 2 bậc (II rồi I). Sau Thách Đấu I là Thách Đấu 1★, 2★… không giới hạn.</p>
+        <p><b>Điểm:</b> ôn theo lịch đúng +5, sai −4 · luyện Kho từ đúng +3, sai −4 · câu đặt trong phiên học chấm Đúng +10 (Sai không trừ).</p>
+        <p><b>Thăng hạng:</b> đủ 100 điểm thì vào chuỗi: đúng 10 câu liên tiếp để lên bậc. Sai 1 câu là mất chuỗi, về 90 điểm.</p>
+        <p><b>Khiên:</b> ở 0 điểm mà trả lời sai thì mất 1 khiên (có 2). Hết khiên mà sai tiếp thì rớt 1 bậc (về 70 điểm, hồi lại 2 khiên).</p>
+        <p class="muted">Bảng xếp hạng chỉ hiện tên hiển thị và hạng, không hiện email. Động từ chưa tính vào xếp hạng.</p>
+      </div>
+    </section>
+
     <section id="bank-view" class="hidden">
       <button type="button" class="link back" id="bank-back" hidden><svg class="ic"><use href="#i-chevron-left"/></svg>Hôm nay</button>
-      <div class="page-h"><h1 class="lt">Kho từ</h1><span class="muted" id="bank-count"></span></div>
+      <div class="page-h"><h1 class="lt">Kho từ</h1><span class="muted" id="bank-count"></span><span class="sp"></span><button type="button" class="btn sm" data-farm style="width:auto"><svg class="ic"><use href="#i-swords"/></svg>Luyện</button></div>
       <div class="search-field"><svg class="ic"><use href="#i-search"/></svg><input id="bank-q" type="search" placeholder="Tìm từ Đức hoặc nghĩa Việt" autocomplete="off"></div>
       <div class="chips scroll" id="bank-quick" style="margin-top:10px">
         <button type="button" class="chip on" data-quick="">Tất cả</button>
         <button type="button" class="chip" data-quick="den_han">Đến hạn</button>
         <button type="button" class="chip" data-quick="dang_hoc">Đang học</button>
         <button type="button" class="chip" data-quick="hay_quen">Hay quên</button>
-        <button type="button" class="chip" data-quick="moi">Chưa học</button>
         <button type="button" class="chip" id="bank-more-filters"><svg class="ic"><use href="#i-list-filter"/></svg>Lọc thêm</button>
       </div>
       <div class="bank-filters" id="bank-filters" hidden>
@@ -547,6 +584,7 @@
   <script src="js/srs.js"></script>
   <script src="js/learn.js"></script>
   <script src="js/review.js"></script>
+  <script src="js/rank.js"></script>
   <script src="js/search.js"></script>
   <script src="js/bank.js"></script>
   <script src="js/export.js"></script>
