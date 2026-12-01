@@ -86,6 +86,11 @@
     return '<label class="ios-switch' + (cls ? ' ' + cls : '') + '" title="Bật/tắt Đấu xếp hạng"><input type="checkbox" data-rank-switch' + (on() ? ' checked' : '') +
       ' aria-label="Đấu xếp hạng"><span class="sw-track"><span class="sw-knob"></span></span></label>';
   }
+  function switchNote() {
+    return '<p class="rk-sw-note">' + (on()
+      ? 'Công tắc đang <b>bật</b>: trả lời đúng khi ôn, luyện, đặt câu được cộng điểm hạng; sai bị trừ. Tắt để luyện bình thường, hạng vẫn giữ.'
+      : 'Công tắc đang <b>tắt</b>: luyện bình thường, không tính điểm. Bật để lên hạng từ Đồng đến Thách Đấu và thi đua với mọi người.') + '</p>';
+  }
   function x2Html() {
     return on() && focus() ? '<div class="rk-x2">' + window.TWIcon('flame') + '<b>x2 kinh nghiệm</b><span>Siêu tập trung đang bật: mọi điểm cộng nhân đôi</span></div>' : '';
   }
@@ -103,24 +108,19 @@
       '<small>' + (S.in_series ? 'chuỗi ' + S.series + '/10' : S.points + ' điểm') + '</small>' + (x2 ? '<em>x2</em>' : '');
     if (!on()) {
       card.innerHTML = '<div class="card rk-card rk-off"><div class="rk-top">' + badge(0, 48) +
-        '<div class="rk-t"><b>Đấu xếp hạng</b><small>Đang tắt. Bật để trả lời đúng là lên hạng từ Đồng đến Thách Đấu và thi đua với mọi người.</small></div>' + switchHtml() + '</div>' +
+        '<div class="rk-t"><small>Đấu xếp hạng</small><b class="rk-name">Đang tắt</b></div>' + switchHtml() + '</div>' + switchNote() +
         '<div class="rk-actions"><button type="button" class="btn" data-farm>' + window.TWIcon('swords') + farmName() + '</button>' +
         '<button type="button" class="btn sec" data-rank-open>' + window.TWIcon('trophy') + 'Xếp hạng</button></div></div>';
       return;
     }
     card.innerHTML = '<div class="card rk-card rk-' + key(S.tier) + (x2 ? ' rk-hot' : '') + '"><div class="rk-top">' + badge(S.tier, 56) +
       '<div class="rk-t"><small>Hạng của bạn</small><b class="rk-name">' + esc(label(S.tier)) + '</b></div>' + switchHtml() + '</div>' +
-      x2Html() + progressHtml(S, false) +
-      '<div class="rk-actions"><button type="button" class="btn' + (x2 ? ' hot' : '') + '" data-farm>' + window.TWIcon('swords') + farmName() + (x2 ? ' x2' : '') + '</button>' +
+      switchNote() + x2Html() + progressHtml(S, false) +
+      '<div class="rk-actions"><button type="button" class="btn ' + (x2 ? 'hot' : 'gold') + '" data-farm>' + window.TWIcon('swords') + farmName() + (x2 ? ' x2' : '') + '</button>' +
       '<button type="button" class="btn sec" data-rank-open>' + window.TWIcon('trophy') + 'Xếp hạng</button></div></div>';
   }
+  // Nút "Luyện" ở Kho từ đổi tên theo trạng thái xếp hạng.
   function paintFarm() {
-    var t = $('farm-tile');
-    if (!t) return;
-    var x2 = on() && focus();
-    t.classList.toggle('rank', on()); t.classList.toggle('hot', x2);
-    $('farm-name').textContent = farmName();
-    $('farm-sub').textContent = on() ? (x2 ? 'x2 kinh nghiệm · Siêu tập trung' : 'đúng +3 điểm · từ cũ trước') : 'không tính điểm · từ cũ trước';
     document.querySelectorAll('[data-farm-label]').forEach(function (b) { b.textContent = farmName(); });
   }
 

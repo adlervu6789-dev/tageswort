@@ -622,7 +622,7 @@ html[data-theme="dark"] {
 .mtile b { font-size: 15px; line-height: 1.25; }
 .mtile small { color: var(--muted); font-size: 12px; line-height: 1.35; }
 .mtile.main .tile { background: var(--primary); color: var(--on-primary); }
-@media (min-width: 720px) { .menu-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 720px) { .menu-grid { grid-template-columns: repeat(4, 1fr); } }
 
 /* Xếp hạng */
 .brand-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
@@ -720,3 +720,6 @@ html[data-theme="dark"] .mtile.farm:not(.rank):not(.hot) { background: linear-gr
 .rk-sum-pts .ok { color: var(--ok); } .rk-sum-pts .bad { color: var(--bad); }
 .rk-ev { margin: 10px 0 0; padding-left: 18px; font-size: 13px; }
 .rk-actions .btn { white-space: nowrap; font-size: 15px; padding-left: 10px; padding-right: 10px; }
+.rk-sw-note { margin: -4px 0 12px; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+.rk-sw-note b { color: var(--text); }
+.btn.gold { background: linear-gradient(135deg, #FFE680 0%, #FFD23F 50%, #FFB800 100%); color: #3A2600; box-shadow: 0 4px 14px rgba(255,190,0,.28); }
