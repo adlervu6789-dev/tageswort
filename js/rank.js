@@ -4,7 +4,8 @@
 //  - Mỗi bậc 0–100 điểm. Đủ 100 là lên bậc ngay (điểm dư giữ lại, hồi đủ 2 khiên). Đã bỏ chuỗi 10 câu (migration 0010).
 //  - Ở 0 điểm mà trả lời sai: mất 1 khiên (có 2). Hết khiên mà sai tiếp: rớt 1 bậc (70 điểm, hồi 2 khiên).
 //  - Mỗi bậc mới (lên hay xuống) đều được hồi đủ 2 khiên.
-//  - Điểm: ôn theo lịch +5/−4 · luyện tự do +3/−4 · câu đặt trong phiên học Đúng +10, Sai 0.
+//  - Điểm: chỉ Luyện Rank (luyện Kho từ) được tính: đúng +3, sai −4. Siêu tập trung: cộng x2, trừ x1.5 (+6/−6).
+//    Đặt câu và ôn theo lịch không tính điểm (migration 0011).
 (function (root) {
   'use strict';
   var NAMES = ['Đồng', 'Bạc', 'Vàng', 'Bạch Kim', 'Kim Cương', 'Cao Thủ', 'Thách Đấu'];
@@ -104,14 +105,17 @@
   }
   function switchNote() {
     return '<p class="vb-note">' + (on()
-      ? 'Đúng khi ôn, luyện, đặt câu được cộng điểm; sai bị trừ. Tắt để luyện bình thường, hạng vẫn giữ.'
+      ? 'Chỉ Luyện Rank được tính điểm: đúng được cộng, sai bị trừ. Tắt để luyện bình thường, hạng vẫn giữ.'
       : 'Công tắc <b>tắt</b>: luyện bình thường, không tính điểm. Bật để lên hạng từ Đồng đến Thách Đấu và thi đua với mọi người.') + '</p>';
   }
-  // Siêu tập trung (Cài đặt → Chế độ học): điểm cộng x2 (máy chủ tính).
+  // Siêu tập trung (Cài đặt → Chế độ học): điểm cộng x2, điểm trừ x1.5 (máy chủ tính).
+  // Nguồn được tính điểm hạng (máy chủ cũng chặn các nguồn khác).
+  var RANKED = { tu_do: 1 };
+  function counts(source) { return !!RANKED[source]; }
   function focus() { var st = A.settings() || {}; return st.learn_mode === 'focus'; }
   function farmName() { return on() ? 'Luyện Rank' : 'Luyện Thường'; }
   function x2Html() {
-    return on() && focus() ? '<div class="rk-x2">' + window.TWIcon('flame') + '<b>x2 kinh nghiệm</b><span>Siêu tập trung đang bật: mọi điểm cộng nhân đôi</span></div>' : '';
+    return on() && focus() ? '<div class="rk-x2">' + window.TWIcon('flame') + '<b>x2 kinh nghiệm</b><span>Siêu tập trung: điểm cộng x2, điểm trừ x1.5</span></div>' : '';
   }
   function farmBtn() {
     var x2 = on() && focus();
@@ -145,7 +149,7 @@
 
   // Gọi sau mỗi câu trả lời. Trả về { text, cls } để hiện ngay dưới phản hồi, hoặc null khi đang tắt.
   async function apply(source, correct, wordId) {
-    if (!on()) return null;
+    if (!on() || !counts(source)) return null;
     var before = S;
     var r = await db().rpc('rank_apply', { p_source: source, p_correct: !!correct, p_word: wordId || null });
     if (r.error) throw r.error;
@@ -318,7 +322,7 @@
   $('rank-back').onclick = function () { A.home(); };
 
   root.TWRank = Object.assign(api, {
-    load: load, apply: apply, celebrate: celebrate, open: open, on: on, paintSettings: paintSettings, paint: paint, focus: focus, farmName: farmName, sessionHtml: sessionHtml,
+    load: load, apply: apply, counts: counts, celebrate: celebrate, open: open, on: on, paintSettings: paintSettings, paint: paint, focus: focus, farmName: farmName, sessionHtml: sessionHtml,
     state: function () { return S; }
   });
 })(typeof window !== 'undefined' ? window : globalThis);

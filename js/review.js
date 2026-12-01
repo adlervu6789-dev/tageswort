@@ -103,7 +103,7 @@
         if (t) sent[r.word_id] = t;
       });
 
-      var RK = window.TWRank, rkOn = RK && RK.on();
+      var RK = window.TWRank, rkOn = RK && RK.on() && RK.counts(mode);
       $('rv-x2').hidden = !(rkOn && RK.focus());
       R = { rk0: rkOn ? Object.assign({}, RK.state()) : null, gain: 0, loss: 0, events: [], secs: 0, x2: !!(rkOn && RK.focus()),
             mode: mode, cap: cap, left: left, bank: bank.data, sent: sent, queue: [], i: 0, streak: 0,
@@ -299,7 +299,7 @@
       });
       if (ins.error) throw ins.error;
       if (upd) Object.assign(w, upd);
-      if (!q.retry && window.TWRank && window.TWRank.on()) {
+      if (!q.retry && R.rk0) {
         var rk = await window.TWRank.apply(R.mode, ok, w.id);
         if (rk) { if (rk.d > 0) R.gain += rk.d; else if (rk.d < 0) R.loss -= rk.d; if (rk.ev) R.events.push(rk.ev); }
         if (rk && rk.text) $('rv-feedback').innerHTML += '<span class="rk-note ' + rk.cls + '">' + window.TWIcon('trophy') + ' ' + esc(rk.text) + '</span>';
@@ -347,7 +347,7 @@
     var learned = first.filter(function (l) { return l.w.status === 'da_thuoc'; }).length;
     $('rs-title').textContent = R.mode === 'tu_do' ? 'Xong phiên ' + (window.TWRank ? window.TWRank.farmName() : 'luyện') + '!' : 'Gut gemacht!';
     var mins = Math.round(R.secs / 60);
-    $('rs-rank').innerHTML = R.rk0 && window.TWRank.on() ? window.TWRank.sessionHtml(R.rk0, window.TWRank.state(), R.gain, R.loss, R.events, R.x2) : '';
+    $('rs-rank').innerHTML = R.rk0 && window.TWRank.on() && window.TWRank.counts(R.mode) ? window.TWRank.sessionHtml(R.rk0, window.TWRank.state(), R.gain, R.loss, R.events, R.x2) : '';
     $('rs-detail').textContent = 'Bạn đã xong ' + first.length + ' câu' + (R.secs ? ' trong ' + (mins ? mins + ' phút' : Math.round(R.secs) + ' giây') : '') + '. ' + (R.mode === 'tu_do' ? 'Luyện tự do không làm thay đổi lịch ôn (câu sai được hẹn ôn lại ngày mai).' :
       (learned ? learned + ' từ đạt "đã thuộc" (khoảng ôn > 30 ngày). ' : '') + 'Lượt ôn theo lịch còn lại hôm nay: ' + Math.max(0, R.left - R.log.length) + '.');
     var sorted = first.slice().sort(function (a, b) { return a.ok - b.ok; });

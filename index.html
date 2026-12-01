@@ -146,7 +146,7 @@
         <div class="set-group mode-box" id="rank-toggle">
           <div class="set-row" style="padding:0"><span class="lbl" style="margin:0;color:var(--text);flex:1">Bật Đấu xếp hạng</span>
             <label class="ios-switch"><input type="checkbox" data-rank-switch aria-label="Đấu xếp hạng"><span class="sw-track"><span class="sw-knob"></span></span></label></div>
-          <p class="timer-hint">Bật: mỗi câu trả lời trong Kho từ được cộng/trừ điểm hạng; bật thêm Siêu tập trung thì điểm cộng x2. Lịch ôn không bị ảnh hưởng. Tắt rồi bật lại vẫn giữ hạng.</p>
+          <p class="timer-hint">Bật: mỗi câu trả lời khi Luyện Rank được cộng/trừ điểm hạng; bật thêm Siêu tập trung thì cộng x2, trừ x1.5. Đặt câu và ôn theo lịch không tính điểm, lịch ôn không bị ảnh hưởng. Tắt rồi bật lại vẫn giữ hạng.</p>
           <div class="mode-h">Tên hiển thị trên bảng xếp hạng</div>
           <div class="row" style="gap:8px"><input id="rank-nick" maxlength="24" placeholder="VD: Adler" autocomplete="nickname" style="flex:1"><button type="button" class="btn sec" id="rank-nick-save" style="width:auto">Lưu</button></div>
           <div id="rank-set-msg" class="msg"></div>
@@ -381,7 +381,7 @@
       <div class="sec-h">Thang hạng &amp; luật chơi</div>
       <div class="vb-ladder" id="rk-ladder"></div>
       <div class="card vb-rules">
-        <div class="vb-rl"><svg class="ic" style="color:var(--ok)"><use href="#i-zap"/></svg><p><b>Điểm.</b> Ôn theo lịch đúng +5, sai −4. Luyện Kho từ đúng +3, sai −4. Câu đặt trong phiên học chấm Đúng +10. Bật Siêu tập trung: điểm cộng x2.</p></div>
+        <div class="vb-rl"><svg class="ic" style="color:var(--ok)"><use href="#i-zap"/></svg><p><b>Điểm.</b> Chỉ Luyện Rank (luyện từ trong Kho từ) được tính: đúng +3, sai −4. Bật Siêu tập trung: đúng +6, sai −6. Đặt câu và ôn theo lịch không tính điểm.</p></div>
         <div class="vb-rl"><svg class="ic" style="color:#C08400"><use href="#i-trending-up"/></svg><p><b>Thăng hạng.</b> Đủ 100 điểm là lên bậc ngay, điểm dư được giữ lại. Sai chỉ trừ vài điểm, không mất công sức đã tích.</p></div>
         <div class="vb-rl"><svg class="ic" style="color:#2F6FD6"><use href="#i-shield"/></svg><p><b>Khiên.</b> Ở 0 điểm mà sai thì mất 1 khiên; hết khiên thì rớt 1 bậc (70 điểm). <i>Khiên bảo vệ hạng. Hồi lại sau khi lên rank.</i></p></div>
         <div class="vb-rl"><svg class="ic" style="color:var(--muted)"><use href="#i-lock"/></svg><p>Bảng chỉ hiện tên hiển thị và hạng, không hiện email. Động từ chưa tính điểm.</p></div>
