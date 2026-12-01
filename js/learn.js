@@ -99,7 +99,6 @@
       A.show('learn-view');
       var focus = S.mode === 'focus';
       $('learn-view').classList.toggle('focus-mode', focus);
-      $('hdr-search').hidden = focus;
       $('learn-mode').textContent = '';
       $('learn-mode-txt').textContent = (focus ? 'Siêu tập trung' : 'Linh hoạt') + (isWatch() ? ' · bấm giờ' : ' · 5 phút/từ');
       $('next-btn').hidden = !isWatch();

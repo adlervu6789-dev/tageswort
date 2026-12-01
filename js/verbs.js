@@ -254,6 +254,24 @@
     nav.i = Math.max(0, nav.ids.indexOf(id));
     nav.from = st.tab;
     A.show('verb-view');
+    backLabel();
+    renderVerb();
+  }
+  function backLabel() {
+    $('vd-back').innerHTML = window.TWIcon('chevron-left') + (nav.from === 'search' ? 'Kết quả tra cứu' : 'Danh sách');
+  }
+  // Mở chi tiết động từ từ ô tra cứu (ở bất kỳ màn hình nào); ‹ › đi qua các động từ trong kết quả.
+  async function showFromSearch(id, ids) {
+    nav.ids = ids && ids.length ? ids : [id];
+    nav.i = Math.max(0, nav.ids.indexOf(id));
+    nav.from = 'search';
+    A.show('verb-view');
+    backLabel();
+    A.say('vd-msg', '');
+    if (!st.loaded) {
+      $('vd-body').innerHTML = '<p class="muted">Đang tải…</p>';
+      try { await load(); } catch (e) { $('vd-body').innerHTML = ''; return A.say('vd-msg', A.err(e)); }
+    }
     renderVerb();
   }
   function personCells(list, opts) {
@@ -321,6 +339,7 @@
   $('vd-prev').onclick = function () { if (nav.i > 0) { nav.i--; renderVerb(); } };
   $('vd-next').onclick = function () { if (nav.i < nav.ids.length - 1) { nav.i++; renderVerb(); } };
   $('vd-back').onclick = function () {
+    if (nav.from === 'search' && window.TWSearch && window.TWSearch.back()) return;
     if (nav.from === 'vrv' && R) return A.show('vrv-view'); // quay lại đúng câu đang làm
     A.show('verbs-view'); setTab(nav.from === 'vrv' ? 'review' : nav.from || 'learn');
   };
@@ -515,7 +534,7 @@
   $('vrv-next').onclick = nextQ;
   window.TWUi.swipeCard($('vrv-card'), function () { return R && R.answered; }, nextQ);
   document.addEventListener('keydown', function (e) {
-    if (!R || $('vrv-view').classList.contains('hidden')) return;
+    if (!R || $('vrv-view').classList.contains('hidden') || !$('search-modal').hidden) return; // đang gõ trong ô tra cứu
     if (e.key === 'Enter') {
       e.preventDefault();
       if (R.answered) return nextQ();
@@ -560,5 +579,5 @@
     } catch (e) {}
   }
 
-  window.TWVerbs = { open: open, homeInfo: homeInfo, leave: function () { return flushTime(); } };
+  window.TWVerbs = { open: open, showFromSearch: showFromSearch, homeInfo: homeInfo, leave: function () { return flushTime(); } };
 })();

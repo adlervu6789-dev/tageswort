@@ -12,12 +12,12 @@
       $(v).classList.toggle('hidden', v !== id);
     });
   }
-  var NO_SEARCH = ['auth-view', 'reset-view', 'loading', 'settings-view', 'bank-view', 'review-view', 'rv-summary-view',
-                   'summary-view', 'vrv-view', 'vrv-summary-view'];
+  // Tra cứu mở được ở mọi màn hình sau khi đăng nhập (kể cả lúc học Siêu tập trung, đang ôn tập).
+  var NO_SEARCH = ['auth-view', 'reset-view', 'loading'];
   window.twShow = function (id) {
     var was = document.querySelector('#main > section:not(.hidden)');
     show(id);
-    // Kính lúp ở đầu trang: chỉ hiện khi đã đăng nhập (ẩn khi học Siêu tập trung, xem learn.js).
+    // Kính lúp ở đầu trang: hiện ở mọi màn hình khi đã đăng nhập.
     document.getElementById('hdr-search').hidden = NO_SEARCH.indexOf(id) >= 0;
     if (window.TWUi) window.TWUi.syncTabbar(id);
     // Hiện mục mới bằng chuyển động nhẹ (không áp dụng khi bật Giảm chuyển động).

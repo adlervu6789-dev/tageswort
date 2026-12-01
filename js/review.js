@@ -273,7 +273,7 @@
   window.TWUi.swipeCard($('rv-card'), function () { return R && R.answered; }, next);
 
   document.addEventListener('keydown', function (e) {
-    if (!R || $('review-view').classList.contains('hidden')) return;
+    if (!R || $('review-view').classList.contains('hidden') || !$('search-modal').hidden) return; // đang gõ trong ô tra cứu
     if (e.key === 'Enter') {
       e.preventDefault();
       if (R.answered) return next();

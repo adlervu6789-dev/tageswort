@@ -286,10 +286,31 @@
     return { ok: false, code: classify(v, q.tense, q.person, given) };
   }
 
+  // ---------- Tra cứu: tìm động từ theo nguyên mẫu, dạng chia, nghĩa hoặc câu ví dụ ----------
+  // Xếp hạng: trùng nguyên mẫu > nguyên mẫu bắt đầu bằng q > trùng 1 dạng chia > chứa trong nguyên mẫu > nghĩa/ví dụ.
+  function search(list, q, max) {
+    var f = norm(String(q || '').replace(/\|/g, ''));
+    if (f.length < 2) return [];
+    var out = [];
+    (list || []).forEach(function (v) {
+      var inf = norm(String(v.v || '').replace(/\|/g, '').replace(/\(.*?\)/g, ''));
+      var bare = inf.replace(/^sich /, '');
+      var forms = (v.p || []).concat([v.pt, v.pf]).map(function (x) { return norm(String(x || '').replace(/\|/g, '')); });
+      var rank = inf === f || bare === f ? 0
+        : inf.indexOf(f) === 0 || bare.indexOf(f) === 0 ? 1
+        : forms.some(function (x) { return x === f || x.split(' ').indexOf(f) >= 0; }) ? 2
+        : inf.indexOf(f) >= 0 ? 3
+        : norm(v.m).indexOf(f) >= 0 || forms.some(function (x) { return x.indexOf(f) >= 0; }) || norm(v.ex).indexOf(f) >= 0 ? 4 : -1;
+      if (rank >= 0) out.push({ v: v, r: rank });
+    });
+    out.sort(function (a, b) { return a.r - b.r || (a.v.v < b.v.v ? -1 : 1); });
+    return out.slice(0, max || 20).map(function (x) { return x.v; });
+  }
+
   var api = { PERSONS: PERSONS, HABEN: HABEN, SEIN: SEIN, GROUPS: GROUPS, TENSES: TENSES, ERRORS: ERRORS, KINDS: KINDS, FAST: FAST,
               norm: norm, fold: fold, parseInf: parseInf, info: info, praetForm: praetForm, regularForm: regularForm,
               irregular: irregular, classify: classify, findCloze: findCloze, stageOf: stageOf, typesFor: typesFor,
-              build: build, question: question, check: check, shuffle: shuffle };
+              build: build, question: question, check: check, shuffle: shuffle, search: search };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.TWVerb = api;
 })(this);

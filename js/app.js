@@ -434,7 +434,7 @@
   };
   var HINT_MODE = {
     flex: 'Được tạm dừng, ra menu, tra cứu. Đổi cài đặt giữa chừng: tạm dừng → Cài đặt → Học tiếp.',
-    focus: 'Không dừng, không thoát, không tra cứu; đồng hồ đếm ngược chạy cả khi đóng trang.'
+    focus: 'Không dừng, không thoát; vẫn tra cứu được nhưng đồng hồ không dừng và chạy cả khi đóng trang.'
   };
   function paintModes() {
     var pr = learnPrefs();

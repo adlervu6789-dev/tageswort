@@ -246,6 +246,8 @@ body:not(.has-tabbar) .tabbar { display: none; }
 .search-row input { min-height: 44px; background: var(--surface2); border-color: transparent; }
 .search-row .pill { flex: none; }
 .search-results .wcard { margin-top: 8px; background: var(--bg); }
+.sr-sec { margin: 14px 0 2px; font-size: 15px; display: flex; gap: 8px; align-items: baseline; }
+.sr-sec:first-child { margin-top: 4px; }
 .sr-head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
 .sr-head b { font-size: 16px; }
 .sr-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
@@ -522,7 +524,7 @@ ul.list, ul.sum-list { padding: 0; margin: 0; list-style: none; }
 .wd-edit.card summary::-webkit-details-marker { display: none; }
 .wd-edit label { display: block; margin: 12px 0 4px; font-size: 13px; color: var(--muted); }
 .btn .ic { width: 18px; height: 18px; }
-#learn-view .learn-top, #verb-view .vd-nav { padding-right: 48px; }
+#learn-view .learn-top, #verb-view .vd-nav, #review-view .learn-top, #vrv-view .learn-top { padding-right: 48px; } /* chừa chỗ cho kính lúp */
 .ecode { flex: none; min-width: 64px; text-align: center; font-size: 12px; font-weight: 700; letter-spacing: .02em; padding: 5px 8px;
   border-radius: 8px; background: var(--surface2); color: var(--text); font-variant-numeric: tabular-nums; }
 .ecode.on { background: var(--bad-bg); color: var(--bad); }
