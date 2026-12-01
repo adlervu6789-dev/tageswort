@@ -8,8 +8,8 @@ assert.strictEqual(R.label(13), 'Thách Đấu I');
 assert.strictEqual(R.label(14), 'Thách Đấu 1★');
 assert.strictEqual(R.label(20), 'Thách Đấu 7★');
 assert.strictEqual(R.key(9), 'kim-cuong');
-// Xếp: bậc cao hơn trước; cùng bậc thì người đang trong chuỗi > nhiều điểm hơn.
-assert.ok(R.score({ tier: 3, points: 0 }) > R.score({ tier: 2, points: 100, in_series: true, series: 9 }));
-assert.ok(R.score({ tier: 2, in_series: true, series: 1, points: 100 }) > R.score({ tier: 2, points: 99 }));
+// Xếp: bậc cao hơn trước; cùng bậc thì nhiều điểm hơn trước.
+assert.ok(R.score({ tier: 3, points: 0 }) > R.score({ tier: 2, points: 99 }));
+assert.ok(R.score({ tier: 2, points: 60 }) > R.score({ tier: 2, points: 59 }));
 assert.ok(R.badge(14).indexOf('1★') > 0);
 console.log('rank ok');
