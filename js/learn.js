@@ -373,15 +373,11 @@
         var up = await db().from('words').update({ status: 'dang_hoc', due_date: localDate(1) }).eq('id', w.id);
         if (up.error) throw up.error;
         w.status = 'dang_hoc';
-        var rk = null;
-        if (window.TWRank && window.TWRank.on()) {
-          try { rk = await window.TWRank.apply('cau', form.result === 'dung', w.id); } catch (x) { console.error(x); }
-        }
       }
       UI.haptic(form.result === 'dung' ? 'ok' : 'bad');
       closeResult();
       paintPeek();
-      UI.toast('Đã ghi nhận vào Kho từ' + (rk && rk.text ? ' · ' + rk.text : ' · ôn tiếp đến khi thuộc'));
+      UI.toast('Đã ghi nhận vào Kho từ · ôn tiếp đến khi thuộc');
     } catch (e) { $('check-note').textContent = A.err(e); }
     finally { btn.disabled = false; }
   };
