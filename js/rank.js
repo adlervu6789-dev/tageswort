@@ -3,6 +3,7 @@
 //  - 7 rank × 2 bậc (II → I): Đồng, Bạc, Vàng, Bạch Kim, Kim Cương, Cao Thủ, Thách Đấu; sau đó Thách Đấu 1★, 2★… không giới hạn.
 //  - Mỗi bậc 0–100 điểm. Đủ 100: vào chuỗi thăng hạng, đúng 10 câu liên tiếp thì lên bậc; sai 1 câu: mất chuỗi, về 90 điểm.
 //  - Ở 0 điểm mà trả lời sai: mất 1 khiên (có 2). Hết khiên mà sai tiếp: rớt 1 bậc (70 điểm, hồi 2 khiên).
+//  - Mỗi bậc mới (lên hay xuống) đều được hồi đủ 2 khiên.
 //  - Điểm: ôn theo lịch +5/−4 · luyện tự do +3/−4 · câu đặt trong phiên học Đúng +10, Sai 0.
 (function (root) {
   'use strict';
@@ -65,9 +66,9 @@
   }
 
   function progressHtml(s, big) {
-    var sh = '<span class="rk-shields" title="Khiên bảo vệ khi ở 0 điểm">' + [0, 1].map(function (i) {
+    var sh = '<span class="rk-sh-wrap"><span class="rk-sh-note">Khiên chống rớt hạng<br>mỗi bậc mới hồi đủ 2</span><span class="rk-shields" title="Ở 0 điểm mà sai thì mất 1 khiên. Hết khiên thì rớt hạng. Lên hay xuống bậc đều được hồi đủ 2 khiên.">' + [0, 1].map(function (i) {
       return '<span class="rk-sh' + (i < s.shields ? ' on' : '') + '">' + window.TWIcon('shield') + '</span>';
-    }).join('') + '</span>';
+    }).join('') + '</span></span>';
     if (s.in_series) {
       var dots = '';
       for (var i = 0; i < 10; i++) dots += '<i class="' + (i < s.series ? 'on' : '') + '"></i>';
@@ -145,7 +146,7 @@
   function describe(a, b, source, correct) {
     var lb = label(b.tier), d = b.tier === a.tier && !a.in_series && !b.in_series ? b.points - a.points : 0;
     var o;
-    if (b.tier > a.tier) o = { cls: 'up', text: 'Lên hạng ' + lb + '!', big: '🏆 Lên hạng ' + lb + '!', ev: 'Lên hạng ' + lb };
+    if (b.tier > a.tier) o = { cls: 'up', text: 'Lên hạng ' + lb + '! (hồi đủ 2 khiên)', big: '🏆 Lên hạng ' + lb + '!', ev: 'Lên hạng ' + lb };
     else if (b.tier < a.tier) o = { cls: 'down', text: 'Rớt xuống ' + lb + ' (70 điểm, hồi 2 khiên)', big: 'Rớt hạng: ' + lb, ev: 'Rớt xuống ' + lb };
     else if (b.in_series && !a.in_series) { d = 100 - a.points; o = { cls: 'up', text: 'Đủ 100 điểm: vào chuỗi thăng hạng!', big: '⚔ Chuỗi thăng hạng: đúng 10 câu liên tiếp!', ev: 'Vào chuỗi thăng hạng' }; }
     else if (a.in_series && !b.in_series) o = { cls: 'down', text: 'Mất chuỗi thăng hạng, về 90 điểm', big: 'Mất chuỗi, về 90 điểm', ev: 'Mất chuỗi (về 90 điểm)' };

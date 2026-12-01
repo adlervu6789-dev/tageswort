@@ -641,6 +641,8 @@ html[data-theme="dark"] {
 .rk-bar { height: 8px; border-radius: 99px; background: var(--surface2); overflow: hidden; margin-top: 6px; }
 .rk-bar > div { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #f0b000, #e0402f); transition: width .4s ease; }
 .rk-shields { display: inline-flex; gap: 2px; }
+.rk-sh-wrap { display: inline-flex; align-items: center; gap: 6px; }
+.rk-sh-note { font-size: 11px; line-height: 1.25; color: var(--muted); text-align: right; }
 .rk-sh { color: var(--line-strong); display: inline-flex; }
 .rk-sh .ic { width: 16px; height: 16px; }
 .rk-sh.on { color: #2f6fd6; }
