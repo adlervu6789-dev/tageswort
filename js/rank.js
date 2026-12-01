@@ -90,9 +90,10 @@
       return '<div class="vb-prog"><div class="vb-row"><b>' + s.series + '</b>/10 câu đúng liên tiếp</div><div class="vb-dots">' + dots + '</div>' +
         '<div class="vb-hint">Chuỗi thăng hạng: đúng 10 câu liền để lên <b>' + esc(label((s.tier || 0) + 1)) + '</b>. Sai 1 câu là về 90 điểm.</div></div>';
     }
+    if (big) return '<div class="vb-prog"><div class="vb-bar"><div style="width:' + s.points + '%"></div></div>' +
+      '<div class="vb-hint">Còn ' + (100 - s.points) + ' điểm nữa vào chuỗi thăng hạng ' + esc(label((s.tier || 0) + 1)) + '</div></div>';
     return '<div class="vb-prog"><div class="vb-row"><b>' + s.points + '</b>/100 điểm<span class="sp"></span><span class="vb-left">còn ' + (100 - s.points) + ' điểm vào chuỗi</span></div>' +
-      '<div class="vb-bar"><div style="width:' + s.points + '%"></div></div>' +
-      (big ? '<div class="vb-hint">Đủ 100 điểm thì vào chuỗi thăng hạng lên <b>' + esc(label((s.tier || 0) + 1)) + '</b></div>' : '') + '</div>';
+      '<div class="vb-bar"><div style="width:' + s.points + '%"></div></div></div>';
   }
   function shieldsHtml(s) {
     return '<span class="rk-shields" title="Ở 0 điểm mà sai thì mất 1 khiên. Hết khiên thì rớt hạng.">' + [0, 1].map(function (i) {
@@ -109,7 +110,7 @@
   }
   function switchNote() {
     return '<p class="vb-note">' + (on()
-      ? 'Công tắc <b>bật</b>: trả lời đúng được cộng điểm hạng, sai bị trừ. Tắt để luyện bình thường, hạng vẫn giữ.'
+      ? 'Đúng khi ôn, luyện, đặt câu được cộng điểm; sai bị trừ. Tắt để luyện bình thường, hạng vẫn giữ.'
       : 'Công tắc <b>tắt</b>: luyện bình thường, không tính điểm. Bật để lên hạng từ Đồng đến Thách Đấu và thi đua với mọi người.') + '</p>';
   }
   // Siêu tập trung (Cài đặt → Chế độ học): điểm cộng x2 (máy chủ tính).
@@ -235,9 +236,9 @@
 
   function renderMe() {
     var s = S || { tier: 0, points: 0, shields: 2, in_series: false, series: 0 };
-    $('rk-me').innerHTML = '<div class="' + cardCls('vb-card vb-hero') + '"><div class="vb-head">' + window.TWIcon('swords') + '<span class="vb-cap">Đấu xếp hạng</span>' + switchHtml() + '</div>' +
+    $('rk-me').innerHTML = '<div class="' + cardCls('vb-card vb-hero') + '">' +
       '<span class="vb-burst">' + badge(on() ? s.tier : 0, 104) + '</span>' + nameHtml(s) + '<div class="vb-sub">' + nick() + '</div>' +
-      (on() ? '<div class="vb-stats"><span><b>' + (POS ? '#' + POS.pos : '–') + '</b><small>' + (POS ? 'trên ' + POS.total + ' người' : 'cộng đồng') + '</small></span>' +
+      (on() ? '<div class="vb-stats"><span><b>' + (POS ? '#' + POS.pos : '–') + '</b><small>' + 'cộng đồng' + '</small></span>' +
         '<span><b>' + (s.in_series ? s.series + '/10' : s.points) + '</b><small>' + (s.in_series ? 'chuỗi' : 'điểm') + '</small></span>' +
         '<span><b>' + s.shields + '</b><small>khiên</small></span></div>' : '') +
       x2Html() + progHtml(s, true) + shieldRow(s) + (on() ? '' : switchNote()) +
@@ -251,7 +252,7 @@
     var cur = on() && S ? rankIndex(S.tier) : -1, html = '';
     for (var i = 6; i >= 0; i--) {
       html += '<div class="vb-step' + (cur >= 0 && i < cur ? ' done' : '') + (i === cur ? ' cur' : '') + '">' + badge(i === 6 ? 12 : i * 2 + 1, 38) +
-        '<span class="t">' + NAMES[i] + (i === 6 ? ' → 1★, 2★…' : '') + '<small>' + (i === 6 ? 'bậc II, I rồi thêm sao, không giới hạn' : 'bậc II rồi bậc I') + '</small></span>' +
+        '<span class="t">' + NAMES[i] + (i === 6 ? ' → 1★, 2★…' : '') + '<small>' + (i === 6 ? 'II, I rồi sao không giới hạn' : 'bậc II rồi bậc I') + '</small></span>' +
         (i === cur ? '<span class="vb-here">Bạn ở đây</span>' : '') + '</div>';
     }
     el.innerHTML = html;

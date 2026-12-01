@@ -738,7 +738,7 @@ html[data-theme="dark"] .mtile.farm:not(.rank):not(.hot) { background: linear-gr
 .vb-dots i.on { background: linear-gradient(180deg, #FFE680, #FFB800); box-shadow: 0 0 8px rgba(255,190,0,.6); }
 .vb-hint { font-size: 12px; color: #C9C3B3; margin-top: 7px; line-height: 1.45; }
 .vb-hint b { color: #FFD54A; }
-.vb-shield { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 11px; border-top: 1px solid rgba(255,255,255,.08); }
+.vb-shield { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
 .vb-shield i { font-size: 12.5px; color: #A9C4FF; }
 .vb-shield .rk-shields { margin-left: auto; }
 .vb-card .rk-sh { color: rgba(255,255,255,.25); }
@@ -750,7 +750,7 @@ html[data-theme="dark"] .mtile.farm:not(.rank):not(.hot) { background: linear-gr
 .vb-card .rk-actions { margin-top: 14px; }
 .vb-card .btn.sec { background: rgba(255,255,255,.08); color: #fff; border-color: rgba(255,255,255,.18); }
 /* màn Đấu trường */
-.vb-hero { text-align: center; padding-bottom: 18px;
+.vb-hero { text-align: center; padding-top: 24px; padding-bottom: 18px;
   background: radial-gradient(70% 45% at 50% 28%, rgba(255,196,0,.35), rgba(255,196,0,0) 70%), linear-gradient(180deg, #1B1A22, #121117 70%, #2A1F06); }
 .vb-hero.vb-off { background: linear-gradient(180deg, #23232A, #18181D); }
 .vb-hero .vb-head { text-align: left; }
@@ -795,3 +795,8 @@ html[data-theme="dark"] .vb-here { background: #FFD54A; color: #1A1400; }
 .vb-rl .ic { width: 20px; height: 20px; flex: none; margin-top: 2px; }
 .vb-rl p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
 .vb-rl p b { color: var(--text); }
+
+/* Cài đặt: lửa cạnh Siêu tập trung */
+.seg-focus { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.seg-fire { width: 16px; height: 16px; color: var(--muted); }
+.seg-focus.on .seg-fire { color: #FF7A2F; fill: #FFC98A; }

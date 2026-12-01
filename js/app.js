@@ -437,8 +437,8 @@
     loadQueue().catch(function () {});
   }
   document.querySelector('.mode-box').addEventListener('click', function (e) {
-    var m = e.target.getAttribute('data-set-mode');
-    if (m) saveMode('learn_mode', m);
+    var b = e.target.closest && e.target.closest('[data-set-mode]');
+    if (b) saveMode('learn_mode', b.getAttribute('data-set-mode'));
   });
 
   // ---------- Cài đặt học ----------
