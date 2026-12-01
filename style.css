@@ -611,3 +611,53 @@ html[data-theme="dark"] {
 .q-del { border: 0; background: none; color: var(--muted); width: 24px; height: 24px; border-radius: 50%; display: inline-grid; place-items: center; cursor: pointer; padding: 0; }
 .q-del .ic { width: 14px; height: 14px; }
 .q-del:hover { color: var(--bad); }
+
+/* Menu chức năng (trang chủ) */
+.menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mtile { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; padding: 14px; min-height: 118px;
+  background: var(--surface); border: var(--card-bd); border-radius: var(--r-card); color: var(--text); font: inherit; cursor: pointer;
+  transition: transform .15s ease; }
+.mtile:active { transform: scale(.97); }
+.mtile .tile { margin-bottom: 6px; }
+.mtile b { font-size: 15px; line-height: 1.25; }
+.mtile small { color: var(--muted); font-size: 12px; line-height: 1.35; }
+.mtile.main .tile { background: var(--primary); color: var(--on-primary); }
+@media (min-width: 720px) { .menu-grid { grid-template-columns: repeat(3, 1fr); } }
+
+/* Xếp hạng */
+.brand-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.rank-chip { display: inline-flex; align-items: center; gap: 6px; border: var(--card-bd); background: var(--surface); color: var(--text);
+  border-radius: 999px; padding: 3px 10px 3px 4px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.rank-chip small { color: var(--muted); font-weight: 500; font-size: 12px; }
+.rk-badge { flex: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,.2)); }
+.rk-num { font: 700 6.2px/1 Inter, system-ui, sans-serif; fill: #fff; paint-order: stroke; stroke: rgba(0,0,0,.35); stroke-width: .7px; }
+.rk-crown { fill: #fff6c8; stroke: rgba(0,0,0,.3); stroke-width: .3; }
+.rk-card { padding: 14px; }
+.rk-top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.rk-t { display: flex; flex-direction: column; min-width: 0; }
+.rk-t small { color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+.rk-name { font-size: 22px; letter-spacing: -.02em; }
+.rk-row { display: flex; align-items: center; gap: 8px; font-size: 13.5px; }
+.rk-bar { height: 8px; border-radius: 99px; background: var(--surface2); overflow: hidden; margin-top: 6px; }
+.rk-bar > div { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #f0b000, #e0402f); transition: width .4s ease; }
+.rk-shields { display: inline-flex; gap: 2px; }
+.rk-sh { color: var(--line-strong); display: inline-flex; }
+.rk-sh .ic { width: 16px; height: 16px; }
+.rk-sh.on { color: #2f6fd6; }
+.rk-sh.on .ic { fill: rgba(47,111,214,.25); }
+.rk-series small { display: block; margin-top: 6px; font-size: 12px; }
+.rk-dots { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin-top: 6px; }
+.rk-dots i { height: 8px; border-radius: 4px; background: var(--surface2); }
+.rk-dots i.on { background: #f0b000; }
+.rk-actions { display: flex; gap: 8px; margin-top: 12px; }
+.rk-actions .btn { flex: 1; }
+.rk-hero { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 0 14px; text-align: center; }
+#rk-me { padding: 16px; }
+.rk-li { cursor: default; }
+.rk-li.me { background: var(--ok-bg); }
+.rk-pos { width: 22px; text-align: right; color: var(--muted); font-size: 13px; flex: none; }
+.rk-rules { padding: 14px; line-height: 1.5; }
+.rk-rules p { margin: 0 0 8px; }
+.rk-note { display: block; margin-top: 6px; font-weight: 600; font-size: 13px; }
+.rk-note.up { color: var(--ok); }
+.rk-note.down { color: var(--bad); }

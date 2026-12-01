@@ -39,21 +39,46 @@
   }
 
   // ---------- Bắt đầu ----------
-  async function start() {
+  // Chọn từ cho Luyện tự do: từ nạp trước ra trước; từ nào đã gặp nhiều lần hôm nay thì xếp sau,
+  // mỗi từ tối đa FARM_MAX lần/ngày để không bị nhàm.
+  var FARM_MAX = 3;
+  function farmPick(words, seenToday, n) {
+    return words.filter(function (w) { return (seenToday[w.id] || 0) < FARM_MAX; })
+      .sort(function (a, b) {
+        return (seenToday[a.id] || 0) - (seenToday[b.id] || 0) || (a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : 0);
+      }).slice(0, n);
+  }
+
+  var lastMode = 'lich';
+  async function start(mode) {
+    mode = mode === 'tu_do' ? 'tu_do' : 'lich';
+    lastMode = mode;
     try {
       var settings = A.settings() || {};
       var cap = settings.max_reviews_per_day || 100;
       var today = S.localDate(0);
       var dayStart = new Date(); dayStart.setHours(0, 0, 0, 0);
+      var due, left = Infinity, pick;
 
-      var done = await db().from('reviews').select('id', { count: 'exact', head: true }).neq('question_type', 'tra_cuu').gte('reviewed_at', dayStart.toISOString());
-      if (done.error) throw done.error;
-      var left = cap - (done.count || 0);
-      if (left <= 0) return A.say('home-msg', 'Hôm nay đã đủ ' + cap + ' lượt ôn. Mai ôn tiếp nhé!', true);
-
-      var due = await db().from('words').select('*').in('status', ['dang_hoc', 'da_thuoc'])
-        .lte('due_date', today).order('due_date', { ascending: true }).limit(200);
-      if (due.error) throw due.error;
+      if (mode === 'lich') {
+        var done = await db().from('reviews').select('id', { count: 'exact', head: true }).neq('question_type', 'tra_cuu').eq('mode', 'lich').gte('reviewed_at', dayStart.toISOString());
+        if (done.error) throw done.error;
+        left = cap - (done.count || 0);
+        if (left <= 0) return A.say('home-msg', 'Hôm nay đã đủ ' + cap + ' lượt ôn theo lịch. Bạn vẫn có thể Luyện Kho từ.', true);
+        due = await db().from('words').select('*').in('status', ['dang_hoc', 'da_thuoc'])
+          .lte('due_date', today).order('due_date', { ascending: true }).limit(200);
+        if (due.error) throw due.error;
+      } else {
+        var all = await db().from('words').select('*').in('status', ['dang_hoc', 'da_thuoc']).order('created_at', { ascending: true }).limit(3000);
+        if (all.error) throw all.error;
+        if (!all.data.length) return A.say('home-msg', 'Kho từ chưa có từ nào. Hãy học hết hàng chờ trước.', true);
+        var seen = await db().from('reviews').select('word_id').eq('mode', 'tu_do').gte('reviewed_at', dayStart.toISOString()).limit(5000);
+        if (seen.error) throw seen.error;
+        var cnt = {};
+        seen.data.forEach(function (x) { cnt[x.word_id] = (cnt[x.word_id] || 0) + 1; });
+        due = { data: farmPick(all.data, cnt, ROUND) };
+        if (!due.data.length) return A.say('home-msg', 'Hôm nay bạn đã luyện hết Kho từ (mỗi từ tối đa ' + FARM_MAX + ' lần/ngày). Nạp thêm từ mới để luyện tiếp!', true);
+      }
       if (!due.data.length) {
         var nx = await db().from('words').select('due_date').in('status', ['dang_hoc', 'da_thuoc']).gt('due_date', today)
           .order('due_date', { ascending: true }).limit(1);
@@ -66,7 +91,8 @@
       if (bank.error) throw bank.error;
 
       var size = Math.min(ROUND, left, due.data.length);
-      var pick = S.shuffle(due.data.slice(0, Math.max(size, Math.min(due.data.length, size * 2)))).slice(0, size);
+      pick = mode === 'tu_do' ? due.data.slice()
+        : S.shuffle(due.data.slice(0, Math.max(size, Math.min(due.data.length, size * 2)))).slice(0, size);
       var ids = pick.map(function (w) { return w.id; });
       var sres = await db().from('sentences').select('word_id, sentence, corrected, result, created_at')
         .in('word_id', ids).order('created_at', { ascending: true });
@@ -77,7 +103,7 @@
         if (t) sent[r.word_id] = t;
       });
 
-      R = { cap: cap, left: left, bank: bank.data, sent: sent, queue: [], i: 0, streak: 0,
+      R = { mode: mode, cap: cap, left: left, bank: bank.data, sent: sent, queue: [], i: 0, streak: 0,
             log: [], retried: {}, t0: 0, timer: null, answered: false, lastType: '', act: 0 };
       var last = '';
       pick.forEach(function (w) { var t = chooseType(w, last); last = t; R.queue.push({ w: w, type: t, retry: false }); });
@@ -117,7 +143,7 @@
     $('rv-pos').textContent = 'Câu ' + (R.i + 1) + '/' + R.queue.length;
     $('rv-bar').style.width = (R.i / R.queue.length * 100) + '%';
     $('rv-streak').textContent = R.streak;
-    $('rv-kind').textContent = KIND[q.type] + (q.retry ? ' · làm lại' : '');
+    $('rv-kind').textContent = (R.mode === 'tu_do' ? 'Luyện · ' : '') + KIND[q.type] + (q.retry ? ' · làm lại' : '');
     $('rv-feedback').hidden = true;
     $('rv-next').hidden = true;
     var qh = '', ah = '', opts = null, answerText = '';
@@ -255,18 +281,24 @@
 
     try {
       var upd = null;
-      if (!q.retry) {
-        upd = S.sm2(w, S.quality(ok, secs, FAST[q.type], nearly));
+      if (!q.retry && R.mode === 'lich') upd = S.sm2(w, S.quality(ok, secs, FAST[q.type], nearly));
+      // Luyện tự do: đúng thì giữ nguyên lịch; sai thì kéo hạn ôn về ngày mai (không trừ độ nhớ).
+      if (!q.retry && R.mode === 'tu_do' && !ok && (!w.due_date || w.due_date > S.localDate(1))) upd = { due_date: S.localDate(1) };
+      if (upd) {
         var u = await db().from('words').update(upd).eq('id', w.id);
         if (u.error) throw u.error;
       }
       var ins = await db().from('reviews').insert({
         word_id: w.id, question_type: q.type, answer: String(given || '').slice(0, 300),
-        correct: ok, interval_before: w.interval_days || 0, interval_after: upd ? upd.interval_days : (w.interval_days || 0),
-        seconds: Math.round(Math.min(spent, 3600) * 10) / 10
+        correct: ok, interval_before: w.interval_days || 0, interval_after: upd && upd.interval_days != null ? upd.interval_days : (w.interval_days || 0),
+        seconds: Math.round(Math.min(spent, 3600) * 10) / 10, mode: R.mode
       });
       if (ins.error) throw ins.error;
       if (upd) Object.assign(w, upd);
+      if (!q.retry && window.TWRank && window.TWRank.on()) {
+        var rk = await window.TWRank.apply(R.mode, ok, w.id);
+        if (rk && rk.text) $('rv-feedback').innerHTML += '<span class="rk-note ' + rk.cls + '">' + window.TWIcon('trophy') + ' ' + esc(rk.text) + '</span>';
+      }
     } catch (e) {
       $('rv-feedback').innerHTML += '<br><span class="up">Lỗi lưu: ' + esc(A.err(e)) + '</span>';
     }
@@ -308,8 +340,8 @@
     $('rs-bad').textContent = first.length - ok;
     $('rs-fast').textContent = first.filter(function (l) { return l.fast; }).length;
     var learned = first.filter(function (l) { return l.w.status === 'da_thuoc'; }).length;
-    $('rs-detail').textContent = 'Bạn đã xong ' + first.length + ' câu. ' + (learned ? learned + ' từ đạt "đã thuộc" (khoảng ôn > 30 ngày). ' : '') +
-      'Lượt ôn còn lại hôm nay: ' + Math.max(0, R.left - R.log.length) + '.';
+    $('rs-detail').textContent = 'Bạn đã xong ' + first.length + ' câu. ' + (R.mode === 'tu_do' ? 'Luyện tự do không làm thay đổi lịch ôn (câu sai được hẹn ôn lại ngày mai).' :
+      (learned ? learned + ' từ đạt "đã thuộc" (khoảng ôn > 30 ngày). ' : '') + 'Lượt ôn theo lịch còn lại hôm nay: ' + Math.max(0, R.left - R.log.length) + '.');
     var sorted = first.slice().sort(function (a, b) { return a.ok - b.ok; });
     $('rs-list').innerHTML = sorted.map(function (l) {
       var col = l.ok ? 'var(--ok)' : 'var(--bad)';
@@ -319,8 +351,8 @@
     A.show('rv-summary-view');
   }
 
-  $('review-start').onclick = start;
-  $('rs-more').onclick = start;
+  $('review-start').onclick = function () { start('lich'); };
+  $('rs-more').onclick = function () { start(lastMode); };
   $('rs-home').onclick = function () { A.home(); };
   $('rv-quit').onclick = function () { clearInterval(R && R.timer); R = null; A.home(); };
 
