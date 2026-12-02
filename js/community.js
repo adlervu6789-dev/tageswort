@@ -8,6 +8,12 @@
   var posts = [], urls = {}, reports = {}, openC = {}, comments = {};
   // Cảm xúc (chủ dự án chốt 8 biểu tượng). pr[postId] / cr[commentId] = { mine: emoji|null, counts: {emoji: n} }
   var EMOJI = ['😍', '🤣', '😂', '👌', '👍', '🤝', '🇩🇪', '🇻🇳'], DEF = '👍';
+  // Windows không vẽ được cờ emoji (chỉ hiện chữ DE/VN) → tự vẽ cờ bằng SVG.
+  var FLAG = {
+    '🇩🇪': '<svg class="emflag" viewBox="0 0 5 3" role="img" aria-label="Cờ Đức"><rect width="5" height="1" fill="#000"/><rect y="1" width="5" height="1" fill="#DD0000"/><rect y="2" width="5" height="1" fill="#FFCE00"/></svg>',
+    '🇻🇳': '<svg class="emflag" viewBox="0 0 30 20" role="img" aria-label="Cờ Việt Nam"><rect width="30" height="20" fill="#DA251D"/><polygon fill="#FFFF00" points="15,4 16.76,9.57 22.6,9.53 17.85,12.93 19.7,18.47 15,15 10.3,18.47 12.15,12.93 7.4,9.53 13.24,9.57"/></svg>'
+  };
+  function emo(e) { return FLAG[e] || e; }
   var pr = {}, cr = {}, replyTo = {}; // replyTo[postId] = { id, name }
   var admin = null, myName = '', more = false, pending = [], busy = false, filter = 'all', tiers = {};
   // Ảnh đại diện có khung theo rank (tier = null nếu người đó không bật xếp hạng).
@@ -60,13 +66,13 @@
   }
   function summary(o, cls) {
     var n = total(o); if (!n) return '';
-    return '<span class="' + (cls || 'cm-rsum') + '">' + topEmoji(o).map(function (e) { return '<i>' + e + '</i>'; }).join('') + '<b>' + n + '</b></span>';
+    return '<span class="' + (cls || 'cm-rsum') + '">' + topEmoji(o).map(function (e) { return '<i>' + emo(e) + '</i>'; }).join('') + '<b>' + n + '</b></span>';
   }
   function reactBtn(kind, id, o, small) {
     var m = o && o.mine;
     return '<button type="button" class="' + (small ? 'link cm-clike' : 'cm-act cm-react') + (m ? ' on' : '') + '" data-react="' + kind + '" data-id="' + id + '" aria-pressed="' + !!m + '" aria-label="Thả cảm xúc (nhấn giữ để chọn)">' +
-      (small ? (m ? '<span class="em">' + m + '</span>' : '') + 'Thích'
-             : (m ? '<span class="em">' + m + '</span>' : '<svg class="ic"><use href="#i-heart"/></svg>') + '<span>' + (m ? 'Đã thả' : 'Thích') + '</span>') + '</button>';
+      (small ? (m ? '<span class="em">' + emo(m) + '</span>' : '') + 'Thích'
+             : (m ? '<span class="em">' + emo(m) + '</span>' : '<svg class="ic"><use href="#i-heart"/></svg>') + '<span>' + (m ? 'Đã thả' : 'Thích') + '</span>') + '</button>';
   }
 
   // ---------- Tải dữ liệu ----------
@@ -442,10 +448,10 @@
     }
     $('nf-list').innerHTML = '<div class="list nf-list">' + gs.map(function (g) {
       var first = g.items[0], others = g.items.map(function (x) { return x.actor_id; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).length - 1;
-      var emo = g.items.map(function (x) { return x.emoji; }).filter(function (x, i, a) { return x && a.indexOf(x) === i; }).slice(0, 3).join('');
+      var emos = g.items.map(function (x) { return x.emoji; }).filter(function (x, i, a) { return x && a.indexOf(x) === i; }).slice(0, 3).map(emo).join('');
       var unread = g.items.some(function (x) { return !x.read; });
       return '<button type="button" class="li nf-item' + (unread ? ' unread' : '') + '" data-nf="' + esc(g.key) + '">' + avatar(first.actor_id, first.actor_name, 44) +
-        '<span class="li-t"><span class="nf-t"><b>' + esc(first.actor_name) + '</b>' + (others > 0 ? ' và ' + others + ' người khác' : '') + ' ' + NF_TEXT[g.kind](emo) +
+        '<span class="li-t"><span class="nf-t"><b>' + esc(first.actor_name) + '</b>' + (others > 0 ? ' và ' + others + ' người khác' : '') + ' ' + NF_TEXT[g.kind](emos) +
         (snip[g.post_id] ? ': “' + esc(snip[g.post_id]) + (snip[g.post_id].length >= 60 ? '…' : '') + '”' : '') + '</span>' +
         '<small class="' + (unread ? 'nf-new' : '') + '">' + ago(first.created_at) + '</small></span>' + (unread ? '<span class="nf-dot" aria-label="Chưa đọc"></span>' : '') + '</button>';
     }).join('') + '</div>';
@@ -507,7 +513,7 @@
   }
   var pick = document.createElement('div');
   pick.className = 'cm-picker'; pick.hidden = true; pick.setAttribute('role', 'menu'); pick.setAttribute('aria-label', 'Chọn cảm xúc');
-  pick.innerHTML = EMOJI.map(function (e) { return '<button type="button" role="menuitem" data-emo="' + e + '" aria-label="' + e + '">' + e + '</button>'; }).join('');
+  pick.innerHTML = EMOJI.map(function (e) { return '<button type="button" role="menuitem" data-emo="' + e + '" aria-label="' + e + '">' + emo(e) + '</button>'; }).join('');
   document.body.appendChild(pick);
   var pickFor = null, holdT = null, longFired = false, hideT = null;
   function showPick(btn) {
