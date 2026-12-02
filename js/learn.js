@@ -263,7 +263,7 @@
     var sent = $('my-sentence').value.trim();
     if (!sent) return A.say('record-msg', 'Viết câu của bạn trước rồi mới copy prompt.');
     var ok = await A.copyText(P.prompt2(S.words[S.index].word, sent));
-    A.say('record-msg', ok ? 'Đã copy. Dán vào Gemini, rồi dán câu trả lời vào ô số 2.' : 'Không copy được, thử lại.', ok);
+    A.say('record-msg', ok ? 'Đã copy. Dán vào AI, rồi dán câu trả lời vào ô số 2.' : 'Không copy được, thử lại.', ok);
     if (ok) { form.copied = true; persist(); paintGuide(); }
   };
 

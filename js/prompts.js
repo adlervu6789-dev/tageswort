@@ -8,7 +8,8 @@
   function prompt1(words) {
     var list = (words && words.length) ? words.join('\n') : '[12 từ mới, mỗi từ một dòng]';
     return [
-      'Du bist mein Deutschlehrer (Niveau Goethe B1). Antworte NUR im Format unten, ohne Einleitung, ohne Markdown, ohne zusätzliche Zeilen.',
+      'Du bist mein Deutschlehrer (Niveau Goethe B1) und Muttersprachler.',
+      'AUSGABE: Gib die GESAMTE Antwort in EINEM einzigen Codeblock aus (```text am Anfang, ``` am Ende). Nichts davor, nichts danach, keine Einleitung, kein Fettdruck. Jedes Feld in einer eigenen Zeile, genau wie in der Vorlage.',
       '',
       'WÖRTER:',
       list,
@@ -21,7 +22,9 @@
       '3. IPA: Aussprache in IPA, in eckigen Klammern.',
       '4. BEDEUTUNG: genau EINE Kernbedeutung auf Vietnamesisch, die häufigste auf Niveau B1.',
       '5. PRAEP: obligatorische Präposition + Kasus (Akk/Dat/Gen) oder "-" wenn keine.',
-      '6. BEISPIEL: ein kurzer, alltagsnaher Satz (unter 10 Wörtern) | vietnamesische Übersetzung.',
+      '6. BEISPIEL: ein kurzer Satz (unter 10 Wörtern) | vietnamesische Übersetzung. Der Satz muss so klingen, wie Muttersprachler im Alltag wirklich sprechen: idiomatisch, keine doppelte Bedeutung (z.B. NICHT "auf dem Weg unterwegs"), nur Grammatik bis B1, das Wort in der angegebenen BEDEUTUNG.',
+      '',
+      'SELBSTKONTROLLE (still, nicht ausgeben): Prüfe vor der Antwort jedes Feld noch einmal: Schreibweise, Artikel, Plural, IPA, Präposition + Kasus, Grammatik und Natürlichkeit des Beispielsatzes, Übersetzung. Korrigiere jeden Fehler, bevor du antwortest.',
       '',
       '###TAGESWORT###',
       'WORTART:',
@@ -68,8 +71,13 @@
 
   // Tách các khối giữa ###MARKER### và ###ENDE###, trả về danh sách {KEY: value}.
   function parseBlocks(text, marker) {
+    // Mỗi công cụ AI hiển thị/copy khác nhau (ChatGPT, Gemini, Claude, Copilot…): có khi dính nhiều ô trên 1 dòng,
+    // có khi thêm **đậm** hoặc \#. Chuẩn hoá trước: tách dấu mốc và tên ô ra dòng riêng.
+    text = String(text || '').replace(/\r/g, '').replace(/\\#/g, '#').replace(/\*\*/g, '').replace(/\u00a0/g, ' ')
+      .replace(/(#{2,}\s*(?:TAGESWORT|KETQUA|ENDE)\s*#{2,})/gi, '\n$1\n')
+      .replace(/[ \t]+(?=(?:WORTART|WORT|IPA|BEDEUTUNG|PRAEP|BEISPIEL|MEIN SATZ|ERGEBNIS|KORREKTUR|FEHLER|ERKLAERUNG):)/g, '\n');
     // Dòng ``` (khung code của AI) được coi như kết thúc khối đang mở.
-    var lines = String(text || '').split('\n').map(function (l) {
+    var lines = text.split('\n').map(function (l) {
       return /^\s*```/.test(l) ? '###ENDE###' : cleanLine(l);
     });
     var blocks = [];
@@ -143,7 +151,8 @@
   function prompt2(word, sentence) {
     return [
       'Du bist ein strenger, aber fairer Deutschprüfer (Goethe-Zertifikat B1).',
-      'Prüfe MEINEN SATZ. Antworte NUR mit dem Block unten: keine Einleitung, kein Markdown, keine zusätzlichen Zeilen.',
+      'Prüfe MEINEN SATZ.',
+      'AUSGABE: Gib die Antwort in EINEM einzigen Codeblock aus (```text am Anfang, ``` am Ende). Nichts davor, nichts danach, kein Fettdruck. Jedes Feld in einer eigenen Zeile, genau wie in der Vorlage.',
       '',
       'WORT: ' + (word || ''),
       'MEIN SATZ: ' + (sentence || ''),

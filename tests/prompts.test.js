@@ -84,3 +84,22 @@ assert.ok(!P.looksGerman('nhà ở'));
 assert.ok(!P.looksGerman('a'));
 assert.ok(!P.looksGerman('Haus123'));
 console.log('OK: kiểm thử thêm từ vào danh sách đạt');
+
+// Nhiều công cụ AI: cả câu trả lời trong 1 khung code, ô dính trên 1 dòng, dấu # bị escape.
+{
+  const one = "```text\n###TAGESWORT### WORTART: Adverb WORT: unterwegs IPA: [ʊntɐˈveːks] BEDEUTUNG: đang trên đường PRAEP: - BEISPIEL: Ich bin schon unterwegs. | Tôi đang trên đường rồi. ###ENDE###\n\\#\\#\\#TAGESWORT\\#\\#\\#\n**WORTART:** Verb\n**WORT:** an|rufen\nIPA: [ˈanˌʁuːfn̩]\nBEDEUTUNG: gọi điện\nPRAEP: -\nBEISPIEL: Ruf mich morgen an. | Mai gọi cho tôi nhé.\n###ENDE###\n```";
+  const ws = P.parseWords(one);
+  assert.strictEqual(ws.length, 2);
+  assert.strictEqual(ws[0].word, 'unterwegs');
+  assert.strictEqual(ws[0].example, 'Ich bin schon unterwegs.');
+  assert.strictEqual(ws[0].example_vi, 'Tôi đang trên đường rồi.');
+  assert.strictEqual(ws[1].word, 'an|rufen');
+  assert.strictEqual(ws[1].word_type, 'Verb');
+  assert.deepStrictEqual(ws[1].problems, []);
+  const r = P.parseResult('```text\n###KETQUA### WORT: unterwegs MEIN SATZ: Ich bin unterwegs. ERGEBNIS: RICHTIG KORREKTUR: Ich bin unterwegs. FEHLER: KEINE ERKLAERUNG: - ###ENDE###\n```');
+  assert.strictEqual(r.result, 'dung');
+  assert.strictEqual(r.sentence, 'Ich bin unterwegs.');
+  assert.ok(P.prompt1(['unterwegs']).includes('Codeblock'));
+  assert.ok(P.prompt2('x', 'y').includes('Codeblock'));
+}
+console.log('multi-AI format ok');

@@ -154,7 +154,7 @@
     if (!w) return A.say('practice-msg', 'Chưa có từ để luyện.');
     if (!sent) return A.say('practice-msg', 'Viết câu mới trước.');
     var ok = await A.copyText(P.prompt2(w.word, sent));
-    if (ok) window.TWUi.toast('Đã copy. Dán vào Gemini rồi dán kết quả vào ô số 2'); else A.say('practice-msg', 'Không copy được, thử lại.');
+    if (ok) window.TWUi.toast('Đã copy. Dán vào AI rồi dán kết quả vào ô số 2'); else A.say('practice-msg', 'Không copy được, thử lại.');
   };
 
   $('practice-ai').addEventListener('input', function () {
@@ -167,7 +167,7 @@
     var w = selectedWord(), sent = $('practice-sentence').value.trim();
     var r = P.parseResult($('practice-ai').value);
     if (!w || !sent) return A.say('practice-msg', 'Cần chọn từ và viết câu.');
-    if (!r || !r.result) return A.say('practice-msg', 'Chưa đọc được kết quả ĐÚNG/SAI từ câu trả lời của Gemini.');
+    if (!r || !r.result) return A.say('practice-msg', 'Chưa đọc được kết quả ĐÚNG/SAI từ câu trả lời của AI.');
     var btn = this; btn.disabled = true;
     try {
       var ins = await A.db().from('sentences').insert({

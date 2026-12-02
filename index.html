@@ -81,7 +81,7 @@
         </button>
         <button type="button" class="mtile" data-nav="prep">
           <span class="tile"><svg class="ic"><use href="#i-plus"/></svg></span>
-          <b>Chuẩn bị từ mới</b><small>Gemini → hàng chờ</small>
+          <b>Chuẩn bị từ mới</b><small>AI → hàng chờ</small>
         </button>
         <button type="button" class="mtile" id="open-verbs">
           <span class="tile"><svg class="ic"><use href="#i-languages"/></svg></span>
@@ -204,13 +204,13 @@
       </div>
 
       <div class="step">
-        <div class="step-h"><span class="num">2</span> Copy prompt, dán vào Gemini</div>
+        <div class="step-h"><span class="num">2</span> Copy prompt, dán vào AI (Gemini, ChatGPT…)</div>
         <button class="btn soft" id="copy-p1" type="button"><svg class="ic"><use href="#i-clipboard-copy"/></svg>Copy Prompt 1</button>
         <details class="prompt-box"><summary>Xem nội dung prompt</summary><pre id="p1-text"></pre></details>
       </div>
 
       <div class="step">
-        <div class="step-h"><span class="num">3</span> Dán câu trả lời của Gemini</div>
+        <div class="step-h"><span class="num">3</span> Dán câu trả lời của AI <small class="muted">(bấm nút Copy ở góc khung code)</small></div>
         <textarea id="ai-result" data-no-umlaut rows="7" placeholder="Dán toàn bộ câu trả lời vào đây (có ###TAGESWORT### … ###ENDE###)"></textarea>
         <button class="btn soft" id="parse-btn" type="button">Tách dữ liệu</button>
       </div>
@@ -260,7 +260,7 @@
         </div>
         <button type="button" class="step li" id="open-result" style="margin-top:10px;border-radius:var(--r-card)">
           <span class="num" style="background:var(--surface2);color:var(--muted)">2</span>
-          <span class="li-t"><b>Kết quả từ Gemini</b><small id="result-peek">Chạm để dán kết quả và chấm Đúng / Sai</small></span>
+          <span class="li-t"><b>Kết quả từ AI</b><small id="result-peek">Chạm để dán kết quả và chấm Đúng / Sai</small></span>
           <svg class="ic chev"><use href="#i-chevron-right"/></svg>
         </button>
         <div id="record-msg" class="msg"></div>
@@ -272,9 +272,9 @@
 
       <!-- Sheet: dán kết quả Gemini + chấm -->
       <div id="result-sheet" class="modal" hidden>
-        <div class="sheet" role="dialog" aria-modal="true" aria-label="Kết quả từ Gemini">
+        <div class="sheet" role="dialog" aria-modal="true" aria-label="Kết quả từ AI">
           <div class="grabber"></div>
-          <div class="sheet-h"><b>Kết quả từ Gemini</b><button type="button" class="icon-btn" id="close-result" aria-label="Đóng"><svg class="ic"><use href="#i-x"/></svg></button></div>
+          <div class="sheet-h"><b>Kết quả từ AI</b><button type="button" class="icon-btn" id="close-result" aria-label="Đóng"><svg class="ic"><use href="#i-x"/></svg></button></div>
           <textarea id="ai-check" data-no-umlaut rows="4" placeholder="Dán câu trả lời (###KETQUA### … ###ENDE###)" style="font-family:ui-monospace,Menlo,monospace;font-size:16px"></textarea>
           <button type="button" class="btn soft sm" id="paste-ai" style="margin-top:8px"><svg class="ic"><use href="#i-clipboard-paste"/></svg>Dán từ bộ nhớ</button>
           <div id="check-note" class="warn"></div>
@@ -360,7 +360,7 @@
           <button class="btn soft" id="practice-copy" type="button"><svg class="ic"><use href="#i-clipboard-copy"/></svg>Copy Prompt 2 (chấm câu)</button>
         </div>
         <div class="step">
-          <div class="step-h"><span class="num">2</span> Dán kết quả của Gemini</div>
+          <div class="step-h"><span class="num">2</span> Dán kết quả của AI</div>
           <textarea id="practice-ai" data-no-umlaut rows="3" placeholder="Dán câu trả lời (###KETQUA### … ###ENDE###)"></textarea>
           <div id="practice-note" class="warn"></div>
           <button class="btn" id="practice-save" type="button">Ghi nhận lần luyện</button>

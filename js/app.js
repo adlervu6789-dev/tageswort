@@ -255,7 +255,7 @@
       else box.innerHTML = '<div>' + (r.status === 'added'
         ? 'Đã thêm "<b>' + esc(b.getAttribute('data-add-prep')) + '</b>" vào danh sách chuẩn bị (' + r.count + ' từ).'
         : 'Từ này đã có sẵn trong danh sách chuẩn bị (' + r.count + ' từ).') +
-        (r.hasResult ? '<div class="muted small">Danh sách đã có kết quả Gemini: nhớ copy lại Prompt 1 để tra cả từ mới.</div>' : '') +
+        (r.hasResult ? '<div class="muted small">Danh sách đã có kết quả AI: nhớ copy lại Prompt 1 để tra cả từ mới.</div>' : '') +
         go + '</div>';
       return;
     }
@@ -272,14 +272,14 @@
     var words = listWords();
     if (!words.length) return say('prep-msg', 'Nhập ít nhất 1 từ ở ô số 1 trước.');
     var ok = await copyText(P.prompt1(words));
-    say('prep-msg', ok ? 'Đã copy prompt với ' + words.length + ' từ. Mở Gemini và dán vào (Ctrl+V).' : 'Không copy được. Mở "Xem nội dung prompt" và copy tay.', ok);
+    say('prep-msg', ok ? 'Đã copy prompt với ' + words.length + ' từ. Mở công cụ AI (Gemini, ChatGPT…) và dán vào.' : 'Không copy được. Mở "Xem nội dung prompt" và copy tay.', ok);
   };
 
   $('parse-btn').onclick = function () {
     var text = $('ai-result').value;
-    if (!text.trim()) return say('prep-msg', 'Chưa dán câu trả lời của Gemini.');
+    if (!text.trim()) return say('prep-msg', 'Chưa dán câu trả lời của AI.');
     var found = P.parseWords(text);
-    if (!found.length) return say('prep-msg', 'Không tìm thấy khối ###TAGESWORT### nào. Kiểm tra Gemini đã trả đúng khuôn chưa.');
+    if (!found.length) return say('prep-msg', 'Không tìm thấy khối ###TAGESWORT### nào. Hãy copy bằng nút Copy ở góc khung code của AI rồi dán lại.');
     parsed = found;
     saveDraft();
     renderPreview();
