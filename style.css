@@ -913,3 +913,13 @@ html[data-theme="dark"] .vb-here { background: #FFD54A; color: #1A1400; }
 #note-pin.on { background: var(--text); color: var(--bg); border-color: var(--text); }
 .btn.danger-t { color: var(--bad); }
 .btn.danger-t.confirm { background: var(--bad); color: #fff; border-color: var(--bad); }
+
+/* Góp ý */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.fb-card { padding: 14px; }
+.fb-card .btn { margin-top: 12px; }
+.fb-item { padding: 12px 14px; margin-bottom: 8px; }
+.fb-item .row { gap: 8px; }
+.fb-item .sp { flex: 1; min-width: 0; }
+.fb-text { margin: 8px 0 0; white-space: pre-wrap; word-break: break-word; font-size: 15px; line-height: 1.5; }
+.fb-acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
