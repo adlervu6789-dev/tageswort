@@ -5,7 +5,7 @@
   var A = window.TWApp;
   var $ = function (id) { return document.getElementById(id); };
   var PAGE = 20, MAX_IMG = 4, BUCKET = 'community';
-  var posts = [], urls = {}, reports = {}, openC = {}, comments = {};
+  var posts = [], mine = null, mineMore = false, urls = {}, reports = {}, openC = {}, comments = {};
   // Cảm xúc (chủ dự án chốt 8 biểu tượng). pr[postId] / cr[commentId] = { mine: emoji|null, counts: {emoji: n} }
   var EMOJI = ['😍', '🤣', '😂', '👌', '👍', '🤝', '🇩🇪', '🇻🇳'], DEF = '👍';
   // Windows không vẽ được cờ emoji (chỉ hiện chữ DE/VN) → tự vẽ cờ bằng SVG.
@@ -83,12 +83,13 @@
     var r = await db().storage.from(BUCKET).createSignedUrls(need, 3600);
     (r.data || []).forEach(function (o) { if (o.signedUrl) urls[o.path] = o.signedUrl; });
   }
-  async function fetchPage(from) {
-    var r = await db().from('community_posts').select('id,user_id,author_name,body,images,like_count,comment_count,created_at')
-      .order('created_at', { ascending: false }).range(from, from + PAGE - 1);
+  async function fetchPage(from, own) {
+    var q = db().from('community_posts').select('id,user_id,author_name,body,images,like_count,comment_count,created_at');
+    if (own) q = q.eq('user_id', me());
+    var r = await q.order('created_at', { ascending: false }).range(from, from + PAGE - 1);
     if (r.error) throw r.error;
     var list = r.data || [];
-    more = list.length === PAGE;
+    if (own) mineMore = list.length === PAGE; else more = list.length === PAGE;
     if (list.length) {
       var ids = list.map(function (p) { return p.id; });
       var l = await db().from('community_likes').select('post_id, user_id, emoji').in('post_id', ids).limit(5000);
@@ -99,12 +100,31 @@
     }
     return list;
   }
+  // Báo cáo: người dùng thường chỉ đọc được báo cáo của chính mình (RLS); quản trị viên đọc tất cả.
+  var reported = {}, repRows = [];
   async function loadReports() {
-    reports = {};
-    if (!admin) return;
-    var r = await db().from('community_reports').select('post_id,reason');
-    (r.data || []).forEach(function (x) { (reports[x.post_id] = reports[x.post_id] || []).push(x.reason || ''); });
+    var r = await db().from('community_reports').select('id,post_id,user_id,reason,created_at').order('created_at', { ascending: false }).limit(1000);
+    reports = {}; reported = {}; repRows = [];
+    (r.data || []).forEach(function (x) {
+      if (x.user_id === me()) reported[x.post_id] = true;
+      if (admin) { repRows.push(x); (reports[x.post_id] = reports[x.post_id] || []).push(x.reason || ''); }
+    });
   }
+  function repSync() { repRows = repRows.filter(function (x) { return reports[x.post_id]; }); countUnread(); }
+  // Báo cáo nào quản trị viên đã xem: nhớ theo máy.
+  function repKey() { return 'tw_rep_read_' + me(); }
+  function repRead() { try { return JSON.parse(localStorage.getItem(repKey()) || '[]'); } catch (e) { return []; } }
+  function repMark(ids) {
+    var a = repRead(); ids.forEach(function (i) { if (a.indexOf(i) < 0) a.push(i); });
+    try { localStorage.setItem(repKey(), JSON.stringify(a.slice(-800))); } catch (e) {}
+  }
+
+  // Bài có ở cả 2 danh sách thì dùng chung 1 đối tượng (đếm bình luận, cảm xúc khớp nhau).
+  function share(list) { return list.map(function (p) { return posts.find(function (x) { return x.id === p.id; }) || p; }); }
+  function findPost(id) {
+    return posts.find(function (x) { return x.id === id; }) || (mine || []).find(function (x) { return x.id === id; });
+  }
+  function shown() { return filter === 'mine' ? (mine || []) : posts; }
 
   // ---------- Số bài mới trên tab Cộng đồng (nhớ theo máy) ----------
   function seenKey() { return 'tw_cm_seen_' + me(); }
@@ -147,7 +167,8 @@
       $('cm-me').textContent = myName || 'tên hiển thị của bạn';
       tiers = {}; await people([me()]);
       $('cm-me-av').outerHTML = '<span id="cm-me-av">' + avatar(me(), myName, 42) + '</span>';
-      posts = await fetchPage(0);
+      posts = await fetchPage(0); mine = null;
+      if (filter === 'mine') mine = share(await fetchPage(0, true));
       await loadReports();
       paint();
     } catch (e) { $('cm-feed').innerHTML = '<div class="msg err">' + esc(A.err(e)) + '</div>'; }
@@ -184,16 +205,16 @@
       '<button type="submit" class="icon-round" aria-label="Gửi bình luận"><svg class="ic"><use href="#i-send"/></svg></button></form></div>';
   }
   function card(p) {
-    var mine = p.user_id === me();
+    var own = p.user_id === me();
     var rep = admin && reports[p.id] ? '<div class="cm-rep"><svg class="ic"><use href="#i-flag"/></svg>' + reports[p.id].length + ' báo cáo' +
       (reports[p.id].filter(Boolean).length ? ': ' + esc(reports[p.id].filter(Boolean).join(' · ')) : '') +
       '<button type="button" class="link" data-cm-clear="' + p.id + '">Bỏ qua</button></div>' : '';
-    var menu = (mine || admin)
-      ? '<button type="button" class="link cm-more danger" data-cm-del="' + p.id + '">Xoá</button>'
-      : '<button type="button" class="link cm-more" data-cm-report="' + p.id + '" aria-label="Báo cáo bài viết"><svg class="ic"><use href="#i-flag"/></svg></button>';
+    var menu = (own ? '' : (reported[p.id] ? '<span class="muted small cm-more">Đã báo cáo</span>'
+        : '<button type="button" class="link cm-more" data-cm-report="' + p.id + '" aria-label="Báo cáo bài viết không phù hợp" title="Báo cáo bài viết"><svg class="ic"><use href="#i-flag"/></svg></button>')) +
+      ((own || admin) ? '<button type="button" class="link cm-more danger" data-cm-del="' + p.id + '">Xoá</button>' : '');
     return '<article class="cm-post card" data-post="' + p.id + '">' + rep +
       '<header class="cm-h">' + avatar(p.user_id, p.author_name, 42) +
-      '<div class="cm-who"><b>' + esc(p.author_name) + (mine ? ' <span class="tag c-slate">Bạn</span>' : '') + '</b><small>' + ago(p.created_at) + '</small></div>' + menu + '</header>' +
+      '<div class="cm-who"><b>' + esc(p.author_name) + (own ? ' <span class="tag c-slate">Bạn</span>' : '') + '</b><small>' + ago(p.created_at) + '</small></div>' + menu + '</header>' +
       (p.body ? '<p class="cm-body">' + linkify(p.body) + '</p>' : '') + imgGrid(p) +
       ((total(pr[p.id]) || p.comment_count) ? '<div class="cm-stats">' + summary(pr[p.id]) + '<span class="sp"></span>' +
         (p.comment_count ? '<button type="button" class="link" data-cm-com="' + p.id + '">' + p.comment_count + ' bình luận</button>' : '') + '</div>' : '') +
@@ -202,21 +223,20 @@
       commentBox(p) + '</article>';
   }
   function paint() {
-    $('cm-admin').hidden = !admin;
-    var nRep = Object.keys(reports).length;
-    $('cm-rep-n').textContent = nRep ? ' (' + nRep + ')' : '';
-    var list = filter === 'rep' ? posts.filter(function (p) { return reports[p.id]; }) : posts;
-    if (!list.length) {
-      $('cm-feed').innerHTML = filter === 'rep' ? '<p class="muted small" style="margin:8px 2px">Không có bài nào bị báo cáo.</p>'
+    var list = shown();
+    if (filter === 'mine' && !mine) {
+      $('cm-feed').innerHTML = '<p class="muted small" style="margin:8px 2px">Đang tải…</p>';
+    } else if (!list.length) {
+      $('cm-feed').innerHTML = filter === 'mine' ? '<div class="card empty-card"><svg class="ic"><use href="#i-users"/></svg><b>Bạn chưa đăng bài nào</b><p class="muted small">Bài bạn đăng sẽ được gom lại ở đây để bạn xem lại.</p></div>'
         : '<div class="card empty-card"><svg class="ic"><use href="#i-users"/></svg><b>Chưa có bài viết nào</b><p class="muted small">Chia sẻ câu bạn vừa học, mẹo nhớ từ hay câu hỏi tiếng Đức với mọi người.</p></div>';
     } else {
       $('cm-feed').innerHTML = list.map(card).join('');
     }
-    $('cm-more').hidden = !more || filter === 'rep';
+    $('cm-more').hidden = filter === 'mine' ? !mineMore : !more;
   }
   function repaint(id) {
     var el = document.querySelector('.cm-post[data-post="' + id + '"]');
-    var p = posts.find(function (x) { return x.id === id; });
+    var p = findPost(id);
     if (el && p) el.outerHTML = card(p);
   }
   function say(t, ok) { A.say('cm-msg', t, ok); }
@@ -273,7 +293,7 @@
       pending.forEach(function (p) { URL.revokeObjectURL(p.url); });
       pending = []; $('cm-text').value = ''; paintPending();
       await signUrls([r.data]);
-      posts.unshift(r.data); filter = 'all'; syncFilter(); paint();
+      posts.unshift(r.data); if (mine) mine.unshift(r.data); paint();
       say('Đã đăng.', true);
     } catch (e) {
       if (paths.length) db().storage.from(BUCKET).remove(paths);
@@ -302,14 +322,22 @@
   $('cm-post').onclick = publish;
   $('cm-more').onclick = async function () {
     this.disabled = true;
-    try { var list = await fetchPage(posts.length); posts = posts.concat(list); paint(); }
+    try {
+      if (filter === 'mine') mine = mine.concat(share(await fetchPage(mine.length, true)));
+      else posts = posts.concat(await fetchPage(posts.length));
+      paint();
+    }
     catch (e) { say(A.err(e)); }
     this.disabled = false;
   };
   function syncFilter() { $('cm-filter').querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-cm-f') === filter); }); }
-  $('cm-filter').addEventListener('click', function (e) {
+  $('cm-filter').addEventListener('click', async function (e) {
     var b = e.target.closest('[data-cm-f]'); if (!b) return;
     filter = b.getAttribute('data-cm-f'); syncFilter(); paint();
+    if (filter === 'mine' && !mine) {
+      try { mine = share(await fetchPage(0, true)); } catch (er) { mine = []; say(A.err(er)); }
+      paint();
+    }
   });
   $('cm-name-set').onclick = function () { A.settingsView(); setTimeout(function () { var n = $('rank-nick'); if (n) { n.scrollIntoView({ block: 'center' }); n.focus(); } }, 300); };
 
@@ -346,32 +374,34 @@
       var pid = t.getAttribute('data-post'), r2 = await db().from('community_comments').delete().eq('id', t.getAttribute('data-cm-cdel'));
       if (r2.error) return say(A.err(r2.error));
       await loadComments(pid);
-      var pp = posts.find(function (x) { return x.id === pid; }); pp.comment_count = comments[pid].length; repaint(pid);
+      var pp = findPost(pid); pp.comment_count = comments[pid].length; repaint(pid);
     } else if ((t = e.target.closest('[data-cm-del]'))) {
       if (!t.classList.contains('confirm')) {
         t.classList.add('confirm'); t.textContent = 'Bấm lần nữa để xoá';
         setTimeout(function () { if (t.isConnected) { t.classList.remove('confirm'); t.textContent = 'Xoá'; } }, 3000);
         return;
       }
-      var did = t.getAttribute('data-cm-del'), dp = posts.find(function (x) { return x.id === did; });
+      var did = t.getAttribute('data-cm-del'), dp = findPost(did);
       var r3 = await db().from('community_posts').delete().eq('id', did);
       if (r3.error) return say(A.err(r3.error));
       if (dp.images && dp.images.length) db().storage.from(BUCKET).remove(dp.images);
-      posts = posts.filter(function (x) { return x.id !== did; }); delete reports[did]; paint();
+      posts = posts.filter(function (x) { return x.id !== did; });
+      if (mine) mine = mine.filter(function (x) { return x.id !== did; });
+      delete reports[did]; paint(); repSync();
       say('Đã xoá bài.', true);
     } else if ((t = e.target.closest('[data-cm-report]'))) {
       var rid = t.getAttribute('data-cm-report');
       var r4 = await db().from('community_reports').insert({ post_id: rid });
       if (r4.error && !/duplicate/i.test(r4.error.message || '')) return say(A.err(r4.error));
-      t.outerHTML = '<span class="muted small cm-more">Đã báo cáo</span>';
-      say('Đã gửi báo cáo. Chủ app sẽ xem lại bài này.', true);
+      reported[rid] = true; repaint(rid);
+      say('Đã gửi báo cáo. Quản trị viên sẽ xem lại bài này.', true);
     } else if ((t = e.target.closest('[data-cm-clear]'))) {
       var xid = t.getAttribute('data-cm-clear');
       var r5 = await db().from('community_reports').delete().eq('post_id', xid);
       if (r5.error) return say(A.err(r5.error));
-      delete reports[xid]; paint();
+      delete reports[xid]; paint(); repSync();
     } else if ((t = e.target.closest('[data-cm-view]'))) {
-      var vp = posts.find(function (x) { return x.id === t.getAttribute('data-cm-view'); });
+      var vp = findPost(t.getAttribute('data-cm-view'));
       var src = urls[vp.images[+t.getAttribute('data-i')]];
       if (src) { $('cm-viewer-img').src = src; $('cm-viewer').hidden = false; }
     }
@@ -390,7 +420,7 @@
     delete replyTo[id];
     (comments[id] = comments[id] || []).push(r.data);
     cr[r.data.id] = { mine: null, counts: {} };
-    var p = posts.find(function (x) { return x.id === id; }); p.comment_count = comments[id].length;
+    var p = findPost(id); p.comment_count = comments[id].length;
     repaint(id);
     var again = document.querySelector('[data-cm-cform="' + id + '"] input'); if (again) again.focus();
   });
@@ -408,8 +438,15 @@
   async function countUnread() {
     var r = await db().from('community_notifications').select('id', { count: 'exact', head: true })
       .eq('read', false).eq('gone', false).gte('created_at', nfSince());
-    if (!r.error) bell(r.count || 0);
-    return r.count || 0;
+    var n = r.error ? 0 : (r.count || 0);
+    if (admin === null) { var a = await db().rpc('is_admin'); admin = !a.error && a.data === true; }
+    if (admin) {
+      var q = await db().from('community_reports').select('id').gte('created_at', nfSince()).limit(1000);
+      var seen = repRead();
+      n += (q.data || []).filter(function (x) { return seen.indexOf(x.id) < 0; }).length;
+    }
+    bell(n);
+    return n;
   }
   function groups(rows) {
     var g = {}, order = [];
@@ -420,6 +457,19 @@
     });
     return order.map(function (k) { return g[k]; });
   }
+  // Gom báo cáo theo bài thành 1 thông báo riêng cho quản trị viên.
+  function repGroups(auth) {
+    var g = {}, order = [], seen = repRead(), since = nfSince();
+    repRows.forEach(function (x) {
+      var a = auth[x.post_id]; if (!a || x.created_at < since) return;
+      var k = 'report_post|' + x.post_id + '|';
+      if (!g[k]) { g[k] = { key: k, kind: 'report_post', post_id: x.post_id, items: [], reasons: [] }; order.push(k); }
+      g[k].items.push({ id: 'r:' + x.id, actor_id: a.user_id, actor_name: a.author_name, read: seen.indexOf(x.id) >= 0, created_at: x.created_at });
+      if (x.reason) g[k].reasons.push(x.reason);
+    });
+    return order.map(function (k) { return g[k]; });
+  }
+  var nfGroups = [];
   var NF_TEXT = {
     react_post: function (e) { return 'đã bày tỏ cảm xúc ' + e + ' về bài viết của bạn'; },
     comment_post: function () { return 'đã bình luận về bài viết của bạn'; },
@@ -433,15 +483,19 @@
       .eq('gone', false).gte('created_at', nfSince()).order('created_at', { ascending: false }).limit(300);
     if (r.error) { $('nf-list').innerHTML = ''; return A.say('nf-msg', A.err(r.error)); }
     nfRows = r.data || [];
-    var pids = nfRows.map(function (n) { return n.post_id; }).filter(function (x, i, a) { return a.indexOf(x) === i; });
-    var snip = {};
+    if (admin) await loadReports();
+    var pids = nfRows.map(function (n) { return n.post_id; }).concat(repRows.map(function (x) { return x.post_id; }))
+      .filter(function (x, i, a) { return a.indexOf(x) === i; });
+    var snip = {}, auth = {};
     if (pids.length) {
-      var ps = await db().from('community_posts').select('id, body').in('id', pids);
-      (ps.data || []).forEach(function (p) { snip[p.id] = (p.body || '').replace(/\s+/g, ' ').trim().slice(0, 60); });
+      var ps = await db().from('community_posts').select('id, user_id, author_name, body').in('id', pids);
+      (ps.data || []).forEach(function (p) { snip[p.id] = (p.body || '').replace(/\s+/g, ' ').trim().slice(0, 60); auth[p.id] = p; });
     }
-    await people(nfRows.map(function (n) { return n.actor_id; }));
-    var gs = groups(nfRows);
-    $('nf-all').hidden = !nfRows.some(function (n) { return !n.read; });
+    var gs = groups(nfRows).concat(repGroups(auth));
+    gs.sort(function (a, b) { return a.items[0].created_at < b.items[0].created_at ? 1 : -1; });
+    nfGroups = gs;
+    await people(gs.map(function (g) { return g.items[0].actor_id; }));
+    $('nf-all').hidden = !gs.some(function (g) { return g.items.some(function (n) { return !n.read; }); });
     if (!gs.length) {
       $('nf-list').innerHTML = '<div class="card empty-card"><svg class="ic"><use href="#i-bell"/></svg><b>Chưa có thông báo</b><p class="muted small">Khi có người thả cảm xúc, bình luận hay trả lời bạn, thông báo sẽ hiện ở đây.</p></div>';
       return;
@@ -450,6 +504,13 @@
       var first = g.items[0], others = g.items.map(function (x) { return x.actor_id; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).length - 1;
       var emos = g.items.map(function (x) { return x.emoji; }).filter(function (x, i, a) { return x && a.indexOf(x) === i; }).slice(0, 3).map(emo).join('');
       var unread = g.items.some(function (x) { return !x.read; });
+      if (g.kind === 'report_post') {
+        return '<button type="button" class="li nf-item nf-rep' + (unread ? ' unread' : '') + '" data-nf="' + esc(g.key) + '">' + avatar(first.actor_id, first.actor_name, 44) +
+          '<span class="li-t"><span class="nf-t"><svg class="ic nf-flag"><use href="#i-flag"/></svg>Bài viết của <b>' + esc(first.actor_name) + '</b> bị báo cáo' +
+          (g.items.length > 1 ? ' (' + g.items.length + ' lượt)' : '') + (snip[g.post_id] ? ': “' + esc(snip[g.post_id]) + (snip[g.post_id].length >= 60 ? '…' : '') + '”' : '') +
+          (g.reasons.length ? ' · Lý do: ' + esc(g.reasons.slice(0, 2).join(' · ')) : '') + '</span>' +
+          '<small class="' + (unread ? 'nf-new' : '') + '">' + ago(first.created_at) + ' · Chỉ quản trị viên thấy</small></span>' + (unread ? '<span class="nf-dot" aria-label="Chưa đọc"></span>' : '') + '</button>';
+      }
       return '<button type="button" class="li nf-item' + (unread ? ' unread' : '') + '" data-nf="' + esc(g.key) + '">' + avatar(first.actor_id, first.actor_name, 44) +
         '<span class="li-t"><span class="nf-t"><b>' + esc(first.actor_name) + '</b>' + (others > 0 ? ' và ' + others + ' người khác' : '') + ' ' + NF_TEXT[g.kind](emos) +
         (snip[g.post_id] ? ': “' + esc(snip[g.post_id]) + (snip[g.post_id].length >= 60 ? '…' : '') + '”' : '') + '</span>' +
@@ -457,7 +518,13 @@
     }).join('') + '</div>';
   }
   async function markRead(ids) {
-    if (!ids.length) return;
+    var rep = ids.filter(function (i) { return /^r:/.test(i); });
+    ids = ids.filter(function (i) { return !/^r:/.test(i); });
+    if (rep.length) {
+      repMark(rep.map(function (i) { return i.slice(2); }));
+      nfGroups.forEach(function (g) { g.items.forEach(function (n) { if (rep.indexOf(n.id) >= 0) n.read = true; }); });
+    }
+    if (!ids.length) return countUnread();
     await db().from('community_notifications').update({ read: true }).in('id', ids);
     nfRows.forEach(function (n) { if (ids.indexOf(n.id) >= 0) n.read = true; });
     countUnread();
@@ -474,8 +541,8 @@
       pr[pid] = { mine: null, counts: {} };
       (l.data || []).forEach(function (x) { addReact(pr[pid], x.emoji || DEF, x.user_id === me()); });
       await signUrls([p]); await people([p.user_id]);
-      filter = 'all'; syncFilter(); paint();
     }
+    if (filter !== 'all' || !document.querySelector('.cm-post[data-post="' + pid + '"]')) { filter = 'all'; syncFilter(); paint(); }
     if (cid) { openC[pid] = true; await loadComments(pid); }
     repaint(pid);
     var el = document.querySelector(cid ? '[data-comment="' + cid + '"]' : '.cm-post[data-post="' + pid + '"]') ||
@@ -485,14 +552,16 @@
   $('cm-bell').onclick = openNotif;
   $('nf-back').onclick = function () { open(); };
   $('nf-all').onclick = async function () {
-    await markRead(nfRows.filter(function (n) { return !n.read; }).map(function (n) { return n.id; }));
+    var ids = [];
+    nfGroups.forEach(function (g) { g.items.forEach(function (n) { if (!n.read) ids.push(n.id); }); });
+    await markRead(ids);
     openNotif();
   };
   $('nf-list').addEventListener('click', async function (e) {
     var b = e.target.closest('[data-nf]'); if (!b) return;
-    var g = groups(nfRows).find(function (x) { return x.key === b.getAttribute('data-nf'); }); if (!g) return;
+    var g = nfGroups.find(function (x) { return x.key === b.getAttribute('data-nf'); }); if (!g) return;
     markRead(g.items.filter(function (n) { return !n.read; }).map(function (n) { return n.id; }));
-    var cid = g.kind === 'comment_post' || g.kind === 'reply_comment' ? g.items[0].comment_id : g.comment_id;
+    var cid = g.kind === 'comment_post' || g.kind === 'reply_comment' ? g.items[0].comment_id : (g.kind === 'report_post' ? null : g.comment_id);
     await focusPost(g.post_id, cid);
   });
 

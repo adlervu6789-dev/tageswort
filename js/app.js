@@ -495,6 +495,7 @@
     $('who-email').textContent = session.user.email;
     fillSettings();
     paintTheme();
+    if (window.TWAdmin) window.TWAdmin.load();
     if (window.TWRank) window.TWRank.load().then(window.TWRank.paintSettings).then(function () { if (window.TWProfile) return window.TWProfile.loadMine(); }).catch(function (e) { say('rank-set-msg', err(e)); });
   }
   function leaving() {
