@@ -118,6 +118,7 @@
       $('review-start').disabled = false; // Ôn tập luôn mở; chỉ có từ đến hạn theo lịch ôn mới xuất hiện
       fillSettings();
       if (window.TWVerbs) window.TWVerbs.homeInfo();
+      if (window.TWCommunity) window.TWCommunity.checkNew();
       if (window.TWRank) window.TWRank.load().then(function () { if (window.TWProfile) return window.TWProfile.loadMine(); }).catch(function (e) { $('rank-card').innerHTML = '<p class="muted small">Chưa tải được hạng: ' + esc(err(e)) + '</p>'; });
       await loadQueue();
       loadWeek().catch(function () {});

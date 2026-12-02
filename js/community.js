@@ -69,7 +69,37 @@
     (r.data || []).forEach(function (x) { (reports[x.post_id] = reports[x.post_id] || []).push(x.reason || ''); });
   }
 
+  // ---------- Số bài mới trên tab Cộng đồng (nhớ theo máy) ----------
+  function seenKey() { return 'tw_cm_seen_' + me(); }
+  function getSeen() { try { return localStorage.getItem(seenKey()); } catch (e) { return null; } }
+  function setSeen(t) { try { localStorage.setItem(seenKey(), t); } catch (e) {} }
+  function badge(n) {
+    var tab = document.querySelector('#tabbar [data-tab="community"]'); if (!tab) return;
+    var b = tab.querySelector('.tab-badge');
+    if (!n) { if (b) b.remove(); tab.classList.remove('glow'); return; }
+    if (!b) { b = document.createElement('span'); b.className = 'tab-badge'; tab.appendChild(b); }
+    b.textContent = n > 99 ? '99+' : String(n);
+    tab.setAttribute('aria-label', 'Cộng đồng, ' + n + ' bài mới');
+    tab.classList.add('glow');
+  }
+  var checking = false;
+  async function checkNew() {
+    if (checking || !A.session() || document.hidden) return;
+    if (!$('community-view').classList.contains('hidden')) return badge(0);
+    var seen = getSeen();
+    if (!seen) { setSeen(new Date().toISOString()); return badge(0); }
+    checking = true;
+    try {
+      var r = await db().from('community_posts').select('id', { count: 'exact', head: true }).gt('created_at', seen).neq('user_id', me());
+      if (!r.error) badge(r.count || 0);
+    } catch (e) {} finally { checking = false; }
+  }
+  setInterval(checkNew, 60000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) checkNew(); });
+  $('tabbar').addEventListener('click', function () { setTimeout(checkNew, 400); });
+
   async function open() {
+    setSeen(new Date().toISOString()); badge(0);
     A.show('community-view');
     say('');
     $('cm-feed').innerHTML = '<p class="muted small" style="margin:8px 2px">Đang tải…</p>';
@@ -313,5 +343,5 @@
   $('cm-viewer').onclick = function () { this.hidden = true; $('cm-viewer-img').removeAttribute('src'); };
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('cm-viewer').hidden) $('cm-viewer').click(); });
 
-  window.TWCommunity = { open: open };
+  window.TWCommunity = { open: open, checkNew: checkNew };
 })();

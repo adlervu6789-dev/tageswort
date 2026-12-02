@@ -1019,7 +1019,8 @@ html[data-theme="dark"] .av-in { background: hsl(var(--h) 35% 24%); color: hsl(v
   text-shadow: 0 0 6px rgba(255,180,0,.9); line-height: 1; }
 @keyframes av-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .av-ring { animation: none !important; } }
-.vb-main .vb-av { margin-left: auto; padding-left: 8px; display: flex; }
+.vb-main .vb-av { margin: 0 14px 0 auto; padding-left: 8px; display: flex; }
+@media (max-width: 380px) { .vb-main .vb-av { margin-right: 4px; } .vb-main .vb-av .av { --s: 68px !important; } }
 .vb-li-av { position: relative; flex: none; display: inline-flex; }
 .vb-li-b { position: absolute; right: -6px; bottom: -4px; display: flex; }
 .vb-li-b .rk-badge { filter: drop-shadow(0 1px 2px rgba(0,0,0,.5)); }
@@ -1027,3 +1028,13 @@ html[data-theme="dark"] .av-in { background: hsl(var(--h) 35% 24%); color: hsl(v
 .pf-acts { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
 .pf-acts .link { margin-top: 0; }
 .cm-c .av { margin-top: 2px; }
+
+/* Số bài mới trên tab Cộng đồng */
+.tab { position: relative; }
+.tab-badge { position: absolute; top: 2px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+  background: #E5352B; color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; font-variant-numeric: tabular-nums;
+  box-shadow: 0 0 0 2px var(--bg); }
+.tab.glow { color: var(--text); }
+.tab.glow .ic { filter: drop-shadow(0 0 6px rgba(255,200,40,.85)); color: #F5B800; animation: tab-glow 1.8s ease-in-out infinite; }
+@keyframes tab-glow { 50% { filter: drop-shadow(0 0 2px rgba(255,200,40,.3)); } }
+@media (prefers-reduced-motion: reduce) { .tab.glow .ic { animation: none; } }
