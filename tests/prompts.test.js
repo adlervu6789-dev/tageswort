@@ -103,3 +103,14 @@ console.log('OK: kiểm thử thêm từ vào danh sách đạt');
   assert.ok(P.prompt2('x', 'y').includes('Codeblock'));
 }
 console.log('multi-AI format ok');
+
+// ChatGPT: ERKLAERUNG để trống rồi xuống dòng "ART: …", "WAHL: …" → vẫn là phần giải thích.
+{
+  const r = P.parseResult('###KETQUA###\nWORT: fast\nMEIN SATZ: Ich habe fast B1 Prüfung bestanden.\nERGEBNIS: FALSCH\nKORREKTUR: Ich habe fast die B1-Prüfung bestanden.\nFEHLER: ART, WAHL\nERKLAERUNG:\nART: Thiếu mạo từ „die“ trước „B1-Prüfung“, vì đây là danh từ giống cái.\nWAHL: „fast die Prüfung bestanden“ có nghĩa là gần như đã đỗ kỳ thi, nhưng thực tế chưa đỗ.\n###ENDE###');
+  assert.strictEqual(r.result, 'sai');
+  assert.deepStrictEqual(r.error_codes, ['ART', 'WAHL']);
+  assert.ok(r.explanation.startsWith('ART: Thiếu mạo từ'));
+  assert.ok(r.explanation.includes('WAHL: „fast die Prüfung'));
+  assert.deepStrictEqual(r.problems, []);
+}
+console.log('chatgpt explanation lines ok');
