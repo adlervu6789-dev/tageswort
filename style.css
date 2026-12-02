@@ -1089,3 +1089,9 @@ html[data-theme="dark"] .av-in { background: hsl(var(--h) 35% 24%); color: hsl(v
 .adm-form { display: flex; gap: 8px; margin-top: 12px; }
 .adm-form input { flex: 1; min-width: 0; }
 .adm-form .btn { flex: none; margin: 0; }
+.cm-page-h { flex-wrap: nowrap; align-items: center; }
+.page-h .cm-title { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; font-size: clamp(16px, 5.2vw, 28px); white-space: nowrap; }
+.cm-title > span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.cm-title .flag { width: 1em; height: 1em; border-radius: 5px; }
+.cm-page-h .sp { display: none; }
+@media (max-width: 380px) { .page-h .cm-title { font-size: clamp(16px, 4.8vw, 20px); } }
