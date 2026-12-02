@@ -489,6 +489,23 @@ body:not(.has-tabbar) .tabbar { display: none; }
 .vex { font-size: 15.5px; line-height: 1.5; margin-top: 4px; }
 .vstatus { font-weight: 600; }
 .vblock.act .btn { margin-top: 0; }
+/* Hàng dưới: Học nhanh (trái) + trước/sau (phải) */
+.vd-foot { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.vd-foot .btn { width: auto; margin: 0; }
+.vd-foot .pill { min-width: 44px; min-height: 44px; justify-content: center; }
+/* Học nhanh */
+.qz-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0 4px; }
+.qz-inf { font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+.qz-top .link { display: inline-flex; align-items: center; gap: 4px; }
+.qz-prog { display: flex; align-items: center; gap: 10px; margin-top: 8px; color: var(--muted); font-size: 13px; }
+.qz-prog .vbar { flex: 1; margin-top: 0; }
+.qz-tense { color: var(--muted); font-size: 13px; }
+.qz-q { font-size: 28px; font-weight: 700; margin: 8px 0 4px; }
+.qz-tip { color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+.qz-ans { margin-top: 10px; }
+.qz-card #qz-next { margin-top: 10px; }
+.qz-score { font-size: 17px; }
+.qz-score b { font-size: 28px; }
 .vq-inf { font-weight: 700; }
 .tense3 { display: grid; gap: 4px; margin: 10px 0 4px; font-size: 14px; }
 .tense3 div { background: var(--surface2); border-radius: 8px; padding: 6px 10px; }
