@@ -495,7 +495,10 @@
     paintTheme();
     if (window.TWRank) window.TWRank.load().then(window.TWRank.paintSettings).catch(function (e) { say('rank-set-msg', err(e)); });
   }
-  function leaving() { if (window.TWVerbs && window.TWVerbs.leave) window.TWVerbs.leave(); }
+  function leaving() {
+    if (window.TWVerbs && window.TWVerbs.leave) window.TWVerbs.leave();
+    if (window.TWNotes) window.TWNotes.leave();
+  }
   $('tabbar').addEventListener('click', function (e) {
     var b = e.target.closest('[data-tab]');
     if (!b || !session) return;
@@ -503,6 +506,7 @@
     if (t !== 'verbs') leaving();
     if (t === 'home') return loadHome();
     if (t === 'guide') return show('guide-view');
+    if (t === 'notes') return window.TWNotes.open();
     if (t === 'settings') return openSettings();
   });
   // Menu Trang chủ
@@ -528,7 +532,7 @@
       var sameUser = session && session.user.id === s.user.id;
       session = s; db = window.twDb;
       // Phiên đăng nhập tự làm mới (mỗi giờ) không được kéo người dùng về trang chủ.
-      var inApp = ['home-view', 'settings-view', 'prep-view', 'learn-view', 'summary-view', 'errors-view', 'review-view', 'rv-summary-view', 'bank-view', 'word-view', 'verbs-view', 'verb-view', 'vrv-view', 'vrv-summary-view', 'rank-view', 'guide-view'].some(function (v) { return !$(v).classList.contains('hidden'); });
+      var inApp = ['home-view', 'settings-view', 'prep-view', 'learn-view', 'summary-view', 'errors-view', 'review-view', 'rv-summary-view', 'bank-view', 'word-view', 'verbs-view', 'verb-view', 'vrv-view', 'vrv-summary-view', 'rank-view', 'guide-view', 'notes-view', 'note-view'].some(function (v) { return !$(v).classList.contains('hidden'); });
       if (sameUser && inApp) return;
       loadHome();
     }
