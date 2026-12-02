@@ -139,7 +139,7 @@
     card.innerHTML = '<div class="' + cardCls('vb-card') + '"><div class="vb-head">' + window.TWIcon('swords') + '<span class="vb-cap">Đấu xếp hạng</span>' + switchHtml() + '</div>' +
       '<div class="vb-main"><span class="vb-burst">' + badge(on() ? S.tier : 0, 66) + '</span><div class="vb-who">' + nameHtml(S) +
       '<div class="vb-sub">' + (on() && POS ? 'Hạng <b>#' + POS.pos + '</b> cộng đồng · ' : '') + nick() + '</div></div>' +
-      (window.TWProfile ? '<span class="vb-av">' + window.TWProfile.av(me(), S.nickname || 'Bạn', on() ? S.tier : null, 64) + '</span>' : '') + '</div>' +
+      (window.TWProfile ? '<span class="vb-av">' + window.TWProfile.av(me(), S.nickname || 'Bạn', on() ? S.tier : null, 84) + '</span>' : '') + '</div>' +
       x2Html() + progHtml(S, false) + shieldRow(S) + switchNote() +
       '<div class="rk-actions">' + (on() ? farmBtn() : '<button type="button" class="btn gold" data-farm>' + window.TWIcon('swords') + farmName() + '</button>') +
       '<button type="button" class="btn sec" data-rank-open>' + window.TWIcon('trophy') + 'Xếp hạng</button></div></div>';

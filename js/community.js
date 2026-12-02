@@ -5,7 +5,10 @@
   var A = window.TWApp;
   var $ = function (id) { return document.getElementById(id); };
   var PAGE = 20, MAX_IMG = 4, BUCKET = 'community';
-  var posts = [], liked = {}, urls = {}, reports = {}, openC = {}, comments = {};
+  var posts = [], urls = {}, reports = {}, openC = {}, comments = {};
+  // Cảm xúc (chủ dự án chốt 8 biểu tượng). pr[postId] / cr[commentId] = { mine: emoji|null, counts: {emoji: n} }
+  var EMOJI = ['😍', '🤣', '😂', '👌', '👍', '🤝', '🇩🇪', '🇻🇳'], DEF = '👍';
+  var pr = {}, cr = {}, replyTo = {}; // replyTo[postId] = { id, name }
   var admin = null, myName = '', more = false, pending = [], busy = false, filter = 'all', tiers = {};
   // Ảnh đại diện có khung theo rank (tier = null nếu người đó không bật xếp hạng).
   function avatar(uid, name, size) {
@@ -39,6 +42,33 @@
     return esc(t).replace(/https?:\/\/[^\s<]+/g, function (u) { return '<a href="' + u + '" target="_blank" rel="noopener noreferrer nofollow">' + u + '</a>'; });
   }
 
+  // ---------- Cảm xúc ----------
+  function addReact(o, e, mine) { if (!o) return; o.counts[e] = (o.counts[e] || 0) + 1; if (mine) o.mine = e; }
+  function total(o) { var n = 0; if (o) for (var k in o.counts) n += o.counts[k]; return n; }
+  function topEmoji(o, k) {
+    if (!o) return [];
+    return Object.keys(o.counts).filter(function (e) { return o.counts[e] > 0; })
+      .sort(function (a, b) { return o.counts[b] - o.counts[a]; }).slice(0, k || 3);
+  }
+  // Đổi cảm xúc của tôi trên một mục (đếm lại tại chỗ, trả về hành động: 'add' | 'change' | 'remove').
+  function setMine(o, e) {
+    var old = o.mine, act;
+    if (old) o.counts[old] = Math.max(0, (o.counts[old] || 0) - 1);
+    if (old === e) { o.mine = null; act = 'remove'; }
+    else { o.mine = e; o.counts[e] = (o.counts[e] || 0) + 1; act = old ? 'change' : 'add'; }
+    return { act: act, old: old };
+  }
+  function summary(o, cls) {
+    var n = total(o); if (!n) return '';
+    return '<span class="' + (cls || 'cm-rsum') + '">' + topEmoji(o).map(function (e) { return '<i>' + e + '</i>'; }).join('') + '<b>' + n + '</b></span>';
+  }
+  function reactBtn(kind, id, o, small) {
+    var m = o && o.mine;
+    return '<button type="button" class="' + (small ? 'link cm-clike' : 'cm-act cm-react') + (m ? ' on' : '') + '" data-react="' + kind + '" data-id="' + id + '" aria-pressed="' + !!m + '" aria-label="Thả cảm xúc (nhấn giữ để chọn)">' +
+      (small ? (m ? '<span class="em">' + m + '</span>' : '') + 'Thích'
+             : (m ? '<span class="em">' + m + '</span>' : '<svg class="ic"><use href="#i-heart"/></svg>') + '<span>' + (m ? 'Đã thả' : 'Thích') + '</span>') + '</button>';
+  }
+
   // ---------- Tải dữ liệu ----------
   async function signUrls(list) {
     var need = [];
@@ -55,8 +85,9 @@
     more = list.length === PAGE;
     if (list.length) {
       var ids = list.map(function (p) { return p.id; });
-      var l = await db().from('community_likes').select('post_id').eq('user_id', me()).in('post_id', ids);
-      (l.data || []).forEach(function (x) { liked[x.post_id] = true; });
+      var l = await db().from('community_likes').select('post_id, user_id, emoji').in('post_id', ids).limit(5000);
+      ids.forEach(function (id) { pr[id] = { mine: null, counts: {} }; });
+      (l.data || []).forEach(function (x) { addReact(pr[x.post_id], x.emoji || DEF, x.user_id === me()); });
       await signUrls(list);
       await people(list.map(function (p) { return p.user_id; }));
     }
@@ -69,7 +100,38 @@
     (r.data || []).forEach(function (x) { (reports[x.post_id] = reports[x.post_id] || []).push(x.reason || ''); });
   }
 
+  // ---------- Số bài mới trên tab Cộng đồng (nhớ theo máy) ----------
+  function seenKey() { return 'tw_cm_seen_' + me(); }
+  function getSeen() { try { return localStorage.getItem(seenKey()); } catch (e) { return null; } }
+  function setSeen(t) { try { localStorage.setItem(seenKey(), t); } catch (e) {} }
+  function badge(n) {
+    var tab = document.querySelector('#tabbar [data-tab="community"]'); if (!tab) return;
+    var b = tab.querySelector('.tab-badge');
+    if (!n) { if (b) b.remove(); tab.classList.remove('glow'); return; }
+    if (!b) { b = document.createElement('span'); b.className = 'tab-badge'; tab.appendChild(b); }
+    b.textContent = n > 99 ? '99+' : String(n);
+    tab.setAttribute('aria-label', 'Cộng đồng, ' + n + ' bài mới');
+    tab.classList.add('glow');
+  }
+  var checking = false;
+  async function checkNew() {
+    if (checking || !A.session() || document.hidden) return;
+    countUnread().catch(function () {});
+    if (!$('community-view').classList.contains('hidden')) return badge(0);
+    var seen = getSeen();
+    if (!seen) { setSeen(new Date().toISOString()); return badge(0); }
+    checking = true;
+    try {
+      var r = await db().from('community_posts').select('id', { count: 'exact', head: true }).gt('created_at', seen).neq('user_id', me());
+      if (!r.error) badge(r.count || 0);
+    } catch (e) {} finally { checking = false; }
+  }
+  setInterval(checkNew, 60000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) checkNew(); });
+  $('tabbar').addEventListener('click', function () { setTimeout(checkNew, 400); });
+
   async function open() {
+    setSeen(new Date().toISOString()); badge(0);
     A.show('community-view');
     say('');
     $('cm-feed').innerHTML = '<p class="muted small" style="margin:8px 2px">Đang tải…</p>';
@@ -79,7 +141,6 @@
       $('cm-me').textContent = myName || 'tên hiển thị của bạn';
       tiers = {}; await people([me()]);
       $('cm-me-av').outerHTML = '<span id="cm-me-av">' + avatar(me(), myName, 42) + '</span>';
-      liked = {};
       posts = await fetchPage(0);
       await loadReports();
       paint();
@@ -98,15 +159,22 @@
   function commentBox(p) {
     if (!openC[p.id]) return '';
     var list = comments[p.id];
+    function one(c, isReply) {
+      var del = (c.user_id === me() || admin) ? '<button type="button" class="link cm-cdel" data-cm-cdel="' + c.id + '" data-post="' + p.id + '">Xoá</button>' : '';
+      return '<div class="cm-c' + (isReply ? ' reply' : '') + '" data-comment="' + c.id + '">' + avatar(c.user_id, c.author_name, isReply ? 26 : 32) +
+        '<div class="cm-cb"><div class="cm-cbub"><b>' + esc(c.author_name) + '</b><span>' + linkify(c.body) + '</span>' + summary(cr[c.id], 'cm-csum') + '</div>' +
+        '<small class="muted cm-cmeta">' + ago(c.created_at) + reactBtn('comment', c.id, cr[c.id], true) +
+        '<button type="button" class="link cm-creply" data-cm-reply="' + c.id + '" data-post="' + p.id + '" data-name="' + esc(c.author_name) + '">Trả lời</button>' + del + '</small></div></div>';
+    }
     var body = !list ? '<p class="muted small">Đang tải bình luận…</p>'
-      : (list.length ? list.map(function (c) {
-          var del = (c.user_id === me() || admin) ? '<button type="button" class="link cm-cdel" data-cm-cdel="' + c.id + '" data-post="' + p.id + '">Xoá</button>' : '';
-          return '<div class="cm-c">' + avatar(c.user_id, c.author_name, 32) +
-            '<div class="cm-cb"><div class="cm-cbub"><b>' + esc(c.author_name) + '</b><span>' + linkify(c.body) + '</span></div>' +
-            '<small class="muted">' + ago(c.created_at) + del + '</small></div></div>';
+      : (list.length ? list.filter(function (c) { return !c.parent_id; }).map(function (c) {
+          var kids = list.filter(function (k) { return k.parent_id === c.id; });
+          return one(c, false) + (kids.length ? '<div class="cm-replies">' + kids.map(function (k) { return one(k, true); }).join('') + '</div>' : '');
         }).join('') : '<p class="muted small">Chưa có bình luận. Bạn là người đầu tiên!</p>');
+    var rt = replyTo[p.id];
     return '<div class="cm-comments">' + body +
-      '<form class="cm-cform" data-cm-cform="' + p.id + '"><input maxlength="500" placeholder="Viết bình luận…" aria-label="Viết bình luận" autocomplete="off">' +
+      (rt ? '<div class="cm-replying">Đang trả lời <b>' + esc(rt.name) + '</b><button type="button" class="link" data-cm-unreply="' + p.id + '">Huỷ</button></div>' : '') +
+      '<form class="cm-cform" data-cm-cform="' + p.id + '"><input maxlength="500" placeholder="' + (rt ? 'Viết câu trả lời…' : 'Viết bình luận…') + '" aria-label="Viết bình luận" autocomplete="off">' +
       '<button type="submit" class="icon-round" aria-label="Gửi bình luận"><svg class="ic"><use href="#i-send"/></svg></button></form></div>';
   }
   function card(p) {
@@ -121,10 +189,11 @@
       '<header class="cm-h">' + avatar(p.user_id, p.author_name, 42) +
       '<div class="cm-who"><b>' + esc(p.author_name) + (mine ? ' <span class="tag c-slate">Bạn</span>' : '') + '</b><small>' + ago(p.created_at) + '</small></div>' + menu + '</header>' +
       (p.body ? '<p class="cm-body">' + linkify(p.body) + '</p>' : '') + imgGrid(p) +
-      '<footer class="cm-f"><button type="button" class="cm-act' + (liked[p.id] ? ' on' : '') + '" data-cm-like="' + p.id + '" aria-pressed="' + !!liked[p.id] + '">' +
-      '<svg class="ic"><use href="#i-heart"/></svg>' + (p.like_count || '') + '<span class="sr-only"> lượt thích</span></button>' +
-      '<button type="button" class="cm-act" data-cm-com="' + p.id + '" aria-expanded="' + !!openC[p.id] + '"><svg class="ic"><use href="#i-message-circle"/></svg>' +
-      (p.comment_count || '') + '<span class="sr-only"> bình luận</span></button></footer>' + commentBox(p) + '</article>';
+      ((total(pr[p.id]) || p.comment_count) ? '<div class="cm-stats">' + summary(pr[p.id]) + '<span class="sp"></span>' +
+        (p.comment_count ? '<button type="button" class="link" data-cm-com="' + p.id + '">' + p.comment_count + ' bình luận</button>' : '') + '</div>' : '') +
+      '<footer class="cm-f">' + reactBtn('post', p.id, pr[p.id]) +
+      '<button type="button" class="cm-act" data-cm-com="' + p.id + '" aria-expanded="' + !!openC[p.id] + '"><svg class="ic"><use href="#i-message-circle"/></svg><span>Bình luận</span></button></footer>' +
+      commentBox(p) + '</article>';
   }
   function paint() {
     $('cm-admin').hidden = !admin;
@@ -240,22 +309,26 @@
 
   // ---------- Thao tác trên bài ----------
   async function loadComments(id) {
-    var r = await db().from('community_comments').select('id,post_id,user_id,author_name,body,created_at').eq('post_id', id).order('created_at').limit(200);
+    var r = await db().from('community_comments').select('id,post_id,parent_id,user_id,author_name,body,created_at').eq('post_id', id).order('created_at').limit(300);
     comments[id] = r.error ? [] : (r.data || []);
+    var cids = comments[id].map(function (c) { return c.id; });
+    cids.forEach(function (c) { cr[c] = { mine: null, counts: {} }; });
+    if (cids.length) {
+      var rr = await db().from('community_comment_reactions').select('comment_id, user_id, emoji').in('comment_id', cids).limit(5000);
+      (rr.data || []).forEach(function (x) { addReact(cr[x.comment_id], x.emoji, x.user_id === me()); });
+    }
     await people(comments[id].map(function (c) { return c.user_id; }));
     if (r.error) say(A.err(r.error));
   }
   $('cm-feed').addEventListener('click', async function (e) {
     var t;
-    if ((t = e.target.closest('[data-cm-like]'))) {
-      var id = t.getAttribute('data-cm-like'), p = posts.find(function (x) { return x.id === id; });
-      var on = !liked[id];
-      liked[id] = on; p.like_count = Math.max(0, (p.like_count || 0) + (on ? 1 : -1)); repaint(id);
-      var r = on ? await db().from('community_likes').insert({ post_id: id })
-                 : await db().from('community_likes').delete().eq('post_id', id).eq('user_id', me());
-      if (r.error && !/duplicate/i.test(r.error.message || '')) {
-        liked[id] = !on; p.like_count = Math.max(0, p.like_count + (on ? -1 : 1)); repaint(id); say(A.err(r.error));
-      }
+    if ((t = e.target.closest('[data-cm-reply]'))) {
+      var rp = t.getAttribute('data-post'), nm = t.getAttribute('data-name');
+      replyTo[rp] = { id: t.getAttribute('data-cm-reply'), name: nm }; repaint(rp);
+      var ri = document.querySelector('[data-cm-cform="' + rp + '"] input');
+      if (ri) { ri.value = '@' + nm + ' '; ri.focus(); }
+    } else if ((t = e.target.closest('[data-cm-unreply]'))) {
+      delete replyTo[t.getAttribute('data-cm-unreply')]; repaint(t.getAttribute('data-cm-unreply'));
     } else if ((t = e.target.closest('[data-cm-com]'))) {
       var cid = t.getAttribute('data-cm-com');
       openC[cid] = !openC[cid]; repaint(cid);
@@ -303,9 +376,14 @@
     var id = f.getAttribute('data-cm-cform'), inp = f.querySelector('input'), body = inp.value.trim();
     if (!body) return;
     inp.disabled = true;
-    var r = await db().from('community_comments').insert({ post_id: id, body: body.slice(0, 500) }).select().single();
+    var rt = replyTo[id];
+    var row = { post_id: id, body: body.slice(0, 500) };
+    if (rt) row.parent_id = rt.id;
+    var r = await db().from('community_comments').insert(row).select().single();
     if (r.error) { inp.disabled = false; return say(A.err(r.error)); }
+    delete replyTo[id];
     (comments[id] = comments[id] || []).push(r.data);
+    cr[r.data.id] = { mine: null, counts: {} };
     var p = posts.find(function (x) { return x.id === id; }); p.comment_count = comments[id].length;
     repaint(id);
     var again = document.querySelector('[data-cm-cform="' + id + '"] input'); if (again) again.focus();
@@ -313,5 +391,166 @@
   $('cm-viewer').onclick = function () { this.hidden = true; $('cm-viewer-img').removeAttribute('src'); };
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('cm-viewer').hidden) $('cm-viewer').click(); });
 
-  window.TWCommunity = { open: open };
+  // ---------- Thông báo (giống Facebook): gộp theo bài/bình luận, chưa đọc nền xanh nhạt ----------
+  var NF_DAYS = 60, nfRows = [];
+  function nfSince() { return new Date(Date.now() - NF_DAYS * 864e5).toISOString(); }
+  function bell(n) {
+    var b = $('cm-bell-n'); if (!b) return;
+    b.hidden = !n; b.textContent = n > 99 ? '99+' : String(n || '');
+    $('cm-bell').setAttribute('aria-label', n ? 'Thông báo, ' + n + ' chưa đọc' : 'Thông báo');
+  }
+  async function countUnread() {
+    var r = await db().from('community_notifications').select('id', { count: 'exact', head: true })
+      .eq('read', false).eq('gone', false).gte('created_at', nfSince());
+    if (!r.error) bell(r.count || 0);
+    return r.count || 0;
+  }
+  function groups(rows) {
+    var g = {}, order = [];
+    rows.forEach(function (n) {
+      var k = n.kind + '|' + n.post_id + '|' + (n.kind === 'react_comment' ? n.comment_id : '');
+      if (!g[k]) { g[k] = { key: k, kind: n.kind, post_id: n.post_id, comment_id: n.comment_id, items: [] }; order.push(k); }
+      g[k].items.push(n);
+    });
+    return order.map(function (k) { return g[k]; });
+  }
+  var NF_TEXT = {
+    react_post: function (e) { return 'đã bày tỏ cảm xúc ' + e + ' về bài viết của bạn'; },
+    comment_post: function () { return 'đã bình luận về bài viết của bạn'; },
+    reply_comment: function () { return 'đã trả lời bình luận của bạn'; },
+    react_comment: function (e) { return 'đã bày tỏ cảm xúc ' + e + ' về bình luận của bạn'; }
+  };
+  async function openNotif() {
+    A.show('notif-view'); A.say('nf-msg', '');
+    $('nf-list').innerHTML = '<p class="muted small" style="margin:8px 2px">Đang tải…</p>';
+    var r = await db().from('community_notifications').select('id,actor_id,actor_name,kind,post_id,comment_id,emoji,read,created_at')
+      .eq('gone', false).gte('created_at', nfSince()).order('created_at', { ascending: false }).limit(300);
+    if (r.error) { $('nf-list').innerHTML = ''; return A.say('nf-msg', A.err(r.error)); }
+    nfRows = r.data || [];
+    var pids = nfRows.map(function (n) { return n.post_id; }).filter(function (x, i, a) { return a.indexOf(x) === i; });
+    var snip = {};
+    if (pids.length) {
+      var ps = await db().from('community_posts').select('id, body').in('id', pids);
+      (ps.data || []).forEach(function (p) { snip[p.id] = (p.body || '').replace(/\s+/g, ' ').trim().slice(0, 60); });
+    }
+    await people(nfRows.map(function (n) { return n.actor_id; }));
+    var gs = groups(nfRows);
+    $('nf-all').hidden = !nfRows.some(function (n) { return !n.read; });
+    if (!gs.length) {
+      $('nf-list').innerHTML = '<div class="card empty-card"><svg class="ic"><use href="#i-bell"/></svg><b>Chưa có thông báo</b><p class="muted small">Khi có người thả cảm xúc, bình luận hay trả lời bạn, thông báo sẽ hiện ở đây.</p></div>';
+      return;
+    }
+    $('nf-list').innerHTML = '<div class="list nf-list">' + gs.map(function (g) {
+      var first = g.items[0], others = g.items.map(function (x) { return x.actor_id; }).filter(function (x, i, a) { return a.indexOf(x) === i; }).length - 1;
+      var emo = g.items.map(function (x) { return x.emoji; }).filter(function (x, i, a) { return x && a.indexOf(x) === i; }).slice(0, 3).join('');
+      var unread = g.items.some(function (x) { return !x.read; });
+      return '<button type="button" class="li nf-item' + (unread ? ' unread' : '') + '" data-nf="' + esc(g.key) + '">' + avatar(first.actor_id, first.actor_name, 44) +
+        '<span class="li-t"><span class="nf-t"><b>' + esc(first.actor_name) + '</b>' + (others > 0 ? ' và ' + others + ' người khác' : '') + ' ' + NF_TEXT[g.kind](emo) +
+        (snip[g.post_id] ? ': “' + esc(snip[g.post_id]) + (snip[g.post_id].length >= 60 ? '…' : '') + '”' : '') + '</span>' +
+        '<small class="' + (unread ? 'nf-new' : '') + '">' + ago(first.created_at) + '</small></span>' + (unread ? '<span class="nf-dot" aria-label="Chưa đọc"></span>' : '') + '</button>';
+    }).join('') + '</div>';
+  }
+  async function markRead(ids) {
+    if (!ids.length) return;
+    await db().from('community_notifications').update({ read: true }).in('id', ids);
+    nfRows.forEach(function (n) { if (ids.indexOf(n.id) >= 0) n.read = true; });
+    countUnread();
+  }
+  // Mở đúng bài (và bình luận) từ thông báo.
+  async function focusPost(pid, cid) {
+    if (!posts.length || $('community-view').classList.contains('hidden')) await open();
+    var p = posts.find(function (x) { return x.id === pid; });
+    if (!p) {
+      var r = await db().from('community_posts').select('id,user_id,author_name,body,images,like_count,comment_count,created_at').eq('id', pid).maybeSingle();
+      if (!r.data) return say('Bài viết này đã bị xoá.');
+      p = r.data; posts.unshift(p);
+      var l = await db().from('community_likes').select('post_id, user_id, emoji').eq('post_id', pid);
+      pr[pid] = { mine: null, counts: {} };
+      (l.data || []).forEach(function (x) { addReact(pr[pid], x.emoji || DEF, x.user_id === me()); });
+      await signUrls([p]); await people([p.user_id]);
+      filter = 'all'; syncFilter(); paint();
+    }
+    if (cid) { openC[pid] = true; await loadComments(pid); }
+    repaint(pid);
+    var el = document.querySelector(cid ? '[data-comment="' + cid + '"]' : '.cm-post[data-post="' + pid + '"]') ||
+             document.querySelector('.cm-post[data-post="' + pid + '"]');
+    if (el) { el.scrollIntoView({ block: 'center' }); el.classList.add('cm-flash'); setTimeout(function () { el.classList.remove('cm-flash'); }, 2200); }
+  }
+  $('cm-bell').onclick = openNotif;
+  $('nf-back').onclick = function () { open(); };
+  $('nf-all').onclick = async function () {
+    await markRead(nfRows.filter(function (n) { return !n.read; }).map(function (n) { return n.id; }));
+    openNotif();
+  };
+  $('nf-list').addEventListener('click', async function (e) {
+    var b = e.target.closest('[data-nf]'); if (!b) return;
+    var g = groups(nfRows).find(function (x) { return x.key === b.getAttribute('data-nf'); }); if (!g) return;
+    markRead(g.items.filter(function (n) { return !n.read; }).map(function (n) { return n.id; }));
+    var cid = g.kind === 'comment_post' || g.kind === 'reply_comment' ? g.items[0].comment_id : g.comment_id;
+    await focusPost(g.post_id, cid);
+  });
+
+  // ---------- Thả cảm xúc: chạm nhanh = 👍 (chạm lại để bỏ); nhấn giữ / rê chuột = chọn 1 trong 8 biểu tượng ----------
+  function postOfComment(cid) {
+    for (var pid in comments) if ((comments[pid] || []).some(function (c) { return c.id === cid; })) return pid;
+    return null;
+  }
+  async function react(kind, id, e) {
+    var map = kind === 'post' ? pr : cr, o = map[id] || (map[id] = { mine: null, counts: {} });
+    var snap = JSON.stringify(o), res = setMine(o, e), pid = kind === 'post' ? id : postOfComment(id);
+    window.TWUi.haptic('ok'); repaint(pid);
+    var T = kind === 'post' ? 'community_likes' : 'community_comment_reactions', key = kind === 'post' ? 'post_id' : 'comment_id', r;
+    if (res.act === 'remove') r = await db().from(T).delete().eq(key, id).eq('user_id', me());
+    else if (res.act === 'change') r = await db().from(T).update({ emoji: o.mine }).eq(key, id).eq('user_id', me());
+    else { var row = { emoji: o.mine }; row[key] = id; r = await db().from(T).insert(row); }
+    if (r && r.error) { map[id] = JSON.parse(snap); repaint(pid); say(A.err(r.error)); }
+  }
+  var pick = document.createElement('div');
+  pick.className = 'cm-picker'; pick.hidden = true; pick.setAttribute('role', 'menu'); pick.setAttribute('aria-label', 'Chọn cảm xúc');
+  pick.innerHTML = EMOJI.map(function (e) { return '<button type="button" role="menuitem" data-emo="' + e + '" aria-label="' + e + '">' + e + '</button>'; }).join('');
+  document.body.appendChild(pick);
+  var pickFor = null, holdT = null, longFired = false, hideT = null;
+  function showPick(btn) {
+    clearTimeout(hideT);
+    pickFor = { kind: btn.getAttribute('data-react'), id: btn.getAttribute('data-id') };
+    pick.hidden = false;
+    var r = btn.getBoundingClientRect(), w = pick.offsetWidth, h = pick.offsetHeight;
+    var x = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2));
+    var y = r.top - h - 8; if (y < 8) y = r.bottom + 8;
+    pick.style.left = x + 'px'; pick.style.top = y + 'px';
+    var map = pickFor.kind === 'post' ? pr : cr, mine = map[pickFor.id] && map[pickFor.id].mine;
+    pick.querySelectorAll('[data-emo]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-emo') === mine); });
+  }
+  function hidePick() { pick.hidden = true; pickFor = null; }
+  document.addEventListener('pointerdown', function (e) {
+    var b = e.target.closest && e.target.closest('[data-react]');
+    if (!b) { if (!pick.contains(e.target)) hidePick(); return; }
+    longFired = false; clearTimeout(holdT);
+    holdT = setTimeout(function () { longFired = true; showPick(b); window.TWUi.haptic('ok'); }, 420);
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
+    document.addEventListener(ev, function () { clearTimeout(holdT); }, true);
+  });
+  document.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('[data-react]')) e.preventDefault(); });
+  document.addEventListener('click', function (e) {
+    var em = e.target.closest && e.target.closest('[data-emo]');
+    if (em && pickFor) { var f = pickFor; hidePick(); return react(f.kind, f.id, em.getAttribute('data-emo')); }
+    var b = e.target.closest && e.target.closest('[data-react]');
+    if (!b) return;
+    e.preventDefault();
+    if (longFired) { longFired = false; return; }
+    hidePick();
+    var kind = b.getAttribute('data-react'), id = b.getAttribute('data-id'), map = kind === 'post' ? pr : cr;
+    react(kind, id, (map[id] && map[id].mine) || DEF);
+  });
+  // Máy tính: rê chuột lên nút Thích để mở bảng chọn.
+  document.addEventListener('mouseover', function (e) {
+    var b = e.target.closest && e.target.closest('[data-react]');
+    if (b && matchMedia('(hover: hover)').matches) { clearTimeout(hideT); hideT = setTimeout(function () { showPick(b); }, 450); }
+    else if (!pick.hidden && !(e.target.closest && e.target.closest('.cm-picker'))) { clearTimeout(hideT); hideT = setTimeout(hidePick, 350); }
+    else if (!b) clearTimeout(hideT);
+  });
+  window.addEventListener('scroll', function () { if (!pick.hidden) hidePick(); }, { passive: true });
+
+  window.TWCommunity = { open: open, checkNew: checkNew };
 })();
