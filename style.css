@@ -1079,3 +1079,5 @@ html[data-theme="dark"] .av-in { background: hsl(var(--h) 35% 24%); color: hsl(v
 .cm-flash { animation: cm-flash 2.2s ease-out; border-radius: 14px; }
 @keyframes cm-flash { 0%, 40% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 55%, transparent); } 100% { box-shadow: 0 0 0 3px transparent; } }
 @media (prefers-reduced-motion: reduce) { .cm-picker, .cm-flash { animation: none; } }
+.emflag { display: inline-block; width: 1.4em; height: .95em; vertical-align: -0.1em; border-radius: 2px; box-shadow: 0 0 0 .5px rgba(0,0,0,.25); }
+.cm-picker .emflag { width: 30px; height: 20px; vertical-align: middle; }
