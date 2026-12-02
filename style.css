@@ -532,8 +532,22 @@ body:not(.has-tabbar) .vd-foot { bottom: calc(env(safe-area-inset-bottom) + 10px
   .modal-card, .sheet, .view-in { animation: fade-in .2s ease !important; }
   button:active, .btn:active, .li:active, .opt:active { transform: none !important; }
 }
+/* Hàng phím ä ö ü ß (js/umlaut.js) */
+.uml-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 80; display: flex; justify-content: center;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: var(--glass); border-top: 1px solid var(--line-strong);
+  -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
+.uml-bar[hidden] { display: none; }
+.uml-in { display: flex; gap: 6px; width: 100%; max-width: 560px; }
+.uml-bar button { flex: 1; min-height: 44px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); color: var(--text);
+  font: inherit; font-size: 19px; font-weight: 600; cursor: pointer; transition: background .1s ease, transform .1s ease; }
+.uml-bar button:active { background: var(--surface2); transform: scale(.96); }
+.uml-bar .uml-shift { flex: .8; font-size: 17px; color: var(--muted); }
+.uml-bar .uml-shift.on { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
+body.uml-on .vd-foot { display: none; }
+body.uml-on .learn-actions { bottom: var(--uml-h, 58px); }
+body.uml-on #main { padding-bottom: calc(var(--uml-h, 58px) + 120px); }
 @media (prefers-reduced-transparency: reduce) {
-  .tabbar, .toast, .vd-foot { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .tabbar, .toast, .vd-foot, .uml-bar { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (prefers-contrast: more) {
   :root { --line: #9A978F; --muted: #4A4A46; }
