@@ -567,17 +567,42 @@
       pool = S.shuffle(filtered(true)).slice(0, ROUND);
       if (!pool.length) return say('Bộ lọc ở tab Học không có động từ nào.');
     }
-    R = { mode: mode, queue: [], i: 0, log: [], retried: {}, t0: 0, start: Date.now(), timer: null, answered: false };
+    begin(mode, pool, false);
+  }
+  // Bắt đầu một lượt ôn: R.rk0 = trạng thái hạng lúc bắt đầu (để tổng kết điểm trong phiên).
+  function begin(mode, pool, rank) {
+    var RK = window.TWRank, rkOn = RK && RK.on() && RK.counts('dong_tu');
+    R = { mode: mode, rank: rank, queue: [], i: 0, log: [], retried: {}, t0: 0, start: Date.now(), timer: null, answered: false,
+          rk0: rkOn ? Object.assign({}, RK.state()) : null, gain: 0, loss: 0, events: [], x2: !!(rkOn && RK.focus()) };
     var last = '';
     pool.forEach(function (v) {
       var p = st.prog[v.id];
-      var q = mode === 'lich' ? C.question(v, p.interval_days, last) : C.question(v, 0, last, null, st.freeLevel);
+      var q = mode === 'lich' || (rank && p) ? C.question(v, p.interval_days, last) : C.question(v, 0, last, null, st.freeLevel);
       last = q.type;
       R.queue.push({ v: v, q: q, retry: false });
     });
     A.show('vrv-view');
-    $('vrv-mode').textContent = mode === 'lich' ? 'Ôn theo lịch' : 'Luyện tự do';
+    $('vrv-mode').textContent = rank ? (RK ? RK.farmName() : 'Luyện') + ' · Động từ' : mode === 'lich' ? 'Ôn theo lịch' : 'Luyện tự do';
     renderQ();
+  }
+
+  // Luyện Rank sau khi hết Kho từ: động từ đã học trước, rồi theo trình độ A1 → B2.
+  // Bỏ qua động từ đã được hỏi đủ 3 lần hôm nay (máy chủ cũng chỉ tính điểm tối đa 3 lượt/ngày).
+  async function rankPractice() {
+    try { await load(); }
+    catch (e) { return A.say('home-msg', A.err(e)); }
+    var d0 = new Date(); d0.setHours(0, 0, 0, 0);
+    var seen = {};
+    st.reviews.forEach(function (r) { if (r.mode !== 'lam_lai' && new Date(r.reviewed_at) >= d0) seen[r.verb_id] = (seen[r.verb_id] || 0) + 1; });
+    var LV = { A1: 0, A2: 1, B1: 2, B2: 3 };
+    var pool = VERBS.filter(function (v) { return (seen[v.id] || 0) < 3; }).map(function (v, i) { return { v: v, i: i }; });
+    pool.sort(function (a, b) {
+      var pa = st.prog[a.v.id] ? 0 : 1, pb = st.prog[b.v.id] ? 0 : 1;
+      return pa - pb || (seen[a.v.id] || 0) - (seen[b.v.id] || 0) || (LV[a.v.lv] || 0) - (LV[b.v.lv] || 0) || a.i - b.i;
+    });
+    pool = pool.slice(0, ROUND).map(function (x) { return x.v; });
+    if (!pool.length) return A.say('home-msg', 'Hôm nay bạn đã luyện hết cả Kho từ và Động từ. Tuyệt vời!', true);
+    begin('tu_do', S.shuffle(pool), true);
   }
 
   function inputBox(ph) {
@@ -693,6 +718,11 @@
       });
       if (ins.error) throw ins.error;
       if (p && upd) Object.assign(p, upd);
+      if (!it.retry && R.rk0) {
+        var rk = await window.TWRank.apply('dong_tu', res.ok, null, v.id);
+        if (rk) { if (rk.d > 0) R.gain += rk.d; else if (rk.d < 0) R.loss -= rk.d; if (rk.ev) R.events.push(rk.ev); }
+        if (rk && rk.text) $('vrv-feedback').innerHTML += '<span class="rk-note ' + rk.cls + '">' + window.TWIcon('trophy') + ' ' + esc(rk.text) + '</span>';
+      }
       st.reviews.unshift({ verb_id: v.id, mode: R.mode, question_type: q.type, tense: q.tense, person: q.person, correct: res.ok,
         error_code: res.code, answer: given, expected: expected, reviewed_at: new Date().toISOString() });
     } catch (e) {
@@ -727,7 +757,8 @@
   function summary() {
     clearInterval(R.timer);
     var first = R.log.filter(function (l) { return !l.retry; }), ok = first.filter(function (l) { return l.ok; }).length;
-    $('vs-title').textContent = R.mode === 'lich' ? 'Xong lượt ôn động từ' : 'Xong lượt luyện tự do';
+    $('vs-title').textContent = R.rank ? 'Xong lượt ' + window.TWRank.farmName() + ' · Động từ' : R.mode === 'lich' ? 'Xong lượt ôn động từ' : 'Xong lượt luyện tự do';
+    $('vs-rank').innerHTML = R.rk0 && window.TWRank.on() ? window.TWRank.sessionHtml(R.rk0, window.TWRank.state(), R.gain, R.loss, R.events, R.x2) : '';
     $('vs-ok').textContent = ok; $('vs-bad').textContent = first.length - ok;
     $('vs-time').textContent = fmtTime((Date.now() - R.start) / 1000);
     var codes = {}; R.log.forEach(function (l) { if (l.code) codes[l.code] = (codes[l.code] || 0) + 1; });
@@ -740,7 +771,7 @@
     A.show('vrv-summary-view');
     flushTime();
   }
-  $('vs-more').onclick = function () { startReview(R ? R.mode : 'lich'); };
+  $('vs-more').onclick = function () { if (R && R.rank) return rankPractice(); startReview(R ? R.mode : 'lich'); };
   $('vs-back').onclick = function () { open('dash'); };
   $('vrv-quit').onclick = function () { clearInterval(R && R.timer); R = null; open('review'); };
 
@@ -754,5 +785,5 @@
     } catch (e) {}
   }
 
-  window.TWVerbs = { open: open, showFromSearch: showFromSearch, homeInfo: homeInfo, leave: function () { return flushTime(); } };
+  window.TWVerbs = { open: open, showFromSearch: showFromSearch, homeInfo: homeInfo, rankPractice: rankPractice, leave: function () { return flushTime(); } };
 })();

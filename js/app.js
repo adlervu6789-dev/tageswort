@@ -107,6 +107,7 @@
       var due = await db.from('words').select('id', { count: 'exact', head: true }).neq('status', 'moi').lte('due_date', today);
       if (due.error) throw due.error;
       $('stat-words').textContent = all.count || 0;
+      $('bank-entry-info').textContent = Math.min(all.count || 0, 99999) + ' từ bạn đã nạp vào kho';
       $('stat-due').textContent = due.count || 0;
       var cap = settings.max_reviews_per_day || 100, done = doneToday.count || 0, left = Math.max(0, cap - done);
       var n = due.count || 0;
@@ -117,7 +118,7 @@
       $('review-start').disabled = false; // Ôn tập luôn mở; chỉ có từ đến hạn theo lịch ôn mới xuất hiện
       fillSettings();
       if (window.TWVerbs) window.TWVerbs.homeInfo();
-      if (window.TWRank) window.TWRank.load().catch(function (e) { $('rank-card').innerHTML = '<p class="muted small">Chưa tải được hạng: ' + esc(err(e)) + '</p>'; });
+      if (window.TWRank) window.TWRank.load().then(function () { if (window.TWProfile) return window.TWProfile.loadMine(); }).catch(function (e) { $('rank-card').innerHTML = '<p class="muted small">Chưa tải được hạng: ' + esc(err(e)) + '</p>'; });
       await loadQueue();
       loadWeek().catch(function () {});
       window.TWTime.load(db, $('time-board')).catch(function (e) { $('time-board').innerHTML = '<p class="muted small" style="margin:0">Chưa tải được thời gian học: ' + esc(err(e)) + '</p>'; });
@@ -493,7 +494,7 @@
     $('who-email').textContent = session.user.email;
     fillSettings();
     paintTheme();
-    if (window.TWRank) window.TWRank.load().then(window.TWRank.paintSettings).catch(function (e) { say('rank-set-msg', err(e)); });
+    if (window.TWRank) window.TWRank.load().then(window.TWRank.paintSettings).then(function () { if (window.TWProfile) return window.TWProfile.loadMine(); }).catch(function (e) { say('rank-set-msg', err(e)); });
   }
   function leaving() {
     if (window.TWVerbs && window.TWVerbs.leave) window.TWVerbs.leave();

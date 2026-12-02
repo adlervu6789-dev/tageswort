@@ -992,3 +992,38 @@ html[data-theme="dark"] .cm-av { background: hsl(var(--h) 35% 24%); color: hsl(v
 .cm-cdel { padding: 0; text-underline-offset: 2px; }
 .cm-cb small { line-height: 1.4; }
 .cm-more.danger, .cm-cdel { text-decoration: none; }
+
+/* Ảnh đại diện + khung theo rank (càng cao càng sáng) */
+.av { --s: 40px; --h: 210; position: relative; flex: none; display: inline-grid; place-items: center; width: var(--s); height: var(--s);
+  border-radius: 50%; padding: calc(var(--s) * .075); vertical-align: middle; }
+.av-ring { position: absolute; inset: 0; border-radius: 50%; background: var(--line-strong); }
+.av-in { position: relative; display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; overflow: hidden;
+  background: hsl(var(--h) 70% 90%); color: hsl(var(--h) 55% 32%); box-shadow: 0 0 0 calc(var(--s) * .03) var(--surface); }
+html[data-theme="dark"] .av-in { background: hsl(var(--h) 35% 24%); color: hsl(var(--h) 80% 82%); }
+.av-in img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.av-in b { font-size: calc(var(--s) * .4); font-weight: 700; line-height: 1; }
+.av-none { padding: 0; }
+.av-none .av-ring { display: none; }
+.av-none .av-in { box-shadow: none; }
+.av-dong .av-ring { background: conic-gradient(from 200deg, #8a4b22, #c98a5a, #6e3a18, #b8774a, #8a4b22); opacity: .85; }
+.av-bac .av-ring { background: conic-gradient(from 210deg, #8592a0, #f2f5f8, #a8b3bf, #ffffff, #8592a0); box-shadow: 0 0 6px rgba(200,210,220,.35); }
+.av-vang .av-ring { background: conic-gradient(from 200deg, #c08400, #ffe27a, #e0a800, #fff3b0, #c08400); box-shadow: 0 0 10px rgba(255,200,40,.45); }
+.av-bach-kim .av-ring { background: conic-gradient(from 200deg, #1d8c83, #a6f3e4, #3bc4b4, #e6fffa, #1d8c83); box-shadow: 0 0 12px rgba(80,230,210,.5); }
+.av-kim-cuong .av-ring { background: conic-gradient(from 0deg, #2f4fd0, #a9c8ff, #6a5cff, #e8f0ff, #2f4fd0); box-shadow: 0 0 14px rgba(110,150,255,.6);
+  animation: av-spin 8s linear infinite; }
+.av-cao-thu .av-ring { background: conic-gradient(from 0deg, #7428b8, #e0b0ff, #c34bd6, #ffd6ff, #7428b8); box-shadow: 0 0 16px rgba(200,110,255,.65), 0 0 4px rgba(255,255,255,.5);
+  animation: av-spin 6s linear infinite; }
+.av-thach-dau .av-ring { background: conic-gradient(from 0deg, #d9382a, #ffd76b, #ff8a00, #fff3c0, #ff3b1f, #ffd76b, #d9382a);
+  box-shadow: 0 0 18px rgba(255,140,0,.75), 0 0 36px rgba(255,60,30,.35); animation: av-spin 3.5s linear infinite; }
+.av-star::after { content: "★"; position: absolute; top: -4%; right: -4%; font-size: calc(var(--s) * .3); color: #ffd23f;
+  text-shadow: 0 0 6px rgba(255,180,0,.9); line-height: 1; }
+@keyframes av-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .av-ring { animation: none !important; } }
+.vb-main .vb-av { margin-left: auto; padding-left: 8px; display: flex; }
+.vb-li-av { position: relative; flex: none; display: inline-flex; }
+.vb-li-b { position: absolute; right: -6px; bottom: -4px; display: flex; }
+.vb-li-b .rk-badge { filter: drop-shadow(0 1px 2px rgba(0,0,0,.5)); }
+.pf-row { display: flex; align-items: center; gap: 16px; }
+.pf-acts { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.pf-acts .link { margin-top: 0; }
+.cm-c .av { margin-top: 2px; }
