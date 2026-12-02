@@ -155,6 +155,11 @@
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-notebook-pen"/></svg></span><div><b>8 · Sổ lỗi</b><ul><li>Các lỗi AI đã chỉ ra, gom theo mã (mạo từ, Kasus, giới từ…).</li><li>Xem xu hướng lỗi tăng/giảm và luyện viết lại câu với đúng lỗi đó.</li></ul></div></div>
       </div>
 
+      <div class="sec-h">Thanh dưới cùng</div>
+      <div class="card gd-list">
+        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-sticky-note"/></svg></span><div><b>Sổ tay</b><ul><li>Ghi chú tự do: ngữ pháp, mẫu câu, việc cần nhớ. Chỉ bạn xem được.</li><li>Tự lưu khi gõ. <b>Ghim</b> ghi chú quan trọng để nó luôn nằm trên cùng.</li><li>Có ô tìm kiếm khi bạn có từ 4 ghi chú trở lên.</li></ul></div></div>
+      </div>
+
       <div class="sec-h">Xếp hạng</div>
       <div class="card gd-list">
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-swords"/></svg></span><div><b>Đấu xếp hạng (tuỳ chọn)</b><ul><li>Bật trong Cài đặt hoặc thẻ Xếp hạng ở Trang chủ.</li><li>Chỉ <b>Ôn tập Kho từ</b> (Luyện Rank) được tính điểm: đúng +3, sai −4. Đặt câu và ôn theo lịch không tính điểm.</li><li>Đủ 100 điểm là lên bậc. Bật Siêu tập trung: đúng +6, sai −6.</li></ul></div></div>
@@ -167,6 +172,26 @@
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-clipboard-copy"/></svg></span><div><b>Dùng AI nào cũng được</b><ul><li>Prompt chạy với Gemini, ChatGPT, Claude… Luôn bấm nút <b>Copy</b> ở góc khung code của AI để copy đủ.</li><li>AI có thể sai: đọc lướt lại câu ví dụ và phần chấm.</li></ul></div></div>
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-rotate-ccw"/></svg></span><div><b>App vừa cập nhật?</b><ul><li>Tải lại trang để dùng bản mới. Phiên học đang dở được lưu, không mất.</li></ul></div></div>
       </div>
+    </section>
+
+    <!-- Sổ tay -->
+    <section id="notes-view" class="hidden">
+      <div class="page-h"><h1 class="lt">Sổ tay</h1><span class="muted" id="notes-count"></span></div>
+      <button type="button" class="btn" id="notes-new"><svg class="ic"><use href="#i-plus"/></svg>Ghi chú mới</button>
+      <div id="notes-search-wrap" class="notes-search" hidden><svg class="ic"><use href="#i-search"/></svg><input id="notes-search" type="search" placeholder="Tìm trong sổ tay" autocomplete="off"></div>
+      <div id="notes-list" style="margin-top:14px"></div>
+    </section>
+
+    <section id="note-view" class="hidden">
+      <button type="button" class="link back" id="note-back"><svg class="ic"><use href="#i-chevron-left"/></svg>Sổ tay</button>
+      <input id="note-title" class="note-title" maxlength="120" placeholder="Tiêu đề" autocomplete="off">
+      <textarea id="note-body" class="note-body" placeholder="Viết ghi chú của bạn…"></textarea>
+      <div class="note-bar">
+        <span class="muted small sp" id="note-status" aria-live="polite"></span>
+        <button type="button" class="btn sec sm" id="note-pin" aria-pressed="false"><svg class="ic"><use href="#i-pin"/></svg>Ghim</button>
+        <button type="button" class="btn sec sm danger-t" id="note-del"><svg class="ic"><use href="#i-trash-2"/></svg>Xoá</button>
+      </div>
+      <p class="muted small" style="margin:10px 2px 0">Tự lưu khi bạn gõ. Chỉ bạn xem được.</p>
     </section>
 
     <section id="settings-view" class="hidden">
@@ -616,6 +641,7 @@
   <nav class="tabbar" id="tabbar" aria-label="Mục chính">
     <div class="tabbar-in">
       <button type="button" class="tab" data-tab="home"><svg class="ic"><use href="#i-house"/></svg>Trang chủ</button>
+      <button type="button" class="tab" data-tab="notes"><svg class="ic"><use href="#i-sticky-note"/></svg>Sổ tay</button>
       <button type="button" class="tab" data-tab="guide"><svg class="ic"><use href="#i-info"/></svg>Hướng dẫn</button>
       <button type="button" class="tab" data-tab="settings"><svg class="ic"><use href="#i-settings"/></svg>Cài đặt</button>
     </div>
@@ -642,6 +668,7 @@
   <script src="js/verbs-data.js"></script>
   <script src="js/verbcore.js"></script>
   <script src="js/verbs.js"></script>
+  <script src="js/notes.js"></script>
   <script src="js/auth.js"></script>
 </body>
 </html>
