@@ -147,7 +147,7 @@
     var b = e.target.closest('[data-vtab]'); if (b) setTab(b.getAttribute('data-vtab'));
   });
   $('vb-back').onclick = function () { flushTime(); A.home(); };
-  $('open-verbs').onclick = function () { open(); };
+  $('open-verbs').onclick = function () { open('learn'); };
 
   // ================= Tổng quan =================
   function pct(a, b) { return b ? Math.round(a / b * 100) : 0; }

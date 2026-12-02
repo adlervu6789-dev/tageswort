@@ -58,7 +58,7 @@
     <section id="home-view" class="hidden">
       <div class="brand-wrap"><div class="brand" style="min-height:40px"><span class="flag"><i></i><i></i><i></i></span>Tageswort</div>
         <button type="button" class="rank-chip" id="rank-chip" hidden aria-label="Xem hạng của bạn"></button></div>
-      <div class="page-h" style="margin-top:2px"><h1 class="lt">Hôm nay</h1><span class="sp"></span><span class="home-date" id="home-date"></span></div>
+      <div class="page-h" style="margin-top:2px"><h1 class="lt">Trang chủ</h1><span class="sp"></span><span class="home-date" id="home-date"></span></div>
       <div class="stat3 card">
         <div><b id="stat-words">–</b><span>từ trong kho</span></div>
         <div><b id="stat-due">–</b><span>cần ôn</span></div>
@@ -71,21 +71,37 @@
 
       <div class="sec-h">Menu</div>
       <div class="menu-grid">
-        <button type="button" class="mtile main" id="review-start">
-          <span class="tile"><svg class="ic"><use href="#i-repeat-2"/></svg></span>
-          <b>Ôn theo lịch</b><small id="review-info">Đang tải…</small>
+        <button type="button" class="mtile" data-nav="prep">
+          <span class="tile"><svg class="ic"><use href="#i-plus"/></svg></span><span class="mt-n">1</span>
+          <b>Chuẩn bị từ</b><small>cho phiên học của bạn · AI → hàng chờ</small>
         </button>
         <button type="button" class="mtile" id="go-learn">
-          <span class="tile"><svg class="ic"><use href="#i-book-open"/></svg></span>
-          <b id="learn-title">Học hàng chờ</b><small id="learn-info">Đang tải…</small>
+          <span class="tile"><svg class="ic"><use href="#i-book-open"/></svg></span><span class="mt-n">2</span>
+          <b id="learn-title">Học phiên</b><small id="learn-info">Đang tải…</small>
         </button>
-        <button type="button" class="mtile" data-nav="prep">
-          <span class="tile"><svg class="ic"><use href="#i-plus"/></svg></span>
-          <b>Chuẩn bị từ mới</b><small>AI → hàng chờ</small>
+        <button type="button" class="mtile main" id="review-start">
+          <span class="tile"><svg class="ic"><use href="#i-repeat-2"/></svg></span><span class="mt-n">3</span>
+          <b>Ôn tập lặp lại ngắt quãng</b><small id="review-info">Đang tải…</small>
+        </button>
+        <button type="button" class="mtile" id="farm-start">
+          <span class="tile"><svg class="ic"><use href="#i-zap"/></svg></span><span class="mt-n">4</span>
+          <b>Ôn tập Kho từ</b><small>câu hỏi ngẫu nhiên dễ · vừa · khó đan xen</small>
+        </button>
+        <button type="button" class="mtile" id="open-bank">
+          <span class="tile"><svg class="ic"><use href="#i-library-big"/></svg></span><span class="mt-n">5</span>
+          <b>Kho từ vựng</b><small id="bank-entry-info">các từ bạn đã nạp vào kho</small>
         </button>
         <button type="button" class="mtile" id="open-verbs">
-          <span class="tile"><svg class="ic"><use href="#i-languages"/></svg></span>
-          <b>Ôn động từ</b><small id="verb-entry-info">chia ngôi · dùng thì · A1–B2</small>
+          <span class="tile"><svg class="ic"><use href="#i-languages"/></svg></span><span class="mt-n">6</span>
+          <b>Kho động từ</b><small>461 động từ A1–B2 · bảng chia</small>
+        </button>
+        <button type="button" class="mtile" id="open-verb-review">
+          <span class="tile"><svg class="ic"><use href="#i-rotate-ccw"/></svg></span><span class="mt-n">7</span>
+          <b>Ôn tập động từ</b><small id="verb-entry-info">chia ngôi · dùng thì · A1–B2</small>
+        </button>
+        <button type="button" class="mtile" id="open-errors">
+          <span class="tile"><svg class="ic"><use href="#i-notebook-pen"/></svg></span><span class="mt-n">8</span>
+          <b>Sổ lỗi của bạn</b><small>lỗi hay gặp · luyện sửa</small>
         </button>
       </div>
       <p class="set-note" id="review-backlog" hidden></p>
@@ -114,6 +130,45 @@
     </section>
 
     <!-- Cài đặt -->
+    <section id="guide-view" class="hidden">
+      <div class="page-h"><h1 class="lt">Hướng dẫn</h1><span class="muted">cập nhật 02/12/2026</span></div>
+
+      <div class="card gd-flow">
+        <b>Một ngày học với Tageswort</b>
+        <ol class="gd-steps">
+          <li><span>1</span><div><b>Chuẩn bị từ</b><small>Nhập từ mới, nhờ AI tra cứu, dán kết quả vào app.</small></div></li>
+          <li><span>2</span><div><b>Học phiên</b><small>Viết câu của bạn với từng từ, nhờ AI chấm, ghi nhận vào Kho từ.</small></div></li>
+          <li><span>3</span><div><b>Ôn tập</b><small>Ôn đúng lúc sắp quên (lặp lại ngắt quãng), rồi luyện thêm tuỳ thích.</small></div></li>
+        </ol>
+        <p class="muted small">Từ chỉ vào Kho từ khi bạn đã tự đặt câu với nó. Học đến đâu, dùng ngay đến đó.</p>
+      </div>
+
+      <div class="sec-h">Các chức năng trong Menu</div>
+      <div class="card gd-list">
+        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-plus"/></svg></span><div><b>1 · Chuẩn bị từ</b><ul><li>Gõ mỗi từ một dòng (gợi ý khoảng 12 từ).</li><li>Bấm <b>Copy Prompt 1</b>, dán vào AI bất kỳ (Gemini, ChatGPT…).</li><li>Bấm nút <b>Copy</b> ở góc khung code của AI, dán lại vào app, bấm <b>Tách dữ liệu</b> rồi Lưu. Từ vào <b>hàng chờ</b>.</li></ul></div></div>
+        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-book-open"/></svg></span><div><b>2 · Học phiên</b><ul><li>Mỗi từ: đọc nghĩa và ví dụ, nghe phát âm, viết 1 câu của bạn.</li><li>Copy Prompt 2 → dán vào AI → dán kết quả về app → chọn Đúng/Sai → <b>Ghi nhận</b>.</li><li>Từ đã ghi nhận vào Kho từ và được hẹn ôn từ ngày mai.</li></ul></div></div>
+        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-repeat-2"/></svg></span><div><b>3 · Ôn tập lặp lại ngắt quãng</b><ul><li>Chỉ hỏi những từ đến hạn hôm nay, tối đa 100 lượt/ngày (đổi trong Cài đặt).</li><li>Trả lời đúng → lần ôn sau xa hơn. Sai → gặp lại sớm.</li><li>Từ càng nhớ lâu, câu hỏi càng khó: trắc nghiệm → gõ từ → điền vào câu của bạn.</li></ul></div></div>
+        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-zap"/></svg></span><div><b>4 · Ôn tập Kho từ</b><ul><li>Luyện tự do bất cứ lúc nào, không ảnh hưởng lịch ôn.</li><li>Câu hỏi ngẫu nhiên, dễ · vừa · khó đan xen cho đỡ nhàm.</li><li>Mỗi từ tối đa 3 lần/ngày. Câu sai được hẹn ôn lại ngày mai.</li><li>Khi bật Xếp hạng, đây là nơi duy nhất được tính điểm hạng (Luyện Rank).</li></ul></div></div>
+        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-library-big"/></svg></span><div><b>5 · Kho từ vựng</b><ul><li>Tất cả từ bạn đã đặt câu, lọc theo loại từ, mã lỗi, ngày nhập.</li><li>Mở một từ để xem lịch sử ôn, các câu đã viết, sửa nội dung.</li><li><b>↺ Ôn lại</b>: đưa từ vào lịch ôn hôm nay nếu bạn thấy đã quên.</li></ul></div></div>
+        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-languages"/></svg></span><div><b>6 · Kho động từ</b><ul><li>461 động từ A1–B2 với bảng chia Präsens, Präteritum, Perfekt.</li><li>Nhãn <b>Kho từ</b>/<b>Hàng chờ</b> cho biết động từ đã có trong kho của bạn chưa.</li><li>Thanh dưới cùng: <b>Học nhanh</b> (bài tập chia ngôi, chia thì) và ‹ › sang động từ khác.</li></ul></div></div>
+        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-rotate-ccw"/></svg></span><div><b>7 · Ôn tập động từ</b><ul><li>Ôn theo lịch các động từ bạn đã bấm "Đã học xong".</li><li>Hoặc luyện tự do theo trình độ A1–B2.</li></ul></div></div>
+        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-notebook-pen"/></svg></span><div><b>8 · Sổ lỗi</b><ul><li>Các lỗi AI đã chỉ ra, gom theo mã (mạo từ, Kasus, giới từ…).</li><li>Xem xu hướng lỗi tăng/giảm và luyện viết lại câu với đúng lỗi đó.</li></ul></div></div>
+      </div>
+
+      <div class="sec-h">Xếp hạng</div>
+      <div class="card gd-list">
+        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-swords"/></svg></span><div><b>Đấu xếp hạng (tuỳ chọn)</b><ul><li>Bật trong Cài đặt hoặc thẻ Xếp hạng ở Trang chủ.</li><li>Chỉ <b>Ôn tập Kho từ</b> (Luyện Rank) được tính điểm: đúng +3, sai −4. Đặt câu và ôn theo lịch không tính điểm.</li><li>Đủ 100 điểm là lên bậc. Bật Siêu tập trung: đúng +6, sai −6.</li></ul></div></div>
+      </div>
+
+      <div class="sec-h">Mẹo nhỏ</div>
+      <div class="card gd-list">
+        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-search"/></svg></span><div><b>Tra cứu ở mọi màn hình</b><ul><li>Bấm kính lúp góc trên để tìm trong Kho từ và Kho động từ.</li><li>Từ chưa có trong kho? Bấm "Thêm vào danh sách chuẩn bị".</li></ul></div></div>
+        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-keyboard"/></svg></span><div><b>Gõ ä ö ü ß</b><ul><li>Chạm vào ô gõ chữ bất kỳ, hàng phím ä ö ü ß hiện ngay trên bàn phím. ⇧ để gõ chữ hoa.</li></ul></div></div>
+        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-clipboard-copy"/></svg></span><div><b>Dùng AI nào cũng được</b><ul><li>Prompt chạy với Gemini, ChatGPT, Claude… Luôn bấm nút <b>Copy</b> ở góc khung code của AI để copy đủ.</li><li>AI có thể sai: đọc lướt lại câu ví dụ và phần chấm.</li></ul></div></div>
+        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-rotate-ccw"/></svg></span><div><b>App vừa cập nhật?</b><ul><li>Tải lại trang để dùng bản mới. Phiên học đang dở được lưu, không mất.</li></ul></div></div>
+      </div>
+    </section>
+
     <section id="settings-view" class="hidden">
       <div class="page-h"><h1 class="lt">Cài đặt</h1></div>
       <div id="panel-settings">
@@ -192,7 +247,7 @@
     <!-- Chuẩn bị phiên: danh sách từ → Prompt 1 → dán kết quả → xem trước → lưu -->
     <section id="prep-view" class="hidden">
       <div class="top-bar">
-        <button type="button" class="icon-round" id="prep-back" aria-label="Về Hôm nay" style="background:none"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
+        <button type="button" class="icon-round" id="prep-back" aria-label="Về Trang chủ" style="background:none"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
         <div class="sp"><span class="title">Chuẩn bị từ mới</span><span class="sub">4 bước · khoảng 5 phút</span></div>
       </div>
       <h2 class="lt" style="font-size:26px">Hôm nay bạn muốn học từ nào?</h2>
@@ -226,7 +281,7 @@
     <!-- Phiên học: đồng hồ đếm lên, chỉ chạy khi đang thao tác -->
     <section id="learn-view" class="hidden">
       <div class="learn-top">
-        <button type="button" class="icon-round flex-only" id="menu-btn" aria-label="Thoát ra Hôm nay (tạm dừng)" style="background:none"><svg class="ic"><use href="#i-x"/></svg></button>
+        <button type="button" class="icon-round flex-only" id="menu-btn" aria-label="Thoát ra Trang chủ (tạm dừng)" style="background:none"><svg class="ic"><use href="#i-x"/></svg></button>
         <div class="lt-t"><b id="learn-pos">Từ 1/1</b><small><span id="learn-mode" class="mode-badge"></span><span id="learn-mode-txt"></span> · <span id="learn-left"></span></small></div>
         <span class="clock-pill" id="timer-text">0:00</span>
         <button type="button" class="icon-round flex-only" id="pause-btn" aria-label="Tạm dừng" style="background:none"><svg class="ic"><use href="#i-pause"/></svg></button>
@@ -334,14 +389,14 @@
       <div class="sec-h">Từng từ</div>
       <div class="list" id="rs-list"></div>
       <div class="learn-actions" style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px">
-        <button class="btn sec" id="rs-home" type="button">Về Hôm nay</button>
+        <button class="btn sec" id="rs-home" type="button">Về Trang chủ</button>
         <button class="btn" id="rs-more" type="button"><svg class="ic"><use href="#i-play"/></svg>Ôn tiếp</button>
       </div>
     </section>
 
     <!-- Sổ lỗi -->
     <section id="errors-view" class="hidden">
-      <button type="button" class="link back" id="errors-back" hidden><svg class="ic"><use href="#i-chevron-left"/></svg>Hôm nay</button>
+      <button type="button" class="link back" id="errors-back"><svg class="ic"><use href="#i-chevron-left"/></svg>Trang chủ</button>
       <div class="page-h"><h1 class="lt">Sổ lỗi</h1><span class="muted">30 ngày qua</span></div>
       <div id="errors-sum"></div>
       <div class="sec-h">Theo mã lỗi</div>
@@ -372,7 +427,7 @@
     <!-- Kho từ -->
     <!-- Xếp hạng -->
     <section id="rank-view" class="hidden">
-      <button type="button" class="link back" id="rank-back"><svg class="ic"><use href="#i-chevron-left"/></svg>Hôm nay</button>
+      <button type="button" class="link back" id="rank-back"><svg class="ic"><use href="#i-chevron-left"/></svg>Trang chủ</button>
       <div class="page-h"><h1 class="lt">Đấu trường</h1><span class="muted" id="rk-pos"></span></div>
       <div id="rank-msg" class="msg"></div>
       <div id="rk-me"></div>
@@ -389,7 +444,7 @@
     </section>
 
     <section id="bank-view" class="hidden">
-      <button type="button" class="link back" id="bank-back" hidden><svg class="ic"><use href="#i-chevron-left"/></svg>Hôm nay</button>
+      <button type="button" class="link back" id="bank-back"><svg class="ic"><use href="#i-chevron-left"/></svg>Trang chủ</button>
       <div class="page-h"><h1 class="lt">Kho từ</h1><span class="muted" id="bank-count"></span><span class="sp"></span><button type="button" class="btn sm" data-farm style="width:auto"><svg class="ic"><use href="#i-swords"/></svg><span data-farm-label>Luyện</span></button></div>
       <div class="search-field"><svg class="ic"><use href="#i-search"/></svg><input id="bank-q" type="search" placeholder="Tìm từ Đức hoặc nghĩa Việt" autocomplete="off"></div>
       <div class="chips scroll" id="bank-quick" style="margin-top:10px">
@@ -445,12 +500,12 @@
       <div id="sum-time" class="sum-total"></div>
       <div id="sum-codes" class="muted small"></div>
       <ul id="sum-list" class="sum-list"></ul>
-      <div class="learn-actions"><button class="btn" id="sum-home" type="button">Về Hôm nay</button></div>
+      <div class="learn-actions"><button class="btn" id="sum-home" type="button">Về Trang chủ</button></div>
     </section>
 
     <!-- Động từ -->
     <section id="verbs-view" class="hidden">
-      <button type="button" class="link back" id="vb-back" hidden><svg class="ic"><use href="#i-chevron-left"/></svg>Hôm nay</button>
+      <button type="button" class="link back" id="vb-back"><svg class="ic"><use href="#i-chevron-left"/></svg>Trang chủ</button>
       <div class="page-h"><h1 class="lt">Động từ</h1><span class="muted">461 từ A1–B2</span></div>
       <div class="tabs vb-tabs" role="tablist">
         <button type="button" data-vtab="dash" class="on">Tổng quan</button>
@@ -560,10 +615,8 @@
   <!-- Thanh tab dưới -->
   <nav class="tabbar" id="tabbar" aria-label="Mục chính">
     <div class="tabbar-in">
-      <button type="button" class="tab" data-tab="home"><svg class="ic"><use href="#i-house"/></svg>Hôm nay</button>
-      <button type="button" class="tab" data-tab="bank"><svg class="ic"><use href="#i-library-big"/></svg>Kho từ</button>
-      <button type="button" class="tab" data-tab="verbs"><svg class="ic"><use href="#i-languages"/></svg>Động từ</button>
-      <button type="button" class="tab" data-tab="errors"><svg class="ic"><use href="#i-notebook-pen"/></svg>Sổ lỗi</button>
+      <button type="button" class="tab" data-tab="home"><svg class="ic"><use href="#i-house"/></svg>Trang chủ</button>
+      <button type="button" class="tab" data-tab="guide"><svg class="ic"><use href="#i-info"/></svg>Hướng dẫn</button>
       <button type="button" class="tab" data-tab="settings"><svg class="ic"><use href="#i-settings"/></svg>Cài đặt</button>
     </div>
   </nav>
