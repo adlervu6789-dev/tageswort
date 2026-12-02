@@ -70,6 +70,11 @@
       .replace(/[^A-Z ]/g, '').replace(/\s+/g, ' ').trim();
   }
 
+  var FIELDS = {
+    TAGESWORT: ['WORTART', 'WORT', 'IPA', 'BEDEUTUNG', 'PRAEP', 'BEISPIEL'],
+    KETQUA: ['WORT', 'MEIN SATZ', 'ERGEBNIS', 'KORREKTUR', 'FEHLER', 'ERKLAERUNG']
+  };
+
   // Tách các khối giữa ###MARKER### và ###ENDE###, trả về danh sách {KEY: value}.
   function parseBlocks(text, marker) {
     // Mỗi công cụ AI hiển thị/copy khác nhau (ChatGPT, Gemini, Claude, Copilot…): có khi dính nhiều ô trên 1 dòng,
@@ -90,12 +95,15 @@
       if (endRe.test(line)) { if (cur) blocks.push(cur); cur = null; return; }
       if (!cur || !line) return;
       var m = line.match(/^([A-Za-zÄÖÜäöü ]{2,20}):\s*(.*)$/);
+      // Chỉ tên ô của khuôn mới mở ô mới. "ART: thiếu mạo từ…" trong phần giải thích là chữ của ô trước.
+      if (m && FIELDS[marker.toUpperCase()] && FIELDS[marker.toUpperCase()].indexOf(normKey(m[1])) < 0) m = null;
       if (m) {
         lastKey = normKey(m[1]);
         cur[lastKey] = m[2].trim();
       } else if (lastKey) {
         // Dòng tiếp nối của ô trước (AI xuống dòng giữa chừng).
-        cur[lastKey] = (cur[lastKey] ? cur[lastKey] + ' ' : '') + line;
+        // Dòng bắt đầu bằng mã lỗi ("KAS: …") giữ xuống dòng; dòng bị AI ngắt giữa câu thì nối bằng dấu cách.
+        cur[lastKey] = (cur[lastKey] ? cur[lastKey] + (/^[A-Z]{2,7}\s*:/.test(line) ? '\n' : ' ') : '') + line;
       }
     });
     if (cur && Object.keys(cur).length) blocks.push(cur); // thiếu ###ENDE### ở khối cuối
