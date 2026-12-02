@@ -79,15 +79,42 @@
       db().from('verb_reviews').select('verb_id, mode, question_type, tense, person, correct, error_code, answer, expected, reviewed_at')
         .gte('reviewed_at', since.toISOString()).order('reviewed_at', { ascending: false }).limit(5000),
       db().from('verb_time').select('day, kind, seconds'),
-      db().from('words').select('word')
+      db().from('words').select('word, status')
     ]);
     res.forEach(function (r) { if (r.error) throw r.error; });
     st.prog = {}; res[0].data.forEach(function (p) { st.prog[p.verb_id] = p; });
     st.reviews = res[1].data;
     st.time = res[2].data;
-    st.bank = {}; res[3].data.forEach(function (w) { st.bank[window.TWPrompts.wordKey(w.word)] = 1; });
+    // Kho từ: 'kho' = đã đặt câu (đang học/đã thuộc), 'cho' = còn ở hàng chờ. Ghi cả khoá đã bỏ giới từ/tân ngữ.
+    st.bank = {};
+    res[3].data.forEach(function (w) {
+      var val = w.status === 'moi' ? 'cho' : 'kho';
+      bankKeys(w.word).forEach(function (k) { if (k && st.bank[k] !== 'kho') st.bank[k] = val; });
+    });
     st.loaded = true;
   }
+
+  // "warten auf + Akk", "sich kümmern um (A)", "jdm etw. geben" → cũng khớp với "warten", "kümmern", "geben".
+  var STOP = { auf: 1, an: 1, 'für': 1, mit: 1, 'über': 1, um: 1, von: 1, zu: 1, nach: 1, bei: 1, aus: 1, in: 1, vor: 1, gegen: 1, unter: 1, durch: 1,
+    jdn: 1, jdm: 1, jds: 1, etw: 1, akk: 1, dat: 1, a: 1, d: 1, sich: 1, mich: 1, dich: 1, mir: 1, dir: 1 };
+  function bankKeys(word) {
+    var k = window.TWPrompts.wordKey(word);
+    var core = k.replace(/\(.*?\)/g, ' ').replace(/\+.*$/, ' ').replace(/[.;:]/g, ' ').trim();
+    var toks = core.split(/\s+/).filter(function (t) { return t && !STOP[t]; });
+    return [k, core, toks.join(' ')];
+  }
+  function bankState(v) {
+    var I = C.info(v), WK = window.TWPrompts.wordKey;
+    var keys = [WK((I.inf.refl ? 'sich ' : '') + I.inf.verb), WK(I.inf.plain), WK(I.inf.verb)];
+    var r = null;
+    keys.forEach(function (k) { if (st.bank[k] === 'kho') r = 'kho'; else if (st.bank[k] === 'cho' && !r) r = 'cho'; });
+    return r;
+  }
+  var BANK_TAG = { kho: '<span class="tag c-blue">Kho từ</span>', cho: '<span class="tag c-slate">Hàng chờ</span>' };
+  var BANK_NOTE = {
+    kho: 'Động từ này đã có trong Kho từ.',
+    cho: 'Động từ này đang ở hàng chờ (chưa đặt câu). Học trong phiên và đặt câu để đưa vào Kho từ.'
+  };
 
   function statusOf(v) {
     var p = st.prog[v.id];
@@ -236,7 +263,7 @@
     $('vb-count').textContent = st.list.length + ' động từ' + (st.list.length > shown.length ? ' · đang hiện ' + shown.length : '');
     $('vb-list').innerHTML = shown.length ? shown.map(function (v) {
       return '<button type="button" class="vitem" data-verb="' + v.id + '">' + window.TWUi.tag(v.lv) + '<b>' + esc(v.v) + '</b>' +
-        '<span class="muted">' + esc(v.m) + '</span>' + ST_LABEL[statusOf(v)] + (isDue(v) ? '<span class="tag st due">ôn</span>' : '') + '</button>';
+        '<span class="muted">' + esc(v.m) + '</span>' + ST_LABEL[statusOf(v)] + (BANK_TAG[bankState(v)] || '') + (isDue(v) ? '<span class="tag st due">ôn</span>' : '') + '</button>';
     }).join('') : '<p class="muted">Không có động từ nào khớp bộ lọc.</p>';
     $('vb-more').hidden = st.list.length <= st.shown;
   }
@@ -321,9 +348,8 @@
     else h += '<div class="vstatus">' + (p.status === 'da_thuoc' ? '<span class="tag green">Đã thuộc</span>' : '<span class="tag gold">Đang học</span>') + ' ôn lại ' + esc(p.due_date || '') +
       ' · <span class="ok">' + p.correct_count + ' đúng</span> · <span class="bad">' + p.wrong_count + ' sai</span></div>' +
       '<button type="button" class="link" id="vd-unlearn">Bỏ khỏi lịch ôn</button>';
-    var WK = window.TWPrompts.wordKey;
-    var inBank = st.bank[WK((I.inf.refl ? 'sich ' : '') + I.inf.verb)] || st.bank[WK(I.inf.plain)] || st.bank[WK(I.inf.verb)];
-    h += inBank ? '<p class="muted vnote">Động từ này đã có trong Kho từ.</p>'
+    var inBank = bankState(v);
+    h += inBank ? '<p class="muted vnote">' + BANK_TAG[inBank] + ' ' + esc(BANK_NOTE[inBank]) + '</p>'
       : '<div class="add-prep" data-add-box><div class="muted" style="font-size:.85rem">Muốn đặt câu riêng và theo dõi trong Kho từ? (không bắt buộc)</div>' +
         '<button type="button" class="btn sm" data-add-prep="' + esc((I.inf.refl ? 'sich ' : '') + I.inf.verb) + '">' + window.TWIcon('plus') + 'Đưa vào Kho từ (danh sách chuẩn bị)</button></div>';
     h += '</div>';
@@ -487,15 +513,14 @@
   function quickSummary() {
     var v = Q.v, I = C.info(v), first = Q.log.filter(function (l) { return !l.retry; });
     var ok = first.filter(function (l) { return l.ok; }).length, wrong = first.filter(function (l) { return !l.ok; });
-    var WK = window.TWPrompts.wordKey, name = (I.inf.refl ? 'sich ' : '') + I.inf.verb;
-    var inBank = st.bank[WK(name)] || st.bank[WK(I.inf.plain)] || st.bank[WK(I.inf.verb)];
+    var name = (I.inf.refl ? 'sich ' : '') + I.inf.verb, inBank = bankState(v);
     var h = quickHead() + '<div class="vblock qz-card"><div class="qz-score"><b>' + ok + '/' + first.length + '</b> đúng ngay lần đầu</div>' +
       (wrong.length ? '<div class="vb-h" style="margin-top:12px">Cần nhớ lại</div><ul class="sum-list">' + wrong.map(function (l) {
         return '<li>' + window.TWIcon('circle-x', 'bad') + ' ' + (l.given ? '<s>' + esc(l.given) + '</s> → ' : '') + '<b>' + esc(l.expected) + '</b>' +
           (l.code ? ' <span class="muted">(' + esc(C.ERRORS[l.code]) + ')</span>' : '') + '</li>';
       }).join('') + '</ul>' : '<p class="ok" style="margin:8px 0 0">' + window.TWIcon('circle-check') + ' Không sai câu nào.</p>') +
       '</div><div class="vblock act">' +
-      (inBank ? '<p class="muted vnote">Động từ này đã có trong Kho từ.</p>'
+      (inBank ? '<p class="muted vnote">' + BANK_TAG[inBank] + ' ' + esc(BANK_NOTE[inBank]) + '</p>'
         : '<div class="add-prep" data-add-box><div class="muted" style="font-size:.85rem">Đưa vào danh sách chuẩn bị để đặt câu riêng và cho vào Kho từ.</div>' +
           '<button type="button" class="btn sm" data-add-prep="' + esc(name) + '">' + window.TWIcon('plus') + 'Đưa vào danh sách chuẩn bị</button></div>') +
       '<button type="button" class="btn ghost" id="qz-table">' + window.TWIcon('book-open') + 'Xem bảng chia</button></div>' + footRow();
