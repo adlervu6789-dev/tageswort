@@ -4,8 +4,9 @@
 //  - Mỗi bậc 0–100 điểm. Đủ 100 là lên bậc ngay (điểm dư giữ lại, hồi đủ 2 khiên). Đã bỏ chuỗi 10 câu (migration 0010).
 //  - Ở 0 điểm mà trả lời sai: mất 1 khiên (có 2). Hết khiên mà sai tiếp: rớt 1 bậc (70 điểm, hồi 2 khiên).
 //  - Mỗi bậc mới (lên hay xuống) đều được hồi đủ 2 khiên.
-//  - Điểm: chỉ Luyện Rank (luyện Kho từ) được tính: đúng +3, sai −4. Siêu tập trung: cộng x2, trừ x1.5 (+6/−6).
-//    Đặt câu và ôn theo lịch không tính điểm (migration 0011).
+//  - Điểm (migration 0015): mọi phần ôn tập — ôn theo lịch, Luyện Rank, ôn tập động từ: đúng +4, sai −3.
+//    Siêu tập trung: cộng x2, trừ x1.5 (+8/−5). Mỗi từ/động từ tối đa 3 lượt tính điểm mỗi ngày.
+//    Đặt câu, Sổ lỗi, Học nhanh không tính điểm.
 (function (root) {
   'use strict';
   var NAMES = ['Đồng', 'Bạc', 'Vàng', 'Bạch Kim', 'Kim Cương', 'Cao Thủ', 'Thách Đấu'];
@@ -105,12 +106,12 @@
   }
   function switchNote() {
     return '<p class="vb-note">' + (on()
-      ? 'Chỉ Luyện Rank được tính điểm: đúng được cộng, sai bị trừ. Tắt để luyện bình thường, hạng vẫn giữ.'
+      ? 'Mọi phần ôn tập đều tính điểm: đúng +4, sai −3. Mỗi từ tối đa 3 lượt/ngày. Tắt để luyện bình thường, hạng vẫn giữ.'
       : 'Công tắc <b>tắt</b>: luyện bình thường, không tính điểm. Bật để lên hạng từ Đồng đến Thách Đấu và thi đua với mọi người.') + '</p>';
   }
   // Siêu tập trung (Cài đặt → Chế độ học): điểm cộng x2, điểm trừ x1.5 (máy chủ tính).
   // Nguồn được tính điểm hạng (máy chủ cũng chặn các nguồn khác).
-  var RANKED = { tu_do: 1 };
+  var RANKED = { lich: 1, tu_do: 1, dong_tu: 1 };
   function counts(source) { return !!RANKED[source]; }
   function focus() { var st = A.settings() || {}; return st.learn_mode === 'focus'; }
   function farmName() { return on() ? 'Luyện Rank' : 'Luyện Thường'; }
@@ -137,7 +138,8 @@
       '<small>' + S.points + ' điểm</small>' + (x2 ? '<em>x2</em>' : '');
     card.innerHTML = '<div class="' + cardCls('vb-card') + '"><div class="vb-head">' + window.TWIcon('swords') + '<span class="vb-cap">Đấu xếp hạng</span>' + switchHtml() + '</div>' +
       '<div class="vb-main"><span class="vb-burst">' + badge(on() ? S.tier : 0, 66) + '</span><div class="vb-who">' + nameHtml(S) +
-      '<div class="vb-sub">' + (on() && POS ? 'Hạng <b>#' + POS.pos + '</b> cộng đồng · ' : '') + nick() + '</div></div></div>' +
+      '<div class="vb-sub">' + (on() && POS ? 'Hạng <b>#' + POS.pos + '</b> cộng đồng · ' : '') + nick() + '</div></div>' +
+      (window.TWProfile ? '<span class="vb-av">' + window.TWProfile.av(me(), S.nickname || 'Bạn', on() ? S.tier : null, 64) + '</span>' : '') + '</div>' +
       x2Html() + progHtml(S, false) + shieldRow(S) + switchNote() +
       '<div class="rk-actions">' + (on() ? farmBtn() : '<button type="button" class="btn gold" data-farm>' + window.TWIcon('swords') + farmName() + '</button>') +
       '<button type="button" class="btn sec" data-rank-open>' + window.TWIcon('trophy') + 'Xếp hạng</button></div></div>';
@@ -148,10 +150,12 @@
   }
 
   // Gọi sau mỗi câu trả lời. Trả về { text, cls } để hiện ngay dưới phản hồi, hoặc null khi đang tắt.
-  async function apply(source, correct, wordId) {
+  async function apply(source, correct, wordId, verbId) {
     if (!on() || !counts(source)) return null;
     var before = S;
-    var r = await db().rpc('rank_apply', { p_source: source, p_correct: !!correct, p_word: wordId || null });
+    var r = source === 'dong_tu'
+      ? await db().rpc('rank_apply_verb', { p_correct: !!correct, p_verb: String(verbId) })
+      : await db().rpc('rank_apply', { p_source: source, p_correct: !!correct, p_word: wordId || null });
     if (r.error) throw r.error;
     var now = Array.isArray(r.data) ? r.data[0] : r.data;
     if (!now) return null;
@@ -192,7 +196,8 @@
     else if (b.shields < a.shields) o = { cls: 'down', text: 'Mất 1 khiên (còn ' + b.shields + ')', big: 'Mất 1 khiên bảo vệ (còn ' + b.shields + ')', ev: 'Mất 1 khiên' };
     else if (d > 0) o = { cls: 'up', text: '+' + d + ' điểm' + (focus() ? ' (x2)' : '') + ' · ' + lb + ' ' + b.points + '/100' };
     else if (d < 0) o = { cls: 'down', text: d + ' điểm · ' + lb + ' ' + b.points + '/100' };
-    else o = { cls: '', text: lb + ' ' + b.points + '/100' };
+    else if (!correct && !b.tier && !b.points) o = { cls: '', text: 'Đồng II 0 điểm: không bị trừ thêm' };
+    else o = { cls: '', text: 'Không tính điểm: mục này đã đủ 3 lượt tính điểm hôm nay · ' + lb + ' ' + b.points + '/100' };
     o.d = d;
     return o;
   }
@@ -237,11 +242,13 @@
     $('rk-pos').textContent = '';
     try {
       var list = (await loadBoard()).slice(0, 100), mine = me();
+      if (window.TWProfile) await window.TWProfile.fetch(list.map(function (x) { return x.user_id; }));
       renderMe(); paint();
       var sub = function (x) { return esc(label(x.tier)) + ' · ' + x.points + ' điểm'; };
       $('rk-board').innerHTML = list.length ? '<div class="vb-board">' + list.map(function (x, i) {
         var self = x.user_id === mine;
-        return '<div class="vb-li' + (i < 3 ? ' m' + (i + 1) : '') + (self ? ' me' : '') + '"><span class="n">' + (i + 1) + '</span>' + badge(x.tier, i < 3 ? 36 : 30) +
+        return '<div class="vb-li' + (i < 3 ? ' m' + (i + 1) : '') + (self ? ' me' : '') + '"><span class="n">' + (i + 1) + '</span>' +
+          '<span class="vb-li-av">' + (window.TWProfile ? window.TWProfile.av(x.user_id, shortName(x), x.tier, i < 3 ? 44 : 38) : '') + '<span class="vb-li-b">' + badge(x.tier, 20) + '</span></span>' +
           '<span class="t"><b>' + esc(shortName(x)) + '</b><small>' + sub(x) + '</small></span>' +
           (self ? '<span class="vb-you">Bạn</span>' : i === 0 ? window.TWIcon('crown', 'vb-crown') : '') + '</div>';
       }).join('') + '</div>' : '<p class="muted">Chưa có ai bật xếp hạng. Bạn hãy là người đầu tiên!</p>';
@@ -299,7 +306,7 @@
       else if (t.hasAttribute('data-rank-open') || t.id === 'rank-chip') open();
       else if (t.hasAttribute('data-farm')) window.TWReview.start('tu_do');
       else if (t.id === 'rk-share') share();
-      else if (t.id === 'rank-nick-save') { await setNickname($('rank-nick').value); A.say('rank-set-msg', 'Đã lưu tên hiển thị.', true); }
+      else if (t.id === 'rank-nick-save') { try { await setNickname($('rank-nick').value); A.say('pf-msg', 'Đã lưu tên hiển thị.', true); if (window.TWProfile) window.TWProfile.paintSettings(); } catch (e2) { A.say('pf-msg', A.err(e2)); } }
     } catch (ex) {
       if ($('settings-view').classList.contains('hidden')) A.say(!$('rank-view').classList.contains('hidden') ? 'rank-msg' : 'home-msg', A.err(ex));
       else A.say('rank-set-msg', A.err(ex));

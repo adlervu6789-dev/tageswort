@@ -62,6 +62,13 @@
   }
 
   var lastMode = 'lich';
+  function toVerbs(why) {
+    if (window.TWVerbs && window.TWVerbs.rankPractice) {
+      window.TWUi.toast(why + ' → chuyển sang Động từ');
+      return window.TWVerbs.rankPractice();
+    }
+    A.say('home-msg', why + '. Nạp thêm từ mới để luyện tiếp!', true);
+  }
   async function start(mode) {
     mode = mode === 'tu_do' ? 'tu_do' : 'lich';
     lastMode = mode;
@@ -83,13 +90,14 @@
       } else {
         var all = await db().from('words').select('*').in('status', ['dang_hoc', 'da_thuoc']).order('created_at', { ascending: true }).limit(3000);
         if (all.error) throw all.error;
-        if (!all.data.length) return A.say('home-msg', 'Kho từ chưa có từ nào. Hãy học hết hàng chờ trước.', true);
+        // Thứ tự luyện: Kho từ trước; hết từ (hoặc đã luyện đủ lượt hôm nay) thì chuyển sang Động từ.
+        if (!all.data.length) return toVerbs('Kho từ chưa có từ nào');
         var seen = await db().from('reviews').select('word_id').eq('mode', 'tu_do').gte('reviewed_at', dayStart.toISOString()).limit(5000);
         if (seen.error) throw seen.error;
         var cnt = {};
         seen.data.forEach(function (x) { cnt[x.word_id] = (cnt[x.word_id] || 0) + 1; });
         due = { data: farmPick(all.data, cnt, ROUND) };
-        if (!due.data.length) return A.say('home-msg', 'Hôm nay bạn đã luyện hết Kho từ (mỗi từ tối đa ' + FARM_MAX + ' lần/ngày). Nạp thêm từ mới để luyện tiếp!', true);
+        if (!due.data.length) return toVerbs('Bạn đã luyện hết Kho từ hôm nay (mỗi từ tối đa ' + FARM_MAX + ' lần)');
       }
       if (!due.data.length) {
         var nx = await db().from('words').select('due_date').in('status', ['dang_hoc', 'da_thuoc']).gt('due_date', today)

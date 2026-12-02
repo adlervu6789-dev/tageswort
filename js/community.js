@@ -6,7 +6,19 @@
   var $ = function (id) { return document.getElementById(id); };
   var PAGE = 20, MAX_IMG = 4, BUCKET = 'community';
   var posts = [], liked = {}, urls = {}, reports = {}, openC = {}, comments = {};
-  var admin = null, myName = '', more = false, pending = [], busy = false, filter = 'all';
+  var admin = null, myName = '', more = false, pending = [], busy = false, filter = 'all', tiers = {};
+  // Ảnh đại diện có khung theo rank (tier = null nếu người đó không bật xếp hạng).
+  function avatar(uid, name, size) {
+    if (window.TWProfile) return window.TWProfile.av(uid, name, uid in tiers ? tiers[uid] : null, size);
+    return '<span class="cm-av" style="--h:' + hue(uid) + '">' + initial(name) + '</span>';
+  }
+  async function people(ids) {
+    ids = ids.filter(function (x, i, a) { return x && a.indexOf(x) === i && !(x in tiers); });
+    if (!ids.length) return;
+    var r = await db().from('rank_state').select('user_id, tier, enabled').in('user_id', ids);
+    (r.data || []).forEach(function (x) { if (x.enabled) tiers[x.user_id] = x.tier; });
+    if (window.TWProfile) await window.TWProfile.fetch(ids);
+  }
 
   function db() { return A.db(); }
   function esc(s) { return A.esc(s); }
@@ -46,6 +58,7 @@
       var l = await db().from('community_likes').select('post_id').eq('user_id', me()).in('post_id', ids);
       (l.data || []).forEach(function (x) { liked[x.post_id] = true; });
       await signUrls(list);
+      await people(list.map(function (p) { return p.user_id; }));
     }
     return list;
   }
@@ -64,8 +77,8 @@
       if (admin === null) { var a = await db().rpc('is_admin'); admin = !a.error && a.data === true; }
       var n = await db().rpc('community_name'); myName = (n && n.data) || '';
       $('cm-me').textContent = myName || 'tên hiển thị của bạn';
-      $('cm-me-av').textContent = (myName || '?').replace(/^Người học\s*/, '').charAt(0).toUpperCase();
-      $('cm-me-av').style.setProperty('--h', hue(me()));
+      tiers = {}; await people([me()]);
+      $('cm-me-av').outerHTML = '<span id="cm-me-av">' + avatar(me(), myName, 42) + '</span>';
       liked = {};
       posts = await fetchPage(0);
       await loadReports();
@@ -88,7 +101,7 @@
     var body = !list ? '<p class="muted small">Đang tải bình luận…</p>'
       : (list.length ? list.map(function (c) {
           var del = (c.user_id === me() || admin) ? '<button type="button" class="link cm-cdel" data-cm-cdel="' + c.id + '" data-post="' + p.id + '">Xoá</button>' : '';
-          return '<div class="cm-c"><span class="cm-av sm" style="--h:' + hue(c.user_id) + '">' + initial(c.author_name) + '</span>' +
+          return '<div class="cm-c">' + avatar(c.user_id, c.author_name, 32) +
             '<div class="cm-cb"><div class="cm-cbub"><b>' + esc(c.author_name) + '</b><span>' + linkify(c.body) + '</span></div>' +
             '<small class="muted">' + ago(c.created_at) + del + '</small></div></div>';
         }).join('') : '<p class="muted small">Chưa có bình luận. Bạn là người đầu tiên!</p>');
@@ -105,7 +118,7 @@
       ? '<button type="button" class="link cm-more danger" data-cm-del="' + p.id + '">Xoá</button>'
       : '<button type="button" class="link cm-more" data-cm-report="' + p.id + '" aria-label="Báo cáo bài viết"><svg class="ic"><use href="#i-flag"/></svg></button>';
     return '<article class="cm-post card" data-post="' + p.id + '">' + rep +
-      '<header class="cm-h"><span class="cm-av" style="--h:' + hue(p.user_id) + '">' + initial(p.author_name) + '</span>' +
+      '<header class="cm-h">' + avatar(p.user_id, p.author_name, 42) +
       '<div class="cm-who"><b>' + esc(p.author_name) + (mine ? ' <span class="tag c-slate">Bạn</span>' : '') + '</b><small>' + ago(p.created_at) + '</small></div>' + menu + '</header>' +
       (p.body ? '<p class="cm-body">' + linkify(p.body) + '</p>' : '') + imgGrid(p) +
       '<footer class="cm-f"><button type="button" class="cm-act' + (liked[p.id] ? ' on' : '') + '" data-cm-like="' + p.id + '" aria-pressed="' + !!liked[p.id] + '">' +
@@ -229,6 +242,7 @@
   async function loadComments(id) {
     var r = await db().from('community_comments').select('id,post_id,user_id,author_name,body,created_at').eq('post_id', id).order('created_at').limit(200);
     comments[id] = r.error ? [] : (r.data || []);
+    await people(comments[id].map(function (c) { return c.user_id; }));
     if (r.error) say(A.err(r.error));
   }
   $('cm-feed').addEventListener('click', async function (e) {
