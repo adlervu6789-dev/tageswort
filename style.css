@@ -489,10 +489,25 @@ body:not(.has-tabbar) .tabbar { display: none; }
 .vex { font-size: 15.5px; line-height: 1.5; margin-top: 4px; }
 .vstatus { font-weight: 600; }
 .vblock.act .btn { margin-top: 0; }
-/* Hàng dưới: Học nhanh (trái) + trước/sau (phải) */
-.vd-foot { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
-.vd-foot .btn { width: auto; margin: 0; }
-.vd-foot .pill { min-width: 44px; min-height: 44px; justify-content: center; }
+/* Thanh dưới: Học nhanh (trái) + trước/sau (phải). Dính đáy màn hình khi cuộn, dừng ngay dưới nút Kho từ. */
+.vd-foot { position: sticky; bottom: calc(env(safe-area-inset-bottom) + var(--tabbar-h) + 10px); z-index: 5;
+  display: flex; align-items: center; gap: 8px; margin-top: 14px; padding: 6px;
+  border-radius: 20px; border: 1px solid var(--line-strong); background: var(--glass);
+  -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); box-shadow: var(--shadow); }
+body:not(.has-tabbar) .vd-foot { bottom: calc(env(safe-area-inset-bottom) + 10px); }
+.vd-quick { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 16px;
+  border: 0; border-radius: 14px; background: var(--primary); color: var(--on-primary); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer;
+  transition: transform .12s ease, opacity .12s ease; }
+.vd-quick .ic { width: 18px; height: 18px; }
+.vd-seg { display: flex; align-items: center; flex: none; min-height: 48px; padding: 2px; border-radius: 14px; background: var(--surface2); }
+.vd-seg button { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 12px; background: transparent; color: var(--text); cursor: pointer;
+  transition: background .12s ease, opacity .12s ease; }
+.vd-seg button:active:not(:disabled) { background: var(--surface); }
+.vd-seg button:disabled { opacity: .3; cursor: default; }
+.vd-seg .ic { width: 20px; height: 20px; }
+.vd-pos { min-width: 44px; text-align: center; font-size: 13px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.vd-sep { width: 1px; height: 20px; background: var(--line-strong); }
+.vd-quick:focus-visible, .vd-seg button:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 /* Học nhanh */
 .qz-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0 4px; }
 .qz-inf { font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
@@ -518,7 +533,7 @@ body:not(.has-tabbar) .tabbar { display: none; }
   button:active, .btn:active, .li:active, .opt:active { transform: none !important; }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .tabbar, .toast { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .tabbar, .toast, .vd-foot { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (prefers-contrast: more) {
   :root { --line: #9A978F; --muted: #4A4A46; }

@@ -341,9 +341,12 @@
   }
   // Hàng dưới cùng: Học nhanh (trái) + động từ trước/sau (phải), để khỏi phải cuộn lên đầu trang.
   function footRow() {
-    return '<div class="vd-foot"><button type="button" class="btn sm" id="vd-quick">' + window.TWIcon('zap') + 'Học nhanh</button>' +
-      '<span class="vd-arrows"><button type="button" class="pill" data-vnav="-1" aria-label="Động từ trước"' + (nav.i <= 0 ? ' disabled' : '') + '>' + window.TWIcon('chevron-left') + '</button>' +
-      '<button type="button" class="pill" data-vnav="1" aria-label="Động từ sau"' + (nav.i >= nav.ids.length - 1 ? ' disabled' : '') + '>' + window.TWIcon('chevron-right') + '</button></span></div>';
+    var n = nav.ids.length;
+    return '<div class="vd-foot"><button type="button" class="vd-quick" id="vd-quick">' + window.TWIcon('zap') + '<span>Học nhanh</span></button>' +
+      '<div class="vd-seg" role="group" aria-label="Chuyển động từ">' +
+      '<button type="button" data-vnav="-1" aria-label="Động từ trước"' + (nav.i <= 0 ? ' disabled' : '') + '>' + window.TWIcon('chevron-left') + '</button>' +
+      (n > 1 ? '<span class="vd-pos" aria-live="polite">' + (nav.i + 1) + '/' + n + '</span>' : '<span class="vd-sep"></span>') +
+      '<button type="button" data-vnav="1" aria-label="Động từ sau"' + (nav.i >= n - 1 ? ' disabled' : '') + '>' + window.TWIcon('chevron-right') + '</button></div></div>';
   }
   function go(step) {
     var n = nav.i + step;
