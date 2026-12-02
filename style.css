@@ -1081,3 +1081,11 @@ html[data-theme="dark"] .av-in { background: hsl(var(--h) 35% 24%); color: hsl(v
 @media (prefers-reduced-motion: reduce) { .cm-picker, .cm-flash { animation: none; } }
 .emflag { display: inline-block; width: 1.4em; height: .95em; vertical-align: -0.1em; border-radius: 2px; box-shadow: 0 0 0 .5px rgba(0,0,0,.25); }
 .cm-picker .emflag { width: 30px; height: 20px; vertical-align: middle; }
+.nf-flag { width: 15px; height: 15px; color: var(--bad); vertical-align: -2px; margin-right: 5px; }
+.adm-card { padding: 14px; }
+.adm-card .list { border: 1px solid var(--line); box-shadow: none; }
+.adm-row .tag .ic { width: 12px; height: 12px; margin-right: 3px; vertical-align: -1px; }
+.adm-row .btn.sm { flex: none; }
+.adm-form { display: flex; gap: 8px; margin-top: 12px; }
+.adm-form input { flex: 1; min-width: 0; }
+.adm-form .btn { flex: none; margin: 0; }
