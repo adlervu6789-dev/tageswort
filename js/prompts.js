@@ -9,7 +9,8 @@
     var list = (words && words.length) ? words.join('\n') : '[12 từ mới, mỗi từ một dòng]';
     return [
       'Du bist mein Deutschlehrer (Niveau Goethe B1) und Muttersprachler.',
-      'AUSGABE: Gib die GESAMTE Antwort in EINEM einzigen Codeblock aus (```text am Anfang, ``` am Ende). Nichts davor, nichts danach, keine Einleitung, kein Fettdruck. Jedes Feld in einer eigenen Zeile, genau wie in der Vorlage.',
+      'Aufgabe (reine Textaufgabe): Erstelle Vokabelkarten für die Wörter unten.',
+      'Antworte nur mit den Blöcken im Format unten, als EIN Markdown-Codeblock, damit ich sie kopieren kann. Keine Einleitung, kein Fettdruck, jedes Feld in einer eigenen Zeile.',
       '',
       'WÖRTER:',
       list,
@@ -151,8 +152,8 @@
   function prompt2(word, sentence) {
     return [
       'Du bist ein strenger, aber fairer Deutschprüfer (Goethe-Zertifikat B1).',
-      'Prüfe MEINEN SATZ.',
-      'AUSGABE: Gib die Antwort in EINEM einzigen Codeblock aus (```text am Anfang, ``` am Ende). Nichts davor, nichts danach, kein Fettdruck. Jedes Feld in einer eigenen Zeile, genau wie in der Vorlage.',
+      'Aufgabe (reine Textaufgabe): Korrigiere MEINEN SATZ.',
+      'Antworte nur mit dem Block im Format unten, als EIN Markdown-Codeblock, damit ich ihn kopieren kann. Keine Einleitung, kein Fettdruck, jedes Feld in einer eigenen Zeile.',
       '',
       'WORT: ' + (word || ''),
       'MEIN SATZ: ' + (sentence || ''),
