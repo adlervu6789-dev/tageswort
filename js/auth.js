@@ -8,9 +8,11 @@
   var mode = 'login'; // 'login' | 'signup' | 'forgot'
 
   function show(id) {
-    ['auth-view', 'reset-view', 'home-view', 'settings-view', 'prep-view', 'learn-view', 'summary-view', 'errors-view', 'review-view', 'rv-summary-view', 'bank-view', 'word-view', 'verbs-view', 'verb-view', 'vrv-view', 'vrv-summary-view', 'rank-view', 'loading'].forEach(function (v) {
-      $(v).classList.toggle('hidden', v !== id);
-    });
+    // Mọi màn hình là <section> trong #main (màn mới tự được tính), cộng màn chờ tải.
+    var ids = ['loading'];
+    document.querySelectorAll('#main > section[id]').forEach(function (s) { ids.push(s.id); });
+    ['auth-view', 'reset-view'].forEach(function (v) { if (ids.indexOf(v) < 0) ids.push(v); });
+    ids.forEach(function (v) { var el = $(v); if (el) el.classList.toggle('hidden', v !== id); });
   }
   // Tra cứu mở được ở mọi màn hình sau khi đăng nhập (kể cả lúc học Siêu tập trung, đang ôn tập).
   var NO_SEARCH = ['auth-view', 'reset-view', 'loading'];

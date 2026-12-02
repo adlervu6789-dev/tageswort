@@ -877,3 +877,22 @@ html[data-theme="dark"] .vb-here { background: #FFD54A; color: #1A1400; }
 @keyframes rk-pop { from { opacity: 0; transform: scale(.85) translateY(10px); } }
 @keyframes rk-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .rk-promo, .rk-promo-card, .rk-promo-burst::before { animation: none; } }
+
+/* ---------- Menu đánh số + Hướng dẫn ---------- */
+.mtile { position: relative; }
+.mt-n { position: absolute; top: 12px; right: 14px; font-size: 12px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.gd-flow { padding: 16px; }
+.gd-flow > b { font-size: 17px; }
+.gd-steps { list-style: none; padding: 0; margin: 12px 0 10px; display: grid; gap: 10px; }
+.gd-steps li { display: flex; gap: 12px; align-items: flex-start; }
+.gd-steps li > span { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--primary); color: var(--on-primary); font-weight: 700; font-size: 14px; }
+.gd-steps b { display: block; font-size: 15px; }
+.gd-steps small { color: var(--muted); font-size: 13.5px; line-height: 1.45; }
+.gd-list { padding: 4px 0; }
+.gd-item { display: flex; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.gd-item:last-child { border-bottom: 0; }
+.gd-item .tile { flex: none; }
+.gd-item b { font-size: 15.5px; }
+.gd-item ul { margin: 6px 0 0; padding-left: 18px; color: var(--text); font-size: 14.5px; line-height: 1.5; }
+.gd-item li { margin: 2px 0; }
+.gd-item li b { font-size: inherit; }

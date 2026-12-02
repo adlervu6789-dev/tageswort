@@ -26,8 +26,20 @@
     return c;
   }
 
+  // Ôn tập Kho từ (tự do): trộn ngẫu nhiên dạng dễ (trắc nghiệm, nghe, mạo từ), vừa (giới từ) và khó (gõ từ, điền câu).
+  function mixedType(w, last) {
+    var types = ['trac_nghiem', 'nghe_nghia', 'go_tu'];
+    if (isNoun(w)) types.push('mao_tu');
+    if (w.prep_kasus) types.push('gioi_tu');
+    if (clozeFor(w)) types.push('dien_cau');
+    var pool = types.filter(function (t) { return t !== last; });
+    if (!pool.length) pool = types;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
   // Chọn dạng câu hỏi theo mức nhớ, không lặp dạng ngay trước.
-  function chooseType(w, last) {
+  function chooseType(w, last, mode) {
+    if (mode === 'tu_do') return mixedType(w, last);
     var hard = (w.interval_days || 0) >= 7;
     var types = hard ? ['go_tu'] : ['trac_nghiem', 'nghe_nghia'];
     if (!hard && isNoun(w)) types.push('mao_tu');
@@ -109,7 +121,7 @@
             mode: mode, cap: cap, left: left, bank: bank.data, sent: sent, queue: [], i: 0, streak: 0,
             log: [], retried: {}, t0: 0, timer: null, answered: false, lastType: '', act: 0 };
       var last = '';
-      pick.forEach(function (w) { var t = chooseType(w, last); last = t; R.queue.push({ w: w, type: t, retry: false }); });
+      pick.forEach(function (w) { var t = chooseType(w, last, mode); last = t; R.queue.push({ w: w, type: t, retry: false }); });
       A.show('review-view');
       render();
     } catch (e) { A.say('home-msg', A.err(e)); }

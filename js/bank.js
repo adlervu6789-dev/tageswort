@@ -137,7 +137,7 @@
     A.show('word-view');
     A.say('wd-msg', '');
     $('wd-body').innerHTML = '<p class="muted">Đang tải…</p>';
-    $('wd-back').innerHTML = window.TWIcon('chevron-left') + (from === 'bank' ? 'Kho từ' : from === 'search' ? 'Kết quả tra cứu' : 'Hôm nay');
+    $('wd-back').innerHTML = window.TWIcon('chevron-left') + (from === 'bank' ? 'Kho từ' : from === 'search' ? 'Kết quả tra cứu' : 'Trang chủ');
     var r = await Promise.all([
       A.db().from('words').select('*').eq('id', id).maybeSingle(),
       A.db().from('reviews').select('question_type, answer, correct, interval_before, interval_after, reviewed_at')
