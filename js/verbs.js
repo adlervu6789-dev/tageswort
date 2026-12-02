@@ -250,6 +250,7 @@
   // ================= Học: chi tiết 1 động từ, chia theo khối =================
   var nav = { ids: [], i: 0, from: 'learn' };
   function openVerb(id, ids) {
+    Q = null;
     nav.ids = ids && ids.length ? ids : [id];
     nav.i = Math.max(0, nav.ids.indexOf(id));
     nav.from = st.tab;
@@ -262,6 +263,7 @@
   }
   // Mở chi tiết động từ từ ô tra cứu (ở bất kỳ màn hình nào); ‹ › đi qua các động từ trong kết quả.
   async function showFromSearch(id, ids) {
+    Q = null;
     nav.ids = ids && ids.length ? ids : [id];
     nav.i = Math.max(0, nav.ids.indexOf(id));
     nav.from = 'search';
@@ -325,6 +327,7 @@
       : '<div class="add-prep" data-add-box><div class="muted" style="font-size:.85rem">Muốn đặt câu riêng và theo dõi trong Kho từ? (không bắt buộc)</div>' +
         '<button type="button" class="btn sm" data-add-prep="' + esc((I.inf.refl ? 'sich ' : '') + I.inf.verb) + '">' + window.TWIcon('plus') + 'Đưa vào Kho từ (danh sách chuẩn bị)</button></div>';
     h += '</div>';
+    h += footRow();
 
     // Lịch sử gần đây
     var hist = st.reviews.filter(function (r) { return r.verb_id === v.id; }).slice(0, 8);
@@ -336,9 +339,24 @@
     $('vd-body').innerHTML = h;
     window.scrollTo(0, 0);
   }
-  $('vd-prev').onclick = function () { if (nav.i > 0) { nav.i--; renderVerb(); } };
-  $('vd-next').onclick = function () { if (nav.i < nav.ids.length - 1) { nav.i++; renderVerb(); } };
+  // Hàng dưới cùng: Học nhanh (trái) + động từ trước/sau (phải), để khỏi phải cuộn lên đầu trang.
+  function footRow() {
+    var n = nav.ids.length;
+    return '<div class="vd-foot"><button type="button" class="vd-quick" id="vd-quick">' + window.TWIcon('zap') + '<span>Học nhanh</span></button>' +
+      '<div class="vd-seg" role="group" aria-label="Chuyển động từ">' +
+      '<button type="button" data-vnav="-1" aria-label="Động từ trước"' + (nav.i <= 0 ? ' disabled' : '') + '>' + window.TWIcon('chevron-left') + '</button>' +
+      (n > 1 ? '<span class="vd-pos" aria-live="polite">' + (nav.i + 1) + '/' + n + '</span>' : '<span class="vd-sep"></span>') +
+      '<button type="button" data-vnav="1" aria-label="Động từ sau"' + (nav.i >= n - 1 ? ' disabled' : '') + '>' + window.TWIcon('chevron-right') + '</button></div></div>';
+  }
+  function go(step) {
+    var n = nav.i + step;
+    if (n < 0 || n >= nav.ids.length) return;
+    Q = null; nav.i = n; renderVerb();
+  }
+  $('vd-prev').onclick = function () { go(-1); };
+  $('vd-next').onclick = function () { go(1); };
   $('vd-back').onclick = function () {
+    Q = null;
     if (nav.from === 'search' && window.TWSearch && window.TWSearch.back()) return;
     if (nav.from === 'vrv' && R) return A.show('vrv-view'); // quay lại đúng câu đang làm
     A.show('verbs-view'); setTab(nav.from === 'vrv' ? 'review' : nav.from || 'learn');
@@ -346,6 +364,11 @@
   $('vd-body').addEventListener('click', async function (e) {
     var sp = e.target.closest('[data-say]');
     if (sp) return window.twSpeak(sp.getAttribute('data-say'), true);
+    var nv = e.target.closest('[data-vnav]');
+    if (nv) return go(+nv.getAttribute('data-vnav'));
+    if (e.target.closest('#vd-quick')) return startQuick();
+    if (e.target.closest('#qz-quit') || e.target.closest('#qz-table')) { Q = null; return renderVerb(); }
+    if (Q) return quickClick(e);
     var v = st.cur;
     if (e.target.id === 'vd-learned') {
       e.target.disabled = true;
@@ -362,6 +385,133 @@
       if (d.error) return A.say('vd-msg', A.err(d.error));
       delete st.prog[v.id];
       renderVerb();
+    }
+  });
+
+  // ================= Học nhanh: bài tập ngắn chia ngôi + thì cho 1 động từ =================
+  // Chỉ để ghi nhớ nhanh: không lưu vào lịch ôn, không tính điểm xếp hạng. Sai thì hỏi lại 1 lần ở cuối.
+  var Q = null;
+  function quickQueue(v) {
+    var I = C.info(v), plan = ['ngoi_tn', 'ngoi_tn', 'ngoi_go', 'ngoi_go'];
+    if (I.praet[0].length) plan.push('thi_praet', 'thi_praet');
+    if (I.perf[0].length && !/\.\.\./.test(v.pf)) {
+      if (I.aux === 'haben' || I.aux === 'sein') plan.push('thi_tro');
+      plan.push('thi_perfekt', 'thi_perfekt');
+    }
+    var used = {}, out = [];
+    plan.forEach(function (t) {
+      var q, k, tries = 0;
+      do { q = C.build(v, t, 3); k = q.tense + q.person; tries++; } while (used[k] && tries < 10);
+      used[k] = 1; out.push({ q: q });
+    });
+    return out;
+  }
+  function startQuick() {
+    var v = st.cur;
+    Q = { v: v, queue: quickQueue(v), i: 0, log: [], answered: false };
+    renderQuick();
+  }
+  function quickHead() {
+    var v = Q.v, I = C.info(v);
+    return '<div class="qz-top"><div><span class="qz-inf">' + esc((I.inf.refl ? 'sich ' : '') + I.inf.verb) + '</span> <span class="muted">' + esc(v.m) + '</span></div>' +
+      '<button type="button" class="link" id="qz-quit">' + window.TWIcon('x') + 'Thoát</button></div>';
+  }
+  function renderQuick() {
+    var it = Q.queue[Q.i], v = Q.v, q = it.q, I = C.info(v), pr = C.PERSONS[q.person];
+    Q.answered = false;
+    var tn = { praesens: 'Präsens · hiện tại', praeteritum: 'Präteritum · quá khứ viết', perfekt: 'Perfekt · quá khứ nói' }[q.tense];
+    var tip = [];
+    if (I.inf.prefix && q.type !== 'ngoi_tn' && q.type !== 'thi_tro') tip.push('động từ tách: gõ cả tiền tố, vd. "fahre ab"');
+    if (I.inf.refl && q.type !== 'ngoi_tn' && q.type !== 'thi_tro') tip.push('gõ cả đại từ phản thân (mich, dich…)');
+    if (q.type === 'thi_perfekt') tip.unshift('gõ trợ động từ + Partizip II, vd. "bin gefahren"');
+    var body;
+    if (q.type === 'ngoi_tn' || q.type === 'thi_tro') {
+      body = '<div class="opts' + (q.type === 'thi_tro' ? ' two' : '') + '">' + q.options.map(function (o, i) {
+        return '<button type="button" class="opt" data-qopt="' + esc(o) + '"><span class="k">' + (i + 1) + '</span>' + esc(o) + '</button>';
+      }).join('') + '</div>';
+    } else {
+      body = '<input id="qz-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Nói to, rồi gõ…">' +
+        '<div class="choice" style="margin-top:8px"><button type="button" class="btn" id="qz-check">Kiểm tra</button>' +
+        '<button type="button" class="btn ghost" id="qz-dunno">Không nhớ</button></div>';
+    }
+    $('vd-body').innerHTML = quickHead() +
+      '<div class="qz-prog"><span>Câu ' + (Q.i + 1) + '/' + Q.queue.length + (it.retry ? ' · làm lại' : '') + '</span><div class="vbar"><div style="width:' + (Q.i / Q.queue.length * 100) + '%"></div></div></div>' +
+      '<div class="vblock qz-card"><div class="qz-tense">' + esc(tn) + (q.type === 'thi_tro' ? ' · haben hay sein?' : '') + '</div>' +
+      '<div class="qz-q">' + esc(pr) + ' <span class="gap">?</span>' + (q.type === 'thi_tro' ? ' ' + esc(q.rest) : '') + '</div>' +
+      (tip.length ? '<div class="qz-tip">' + esc(tip.join(' · ')) + '</div>' : '') +
+      '<div class="qz-ans">' + body + '</div><div id="qz-fb" class="rv-feedback" hidden></div>' +
+      '<button type="button" class="btn" id="qz-next" hidden>' + (Q.i + 1 >= Q.queue.length ? 'Xem kết quả' : 'Câu tiếp') + window.TWIcon('chevron-right') + '</button></div>';
+    var inp = $('qz-input'); if (inp) inp.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }
+  function quickClick(e) {
+    var b = e.target.closest('[data-qopt]');
+    if (b && !Q.answered) return quickJudge(b.getAttribute('data-qopt'), b);
+    if (e.target.closest('#qz-check') && !Q.answered) { var val = ($('qz-input').value || '').trim(); if (val) quickJudge(val); return; }
+    if (e.target.closest('#qz-dunno') && !Q.answered) return quickJudge('');
+    if (e.target.closest('#qz-next')) return quickNext();
+  }
+  function quickJudge(given, btn) {
+    Q.answered = true;
+    var it = Q.queue[Q.i], v = Q.v, q = it.q, I = C.info(v), i = q.person, pr = C.PERSONS[i];
+    var res = C.check(v, q, given);
+    document.querySelectorAll('#vd-body .opt').forEach(function (o) {
+      o.disabled = true;
+      if (o.getAttribute('data-qopt') === q.answer) o.classList.add('right');
+      else if (o === btn) o.classList.add('wrong');
+    });
+    if ($('qz-input')) $('qz-input').disabled = true;
+    var expected = q.type === 'thi_tro' ? q.answer + ' ' + q.rest : q.answer;
+    Q.log.push({ q: q, ok: res.ok, code: res.code, given: given, expected: pr + ' ' + expected, retry: it.retry });
+    if (!res.ok && !it.retry) Q.queue.push({ q: C.build(v, q.type, 3), retry: true });
+    var fb = $('qz-fb');
+    fb.innerHTML = '<b>' + (res.ok ? '<span class="ok">' + window.TWIcon('circle-check') + ' Đúng</span>' : '<span class="bad">' + window.TWIcon('circle-x') + ' Chưa đúng</span>') + '</b>' +
+      (!res.ok ? '<br>Đáp án: <b>' + esc(pr + ' ' + expected) + '</b>' + (res.code ? '<br><span class="up">Lỗi: ' + esc(C.ERRORS[res.code]) + '</span>' : '') : '') +
+      '<div class="tense3"><div><span>Präsens</span>' + esc(pr + ' ' + I.praes[i][0]) + '</div>' +
+      '<div><span>Präteritum</span>' + esc(pr + ' ' + (I.praet[i][0] || '–')) + '</div>' +
+      '<div><span>Perfekt</span>' + esc(pr + ' ' + (I.perf[i][0] || v.pf)) + '</div></div>' +
+      (!res.ok && !it.retry ? '<span class="muted">Câu này sẽ được hỏi lại ở cuối.</span>' : '');
+    fb.className = 'rv-feedback ' + (res.ok ? 'ok' : 'bad');
+    fb.hidden = false;
+    window.TWUi.haptic(res.ok ? 'ok' : 'bad');
+    window.twSpeak((pr.split('/')[0] + ' ' + expected).replace(/\.\.\./g, ''));
+    $('qz-next').hidden = false;
+    $('qz-next').focus({ preventScroll: true });
+  }
+  function quickNext() {
+    if (!Q || !Q.answered) return;
+    Q.i += 1;
+    if (Q.i >= Q.queue.length) return quickSummary();
+    renderQuick();
+  }
+  function quickSummary() {
+    var v = Q.v, I = C.info(v), first = Q.log.filter(function (l) { return !l.retry; });
+    var ok = first.filter(function (l) { return l.ok; }).length, wrong = first.filter(function (l) { return !l.ok; });
+    var WK = window.TWPrompts.wordKey, name = (I.inf.refl ? 'sich ' : '') + I.inf.verb;
+    var inBank = st.bank[WK(name)] || st.bank[WK(I.inf.plain)] || st.bank[WK(I.inf.verb)];
+    var h = quickHead() + '<div class="vblock qz-card"><div class="qz-score"><b>' + ok + '/' + first.length + '</b> đúng ngay lần đầu</div>' +
+      (wrong.length ? '<div class="vb-h" style="margin-top:12px">Cần nhớ lại</div><ul class="sum-list">' + wrong.map(function (l) {
+        return '<li>' + window.TWIcon('circle-x', 'bad') + ' ' + (l.given ? '<s>' + esc(l.given) + '</s> → ' : '') + '<b>' + esc(l.expected) + '</b>' +
+          (l.code ? ' <span class="muted">(' + esc(C.ERRORS[l.code]) + ')</span>' : '') + '</li>';
+      }).join('') + '</ul>' : '<p class="ok" style="margin:8px 0 0">' + window.TWIcon('circle-check') + ' Không sai câu nào.</p>') +
+      '</div><div class="vblock act">' +
+      (inBank ? '<p class="muted vnote">Động từ này đã có trong Kho từ.</p>'
+        : '<div class="add-prep" data-add-box><div class="muted" style="font-size:.85rem">Đưa vào danh sách chuẩn bị để đặt câu riêng và cho vào Kho từ.</div>' +
+          '<button type="button" class="btn sm" data-add-prep="' + esc(name) + '">' + window.TWIcon('plus') + 'Đưa vào danh sách chuẩn bị</button></div>') +
+      '<button type="button" class="btn ghost" id="qz-table">' + window.TWIcon('book-open') + 'Xem bảng chia</button></div>' + footRow();
+    Q.answered = false; Q.done = true;
+    $('vd-body').innerHTML = h;
+    window.scrollTo(0, 0);
+  }
+  document.addEventListener('keydown', function (e) {
+    if (!Q || Q.done || $('verb-view').classList.contains('hidden') || !$('search-modal').hidden) return;
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (Q.answered) return quickNext();
+      var inp = $('qz-input'); if (inp && inp.value.trim()) return quickJudge(inp.value.trim());
+    }
+    if (!Q.answered && /^[1-4]$/.test(e.key) && !$('qz-input')) {
+      var b = document.querySelectorAll('#vd-body .opt')[+e.key - 1]; if (b) b.click();
     }
   });
 
