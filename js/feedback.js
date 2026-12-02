@@ -1,0 +1,119 @@
+// Góp ý: người dùng gửi lỗi/ý tưởng. Chỉ người gửi và chủ app (quản trị) đọc được.
+(function () {
+  'use strict';
+  var A = window.TWApp;
+  var $ = function (id) { return document.getElementById(id); };
+  var KIND = { loi: 'Báo lỗi', y_tuong: 'Ý tưởng', khac: 'Khác' };
+  var KIND_C = { loi: 'red', y_tuong: 'c-blue', khac: 'c-slate' };
+  var STATUS = { moi: 'Đã gửi', da_xem: 'Đã xem', xong: 'Đã xử lý' };
+  var STATUS_C = { moi: 'c-slate', da_xem: 'gold', xong: 'green' };
+  var kind = 'y_tuong', admin = null, all = [], filter = 'mo', busy = false;
+
+  function db() { return A.db(); }
+  function esc(s) { return A.esc(s); }
+  function me() { return A.session().user.id; }
+  function fmt(t) {
+    var d = new Date(t), p2 = function (x) { return (x < 10 ? '0' : '') + x; };
+    return p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+  }
+  function item(f, adm) {
+    var who = adm ? (f.user_id === me() ? 'Bạn' : 'Người dùng ' + f.user_id.slice(0, 4).toUpperCase()) + ' · ' : '';
+    var acts = adm
+      ? '<div class="fb-acts">' +
+          (f.status === 'moi' ? '<button type="button" class="btn sec sm" data-fb-set="da_xem" data-id="' + f.id + '">Đã xem</button>' : '') +
+          (f.status !== 'xong' ? '<button type="button" class="btn sec sm" data-fb-set="xong" data-id="' + f.id + '"><svg class="ic"><use href="#i-check"/></svg>Xong</button>'
+                               : '<button type="button" class="btn sec sm" data-fb-set="da_xem" data-id="' + f.id + '">Mở lại</button>') +
+          '<button type="button" class="btn sec sm danger-t" data-fb-del="' + f.id + '"><svg class="ic"><use href="#i-trash-2"/></svg>Xoá</button></div>'
+      : '';
+    return '<div class="fb-item card"><div class="row small"><span class="tag ' + KIND_C[f.kind] + '">' + KIND[f.kind] + '</span>' +
+      '<span class="muted sp">' + esc(who + fmt(f.created_at)) + '</span><span class="tag ' + STATUS_C[f.status] + '">' + STATUS[f.status] + '</span></div>' +
+      '<p class="fb-text">' + esc(f.body) + '</p>' + acts + '</div>';
+  }
+
+  function paint() {
+    var mine = all.filter(function (f) { return f.user_id === me(); });
+    $('fb-mine').innerHTML = mine.length ? mine.map(function (f) { return item(f, false); }).join('')
+      : '<p class="muted small" style="margin:4px 2px">Bạn chưa gửi góp ý nào.</p>';
+    $('fb-admin').hidden = !admin;
+    if (!admin) return;
+    var open = all.filter(function (f) { return f.status !== 'xong'; });
+    var rows = filter === 'mo' ? open : all.filter(function (f) { return f.status === 'xong'; });
+    var fresh = all.filter(function (f) { return f.status === 'moi'; }).length;
+    $('fb-admin-n').textContent = fresh ? '· ' + fresh + ' mới' : '';
+    $('fb-admin-list').innerHTML = rows.length ? rows.map(function (f) { return item(f, true); }).join('')
+      : '<p class="muted small" style="margin:4px 2px">Không có góp ý nào ở đây.</p>';
+  }
+
+  async function load() {
+    if (admin === null) {
+      var a = await db().rpc('is_admin');
+      admin = !a.error && a.data === true;
+    }
+    var r = await db().from('feedback').select('id,user_id,kind,body,status,created_at').order('created_at', { ascending: false }).limit(300);
+    if (r.error) throw r.error;
+    all = r.data || [];
+  }
+
+  async function open() {
+    A.show('feedback-view');
+    A.say('fb-msg', '');
+    $('fb-mine').innerHTML = '<p class="muted small" style="margin:4px 2px">Đang tải…</p>';
+    try { await load(); paint(); }
+    catch (e) { $('fb-mine').innerHTML = '<div class="msg err">' + esc(A.err(e)) + '</div>'; }
+  }
+
+  function count() {
+    var n = $('fb-body').value.trim().length;
+    $('fb-count').textContent = $('fb-body').value.length + '/2000';
+    $('fb-send').disabled = busy || n < 3;
+  }
+
+  document.querySelectorAll('[data-fb-kind]').forEach(function (b) {
+    b.onclick = function () {
+      kind = b.getAttribute('data-fb-kind');
+      document.querySelectorAll('[data-fb-kind]').forEach(function (x) { x.classList.toggle('on', x === b); });
+      $('fb-body').placeholder = kind === 'loi' ? 'Lỗi xảy ra ở màn nào, bạn đã bấm gì, app hiện ra sao?'
+        : kind === 'y_tuong' ? 'Bạn muốn Tageswort có thêm gì?' : 'Bạn muốn nói gì với Tageswort?';
+    };
+  });
+  $('fb-body').addEventListener('input', count);
+  $('fb-send').onclick = async function () {
+    var body = $('fb-body').value.trim();
+    if (body.length < 3) return;
+    busy = true; count();
+    var r = await db().from('feedback').insert({ kind: kind, body: body.slice(0, 2000) }).select().single();
+    busy = false;
+    if (r.error) { count(); return A.say('fb-msg', A.err(r.error)); }
+    $('fb-body').value = ''; count();
+    A.say('fb-msg', 'Đã gửi. Cảm ơn bạn đã góp ý!', true);
+    all.unshift(r.data); paint();
+  };
+  $('fb-back').onclick = function () { A.settingsView(); };
+  $('fb-filter').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-fb-f]'); if (!b) return;
+    filter = b.getAttribute('data-fb-f');
+    $('fb-filter').querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
+    paint();
+  });
+  $('feedback-view').addEventListener('click', async function (e) {
+    var s = e.target.closest('[data-fb-set]'), d = e.target.closest('[data-fb-del]');
+    if (s) {
+      var id = s.getAttribute('data-id'), st = s.getAttribute('data-fb-set');
+      var r = await db().from('feedback').update({ status: st }).eq('id', id);
+      if (r.error) return A.say('fb-msg', A.err(r.error));
+      all.forEach(function (f) { if (f.id === id) f.status = st; }); paint();
+    } else if (d) {
+      if (!d.classList.contains('confirm')) {
+        d.classList.add('confirm'); d.lastChild.textContent = 'Bấm lần nữa';
+        setTimeout(function () { d.classList.remove('confirm'); d.lastChild.textContent = 'Xoá'; }, 3000);
+        return;
+      }
+      var id2 = d.getAttribute('data-fb-del');
+      var r2 = await db().from('feedback').delete().eq('id', id2);
+      if (r2.error) return A.say('fb-msg', A.err(r2.error));
+      all = all.filter(function (f) { return f.id !== id2; }); paint();
+    }
+  });
+
+  window.TWFeedback = { open: open };
+})();

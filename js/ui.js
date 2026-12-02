@@ -156,7 +156,7 @@
   // Kho từ, Động từ, Sổ lỗi mở từ Menu ở Trang chủ nên thuộc tab Trang chủ.
   var TAB_OF = { 'home-view': 'home', 'bank-view': 'home', 'word-view': 'home', 'verbs-view': 'home', 'verb-view': 'home',
                  'errors-view': 'home', 'settings-view': 'settings', 'rank-view': 'home', 'guide-view': 'guide',
-                 'notes-view': 'notes', 'note-view': 'notes' };
+                 'notes-view': 'notes', 'note-view': 'notes', 'feedback-view': 'settings' };
   function syncTabbar(view) {
     var tab = TAB_OF[view];
     document.body.classList.toggle('has-tabbar', !!tab);
