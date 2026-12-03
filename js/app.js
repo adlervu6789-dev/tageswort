@@ -177,7 +177,7 @@
       return '<span class="q-chip" title="' + esc(w.meaning) + '">' + esc(w.word) +
         '<button type="button" class="q-del" data-del-word="' + w.id + '" aria-label="Bỏ ' + esc(w.word) + ' khỏi hàng chờ">' + window.TWIcon('x') + '</button></span>';
     }).join('');
-    $('queue-note').textContent = n ? 'Chờ từ ' + oldest.getDate() + '/' + (oldest.getMonth() + 1) + ' · ' + MODE_NAME[pr.mode] + ' (đổi trong Cài đặt)' : '';
+    $('queue-note').textContent = n ? 'Từ cũ nhất chờ từ ngày ' + oldest.getDate() + '/' + (oldest.getMonth() + 1) + ' · Chế độ học: ' + MODE_NAME[pr.mode] + ' (đổi trong Cài đặt)' : '';
   }
   $('go-learn').onclick = function () {
     if (!this.getAttribute('data-has-queue')) return openPrep();
