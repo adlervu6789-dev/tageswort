@@ -1095,3 +1095,8 @@ html[data-theme="dark"] .av-in { background: hsl(var(--h) 35% 24%); color: hsl(v
 .cm-title .flag { width: 1em; height: 1em; border-radius: 5px; }
 .cm-page-h .sp { display: none; }
 @media (max-width: 380px) { .page-h .cm-title { font-size: clamp(16px, 4.8vw, 20px); } }
+#queue-list.grouped { display: flex; flex-direction: column; gap: 12px; }
+.q-day-h { font-size: 13px; color: var(--muted); margin: 0 2px 6px; }
+.q-day-h b { color: var(--text); font-weight: 600; }
+.q-day.old .q-day-h, .q-day.old .q-day-h b { color: var(--bad); }
+.q-day.old .q-chip { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bad) 45%, transparent); }

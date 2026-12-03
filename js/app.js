@@ -173,11 +173,33 @@
       (days > QUEUE_WARN_DAYS ? ', từ cũ nhất đã chờ ' + days + ' ngày' : '') +
       '. Các từ này chưa vào Kho từ nên chưa được ôn. Hãy học cho hết hàng chờ trước khi chuẩn bị thêm.';
     $('panel-learn').hidden = !n;
-    $('queue-list').innerHTML = q.map(function (w) {
+    function chip(w) {
       return '<span class="q-chip" title="' + esc(w.meaning) + '">' + esc(w.word) +
         '<button type="button" class="q-del" data-del-word="' + w.id + '" aria-label="Bỏ ' + esc(w.word) + ' khỏi hàng chờ">' + window.TWIcon('x') + '</button></span>';
-    }).join('');
-    $('queue-note').textContent = n ? 'Chờ từ ' + oldest.getDate() + '/' + (oldest.getMonth() + 1) + ' · ' + MODE_NAME[pr.mode] + ' (đổi trong Cài đặt)' : '';
+    }
+    // Chia nhóm theo ngày nạp (cũ nhất trước, đúng thứ tự phiên học lấy từ). Chỉ 1 ngày thì không chia.
+    var groups = [], byDay = {};
+    q.forEach(function (w) {
+      var d = new Date(w.created_at), key = d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate();
+      if (!byDay[key]) { byDay[key] = { d: d, items: [] }; groups.push(byDay[key]); }
+      byDay[key].items.push(w);
+    });
+    groups.sort(function (a, b) { return a.d - b.d; });
+    if (groups.length < 2) {
+      $('queue-list').innerHTML = q.map(chip).join('');
+    } else {
+      var today = new Date(); today.setHours(0, 0, 0, 0);
+      $('queue-list').innerHTML = groups.map(function (g) {
+        var d0 = new Date(g.d); d0.setHours(0, 0, 0, 0);
+        var age = Math.round((today - d0) / 86400000);
+        var name = age === 0 ? 'Hôm nay' : age === 1 ? 'Hôm qua' : 'Ngày ' + g.d.getDate() + '/' + (g.d.getMonth() + 1);
+        var old = age > QUEUE_WARN_DAYS;
+        return '<div class="q-day' + (old ? ' old' : '') + '"><div class="q-day-h"><b>' + name + '</b> · ' + g.items.length + ' từ' +
+          (age >= 2 ? ' <span class="q-age">(chờ ' + age + ' ngày)</span>' : '') + '</div><div class="q-list">' + g.items.map(chip).join('') + '</div></div>';
+      }).join('');
+    }
+    $('queue-list').classList.toggle('grouped', groups.length >= 2);
+    $('queue-note').textContent = n ? 'Từ cũ nhất chờ từ ngày ' + oldest.getDate() + '/' + (oldest.getMonth() + 1) + ' · Chế độ học: ' + MODE_NAME[pr.mode] + ' (đổi trong Cài đặt)' : '';
   }
   $('go-learn').onclick = function () {
     if (!this.getAttribute('data-has-queue')) return openPrep();
