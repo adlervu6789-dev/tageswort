@@ -114,3 +114,16 @@ console.log('multi-AI format ok');
   assert.deepStrictEqual(r.problems, []);
 }
 console.log('chatgpt explanation lines ok');
+
+// Lọc trùng tự động
+assert.ok(P.sameWord('Tisch', 'der Tisch, -e'));
+assert.ok(!P.sameWord('der See', 'die See'));
+assert.ok(P.sameWord('sich freuen', 'freuen'));
+assert.ok(!P.sameWord('essen', 'das Essen'));
+assert.ok(P.sameWord('die Zukunft (Sg.)', 'die Zukunft'));
+assert.ok(P.sameWord('an|rufen', 'anrufen'));
+assert.ok(!P.sameWord('Haus', 'Haushalt'));
+let d = P.dedupe(['der Tisch', 'Stuhl', 'Tisch', 'die See', 'der See', 'laufen', 'essen'], ['das Laufen', 'laufen', 'das Essen']);
+assert.deepStrictEqual(d.keep, ['der Tisch', 'Stuhl', 'die See', 'der See', 'essen']);
+assert.deepStrictEqual(d.dropped.map(x => x.reason), ['list', 'old']);
+console.log('dedupe OK');

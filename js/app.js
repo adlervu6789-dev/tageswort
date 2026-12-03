@@ -5,7 +5,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var db, session, settings = { words_per_session: 12 };
   var parsed = [];          // từ đã tách, đang xem trước
-  var bankKeys = {};        // khoá các từ đã có trong kho → để báo trùng
+  var knownWords = null;    // mọi từ đã có (Kho từ + hàng chờ) → để tự loại từ trùng khi chuẩn bị
   var DRAFT_KEY = 'tw_prep_draft';
 
   function esc(s) {
@@ -130,7 +130,26 @@
 
   // ---------- Hàng chờ: từ đã chuẩn bị nhưng chưa ghi nhận câu (chưa vào Kho từ) ----------
   var QUEUE_WARN_DAYS = 3, QUEUE_WARN_COUNT = 24;
+  // Hàng chờ: tự xoá từ trùng với Kho từ hoặc trùng với từ chờ cũ hơn (giữ bản cũ nhất). Từ trong Kho từ không bị đụng tới.
+  var queueChecked = false;
+  async function cleanQueue() {
+    if (queueChecked) return 0;
+    queueChecked = true;
+    var all = await db.from('words').select('id, word, status, created_at').order('created_at', { ascending: true }).limit(20000);
+    if (all.error) return 0;
+    var bank = all.data.filter(function (w) { return w.status !== 'moi'; }).map(function (w) { return w.word; });
+    var r = P.dedupe(all.data.filter(function (w) { return w.status === 'moi'; }), bank, function (w) { return w.word; });
+    if (!r.dropped.length) return 0;
+    var ids = r.dropped.map(function (d) { return d.item.id; });
+    var del = await db.from('words').delete().in('id', ids).eq('status', 'moi');
+    if (del.error) return 0;
+    var old = r.dropped.filter(function (d) { return d.reason === 'old'; }).length;
+    window.TWUi.toast('Đã tự loại ' + ids.length + ' từ trùng khỏi hàng chờ');
+    say('home-msg', 'Đã tự loại ' + ids.length + ' từ trùng khỏi hàng chờ: ' + r.dropped.map(function (d) { return d.item.word; }).slice(0, 8).join(', ') + (ids.length > 8 ? '…' : '') + '.', true);
+    return ids.length;
+  }
   async function loadQueue() {
+    await cleanQueue().catch(function () {});
     var res = await db.from('words').select('id, word, meaning, created_at').eq('status', 'moi').order('created_at', { ascending: true });
     if (res.error) throw res.error;
     var going = await db.from('learn_sessions').select('id', { count: 'exact', head: true }).eq('status', 'dang_hoc');
@@ -203,12 +222,44 @@
     updateCount();
     renderPreview();
     try {
-      var res = await db.from('words').select('word');
-      if (res.error) throw res.error;
-      bankKeys = {};
-      res.data.forEach(function (w) { bankKeys[P.wordKey(w.word)] = w.word; });
+      await loadKnown();
+      var a = cleanList(), b = cleanParsed();
+      var t = dupText(a, 'danh sách từ', b);
+      if (t) say('prep-msg', t, true);
       renderPreview();
     } catch (e) { say('prep-msg', err(e)); }
+  }
+
+  // ---------- Tự loại từ trùng (không hỏi lại người dùng) ----------
+  async function loadKnown() {
+    var res = await db.from('words').select('word').limit(20000);
+    if (res.error) throw res.error;
+    knownWords = res.data.map(function (w) { return w.word; });
+  }
+  // Ô số 1: bỏ từ đã có trong Kho từ/hàng chờ hoặc gõ lặp. Trả về danh sách bị loại.
+  function cleanList() {
+    if (!knownWords) return [];
+    var lines = listWords(), r = P.dedupe(lines, knownWords);
+    if (!r.dropped.length) return [];
+    $('word-list').value = r.keep.join('\n'); updateCount(); saveDraft();
+    return r.dropped;
+  }
+  // Kết quả AI đã tách: bỏ từ trùng với Kho từ/hàng chờ hoặc trùng nhau trong danh sách.
+  function cleanParsed() {
+    if (!knownWords || !parsed.length) return [];
+    var r = P.dedupe(parsed, knownWords, function (w) { return w.word; });
+    if (!r.dropped.length) return [];
+    parsed = r.keep; saveDraft();
+    return r.dropped;
+  }
+  function dupText(drops, where, drops2) {
+    var all = drops.concat(drops2 || []);
+    if (!all.length) return '';
+    var old = all.filter(function (d) { return d.reason === 'old'; }).length;
+    var names = all.map(function (d) { var w = typeof d.item === 'string' ? d.item : d.item.word; return w; });
+    return 'Đã tự loại ' + all.length + ' từ trùng' +
+      (old ? ' (' + old + ' từ đã có trong Kho từ hoặc hàng chờ' + (all.length - old ? ', ' + (all.length - old) + ' từ lặp lại' : '') + ')' : ' (lặp lại trong ' + where + ')') +
+      ': ' + names.slice(0, 8).join(', ') + (names.length > 8 ? '…' : '') + '.';
   }
 
   async function copyText(text) {
@@ -268,13 +319,20 @@
   });
 
   $('word-list').addEventListener('input', function () { updateCount(); saveDraft(); });
+  // Gõ xong (rời ô) thì tự loại từ trùng ngay.
+  $('word-list').addEventListener('change', function () {
+    var t = dupText(cleanList(), 'danh sách từ');
+    if (t) { say('prep-msg', t, true); window.TWUi.toast(t.split(' (')[0].split(':')[0]); }
+  });
   $('ai-result').addEventListener('input', saveDraft);
 
   $('copy-p1').onclick = async function () {
+    var t = dupText(cleanList(), 'danh sách từ');
     var words = listWords();
+    if (t && !words.length) return say('prep-msg', t + ' Không còn từ mới nào để tra.', true);
     if (!words.length) return say('prep-msg', 'Nhập ít nhất 1 từ ở ô số 1 trước.');
     var ok = await copyText(P.prompt1(words));
-    say('prep-msg', ok ? 'Đã copy prompt với ' + words.length + ' từ. Mở công cụ AI (Gemini, ChatGPT…) và dán vào.' : 'Không copy được. Mở "Xem nội dung prompt" và copy tay.', ok);
+    say('prep-msg', (t ? t + ' ' : '') + (ok ? 'Đã copy prompt với ' + words.length + ' từ. Mở công cụ AI (Gemini, ChatGPT…) và dán vào.' : 'Không copy được. Mở "Xem nội dung prompt" và copy tay.'), ok);
   };
 
   $('parse-btn').onclick = function () {
@@ -283,10 +341,13 @@
     var found = P.parseWords(text);
     if (!found.length) return say('prep-msg', 'Không tìm thấy khối ###TAGESWORT### nào. Hãy copy bằng nút Copy ở góc khung code của AI rồi dán lại.');
     parsed = found;
+    var t = dupText(cleanParsed(), 'kết quả AI');
     saveDraft();
     renderPreview();
+    if (!parsed.length) return say('prep-msg', t + ' Không còn từ mới nào để lưu.', true);
     var bad = parsed.filter(function (w) { return w.problems.length; }).length;
-    say('prep-msg', 'Tách được ' + parsed.length + ' từ' + (bad ? ', ' + bad + ' từ cần sửa (viền đỏ).' : '.'), !bad);
+    say('prep-msg', 'Tách được ' + parsed.length + ' từ mới' + (bad ? ', ' + bad + ' từ cần sửa (viền đỏ).' : '.') + (t ? ' ' + t : ''), !bad);
+    if (t) window.TWUi.toast(t.split(' (')[0].split(':')[0]);
     $('preview-step').scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
@@ -299,13 +360,6 @@
     ['example_vi', 'Nghĩa câu mẫu', 'full']
   ];
 
-  function duplicateNote(w, i) {
-    var key = P.wordKey(w.word);
-    if (!key) return '';
-    if (bankKeys[key]) return 'Đã có trong kho: ' + bankKeys[key];
-    for (var j = 0; j < i; j++) if (P.wordKey(parsed[j].word) === key) return 'Trùng với từ số ' + (j + 1) + ' trong danh sách này';
-    return '';
-  }
 
   function renderPreview() {
     $('preview-step').hidden = !parsed.length;
@@ -315,7 +369,6 @@
     $('preview-count').classList.toggle('full', parsed.length === need);
     $('preview').innerHTML = parsed.map(function (w, i) {
       w.problems = P.checkWord(w);
-      var dup = duplicateNote(w, i);
       var typeOpts = P.WORD_TYPES.map(function (t) {
         return '<option' + (t === w.word_type ? ' selected' : '') + '>' + esc(t) + '</option>';
       }).join('');
@@ -329,7 +382,6 @@
           return '<div class="' + f[2] + '"><label>' + f[1] + '</label><input data-f="' + f[0] + '" value="' + esc(w[f[0]]) + '"></div>';
         }).join('') + '</div>' +
         (w.problems.length ? '<ul class="probs">' + w.problems.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' : '') +
-        (dup ? '<div class="warn">' + esc(dup) + '</div>' : '') +
         '</div>';
     }).join('');
   }
@@ -355,12 +407,13 @@
     renderPreview();
     var blocking = parsed.filter(function (w) { return !w.word || !w.meaning || !w.example; });
     if (blocking.length) return say('prep-msg', 'Còn ' + blocking.length + ' từ thiếu từ/nghĩa/câu mẫu. Sửa hoặc bỏ (✕) trước khi lưu.');
-    var dups = parsed.filter(function (w, i) { return duplicateNote(w, i); });
-    if (dups.length && !window.confirm(dups.length + ' từ bị trùng (xem dòng ghi chú màu vàng). Vẫn lưu?')) return;
-
     var btn = $('save-btn');
     btn.disabled = true;
     try {
+      // Kiểm tra lại với dữ liệu mới nhất (có thể vừa thêm từ ở máy khác) rồi tự loại trùng.
+      await loadKnown();
+      var t = dupText(cleanParsed(), 'kết quả AI');
+      if (!parsed.length) { renderPreview(); return say('prep-msg', t + ' Không còn từ mới nào để lưu.', true); }
       // Từ mới vào hàng chờ (chưa vào Kho từ cho đến khi được ghi nhận câu trong phiên học).
       var rows = parsed.map(function (w) {
         return { word_type: w.word_type || null, word: w.word, ipa: w.ipa || null,
@@ -369,10 +422,11 @@
       var ins = await db.from('words').insert(rows);
       if (ins.error) throw ins.error;
       var n = rows.length;
+      queueChecked = false;
       parsed = []; $('word-list').value = ''; $('ai-result').value = '';
       clearDraft();
       await loadHome();
-      window.TWUi.toast('Đã thêm ' + n + ' từ vào hàng chờ');
+      window.TWUi.toast('Đã thêm ' + n + ' từ vào hàng chờ' + (t ? ' · ' + t.split(' (')[0].split(':')[0].replace('Đã tự loại', 'đã loại') : ''));
     } catch (e) {
       say('prep-msg', err(e));
     } finally {
