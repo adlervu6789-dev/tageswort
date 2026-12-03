@@ -153,9 +153,44 @@
       .replace(/^sich\s+/, '')
       .replace(/\|/g, '')
       .replace(/\[.*?\]/g, '')
+      .replace(/\(.*?\)/g, '')
+      .replace(/\s+/g, ' ')
       .trim();
   }
 
+  // Mạo từ của danh từ (nếu có) để phân biệt der See / die See.
+  function wordArt(word) {
+    var m = String(word || '').toLowerCase().trim().match(/^(der|die|das)\s+/);
+    return m ? m[1] : '';
+  }
+  // Hai từ có phải cùng một từ không: cùng phần lõi; nếu cả hai đều có mạo từ thì mạo từ phải giống nhau.
+  // "Tisch" = "der Tisch"; "der See" ≠ "die See"; "sich freuen" = "freuen".
+  function sameWord(a, b) {
+    var ka = wordKey(a);
+    if (!ka || ka !== wordKey(b)) return false;
+    var x = wordArt(a), y = wordArt(b);
+    if (x && y) return x === y;
+    if (!x && !y) return true;
+    // Một bên có mạo từ (danh từ), bên kia không: chỉ trùng khi bên kia cũng viết hoa như danh từ ("Tisch" = "der Tisch", "essen" ≠ "das Essen").
+    var bare = String(x ? b : a).trim();
+    return /^[A-ZÄÖÜ]/.test(bare);
+  }
+  // Lọc trùng: giữ lần xuất hiện đầu tiên, bỏ các từ đã có trong `existing` (mảng chuỗi từ) hoặc lặp lại trong danh sách.
+  // getWord(item) trả về chuỗi từ của phần tử. Trả về { keep: [...], dropped: [{ item, reason, other }] }.
+  function dedupe(items, existing, getWord) {
+    getWord = getWord || function (x) { return x; };
+    var idx = {};
+    function add(w, from) { var k = wordKey(w); if (k) (idx[k] = idx[k] || []).push({ w: w, from: from }); }
+    (existing || []).forEach(function (w) { add(w, 'old'); });
+    var keep = [], dropped = [];
+    items.forEach(function (it) {
+      var w = getWord(it), k = wordKey(w);
+      var hit = k && (idx[k] || []).find(function (o) { return sameWord(w, o.w); });
+      if (hit) { dropped.push({ item: it, reason: hit.from === 'old' ? 'old' : 'list', other: hit.w }); return; }
+      keep.push(it); add(w, 'list');
+    });
+    return { keep: keep, dropped: dropped };
+  }
 
   function prompt2(word, sentence) {
     return [
@@ -224,7 +259,7 @@
   }
 
   var api = { ERROR_CODES: ERROR_CODES, WORD_TYPES: WORD_TYPES, prompt1: prompt1, prompt2: prompt2, parseResult: parseResult,
-              parseBlocks: parseBlocks, parseWords: parseWords, checkWord: checkWord, wordKey: wordKey,
+              parseBlocks: parseBlocks, parseWords: parseWords, checkWord: checkWord, wordKey: wordKey, sameWord: sameWord, dedupe: dedupe,
               looksGerman: looksGerman, addToList: addToList };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.TWPrompts = api;
