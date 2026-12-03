@@ -131,7 +131,7 @@
   // ---------- Hàng chờ: từ đã chuẩn bị nhưng chưa ghi nhận câu (chưa vào Kho từ) ----------
   var QUEUE_WARN_DAYS = 3, QUEUE_WARN_COUNT = 24;
   // Hàng chờ: tự xoá từ trùng với Kho từ hoặc trùng với từ chờ cũ hơn (giữ bản cũ nhất). Từ trong Kho từ không bị đụng tới.
-  var queueChecked = false;
+  var queueChecked = false, queueOpen = {};
   async function cleanQueue() {
     if (queueChecked) return 0;
     queueChecked = true;
@@ -173,32 +173,35 @@
       (days > QUEUE_WARN_DAYS ? ', từ cũ nhất đã chờ ' + days + ' ngày' : '') +
       '. Các từ này chưa vào Kho từ nên chưa được ôn. Hãy học cho hết hàng chờ trước khi chuẩn bị thêm.';
     $('panel-learn').hidden = !n;
-    function chip(w) {
-      return '<span class="q-chip" title="' + esc(w.meaning) + '">' + esc(w.word) +
-        '<button type="button" class="q-del" data-del-word="' + w.id + '" aria-label="Bỏ ' + esc(w.word) + ' khỏi hàng chờ">' + window.TWIcon('x') + '</button></span>';
-    }
-    // Chia nhóm theo ngày nạp (cũ nhất trước, đúng thứ tự phiên học lấy từ). Chỉ 1 ngày thì không chia.
+    // Hàng chờ chia khối theo ngày nạp (cũ nhất trước, đúng thứ tự phiên học lấy từ).
+    // Mỗi khối là 1 dòng thu gọn: tên ngày + số từ; bấm để mở danh sách từ, mỗi từ có nút xoá.
     var groups = [], byDay = {};
     q.forEach(function (w) {
-      var d = new Date(w.created_at), key = d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate();
-      if (!byDay[key]) { byDay[key] = { d: d, items: [] }; groups.push(byDay[key]); }
+      var d = new Date(w.created_at), key = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+      if (!byDay[key]) { byDay[key] = { key: key, d: d, items: [] }; groups.push(byDay[key]); }
       byDay[key].items.push(w);
     });
     groups.sort(function (a, b) { return a.d - b.d; });
-    if (groups.length < 2) {
-      $('queue-list').innerHTML = q.map(chip).join('');
-    } else {
-      var today = new Date(); today.setHours(0, 0, 0, 0);
-      $('queue-list').innerHTML = groups.map(function (g) {
-        var d0 = new Date(g.d); d0.setHours(0, 0, 0, 0);
-        var age = Math.round((today - d0) / 86400000);
-        var name = age === 0 ? 'Hôm nay' : age === 1 ? 'Hôm qua' : 'Ngày ' + g.d.getDate() + '/' + (g.d.getMonth() + 1);
-        var old = age > QUEUE_WARN_DAYS;
-        return '<div class="q-day' + (old ? ' old' : '') + '"><div class="q-day-h"><b>' + name + '</b> · ' + g.items.length + ' từ' +
-          (age >= 2 ? ' <span class="q-age">(chờ ' + age + ' ngày)</span>' : '') + '</div><div class="q-list">' + g.items.map(chip).join('') + '</div></div>';
-      }).join('');
-    }
-    $('queue-list').classList.toggle('grouped', groups.length >= 2);
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var WD = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+    $('queue-list').innerHTML = groups.map(function (g) {
+      var d0 = new Date(g.d); d0.setHours(0, 0, 0, 0);
+      var age = Math.round((today - d0) / 86400000);
+      var dm = g.d.getDate() + '/' + (g.d.getMonth() + 1);
+      var name = age === 0 ? 'Hôm nay' : age === 1 ? 'Hôm qua' : WD[g.d.getDay()] + ', ' + dm;
+      var sub = (age <= 1 ? WD[g.d.getDay()] + ', ' + dm : 'Chờ ' + age + ' ngày') + ' · ' + g.items.length + ' từ';
+      var old = age > QUEUE_WARN_DAYS, open = !!queueOpen[g.key];
+      return '<div class="qd' + (old ? ' old' : '') + (open ? ' open' : '') + '" data-qday="' + g.key + '">' +
+        '<button type="button" class="qd-h" aria-expanded="' + open + '">' +
+          '<span class="qd-n">' + g.items.length + '</span>' +
+          '<span class="qd-t"><b>' + name + '</b><small>' + sub + '</small></span>' +
+          '<svg class="ic qd-chev"><use href="#i-chevron-right"/></svg></button>' +
+        '<div class="qd-body"><div class="qd-in">' + g.items.map(function (w) {
+          return '<div class="qw"><span class="qw-t"><b>' + esc(w.word) + '</b>' + (w.meaning ? '<small>' + esc(w.meaning) + '</small>' : '') + '</span>' +
+            '<button type="button" class="qw-del" data-del-word="' + w.id + '" aria-label="Xoá ' + esc(w.word) + ' khỏi hàng chờ">' +
+            '<svg class="ic"><use href="#i-trash-2"/></svg><span>Xoá</span></button></div>';
+        }).join('') + '</div></div></div>';
+    }).join('');
     $('queue-note').textContent = n ? 'Từ cũ nhất chờ từ ngày ' + oldest.getDate() + '/' + (oldest.getMonth() + 1) + ' · Chế độ học: ' + MODE_NAME[pr.mode] + ' (đổi trong Cài đặt)' : '';
   }
   $('go-learn').onclick = function () {
@@ -215,15 +218,32 @@
     return { mode: m === 'focus' ? 'focus' : 'flex' };
   }
 
+  // Bấm tiêu đề khối: mở/thu danh sách. Xoá 2 chạm: chạm 1 hiện nút đỏ "Xoá", chạm 2 mới xoá.
+  function disarm(except) {
+    document.querySelectorAll('.qw-del.armed').forEach(function (x) { if (x !== except) x.classList.remove('armed'); });
+  }
+  document.addEventListener('click', function (e) { if (!e.target.closest('.qw-del')) disarm(null); });
   $('queue-list').addEventListener('click', async function (e) {
+    var h = e.target.closest('.qd-h');
+    if (h) {
+      var box = h.parentNode, key = box.getAttribute('data-qday'), on = !box.classList.contains('open');
+      box.classList.toggle('open', on);
+      h.setAttribute('aria-expanded', on);
+      if (on) queueOpen[key] = 1; else delete queueOpen[key];
+      return;
+    }
     var b = e.target.closest('[data-del-word]');
     if (!b) return;
-    if (!window.confirm('Bỏ từ này khỏi hàng chờ? Từ sẽ bị xoá, không khôi phục được.')) return;
+    disarm(b);
+    if (!b.classList.contains('armed')) { b.classList.add('armed'); return; }
+    b.disabled = true;
+    var row = b.closest('.qw');
     try {
       var r = await db.from('words').delete().eq('id', b.getAttribute('data-del-word')).eq('status', 'moi');
       if (r.error) throw r.error;
-      await loadQueue();
-    } catch (ex) { say('home-msg', err(ex)); }
+      row.classList.add('gone');
+      setTimeout(function () { loadQueue().catch(function (ex) { say('home-msg', err(ex)); }); }, 220);
+    } catch (ex) { b.disabled = false; say('home-msg', err(ex)); }
   });
 
   // ---------- Chuẩn bị phiên ----------
