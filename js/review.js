@@ -62,12 +62,18 @@
   }
 
   var lastMode = 'lich';
+  // Báo lên đúng màn đang mở: bấm "Ôn tiếp" ở màn tổng kết thì báo ngay tại đó (trước đây báo ở Trang chủ đang ẩn nên trông như bị treo).
+  function note(t, ok) {
+    var onSum = !$('rv-summary-view').classList.contains('hidden');
+    A.say(onSum ? 'rs-msg' : 'home-msg', t, ok);
+    if (onSum) window.TWUi.toast(t);
+  }
   function toVerbs(why) {
     if (window.TWVerbs && window.TWVerbs.rankPractice) {
       window.TWUi.toast(why + ' → chuyển sang Động từ');
       return window.TWVerbs.rankPractice();
     }
-    A.say('home-msg', why + '. Nạp thêm từ mới để luyện tiếp!', true);
+    note(why + '. Nạp thêm từ mới để luyện tiếp!', true);
   }
   async function start(mode) {
     mode = mode === 'tu_do' ? 'tu_do' : 'lich';
@@ -83,7 +89,7 @@
         var done = await db().from('reviews').select('id', { count: 'exact', head: true }).neq('question_type', 'tra_cuu').eq('mode', 'lich').gte('reviewed_at', dayStart.toISOString());
         if (done.error) throw done.error;
         left = cap - (done.count || 0);
-        if (left <= 0) return A.say('home-msg', 'Hôm nay đã đủ ' + cap + ' lượt ôn theo lịch. Bạn vẫn có thể Luyện Kho từ.', true);
+        if (left <= 0) return note('Hôm nay đã đủ ' + cap + ' lượt ôn theo lịch. Bạn vẫn có thể Luyện Kho từ.', true);
         due = await db().from('words').select('*').in('status', ['dang_hoc', 'da_thuoc'])
           .lte('due_date', today).order('due_date', { ascending: true }).limit(200);
         if (due.error) throw due.error;
@@ -103,7 +109,7 @@
         var nx = await db().from('words').select('due_date').in('status', ['dang_hoc', 'da_thuoc']).gt('due_date', today)
           .order('due_date', { ascending: true }).limit(1);
         var d = nx.data && nx.data[0] && nx.data[0].due_date;
-        return A.say('home-msg', 'Chưa có từ nào đến hạn ôn theo lịch.' +
+        return note('Chưa có từ nào đến hạn ôn theo lịch.' +
           (d ? ' Lần ôn gần nhất: ' + d.slice(8, 10) + '/' + d.slice(5, 7) + '.' : ' Kho từ chưa có từ nào: hãy học hết hàng chờ trước.'), true);
       }
 
@@ -132,7 +138,7 @@
       pick.forEach(function (w) { var t = chooseType(w, last, mode); last = t; R.queue.push({ w: w, type: t, retry: false }); });
       A.show('review-view');
       render();
-    } catch (e) { A.say('home-msg', A.err(e)); }
+    } catch (e) { note(A.err(e)); }
   }
 
   // Đếm giây đang thao tác trong màn Ôn tập (trang mở + có thao tác trong 2 phút).
@@ -376,11 +382,38 @@
       return '<div class="li" style="cursor:default"><span class="dot" style="background:' + col + '"></span><span class="li-t"><b>' + esc(l.w.word) + '</b><small>' + esc(l.w.meaning) +
         (l.fast ? ' · nhanh' : '') + '</small></span><span class="tag">ôn ' + esc(shortDate(l.w.due_date)) + '</span></div>';
     }).join('');
+    A.say('rs-msg', '');
+    setMore(R.mode);
     A.show('rv-summary-view');
+    if (R.mode === 'lich') checkMore(Math.max(0, R.left - R.log.length));
+  }
+  // Nút cuối màn tổng kết: còn từ đến hạn thì "Ôn tiếp", hết thì chuyển sang luyện Kho từ.
+  var moreMode = 'lich';
+  function setMore(m) {
+    moreMode = m;
+    $('rs-more').innerHTML = '<svg class="ic"><use href="#i-play"/></svg>' + (m === 'lich' || m === lastMode ? 'Ôn tiếp' : (window.TWRank ? window.TWRank.farmName() : 'Luyện Kho từ'));
+  }
+  async function checkMore(left) {
+    try {
+      var n = 0;
+      if (left > 0) {
+        var r = await db().from('words').select('id', { count: 'exact', head: true }).in('status', ['dang_hoc', 'da_thuoc']).lte('due_date', S.localDate(0));
+        if (r.error) return;
+        n = r.count || 0;
+      }
+      if (n > 0) return;
+      A.say('rs-msg', left > 0 ? 'Bạn đã ôn hết các từ đến hạn hôm nay. Muốn ôn thêm thì luyện Kho từ (không đổi lịch ôn).'
+                               : 'Hôm nay đã đủ lượt ôn theo lịch. Muốn ôn thêm thì luyện Kho từ (không đổi lịch ôn).', true);
+      setMore('tu_do');
+    } catch (e) {}
   }
 
   $('review-start').onclick = function () { start('lich'); };
-  $('rs-more').onclick = function () { start(lastMode); };
+  $('rs-more').onclick = async function () {
+    var b = this; if (b.disabled) return;
+    b.disabled = true; var html = b.innerHTML; b.textContent = 'Đang tải…';
+    try { await start(moreMode); } finally { b.disabled = false; b.innerHTML = html; }
+  };
   $('rs-home').onclick = function () { A.home(); };
   $('rv-quit').onclick = function () { clearInterval(R && R.timer); R = null; A.home(); };
   // Kết thúc sớm: xem tổng kết phiên (các câu đã trả lời).
