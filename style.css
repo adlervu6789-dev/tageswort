@@ -1094,7 +1094,8 @@ html[data-theme="dark"] .av-in { background: hsl(var(--h) 35% 24%); color: hsl(v
 .cm-picker button:hover, .cm-picker button:focus-visible { transform: scale(1.25) translateY(-3px); }
 .cm-picker button.on { background: var(--surface2); }
 @keyframes cm-pop { from { opacity: 0; transform: translateY(6px) scale(.92); } to { opacity: 1; transform: none; } }
-@media (max-width: 380px) { .cm-picker button { width: 36px; height: 36px; font-size: 21px; } }
+@media (max-width: 400px) { .cm-picker button { width: 35px; height: 35px; font-size: 21px; } }
+@media (max-width: 350px) { .cm-picker button { width: 31px; height: 31px; font-size: 19px; } .cm-picker .emflag { width: 24px; height: 16px; } }
 .cm-bell { position: relative; }
 .cm-bell-n { position: absolute; top: -3px; right: -3px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--bad); color: #fff; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px var(--bg); }
 .cm-bell-n[hidden] { display: none; }

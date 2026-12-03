@@ -7,7 +7,7 @@
   var PAGE = 20, MAX_IMG = 4, BUCKET = 'community';
   var posts = [], mine = null, mineMore = false, urls = {}, reports = {}, openC = {}, comments = {};
   // Cảm xúc (chủ dự án chốt 8 biểu tượng). pr[postId] / cr[commentId] = { mine: emoji|null, counts: {emoji: n} }
-  var EMOJI = ['😍', '🤣', '😂', '👌', '👍', '🤝', '🇩🇪', '🇻🇳'], DEF = '👍';
+  var EMOJI = ['😍', '🤣', '😂', '👌', '👍', '🤝', '✈️', '🇩🇪', '🇻🇳'], DEF = '👍';
   // Windows không vẽ được cờ emoji (chỉ hiện chữ DE/VN) → tự vẽ cờ bằng SVG.
   var FLAG = {
     '🇩🇪': '<svg class="emflag" viewBox="0 0 5 3" role="img" aria-label="Cờ Đức"><rect width="5" height="1" fill="#000"/><rect y="1" width="5" height="1" fill="#DD0000"/><rect y="2" width="5" height="1" fill="#FFCE00"/></svg>',
