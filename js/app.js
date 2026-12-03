@@ -438,7 +438,8 @@
     window.TWUi.toast(value === 'focus' && window.TWRank && window.TWRank.on() ? 'Đã bật Siêu tập trung · Luyện Rank x2' : 'Đã lưu. Áp dụng khi bắt đầu hoặc học tiếp phiên');
     loadQueue().catch(function () {});
   }
-  document.querySelector('.mode-box').addEventListener('click', function (e) {
+  // Gắn trực tiếp vào nhóm nút Chế độ học (trang Cài đặt có nhiều khung .mode-box).
+  document.querySelector('[data-set-mode]').parentNode.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-set-mode]');
     if (b) saveMode('learn_mode', b.getAttribute('data-set-mode'));
   });
