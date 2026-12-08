@@ -55,7 +55,7 @@
       var o = rv[w.id] || { n: 0, ok: 0, look: 0, last: '' }, s = own[w.id];
       return {
         'Loại từ': w.word_type || '', 'Từ': w.word, 'IPA': w.ipa || '', 'Nghĩa': w.meaning,
-        'Giới từ + Kasus': w.prep_kasus || '', 'Câu mẫu': w.example || '', 'Nghĩa câu mẫu': w.example_vi || '',
+        'Giới từ + Kasus': w.prep_kasus || '', 'Câu mẫu': w.example || '', 'Nghĩa câu mẫu': w.example_vi || '', 'Câu gợi ý': w.suggest_vi || '',
         'Câu tự đặt': s ? s.sentence : '', 'Kết quả câu': s ? RESULT[s.result] || s.result : '',
         'Câu đã sửa': s && s.result === 'sai' ? s.corrected || '' : '',
         'Trạng thái': STATUS[w.status] || w.status, 'Số lần ôn': o.n, 'Số lần đúng': o.ok,

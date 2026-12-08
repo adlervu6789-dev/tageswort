@@ -74,7 +74,7 @@
 
   async function run() {
     // Bỏ ký tự đặc biệt của cú pháp lọc để tránh lỗi truy vấn.
-    var q = $('search-input').value.trim().replace(/[,()%*\\]/g, ' ').replace(/\s+/g, ' ');
+    var q = A.cleanQuery($('search-input').value).replace(/[,()%*\\]/g, ' ').replace(/\s+/g, ' ');
     if (q === lastQ) return;
     lastQ = q;
     var box = $('search-results');
