@@ -24,8 +24,9 @@
       '4. BEDEUTUNG: genau EINE Kernbedeutung auf Vietnamesisch, die häufigste auf Niveau B1.',
       '5. PRAEP: obligatorische Präposition + Kasus (Akk/Dat/Gen) oder "-" wenn keine.',
       '6. BEISPIEL: ein kurzer Satz (unter 10 Wörtern) | vietnamesische Übersetzung. Der Satz muss so klingen, wie Muttersprachler im Alltag wirklich sprechen: idiomatisch, keine doppelte Bedeutung (z.B. NICHT "auf dem Weg unterwegs"), nur Grammatik bis B1, das Wort in der angegebenen BEDEUTUNG.',
+      '7. VORSCHLAG: ein ANDERER Satz auf VIETNAMESISCH (nicht die Übersetzung von BEISPIEL), den ich selbst ins Deutsche übersetzen soll. Eine typische, echte Alltagssituation, in der man genau dieses Wort oft benutzt (Wohnung, Arbeit, Einkaufen, Behörde, Arzt, Freunde, Familie …). 6 bis 12 Wörter, natürliches Vietnamesisch. Die deutsche Übersetzung muss das Wort in der angegebenen BEDEUTUNG enthalten und darf nur Wortschatz und Grammatik A1 bis B1 brauchen. Schreibe NUR den vietnamesischen Satz, KEINE deutsche Übersetzung.',
       '',
-      'SELBSTKONTROLLE (still, nicht ausgeben): Prüfe vor der Antwort jedes Feld noch einmal: Schreibweise, Artikel, Plural, IPA, Präposition + Kasus, Grammatik und Natürlichkeit des Beispielsatzes, Übersetzung. Korrigiere jeden Fehler, bevor du antwortest.',
+      'SELBSTKONTROLLE (still, nicht ausgeben): Prüfe vor der Antwort jedes Feld noch einmal: Schreibweise, Artikel, Plural, IPA, Präposition + Kasus, Grammatik und Natürlichkeit des Beispielsatzes, Übersetzung, und ob VORSCHLAG vietnamesisch ist und sich auf A1 bis B1 mit dem Wort übersetzen lässt. Korrigiere jeden Fehler, bevor du antwortest.',
       '',
       '###TAGESWORT###',
       'WORTART:',
@@ -34,6 +35,7 @@
       'BEDEUTUNG:',
       'PRAEP:',
       'BEISPIEL:',
+      'VORSCHLAG:',
       '###ENDE###'
     ].join('\n');
   }
@@ -71,7 +73,7 @@
   }
 
   var FIELDS = {
-    TAGESWORT: ['WORTART', 'WORT', 'IPA', 'BEDEUTUNG', 'PRAEP', 'BEISPIEL'],
+    TAGESWORT: ['WORTART', 'WORT', 'IPA', 'BEDEUTUNG', 'PRAEP', 'BEISPIEL', 'VORSCHLAG'],
     KETQUA: ['WORT', 'MEIN SATZ', 'ERGEBNIS', 'KORREKTUR', 'FEHLER', 'ERKLAERUNG']
   };
 
@@ -127,7 +129,8 @@
         meaning: b.BEDEUTUNG || '',
         prep_kasus: dashToEmpty(b.PRAEP),
         example: cut >= 0 ? ex.slice(0, cut).trim() : ex.trim(),
-        example_vi: cut >= 0 ? ex.slice(cut + 1).trim() : ''
+        example_vi: cut >= 0 ? ex.slice(cut + 1).trim() : '',
+        suggest_vi: dashToEmpty(b.VORSCHLAG)
       };
       w.problems = checkWord(w);
       return w;

@@ -399,7 +399,8 @@
     ['meaning', 'Nghĩa phổ biến nhất', ''],
     ['prep_kasus', 'Giới từ + Kasus', 'full'],
     ['example', 'Câu mẫu', 'full'],
-    ['example_vi', 'Nghĩa câu mẫu', 'full']
+    ['example_vi', 'Nghĩa câu mẫu', 'full'],
+    ['suggest_vi', 'Câu gợi ý để bạn dịch (tiếng Việt)', 'full']
   ];
 
 
@@ -459,7 +460,8 @@
       // Từ mới vào hàng chờ (chưa vào Kho từ cho đến khi được ghi nhận câu trong phiên học).
       var rows = parsed.map(function (w) {
         return { word_type: w.word_type || null, word: w.word, ipa: w.ipa || null,
-                 meaning: w.meaning, prep_kasus: w.prep_kasus || null, example: w.example, example_vi: w.example_vi || null };
+                 meaning: w.meaning, prep_kasus: w.prep_kasus || null, example: w.example, example_vi: w.example_vi || null,
+                 suggest_vi: w.suggest_vi || null };
       });
       var ins = await db.from('words').insert(rows);
       if (ins.error) throw ins.error;

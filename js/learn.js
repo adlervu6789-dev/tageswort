@@ -87,7 +87,7 @@
     try {
       var sid = await openSession();
       var res = await db().from('words')
-        .select('id, word_type, word, ipa, meaning, prep_kasus, example, example_vi, status, learn_seconds, created_at')
+        .select('id, word_type, word, ipa, meaning, prep_kasus, example, example_vi, suggest_vi, status, learn_seconds, created_at')
         .eq('session_id', sid).order('created_at', { ascending: true });
       if (res.error) throw res.error;
       var sess = await db().from('learn_sessions').select('total_seconds').eq('id', sid).single();
@@ -192,6 +192,9 @@
     $('l-prep-row').hidden = !w.prep_kasus;
     $('l-ex').textContent = w.example || '';
     $('l-exvi').textContent = w.example_vi || '';
+    $('l-suggest').hidden = !w.suggest_vi;
+    $('l-suggest-t').textContent = w.suggest_vi || '';
+    $('my-sentence').placeholder = w.suggest_vi ? 'Dịch câu gợi ý sang tiếng Đức, hoặc viết câu của riêng bạn' : 'Viết 1 câu đơn giản dựa theo câu mẫu';
     $('learn-body').querySelector('.learn-card').classList.remove('hidden-de');
     paintHide(false);
 
