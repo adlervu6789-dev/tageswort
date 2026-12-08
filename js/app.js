@@ -333,9 +333,14 @@
     return { status: 'added', count: r.count, hasResult: !!(prepOpen ? $('ai-result').value.trim() : d.result) };
   }
   // Ô gợi ý hiện dưới ô tìm kiếm khi từ chưa có trong kho.
-  function addBox(q) {
-    q = String(q || '').trim().replace(/\s+/g, ' ');
+  // Chấp nhận cả dạng từ điển: "Aufnahmeprüfung, -en (f.)" → "Aufnahmeprüfung"; "der Antrag, ¨-e" → "der Antrag".
+  function cleanQuery(q) {
+    return String(q || '').split(',')[0].replace(/\(.*?\)|\[.*?\]/g, ' ').replace(/[.;:!?]+$/, '').trim().replace(/\s+/g, ' ');
+  }
+  function addBox(q, state) {
+    q = cleanQuery(q);
     if (!P.looksGerman(q)) return '';
+    if (state === 'queue') return '<div class="add-prep" data-add-box><div>"<b>' + esc(q) + '</b>" đã có trong <b>hàng chờ</b>, đang chờ bạn đặt câu. Mở Trang chủ → Học hàng chờ để học.</div></div>';
     return '<div class="add-prep" data-add-box>' +
       '<div>"<b>' + esc(q) + '</b>" chưa có trong kho từ.</div>' +
       '<button type="button" class="btn sm" data-add-prep="' + esc(q) + '">' + window.TWIcon('plus') + 'Thêm vào danh sách chuẩn bị</button></div>';
@@ -626,7 +631,7 @@
   $('prep-back').onclick = loadHome;
 
   window.TWApp = {
-    esc: esc, say: say, show: show, copyText: copyText, err: err, addBox: addBox,
+    esc: esc, say: say, show: show, copyText: copyText, err: err, addBox: addBox, cleanQuery: cleanQuery,
     home: function () { return loadHome(); },
     settingsView: openSettings,
     db: function () { return db; },

@@ -8,6 +8,7 @@
   var KIND = { mao_tu: 'Chọn mạo từ', nghe_nghia: 'Nghe → nghĩa', trac_nghiem: 'Trắc nghiệm', go_tu: 'Gõ từ',
                dien_cau: 'Điền vào câu', gioi_tu: 'Giới từ + Kasus', tra_cuu: 'Tra cứu lại' };
   var words = [], from = 'bank', current = null;
+  var queued = [];
 
   // ---------- Tính trạng thái nhớ từ lịch sử ôn ----------
   function stats(w, reviews) {
@@ -53,6 +54,9 @@
       all = all.concat(res.data);
       if (res.data.length < 1000) break;
     }
+    // Từ đang ở hàng chờ: để báo "đã có trong hàng chờ" thay vì mời thêm lại.
+    var qr = await A.db().from('words').select('word').eq('status', 'moi').limit(5000);
+    queued = qr.error ? [] : qr.data.map(function (w) { return w.word; });
     words = all.map(function (w) {
       w.st = stats(w, w.reviews || []);
       w.codes = {};
@@ -64,7 +68,7 @@
   }
 
   function render() {
-    var q = S.norm($('bank-q').value), type = $('bank-type').value, status = $('bank-status').value, sort = $('bank-sort').value;
+    var q = S.norm(A.cleanQuery($('bank-q').value)), type = $('bank-type').value, status = $('bank-status').value, sort = $('bank-sort').value;
     var code = $('bank-code').value, days = parseInt($('bank-date').value, 10);
     var since = days ? S.localDate(-(days - 1)) : '';
     var today = S.localDate(0);
@@ -91,7 +95,8 @@
     var raw = $('bank-q').value.trim(), add = '';
     if (raw) {
       var key = P.wordKey(raw);
-      if (!words.some(function (w) { return P.wordKey(w.word) === key; })) add = A.addBox(raw);
+      if (!words.some(function (w) { return P.wordKey(w.word) === key; }))
+        add = A.addBox(raw, queued.some(function (w) { return P.wordKey(w) === key; }) ? 'queue' : '');
     }
     if (!list.length) { $('bank-list').innerHTML = '<p class="muted" style="padding:16px 4px">Không có từ nào khớp.</p>' + add; return; }
     var shown = list.slice(0, limit);
