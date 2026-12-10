@@ -4,6 +4,7 @@
   var A = window.TWApp;
   var $ = function (id) { return document.getElementById(id); };
   var list = [], cur = null, timer = null, saving = null, q = '';
+  var shared = null, shareAsk = false, stopArm = false; // bài chia sẻ của ghi chú đang mở
 
   function db() { return A.db(); }
   function esc(s) { return A.esc(s); }
@@ -71,6 +72,8 @@
     status(n.id ? 'Sửa lần cuối ' + fmt(n.updated_at) : 'Ghi chú mới');
     A.show('note-view');
     grow();
+    shared = null; shareAsk = false; stopArm = false; paintShare();
+    loadShare();
     if (!n.id) setTimeout(function () { $('note-title').focus(); }, 50);
   }
   function paintPin() {
@@ -103,6 +106,73 @@
     await saving; saving = null;
   }
 
+  // ---------- Chia sẻ lên Cộng đồng ----------
+  async function loadShare() {
+    var id = cur && cur.id; if (!id) return;
+    var r = await db().from('community_posts').select('id,body,note_title,save_count,like_count,comment_count,created_at,updated_at')
+      .eq('note_id', id).eq('kind', 'note').maybeSingle();
+    if (!cur || cur.id !== id) return;
+    shared = r.error ? null : r.data; paintShare();
+  }
+  function changed() { return shared && (shared.body !== ($('note-body').value || '') || shared.note_title !== ($('note-title').value || '')); }
+  function paintShare() {
+    var box = $('note-share'), has = cur && (cur.id || $('note-title').value.trim() || $('note-body').value.trim());
+    $('note-privacy').textContent = shared ? 'Tự lưu khi bạn gõ. Ghi chú này đang được chia sẻ lên Cộng đồng.' : 'Tự lưu khi bạn gõ. Chỉ bạn xem được.';
+    if (!has) { box.hidden = true; return; }
+    box.hidden = false;
+    if (!shared) {
+      box.className = 'note-share card';
+      box.innerHTML = shareAsk
+        ? '<div class="ns-t"><b>Chia sẻ ghi chú này lên Cộng đồng?</b><small>Mọi người sẽ xem được, thả cảm xúc, bình luận và lưu một bản sao vào Sổ tay của họ. Bạn có thể cập nhật hoặc ngừng chia sẻ bất cứ lúc nào.</small></div>' +
+          '<div class="ns-act"><button type="button" class="btn sm" data-ns="go"><svg class="ic"><use href="#i-share-2"/></svg>Đồng ý chia sẻ</button>' +
+          '<button type="button" class="btn sec sm" data-ns="cancel">Huỷ</button></div>'
+        : '<div class="ns-t"><b>Chia sẻ lên Cộng đồng</b><small>Để mọi người cùng học theo cách hiểu của bạn.</small></div>' +
+          '<div class="ns-act"><button type="button" class="btn sec sm" data-ns="ask"><svg class="ic"><use href="#i-share-2"/></svg>Chia sẻ</button></div>';
+      return;
+    }
+    var st = [shared.save_count ? shared.save_count + ' lượt lưu' : '', shared.like_count ? shared.like_count + ' cảm xúc' : '', shared.comment_count ? shared.comment_count + ' bình luận' : ''].filter(Boolean).join(' · ');
+    box.className = 'note-share card on';
+    box.innerHTML = '<div class="ns-t"><b><svg class="ic"><use href="#i-share-2"/></svg>Đang chia sẻ trên Cộng đồng</b><small>' +
+      (changed() ? 'Bạn đã sửa ghi chú. Bấm Cập nhật bài để mọi người thấy bản mới.' : (st || 'Chưa có tương tác nào.')) + '</small></div>' +
+      '<div class="ns-act">' + (changed() ? '<button type="button" class="btn sm" data-ns="update">Cập nhật bài</button>' : '') +
+      '<button type="button" class="btn sec sm" data-ns="view">Xem bài</button>' +
+      '<button type="button" class="btn sec sm danger-t' + (stopArm ? ' confirm' : '') + '" data-ns="stop">' + (stopArm ? 'Bấm lần nữa để gỡ' : 'Ngừng chia sẻ') + '</button></div>';
+  }
+  $('note-share').addEventListener('click', async function (e) {
+    var b = e.target.closest('[data-ns]'); if (!b) return;
+    var k = b.getAttribute('data-ns');
+    if (k === 'ask') { shareAsk = true; return paintShare(); }
+    if (k === 'cancel') { shareAsk = false; return paintShare(); }
+    if (k === 'view') { await save(); return window.TWCommunity.openPost(shared.id); }
+    b.disabled = true;
+    try {
+      await save();
+      if (!cur.id) throw new Error('Ghi chú trống, chưa chia sẻ được.');
+      var title = ($('note-title').value || '').slice(0, 120), body = $('note-body').value || '';
+      if (!title.trim() && !body.trim()) throw new Error('Ghi chú trống, chưa chia sẻ được.');
+      if (body.length > 20000) throw new Error('Ghi chú dài quá 20000 ký tự.');
+      var r;
+      if (k === 'go') {
+        r = await db().from('community_posts').insert({ kind: 'note', note_id: cur.id, note_title: title, body: body }).select('id,body,note_title,save_count,like_count,comment_count,created_at,updated_at').single();
+        if (r.error) throw r.error;
+        shared = r.data; shareAsk = false;
+        window.TWUi.toast('Đã chia sẻ lên Cộng đồng');
+      } else if (k === 'update') {
+        r = await db().from('community_posts').update({ note_title: title, body: body }).eq('id', shared.id).select('id,body,note_title,save_count,like_count,comment_count,created_at,updated_at').single();
+        if (r.error) throw r.error;
+        shared = r.data;
+        window.TWUi.toast('Đã cập nhật bài chia sẻ');
+      } else if (k === 'stop') {
+        if (!stopArm) { stopArm = true; paintShare(); setTimeout(function () { if (stopArm) { stopArm = false; paintShare(); } }, 3000); return; }
+        r = await db().from('community_posts').delete().eq('id', shared.id);
+        if (r.error) throw r.error;
+        shared = null; stopArm = false;
+        window.TWUi.toast('Đã ngừng chia sẻ');
+      }
+    } catch (ex) { status(A.err(ex)); }
+    finally { b.disabled = false; paintShare(); }
+  });
+
   async function back() {
     await save();
     open();
@@ -115,8 +185,8 @@
     if (n) edit(Object.assign({}, n));
   });
   $('notes-search').addEventListener('input', function () { q = this.value; paintList(); });
-  $('note-title').addEventListener('input', schedule);
-  $('note-body').addEventListener('input', function () { grow(); schedule(); });
+  $('note-title').addEventListener('input', function () { schedule(); paintShare(); });
+  $('note-body').addEventListener('input', function () { grow(); schedule(); paintShare(); });
   $('note-back').onclick = back;
   $('note-pin').onclick = async function () {
     cur.pinned = !cur.pinned; paintPin();

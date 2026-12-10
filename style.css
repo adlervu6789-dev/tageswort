@@ -1129,3 +1129,24 @@ html[data-theme="dark"] .av-in { background: hsl(var(--h) 35% 24%); color: hsl(v
 .l-suggest { margin: 2px 0 10px; padding: 10px 12px; border-radius: var(--r-in); background: var(--c-blue-bg); color: var(--c-blue); }
 .l-suggest small { display: block; font-size: 12px; font-weight: 600; letter-spacing: .01em; opacity: .85; }
 .l-suggest b { display: block; margin-top: 2px; font-size: 15.5px; font-weight: 500; color: var(--text); line-height: 1.4; }
+
+/* Chia sẻ ghi chú */
+.note-share { margin-top: 12px; padding: 12px 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.note-share[hidden] { display: none; }
+.note-share .ns-t { flex: 1 1 220px; min-width: 0; }
+.note-share .ns-t b { display: flex; align-items: center; gap: 6px; font-size: 14.5px; font-weight: 600; }
+.note-share .ns-t b .ic { width: 16px; height: 16px; }
+.note-share .ns-t small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+.note-share .ns-act { display: flex; flex-wrap: wrap; gap: 8px; }
+.note-share.on { background: var(--c-blue-bg); border-color: transparent; }
+.note-share.on .ns-t b { color: var(--c-blue); }
+.note-share .danger-t.confirm { background: var(--bad); color: #fff; border-color: var(--bad); }
+.cm-note { position: relative; margin-top: 10px; padding: 12px 14px; border-radius: var(--r-in); background: var(--gold-bg); }
+.cm-note-k { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; color: var(--gold-fg); letter-spacing: .01em; }
+.cm-note-k .ic { width: 14px; height: 14px; }
+.cm-note-t { margin: 6px 0 0; font-size: 17px; font-weight: 650; letter-spacing: -.01em; line-height: 1.3; }
+.cm-note-b { margin-top: 6px; white-space: pre-wrap; word-break: break-word; font-size: 15px; line-height: 1.55; }
+.cm-note-b a { color: inherit; text-decoration: underline; word-break: break-all; }
+.cm-note.clip .cm-note-b { max-height: 9.6em; overflow: hidden; -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
+.cm-note-more { margin-top: 6px; font-weight: 600; }
+.cm-note-f { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; }
