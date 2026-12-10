@@ -112,7 +112,7 @@
 
   // ---------- Công khai / Riêng tư (kiểu Facebook) ----------
   // Công khai = 1 bài loại ghi chú trên Cộng đồng, tự cập nhật khi bạn sửa. Riêng tư = ẩn bài (giữ cảm xúc, bình luận, lượt lưu).
-  var COLS = 'id,body,note_title,save_count,like_count,comment_count,hidden';
+  var COLS = 'id,note_body,note_title,save_count,like_count,comment_count,hidden';
   async function loadShare() {
     var id = cur && cur.id; if (!id) return;
     var r = await db().from('community_posts').select(COLS).eq('note_id', id).eq('kind', 'note').maybeSingle();
@@ -143,8 +143,8 @@
   // Ghi chú công khai: sửa xong (đã tự lưu) thì bài trên Cộng đồng cập nhật theo.
   async function syncShare() {
     if (!isPublic() || !cur || !cur.id) return;
-    if (shared.body === (cur.body || '') && shared.note_title === (cur.title || '')) return;
-    var r = await db().from('community_posts').update({ note_title: (cur.title || '').slice(0, 120), body: (cur.body || '').slice(0, 20000) }).eq('id', shared.id).select(COLS).single();
+    if (shared.note_body === (cur.body || '') && shared.note_title === (cur.title || '')) return;
+    var r = await db().from('community_posts').update({ note_title: (cur.title || '').slice(0, 120), note_body: (cur.body || '').slice(0, 20000) }).eq('id', shared.id).select(COLS).single();
     if (!r.error) shared = r.data;
   }
   $('note-share').addEventListener('click', async function (e) {
@@ -163,8 +163,8 @@
         var title = (cur.title || '').slice(0, 120), body = cur.body || '';
         if (body.length > 20000) throw new Error('Ghi chú dài quá 20000 ký tự.');
         r = shared
-          ? await db().from('community_posts').update({ hidden: false, note_title: title, body: body }).eq('id', shared.id).select(COLS).single()
-          : await db().from('community_posts').insert({ kind: 'note', note_id: cur.id, note_title: title, body: body }).select(COLS).single();
+          ? await db().from('community_posts').update({ hidden: false, note_title: title, note_body: body }).eq('id', shared.id).select(COLS).single()
+          : await db().from('community_posts').insert({ kind: 'note', note_id: cur.id, note_title: title, note_body: body }).select(COLS).single();
         if (r.error) throw r.error;
         shared = r.data; shareAsk = false;
         window.TWUi.toast('Ghi chú đã công khai trên Cộng đồng');

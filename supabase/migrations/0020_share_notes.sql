@@ -11,15 +11,12 @@ alter table public.community_posts add column if not exists hidden boolean not n
 create index if not exists community_posts_note_rank_idx on public.community_posts (save_count desc, like_count desc) where kind = 'note' and not hidden;
 
 -- Bài ẩn (ghi chú chuyển Riêng tư) chỉ chủ và quản trị viên đọc được.
-drop policy if exists "cp_read" on public.community_posts;
-create policy "cp_read" on public.community_posts for select to authenticated
+alter policy "cp_read" on public.community_posts
   using (not hidden or user_id = (select auth.uid()) or (select public.is_admin()));
 create unique index if not exists community_posts_note_uq on public.community_posts (note_id) where note_id is not null;
 
--- Bài ghi chú dài tối đa 20000 ký tự như ghi chú; bài thường vẫn 2000.
-alter table public.community_posts drop constraint if exists community_posts_body_check;
-alter table public.community_posts add constraint community_posts_body_check
-  check (length(body) <= case when kind = 'note' then 20000 else 2000 end);
+-- Nội dung đầy đủ của ghi chú (tối đa 20000 ký tự như Sổ tay). Cột body giữ đoạn trích ≤ 2000 ký tự (ràng buộc cũ).
+alter table public.community_posts add column if not exists note_body text not null default '' check (length(note_body) <= 20000);
 
 -- Chỉ chia sẻ được ghi chú của chính mình.
 create or replace function public.community_note_check() returns trigger
@@ -30,9 +27,10 @@ begin
       raise exception 'Chỉ chia sẻ được ghi chú của bạn.';
     end if;
     new.save_count := 0;
+    new.body := left(coalesce(nullif(btrim(new.note_body), ''), nullif(btrim(new.note_title), ''), 'Ghi chú'), 2000);
   else
     new.hidden := false;
-    new.note_id := null; new.note_title := '';
+    new.note_id := null; new.note_title := ''; new.note_body := '';
   end if;
   return new;
 end $$;
@@ -50,6 +48,9 @@ begin
     new.note_id := old.note_id; new.like_count := old.like_count; new.comment_count := old.comment_count;
     new.save_count := old.save_count; new.created_at := old.created_at; new.images := old.images;
     new.updated_at := now();
+    if new.kind = 'note' then
+      new.body := left(coalesce(nullif(btrim(new.note_body), ''), nullif(btrim(new.note_title), ''), 'Ghi chú'), 2000);
+    end if;
   end if;
   return new;
 end $$;
@@ -68,11 +69,6 @@ create table if not exists public.community_note_saves (
 alter table public.community_note_saves enable row level security;
 create policy "cns_read_own" on public.community_note_saves for select to authenticated using (user_id = (select auth.uid()));
 
--- Thông báo: thêm loại 'save_note'.
-alter table public.community_notifications drop constraint if exists community_notifications_kind_check;
-alter table public.community_notifications add constraint community_notifications_kind_check
-  check (kind in ('react_post','comment_post','reply_comment','react_comment','save_note'));
-
 -- Lưu bản sao ghi chú vào Sổ tay của người bấm. Trả về id ghi chú mới.
 create or replace function public.community_save_note(p_post uuid) returns uuid
 language plpgsql security definer set search_path = '' as $$
@@ -88,11 +84,14 @@ begin
   if (select count(*) from public.notes where user_id = me) >= 2000 then raise exception 'Sổ tay đã đủ 2000 ghi chú.'; end if;
   insert into public.notes (user_id, title, body)
     values (me, left(p.note_title, 120),
-            left(p.body || E'\n\n— Lưu từ ghi chú của ' || p.author_name || ' trên Cộng đồng Tageswort', 20000))
+            left(p.note_body || E'\n\n— Lưu từ ghi chú của ' || p.author_name || ' trên Cộng đồng Tageswort', 20000))
     returning id into nid;
   insert into public.community_note_saves (post_id, user_id) values (p_post, me);
   update public.community_posts set save_count = (select count(*) from public.community_note_saves where post_id = p_post) where id = p_post;
-  perform public.community_notify(p.user_id, 'save_note', p_post, null, null);
+  begin
+    perform public.community_notify(p.user_id, 'save_note', p_post, null, null);
+  exception when check_violation then null; -- chưa có loại thông báo save_note (0021) thì bỏ qua
+  end;
   return nid;
 end $$;
 revoke execute on function public.community_save_note(uuid) from public, anon;

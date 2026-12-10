@@ -88,7 +88,7 @@
     // Tất cả bài / Ghi chú: xếp "Nổi bật" (càng được yêu thích càng lên trên, bài mới vẫn có chỗ). Bài của tôi: mới nhất trước.
     var r;
     if (own === true) {
-      r = await db().from('community_posts').select('id,user_id,author_name,body,images,like_count,comment_count,created_at,kind,note_title,save_count,updated_at,hidden')
+      r = await db().from('community_posts').select('id,user_id,author_name,body,images,like_count,comment_count,created_at,kind,note_title,note_body,save_count,updated_at,hidden')
         .eq('hidden', false).eq('user_id', me()).order('created_at', { ascending: false }).range(from, from + PAGE - 1);
     } else {
       r = await db().rpc('community_feed', { p_kind: own === 'notes' ? 'note' : null, p_from: from, p_limit: PAGE });
@@ -247,12 +247,13 @@
       '<span class="cs-l"><svg class="ic"><use href="#i-star"/></svg>' + (saved ? 'Đã lưu' : 'Lưu') + '</span><span class="cs-n">' + n + '</span></button>';
   }
   function noteBlock(p, own) {
-    var long = (p.body || '').length > 360 || (p.body || '').split('\n').length > 7, open = !!noteOpen[p.id];
+    var nb = p.note_body || p.body || '';
+    var long = nb.length > 360 || nb.split('\n').length > 7, open = !!noteOpen[p.id];
     var saved = savedNote[p.id];
     return '<div class="cm-note' + (long && !open ? ' clip' : '') + '">' +
       '<div class="cm-note-k"><svg class="ic"><use href="#i-sticky-note"/></svg>Ghi chú' + (p.updated_at ? ' · đã cập nhật' : '') + '</div>' +
       (p.note_title ? '<h3 class="cm-note-t">' + esc(p.note_title) + '</h3>' : '') +
-      '<div class="cm-note-b">' + linkify(p.body || '') + '</div>' +
+      '<div class="cm-note-b">' + linkify(nb) + '</div>' +
       (long ? '<button type="button" class="link cm-note-more" data-cm-nmore="' + p.id + '">' + (open ? 'Thu gọn' : 'Xem đầy đủ') + '</button>' : '') + '</div>' +
       '<div class="cm-note-f"><span class="muted small">' + (saved ? 'Đã có trong Sổ tay của bạn' : own ? 'Ghi chú công khai của bạn' : 'Lưu để có bản sao trong Sổ tay') + '</span>' +
       starBtn(p, own, saved) + '</div>';
@@ -615,7 +616,7 @@
     if (!posts.length || $('community-view').classList.contains('hidden')) await open();
     var p = posts.find(function (x) { return x.id === pid; });
     if (!p) {
-      var r = await db().from('community_posts').select('id,user_id,author_name,body,images,like_count,comment_count,created_at,kind,note_title,save_count,updated_at,hidden').eq('id', pid).maybeSingle();
+      var r = await db().from('community_posts').select('id,user_id,author_name,body,images,like_count,comment_count,created_at,kind,note_title,note_body,save_count,updated_at,hidden').eq('id', pid).maybeSingle();
       if (!r.data) return say('Bài viết này đã bị xoá.');
       p = r.data; posts.unshift(p);
       var l = await db().from('community_likes').select('post_id, user_id, emoji').eq('post_id', pid);
