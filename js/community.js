@@ -16,7 +16,7 @@
   function emo(e) { return FLAG[e] || e; }
   var pr = {}, cr = {}, replyTo = {}; // replyTo[postId] = { id, name }
   var admin = null, myName = '', more = false, pending = [], busy = false, filter = 'all', tiers = {};
-  var notesL = null, notesMore = false, savedNote = {}, noteOpen = {}; // ô lọc Ghi chú; ghi chú mình đã lưu; ghi chú đang mở rộng
+  var topNotes = [], notesL = null, notesMore = false, savedNote = {}, noteOpen = {}; // ô lọc Ghi chú; ghi chú mình đã lưu; ghi chú đang mở rộng
   // Ảnh đại diện có khung theo rank (tier = null nếu người đó không bật xếp hạng).
   function avatar(uid, name, size) {
     if (window.TWProfile) return window.TWProfile.av(uid, name, uid in tiers ? tiers[uid] : null, size);
@@ -85,10 +85,14 @@
     (r.data || []).forEach(function (o) { if (o.signedUrl) urls[o.path] = o.signedUrl; });
   }
   async function fetchPage(from, own) {
-    var q = db().from('community_posts').select('id,user_id,author_name,body,images,like_count,comment_count,created_at,kind,note_title,save_count,updated_at');
-    if (own === 'notes') q = q.eq('kind', 'note');
-    else if (own) q = q.eq('user_id', me());
-    var r = await q.order('created_at', { ascending: false }).range(from, from + PAGE - 1);
+    // Tất cả bài / Ghi chú: xếp "Nổi bật" (càng được yêu thích càng lên trên, bài mới vẫn có chỗ). Bài của tôi: mới nhất trước.
+    var r;
+    if (own === true) {
+      r = await db().from('community_posts').select('id,user_id,author_name,body,images,like_count,comment_count,created_at,kind,note_title,save_count,updated_at,hidden')
+        .eq('hidden', false).eq('user_id', me()).order('created_at', { ascending: false }).range(from, from + PAGE - 1);
+    } else {
+      r = await db().rpc('community_feed', { p_kind: own === 'notes' ? 'note' : null, p_from: from, p_limit: PAGE });
+    }
     if (r.error) throw r.error;
     var list = r.data || [];
     if (own === 'notes') notesMore = list.length === PAGE; else if (own) mineMore = list.length === PAGE; else more = list.length === PAGE;
@@ -132,6 +136,8 @@
     return posts.find(function (x) { return x.id === id; }) || (mine || []).find(function (x) { return x.id === id; }) ||
       (notesL || []).find(function (x) { return x.id === id; });
   }
+  // Điểm "Nổi bật" thay đổi khi đang xem: bỏ bài trùng khi tải thêm.
+  function uniq(list) { var seen = {}; return list.filter(function (p) { if (seen[p.id]) return false; seen[p.id] = 1; return true; }); }
   function shown() { return filter === 'mine' ? (mine || []) : filter === 'notes' ? (notesL || []) : posts; }
 
   // ---------- Số bài mới trên tab Cộng đồng (nhớ theo máy) ----------
@@ -156,7 +162,7 @@
     if (!seen) { setSeen(new Date().toISOString()); return badge(0); }
     checking = true;
     try {
-      var r = await db().from('community_posts').select('id', { count: 'exact', head: true }).gt('created_at', seen).neq('user_id', me());
+      var r = await db().from('community_posts').select('id', { count: 'exact', head: true }).gt('created_at', seen).neq('user_id', me()).eq('hidden', false);
       if (!r.error) badge(r.count || 0);
     } catch (e) {} finally { checking = false; }
   }
@@ -178,6 +184,7 @@
       posts = await fetchPage(0); mine = null; notesL = null;
       if (filter === 'mine') mine = share(await fetchPage(0, true));
       if (filter === 'notes') notesL = share(await fetchPage(0, 'notes'));
+      await loadTop();
       await loadReports();
       paint();
     } catch (e) { $('cm-feed').innerHTML = '<div class="msg err">' + esc(A.err(e)) + '</div>'; }
@@ -214,6 +221,31 @@
       '<button type="submit" class="icon-round" aria-label="Gửi bình luận"><svg class="ic"><use href="#i-send"/></svg></button></form></div>';
   }
   // Bài chia sẻ ghi chú: thẻ ghi chú (tiêu đề + nội dung thu gọn) + nút Lưu vào Sổ tay.
+  // ---------- Ghi chú được yêu thích nhất: nhiều lượt lưu nhất, rồi nhiều cảm xúc, bình luận ----------
+  async function loadTop() {
+    var r = await db().from('community_posts').select('id,user_id,author_name,note_title,body,save_count,like_count,comment_count')
+      .eq('kind', 'note').eq('hidden', false)
+      .order('save_count', { ascending: false }).order('like_count', { ascending: false }).order('comment_count', { ascending: false }).limit(5);
+    topNotes = (r.data || []).filter(function (p) { return (p.save_count || 0) + (p.like_count || 0) + (p.comment_count || 0) > 0; });
+  }
+  function topCard() {
+    var n = filter === 'notes' ? 5 : 3, rows = topNotes.slice(0, n);
+    if (!rows.length || filter === 'mine') return '';
+    return '<section class="card cm-top" aria-label="Ghi chú được yêu thích nhất"><div class="cm-top-h"><svg class="ic"><use href="#i-star"/></svg><b>Ghi chú được yêu thích nhất</b>' +
+      (filter === 'notes' ? '' : '<button type="button" class="link" data-cm-f="notes">Xem tất cả</button>') + '</div>' +
+      rows.map(function (p, i) {
+        var t = p.note_title || (p.body || '').split('\n')[0].slice(0, 60) || 'Ghi chú';
+        return '<button type="button" class="cm-top-row" data-cm-open="' + p.id + '"><span class="cm-top-i r' + (i + 1) + '">' + (i + 1) + '</span>' +
+          '<span class="cm-top-t"><b>' + esc(t) + '</b><small>' + esc(p.author_name) + ' · ' + (p.like_count || 0) + ' cảm xúc · ' + (p.comment_count || 0) + ' bình luận</small></span>' +
+          '<span class="cm-top-s"><svg class="ic"><use href="#i-star"/></svg>' + (p.save_count || 0) + '</span></button>';
+      }).join('') + '</section>';
+  }
+  // Nút ⭐ Lưu kiểu GitHub Star: [⭐ Lưu | số lượt].
+  function starBtn(p, own, saved) {
+    var n = p.save_count || 0;
+    return '<button type="button" class="cm-star' + (saved ? ' on' : '') + '"' + (own ? ' disabled title="Ghi chú của bạn"' : '') + ' data-cm-save="' + p.id + '" aria-pressed="' + !!saved + '">' +
+      '<span class="cs-l"><svg class="ic"><use href="#i-star"/></svg>' + (saved ? 'Đã lưu' : 'Lưu') + '</span><span class="cs-n">' + n + '</span></button>';
+  }
   function noteBlock(p, own) {
     var long = (p.body || '').length > 360 || (p.body || '').split('\n').length > 7, open = !!noteOpen[p.id];
     var saved = savedNote[p.id];
@@ -222,9 +254,8 @@
       (p.note_title ? '<h3 class="cm-note-t">' + esc(p.note_title) + '</h3>' : '') +
       '<div class="cm-note-b">' + linkify(p.body || '') + '</div>' +
       (long ? '<button type="button" class="link cm-note-more" data-cm-nmore="' + p.id + '">' + (open ? 'Thu gọn' : 'Xem đầy đủ') + '</button>' : '') + '</div>' +
-      '<div class="cm-note-f"><span class="muted small">' + (p.save_count ? p.save_count + ' người đã lưu' : 'Chưa ai lưu') + '</span>' +
-      (own ? '' : '<button type="button" class="btn sm ' + (saved ? 'sec' : '') + '" data-cm-save="' + p.id + '">' +
-        '<svg class="ic"><use href="#i-' + (saved ? 'check' : 'download') + '"/></svg>' + (saved ? 'Đã lưu · Lưu lại' : 'Lưu vào Sổ tay') + '</button>') + '</div>';
+      '<div class="cm-note-f"><span class="muted small">' + (saved ? 'Đã có trong Sổ tay của bạn' : own ? 'Ghi chú công khai của bạn' : 'Lưu để có bản sao trong Sổ tay') + '</span>' +
+      starBtn(p, own, saved) + '</div>';
   }
   function card(p) {
     var own = p.user_id === me();
@@ -253,7 +284,7 @@
         : filter === 'mine' ? '<div class="card empty-card"><svg class="ic"><use href="#i-users"/></svg><b>Bạn chưa đăng bài nào</b><p class="muted small">Bài bạn đăng sẽ được gom lại ở đây để bạn xem lại.</p></div>'
         : '<div class="card empty-card"><svg class="ic"><use href="#i-users"/></svg><b>Chưa có bài viết nào</b><p class="muted small">Chia sẻ câu bạn vừa học, mẹo nhớ từ hay câu hỏi tiếng Đức với mọi người.</p></div>';
     } else {
-      $('cm-feed').innerHTML = list.map(card).join('');
+      $('cm-feed').innerHTML = topCard() + list.map(card).join('');
     }
     $('cm-more').hidden = filter === 'mine' ? !mineMore : filter === 'notes' ? !notesMore : !more;
   }
@@ -346,9 +377,9 @@
   $('cm-more').onclick = async function () {
     this.disabled = true;
     try {
-      if (filter === 'mine') mine = mine.concat(share(await fetchPage(mine.length, true)));
-      else if (filter === 'notes') notesL = notesL.concat(share(await fetchPage(notesL.length, 'notes')));
-      else posts = posts.concat(await fetchPage(posts.length));
+      if (filter === 'mine') mine = uniq(mine.concat(share(await fetchPage(mine.length, true))));
+      else if (filter === 'notes') notesL = uniq(notesL.concat(share(await fetchPage(notesL.length, 'notes'))));
+      else posts = uniq(posts.concat(await fetchPage(posts.length)));
       paint();
     }
     catch (e) { say(A.err(e)); }
@@ -384,18 +415,23 @@
   }
   $('cm-feed').addEventListener('click', async function (e) {
     var t;
+    if ((t = e.target.closest('#cm-feed [data-cm-f]'))) { $('cm-filter').querySelector('[data-cm-f="' + t.getAttribute('data-cm-f') + '"]').click(); window.scrollTo(0, 0); return; }
+    if ((t = e.target.closest('[data-cm-open]'))) { focusPost(t.getAttribute('data-cm-open')); return; }
     if ((t = e.target.closest('[data-cm-nmore]'))) {
       var nm0 = t.getAttribute('data-cm-nmore'); noteOpen[nm0] = !noteOpen[nm0]; repaint(nm0);
       if (!noteOpen[nm0]) { var pe = document.querySelector('.cm-post[data-post="' + nm0 + '"]'); if (pe) pe.scrollIntoView({ block: 'nearest' }); }
       return;
     }
     if ((t = e.target.closest('[data-cm-save]'))) {
-      var sp = t.getAttribute('data-cm-save'); t.disabled = true;
+      var sp = t.getAttribute('data-cm-save');
+      if (savedNote[sp]) { window.TWUi.toast('Ghi chú này đã có trong Sổ tay của bạn'); return; }
+      t.disabled = true;
       var rs = await db().rpc('community_save_note', { p_post: sp });
       if (rs.error) { t.disabled = false; return say(A.err(rs.error)); }
       var sp0 = findPost(sp);
       if (sp0 && !savedNote[sp]) sp0.save_count = (sp0.save_count || 0) + 1;
       savedNote[sp] = true; repaint(sp);
+      topNotes.forEach(function (x) { if (x.id === sp && sp0) x.save_count = sp0.save_count; });
       window.TWUi.toast('Đã lưu vào Sổ tay của bạn');
       return;
     }
@@ -579,7 +615,7 @@
     if (!posts.length || $('community-view').classList.contains('hidden')) await open();
     var p = posts.find(function (x) { return x.id === pid; });
     if (!p) {
-      var r = await db().from('community_posts').select('id,user_id,author_name,body,images,like_count,comment_count,created_at,kind,note_title,save_count,updated_at').eq('id', pid).maybeSingle();
+      var r = await db().from('community_posts').select('id,user_id,author_name,body,images,like_count,comment_count,created_at,kind,note_title,save_count,updated_at,hidden').eq('id', pid).maybeSingle();
       if (!r.data) return say('Bài viết này đã bị xoá.');
       p = r.data; posts.unshift(p);
       var l = await db().from('community_likes').select('post_id, user_id, emoji').eq('post_id', pid);
@@ -587,7 +623,7 @@
       (l.data || []).forEach(function (x) { addReact(pr[pid], x.emoji || DEF, x.user_id === me()); });
       await signUrls([p]); await people([p.user_id]);
     }
-    if (filter !== 'all' || !document.querySelector('.cm-post[data-post="' + pid + '"]')) { filter = 'all'; syncFilter(); paint(); }
+    if (!document.querySelector('.cm-post[data-post="' + pid + '"]')) { filter = 'all'; syncFilter(); paint(); }
     if (cid) { openC[pid] = true; await loadComments(pid); }
     repaint(pid);
     var el = document.querySelector(cid ? '[data-comment="' + cid + '"]' : '.cm-post[data-post="' + pid + '"]') ||

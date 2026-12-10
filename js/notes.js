@@ -3,8 +3,8 @@
   'use strict';
   var A = window.TWApp;
   var $ = function (id) { return document.getElementById(id); };
-  var list = [], cur = null, timer = null, saving = null, q = '';
-  var shared = null, shareAsk = false, stopArm = false; // bài chia sẻ của ghi chú đang mở
+  var pubIds = {}, list = [], cur = null, timer = null, saving = null, q = '';
+  var shared = null, shareAsk = false; // bài Cộng đồng của ghi chú đang mở (nếu đã từng công khai)
 
   function db() { return A.db(); }
   function esc(s) { return A.esc(s); }
@@ -31,6 +31,9 @@
       .order('pinned', { ascending: false }).order('updated_at', { ascending: false });
     if (r.error) throw r.error;
     list = r.data || [];
+    pubIds = {};
+    var pp = await db().from('community_posts').select('note_id').eq('kind', 'note').eq('hidden', false).eq('user_id', A.session().user.id);
+    (pp.data || []).forEach(function (x) { if (x.note_id) pubIds[x.note_id] = true; });
   }
 
   function paintList() {
@@ -48,7 +51,7 @@
     if (!rows.length) { $('notes-list').innerHTML = '<p class="muted small" style="margin:8px 2px">Không thấy ghi chú nào khớp "' + esc(q) + '".</p>'; return; }
     $('notes-list').innerHTML = '<div class="list">' + rows.map(function (n) {
       return '<button type="button" class="li" data-note="' + n.id + '">' +
-        '<span class="li-t"><b>' + (n.pinned ? '<svg class="ic note-pin" aria-label="Đã ghim"><use href="#i-pin"/></svg>' : '') + esc(firstLine(n)) + '</b><small>' + esc(fmt(n.updated_at)) +
+        '<span class="li-t"><b>' + (pubIds[n.id] ? '<svg class="ic note-pin note-pub" aria-label="Công khai"><use href="#i-users"/></svg>' : '') + (n.pinned ? '<svg class="ic note-pin" aria-label="Đã ghim"><use href="#i-pin"/></svg>' : '') + esc(firstLine(n)) + '</b><small>' + esc(fmt(n.updated_at)) +
         (preview(n) ? ' · ' + esc(preview(n)) : '') + '</small></span>' +
         '<svg class="ic chev"><use href="#i-chevron-right"/></svg></button>';
     }).join('') + '</div>';
@@ -72,7 +75,7 @@
     status(n.id ? 'Sửa lần cuối ' + fmt(n.updated_at) : 'Ghi chú mới');
     A.show('note-view');
     grow();
-    shared = null; shareAsk = false; stopArm = false; paintShare();
+    shared = null; shareAsk = false; paintShare();
     loadShare();
     if (!n.id) setTimeout(function () { $('note-title').focus(); }, 50);
   }
@@ -102,72 +105,74 @@
       if (r.error) { status('Chưa lưu được: ' + A.err(r.error)); return; }
       cur = r.data;
       status('Đã lưu ' + fmt(cur.updated_at));
+      await syncShare();
     })();
     await saving; saving = null;
   }
 
-  // ---------- Chia sẻ lên Cộng đồng ----------
+  // ---------- Công khai / Riêng tư (kiểu Facebook) ----------
+  // Công khai = 1 bài loại ghi chú trên Cộng đồng, tự cập nhật khi bạn sửa. Riêng tư = ẩn bài (giữ cảm xúc, bình luận, lượt lưu).
+  var COLS = 'id,body,note_title,save_count,like_count,comment_count,hidden';
   async function loadShare() {
     var id = cur && cur.id; if (!id) return;
-    var r = await db().from('community_posts').select('id,body,note_title,save_count,like_count,comment_count,created_at,updated_at')
-      .eq('note_id', id).eq('kind', 'note').maybeSingle();
+    var r = await db().from('community_posts').select(COLS).eq('note_id', id).eq('kind', 'note').maybeSingle();
     if (!cur || cur.id !== id) return;
     shared = r.error ? null : r.data; paintShare();
   }
-  function changed() { return shared && (shared.body !== ($('note-body').value || '') || shared.note_title !== ($('note-title').value || '')); }
+  function isPublic() { return !!(shared && !shared.hidden); }
   function paintShare() {
-    var box = $('note-share'), has = cur && (cur.id || $('note-title').value.trim() || $('note-body').value.trim());
-    $('note-privacy').textContent = shared ? 'Tự lưu khi bạn gõ. Ghi chú này đang được chia sẻ lên Cộng đồng.' : 'Tự lưu khi bạn gõ. Chỉ bạn xem được.';
-    if (!has) { box.hidden = true; return; }
-    box.hidden = false;
-    if (!shared) {
-      box.className = 'note-share card';
-      box.innerHTML = shareAsk
-        ? '<div class="ns-t"><b>Chia sẻ ghi chú này lên Cộng đồng?</b><small>Mọi người sẽ xem được, thả cảm xúc, bình luận và lưu một bản sao vào Sổ tay của họ. Bạn có thể cập nhật hoặc ngừng chia sẻ bất cứ lúc nào.</small></div>' +
-          '<div class="ns-act"><button type="button" class="btn sm" data-ns="go"><svg class="ic"><use href="#i-share-2"/></svg>Đồng ý chia sẻ</button>' +
-          '<button type="button" class="btn sec sm" data-ns="cancel">Huỷ</button></div>'
-        : '<div class="ns-t"><b>Chia sẻ lên Cộng đồng</b><small>Để mọi người cùng học theo cách hiểu của bạn.</small></div>' +
-          '<div class="ns-act"><button type="button" class="btn sec sm" data-ns="ask"><svg class="ic"><use href="#i-share-2"/></svg>Chia sẻ</button></div>';
-      return;
+    var box = $('note-share'), pub = isPublic();
+    $('note-privacy').textContent = pub ? 'Tự lưu khi bạn gõ. Ghi chú công khai: mọi người thấy bản mới nhất.' : 'Tự lưu khi bạn gõ. Chỉ bạn xem được.';
+    var seg = '<div class="segc ns-seg" role="radiogroup" aria-label="Ai xem được ghi chú này">' +
+      '<button type="button" role="radio" aria-checked="' + !pub + '" class="' + (pub ? '' : 'on') + '" data-ns="private"><svg class="ic"><use href="#i-lock"/></svg>Riêng tư</button>' +
+      '<button type="button" role="radio" aria-checked="' + pub + '" class="' + (pub ? 'on' : '') + '" data-ns="public"><svg class="ic"><use href="#i-users"/></svg>Công khai</button></div>';
+    var info;
+    if (shareAsk) {
+      info = '<div class="ns-ask"><b>Công khai ghi chú này?</b><small>Mọi người trong Cộng đồng Tageswort sẽ xem, thả cảm xúc, bình luận và lưu bản sao vào Sổ tay của họ. Bạn sửa ghi chú thì bài tự cập nhật. Chuyển lại Riêng tư bất cứ lúc nào.</small>' +
+        '<div class="ns-act"><button type="button" class="btn sm" data-ns="go">Công khai</button><button type="button" class="btn sec sm" data-ns="cancel">Huỷ</button></div></div>';
+    } else if (pub) {
+      info = '<div class="ns-stats"><span><svg class="ic"><use href="#i-star"/></svg>' + (shared.save_count || 0) + ' lưu</span>' +
+        '<span>' + (shared.like_count || 0) + ' cảm xúc</span><span>' + (shared.comment_count || 0) + ' bình luận</span>' +
+        '<button type="button" class="link" data-ns="view">Xem trên Cộng đồng</button></div>';
+    } else {
+      info = '<small class="muted ns-hint">Chuyển sang Công khai để chia sẻ cách hiểu của bạn với cộng đồng.</small>';
     }
-    var st = [shared.save_count ? shared.save_count + ' lượt lưu' : '', shared.like_count ? shared.like_count + ' cảm xúc' : '', shared.comment_count ? shared.comment_count + ' bình luận' : ''].filter(Boolean).join(' · ');
-    box.className = 'note-share card on';
-    box.innerHTML = '<div class="ns-t"><b><svg class="ic"><use href="#i-share-2"/></svg>Đang chia sẻ trên Cộng đồng</b><small>' +
-      (changed() ? 'Bạn đã sửa ghi chú. Bấm Cập nhật bài để mọi người thấy bản mới.' : (st || 'Chưa có tương tác nào.')) + '</small></div>' +
-      '<div class="ns-act">' + (changed() ? '<button type="button" class="btn sm" data-ns="update">Cập nhật bài</button>' : '') +
-      '<button type="button" class="btn sec sm" data-ns="view">Xem bài</button>' +
-      '<button type="button" class="btn sec sm danger-t' + (stopArm ? ' confirm' : '') + '" data-ns="stop">' + (stopArm ? 'Bấm lần nữa để gỡ' : 'Ngừng chia sẻ') + '</button></div>';
+    box.className = 'note-share card' + (pub ? ' on' : '');
+    box.innerHTML = seg + info;
+  }
+  // Ghi chú công khai: sửa xong (đã tự lưu) thì bài trên Cộng đồng cập nhật theo.
+  async function syncShare() {
+    if (!isPublic() || !cur || !cur.id) return;
+    if (shared.body === (cur.body || '') && shared.note_title === (cur.title || '')) return;
+    var r = await db().from('community_posts').update({ note_title: (cur.title || '').slice(0, 120), body: (cur.body || '').slice(0, 20000) }).eq('id', shared.id).select(COLS).single();
+    if (!r.error) shared = r.data;
   }
   $('note-share').addEventListener('click', async function (e) {
     var b = e.target.closest('[data-ns]'); if (!b) return;
     var k = b.getAttribute('data-ns');
-    if (k === 'ask') { shareAsk = true; return paintShare(); }
-    if (k === 'cancel') { shareAsk = false; return paintShare(); }
     if (k === 'view') { await save(); return window.TWCommunity.openPost(shared.id); }
+    if (k === 'public') { if (!isPublic()) { shareAsk = true; paintShare(); } return; }
+    if (k === 'cancel') { shareAsk = false; return paintShare(); }
+    if (k === 'private' && !isPublic()) { shareAsk = false; return paintShare(); }
     b.disabled = true;
     try {
       await save();
-      if (!cur.id) throw new Error('Ghi chú trống, chưa chia sẻ được.');
-      var title = ($('note-title').value || '').slice(0, 120), body = $('note-body').value || '';
-      if (!title.trim() && !body.trim()) throw new Error('Ghi chú trống, chưa chia sẻ được.');
-      if (body.length > 20000) throw new Error('Ghi chú dài quá 20000 ký tự.');
       var r;
       if (k === 'go') {
-        r = await db().from('community_posts').insert({ kind: 'note', note_id: cur.id, note_title: title, body: body }).select('id,body,note_title,save_count,like_count,comment_count,created_at,updated_at').single();
+        if (!cur.id) throw new Error('Ghi chú trống, hãy viết gì đó trước khi công khai.');
+        var title = (cur.title || '').slice(0, 120), body = cur.body || '';
+        if (body.length > 20000) throw new Error('Ghi chú dài quá 20000 ký tự.');
+        r = shared
+          ? await db().from('community_posts').update({ hidden: false, note_title: title, body: body }).eq('id', shared.id).select(COLS).single()
+          : await db().from('community_posts').insert({ kind: 'note', note_id: cur.id, note_title: title, body: body }).select(COLS).single();
         if (r.error) throw r.error;
         shared = r.data; shareAsk = false;
-        window.TWUi.toast('Đã chia sẻ lên Cộng đồng');
-      } else if (k === 'update') {
-        r = await db().from('community_posts').update({ note_title: title, body: body }).eq('id', shared.id).select('id,body,note_title,save_count,like_count,comment_count,created_at,updated_at').single();
+        window.TWUi.toast('Ghi chú đã công khai trên Cộng đồng');
+      } else if (k === 'private') {
+        r = await db().from('community_posts').update({ hidden: true }).eq('id', shared.id).select(COLS).single();
         if (r.error) throw r.error;
         shared = r.data;
-        window.TWUi.toast('Đã cập nhật bài chia sẻ');
-      } else if (k === 'stop') {
-        if (!stopArm) { stopArm = true; paintShare(); setTimeout(function () { if (stopArm) { stopArm = false; paintShare(); } }, 3000); return; }
-        r = await db().from('community_posts').delete().eq('id', shared.id);
-        if (r.error) throw r.error;
-        shared = null; stopArm = false;
-        window.TWUi.toast('Đã ngừng chia sẻ');
+        window.TWUi.toast('Ghi chú đã chuyển về Riêng tư');
       }
     } catch (ex) { status(A.err(ex)); }
     finally { b.disabled = false; paintShare(); }
@@ -185,8 +190,8 @@
     if (n) edit(Object.assign({}, n));
   });
   $('notes-search').addEventListener('input', function () { q = this.value; paintList(); });
-  $('note-title').addEventListener('input', function () { schedule(); paintShare(); });
-  $('note-body').addEventListener('input', function () { grow(); schedule(); paintShare(); });
+  $('note-title').addEventListener('input', schedule);
+  $('note-body').addEventListener('input', function () { grow(); schedule(); });
   $('note-back').onclick = back;
   $('note-pin').onclick = async function () {
     cur.pinned = !cur.pinned; paintPin();
@@ -204,6 +209,7 @@
       return;
     }
     clearTimeout(timer);
+    if (shared) await db().from('community_posts').delete().eq('id', shared.id); // xoá ghi chú thì gỡ luôn bài công khai
     var r = await db().from('notes').delete().eq('id', cur.id);
     if (r.error) return status('Chưa xoá được: ' + A.err(r.error));
     cur = null; open();
