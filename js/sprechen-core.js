@@ -22,28 +22,57 @@
     ERF_B1T3: 'Sprachfunktionen (Rückmeldung geben, Frage stellen, Frage beantworten), Inhalt, Umfang. A: angemessen behandelt · B: überwiegend angemessen · C: teilweise angemessen · D: kaum angemessen · E: nicht bewertbar.',
     AUS: 'Satzmelodie, Wortakzent, einzelne Laute. A: keine auffälligen Abweichungen · B: wahrnehmbare Abweichungen beeinträchtigen das Verständnis nicht · C: Abweichungen beeinträchtigen das Verständnis stellenweise · D: … erheblich · E: nicht mehr verständlich.',
     ERF_A: 'Aufgabe erfüllt? Alle Punkte/Karten bearbeitet, inhaltlich passend. Goethe-Prinzip: volle Punktzahl = Aufgabe voll erfüllt und verständlich (A), halbe Punktzahl = wegen sprachlicher oder inhaltlicher Mängel nur teilweise erfüllt (C), 0 Punkte = nicht erfüllt und/oder unverständlich (E). B und D für Zwischenstufen.',
-    REAL_A1: 'Sprachliche Realisierung auf Niveau A1: verständlich, einfache Sätze, Verb richtig konjugiert und an Position 2, richtige Artikel. A: kaum Fehler, gut verständlich · C: mehrere Fehler, aber verständlich · E: unverständlich.',
-    WORT_A2: 'Wortschatz auf Niveau A2: passend zur Situation, ausreichend für alle Punkte. A: passend und abwechslungsreich · C: begrenzt, aber verständlich · E: unverständlich.',
-    STRUK_A2: 'Strukturen auf Niveau A2: Hauptsätze, weil/wenn/dass, Perfekt, Modalverben. A: wenige Fehler, die nicht stören · C: Fehler stören teilweise · E: größtenteils unverständlich.',
-    INT_A2: 'Interaktion: auf den Partner reagieren, Vorschläge machen, zustimmen/ablehnen, Alternativen anbieten. A: angemessen · C: teilweise · E: kaum Gesprächsanteil.'
+    REAL_A1: 'Auf Niveau A1: einfache, vertraute Wörter und Sätze (Person, Uhrzeit, Dinge, Alltag), Verb richtig konjugiert und an Position 2, Artikel. Kleine Fehler, die den Sinn nicht verändern, sind auf A1 akzeptabel. A: verständlich, kaum Fehler · C: mehrere Fehler, aber verständlich · E: unverständlich.',
+    WORT_A2: 'Wortschatz auf Niveau A2: Spektrum und Beherrschung, passend zur Situation, ausreichend für alle Punkte; kleine Fehler nur akzeptabel, wenn sie das Verständnis nicht behindern. A: passend und abwechslungsreich, vereinzelte Fehler · B: überwiegend passend · C: begrenzt, Fehler behindern stellenweise · D: sehr begrenzt · E: größtenteils unverständlich.',
+    STRUK_A2: 'Strukturen auf Niveau A2: Verbkonjugation (Präsens, Perfekt), Verbposition und Grundwortstellung, weil/wenn/dass, Modalverben; kleine Fehler nur akzeptabel, wenn sie das Verständnis nicht behindern. A: wenige Fehler, die nicht stören · B: mehrere Fehler, die nicht stören · C: Fehler stören teilweise · D: Fehler stören erheblich · E: größtenteils unverständlich.',
+    INT_A2: 'Interaktion und Register: Gespräch beginnen, in Gang halten, beenden; flexibel reagieren (fragen, zustimmen/ablehnen, Alternativen anbieten); richtige Anrede du/Sie je nach Situation und Partner. A: angemessen · B: überwiegend angemessen · C: teilweise angemessen · D: kaum angemessen · E: Gesprächsanteil nicht bewertbar.',
+    INT_B1T3: 'Interaktion in Teil 3: auf die Präsentation des Partners eingehen, Rückmeldung geben, Frage stellen, auf Fragen reagieren; passendes Register (du/Sie). A: angemessen · B: überwiegend angemessen · C: teilweise angemessen · D: kaum angemessen · E: nicht bewertbar.'
   };
-  function c(k, g, de, vi, desc, main) { return { k: k, g: g, de: de, vi: vi, desc: desc, main: !!main }; }
+  // Gợi ý tiếng Việt: giám khảo nhìn vào đâu ở từng tiêu chí (hiện ở màn luyện).
+  var HINT = {
+    ERF: 'Làm đúng và đủ nhiệm vụ: đủ ý trên thẻ/slide, đúng chức năng (hỏi, đề xuất, đồng ý/từ chối, nêu ý kiến). Mức E ở tiêu chí này thì cả phần 0 điểm.',
+    REAL: 'Từ và câu đơn giản quen thuộc, chia động từ đúng, động từ ở vị trí 2. Lỗi nhỏ không làm sai ý vẫn chấp nhận.',
+    INT: 'Mở lời, giữ và kết thúc cuộc nói chuyện, phản ứng với bạn cùng thi, hỏi lại, dùng đúng du/Sie.',
+    WORT: 'Từ vựng phong phú, đúng tình huống; lỗi dùng từ không làm người nghe hiểu sai.',
+    STRUK: 'Ngữ pháp đa dạng và chính xác: chia động từ, thì, vị trí động từ, câu phụ weil/dass/wenn/obwohl.',
+    KOH: 'Nói mạch lạc, có từ nối (zuerst, außerdem, deshalb, einerseits … andererseits), nhịp nói liền.',
+    AUS: 'Ngữ điệu câu, trọng âm từ, từng âm (ü, ö, ch, r) không làm người nghe khó hiểu. Chỉ chấm được khi gửi file ghi âm.'
+  };
+  function c(k, g, de, vi, desc, main) { return { k: k, g: g, de: de, vi: vi, desc: desc, main: !!main, hint: HINT[k.replace(/^T\d/, '')] || '' }; }
   var CRIT = {
-    A1: [c('ERF', 1, 'Erfüllung der Aufgabenstellung', 'Hoàn thành nhiệm vụ', DESC.ERF_A, true), c('REAL', 1, 'Sprachliche Realisierung', 'Diễn đạt dễ hiểu, đúng cơ bản', DESC.REAL_A1), c('AUS', 1, 'Aussprache', 'Phát âm', DESC.AUS)],
+    A1: [c('ERF', 1, 'Erfüllung der Aufgabenstellung', 'Hoàn thành nhiệm vụ', DESC.ERF_A, true), c('REAL', 1, 'Sprache (Wortschatz und Strukturen)', 'Từ vựng & câu cơ bản', DESC.REAL_A1), c('AUS', 1, 'Aussprache / Verständlichkeit', 'Phát âm, dễ hiểu', DESC.AUS)],
     A2: [c('ERF', 1, 'Erfüllung der Aufgabenstellung', 'Hoàn thành nhiệm vụ', DESC.ERF_A, true), c('WORT', 1, 'Wortschatz', 'Từ vựng', DESC.WORT_A2), c('STRUK', 1, 'Strukturen', 'Ngữ pháp', DESC.STRUK_A2), c('AUS', 1, 'Aussprache', 'Phát âm', DESC.AUS)],
-    A2i: [c('ERF', 1, 'Erfüllung der Aufgabenstellung', 'Hoàn thành nhiệm vụ', DESC.ERF_A, true), c('INT', 1, 'Interaktion', 'Tương tác', DESC.INT_A2), c('WORT', 1, 'Wortschatz', 'Từ vựng', DESC.WORT_A2), c('STRUK', 1, 'Strukturen', 'Ngữ pháp', DESC.STRUK_A2), c('AUS', 1, 'Aussprache', 'Phát âm', DESC.AUS)],
+    A2i: [c('ERF', 1, 'Erfüllung der Aufgabenstellung', 'Hoàn thành nhiệm vụ', DESC.ERF_A, true), c('INT', 1, 'Interaktion und Register', 'Tương tác & du/Sie', DESC.INT_A2), c('WORT', 1, 'Wortschatz', 'Từ vựng', DESC.WORT_A2), c('STRUK', 1, 'Strukturen', 'Ngữ pháp', DESC.STRUK_A2), c('AUS', 1, 'Aussprache', 'Phát âm', DESC.AUS)],
     B1T1: [c('ERF', 1, 'Erfüllung', 'Hoàn thành nhiệm vụ', DESC.ERF_B1T1, true), c('INT', 1, 'Interaktion', 'Tương tác', DESC.INT), c('WORT', 1, 'Wortschatz', 'Từ vựng', DESC.WORT), c('STRUK', 1, 'Strukturen', 'Ngữ pháp', DESC.STRUK), c('AUS', 1, 'Aussprache', 'Phát âm', DESC.AUS)],
     B1T2: [c('ERF', 1, 'Erfüllung', 'Hoàn thành nhiệm vụ (5 slide)', DESC.ERF_B1T2, true), c('KOH', 1, 'Kohärenz', 'Mạch lạc', DESC.KOH), c('WORT', 1, 'Wortschatz', 'Từ vựng', DESC.WORT), c('STRUK', 1, 'Strukturen', 'Ngữ pháp', DESC.STRUK), c('AUS', 1, 'Aussprache', 'Phát âm', DESC.AUS)],
-    B1T3: [c('ERF', 1, 'Erfüllung', 'Phản hồi, hỏi, trả lời', DESC.ERF_B1T3, true), c('AUS', 1, 'Aussprache', 'Phát âm', DESC.AUS)],
+    B1T3: [c('ERF', 1, 'Erfüllung', 'Phản hồi, hỏi, trả lời', DESC.ERF_B1T3, true), c('INT', 1, 'Interaktion', 'Tương tác', DESC.INT_B1T3), c('AUS', 1, 'Aussprache', 'Phát âm', DESC.AUS)],
     B1ALL: [
       c('T1ERF', 1, 'Teil 1 Erfüllung', 'Phần 1 · Hoàn thành nhiệm vụ', DESC.ERF_B1T1, true), c('T1INT', 1, 'Teil 1 Interaktion', 'Phần 1 · Tương tác', DESC.INT),
       c('T1WORT', 1, 'Teil 1 Wortschatz', 'Phần 1 · Từ vựng', DESC.WORT), c('T1STRUK', 1, 'Teil 1 Strukturen', 'Phần 1 · Ngữ pháp', DESC.STRUK),
       c('T2ERF', 2, 'Teil 2 Erfüllung', 'Phần 2 · Đủ 5 slide', DESC.ERF_B1T2, true), c('T2KOH', 2, 'Teil 2 Kohärenz', 'Phần 2 · Mạch lạc', DESC.KOH),
       c('T2WORT', 2, 'Teil 2 Wortschatz', 'Phần 2 · Từ vựng', DESC.WORT), c('T2STRUK', 2, 'Teil 2 Strukturen', 'Phần 2 · Ngữ pháp', DESC.STRUK),
-      c('T3ERF', 3, 'Teil 3 Erfüllung', 'Phần 3 · Phản hồi, hỏi, trả lời', DESC.ERF_B1T3, true),
+      c('T3ERF', 3, 'Teil 3 Erfüllung', 'Phần 3 · Phản hồi, hỏi, trả lời', DESC.ERF_B1T3, true), c('T3INT', 3, 'Teil 3 Interaktion', 'Phần 3 · Tương tác', DESC.INT_B1T3),
       c('AUS', 0, 'Aussprache', 'Phát âm (cả bài)', DESC.AUS)
     ]
   };
+  // Thang điểm và trọng tâm giám khảo theo trình độ (Goethe). A1: Sprechen tối đa 15 điểm (Teil 1: 3, Teil 2: 6, Teil 3: 6).
+  // A2: tối đa 25 điểm, cần ≥ 15/25. B1: mô-đun Sprechen 100 điểm, đạt ≥ 60. Phần làm quen đầu giờ không chấm điểm.
+  var LEVEL = {
+    A1: { max: 15, step: 0.5, passNote: 'Start Deutsch 1: Sprechen tối đa 15 điểm (Teil 1: 3, Teil 2: 6, Teil 3: 6)',
+      de: 'Start Deutsch 1, Sprechen: maximal 15 Punkte (Teil 1: 3, Teil 2: 6, Teil 3: 6). Pro Aufgabe: volle Punktzahl = Aufgabe voll erfüllt und verständlich, halbe Punktzahl = wegen sprachlicher oder inhaltlicher Mängel nur teilweise erfüllt, 0 Punkte = nicht erfüllt und/oder unverständlich.',
+      focus: 'Genug Grundinhalt, einfache Wörter und Sätze verständlich, richtige Kerninformation bzw. passende Bitte/Frage.' },
+    A2: { max: 25, step: 1, passNote: 'Goethe A2: Sprechen tối đa 25 điểm, cần ≥ 15/25',
+      de: 'Goethe-Zertifikat A2, Sprechen: maximal 25 Punkte; bestanden nur mit mindestens 15 von 25 Punkten. Das einführende Kennenlerngespräch wird nicht bewertet.',
+      focus: 'Aufgabe erfüllt, Gespräch aufrechterhalten und gemeinsam planen, richtige Anrede du/Sie, Perfekt und Grundwortstellung, Aussprache behindert das Verständnis nicht.' },
+    B1: { max: 100, step: 1, passNote: 'Goethe B1: mô-đun Sprechen 100 điểm, đạt ≥ 60',
+      de: 'Goethe-Zertifikat B1, Modul Sprechen: maximal 100 Punkte, bestanden ab 60 Punkten. Das Einführungsgespräch wird nicht bewertet. Aussprache wird für die gesamte Leistung bewertet.',
+      focus: 'Alle Punkte bzw. alle 5 Folien behandelt, Planen/Präsentieren/Rückmeldung mit passenden Redemitteln, Konnektoren und klare Struktur, Wortschatz und Strukturen auf B1-Niveau, flexible Interaktion.' }
+  };
+  function examPoints(lv, pct) {
+    var L = LEVEL[lv]; if (!L || pct == null) return null;
+    var v = Math.round(pct / 100 * L.max / L.step) * L.step;
+    return { pts: v, max: L.max };
+  }
   var SUPPORT = {
     khung: { vi: 'Có khung câu', sub: 'Khung câu, gợi ý và Redemittel hiện sẵn' },
     tukhoa: { vi: 'Chỉ từ khóa', sub: 'Ẩn khung câu, chỉ giữ thẻ từ khóa' },
@@ -51,19 +80,24 @@
   };
 
   function part(n) { return D.PARTS[n - 1] || null; }
-  function crit(p) { return CRIT[(typeof p === 'number' ? part(p) : p).crit]; }
+  // Gõ chữ / đọc chính tả: không nghe được giọng nên bỏ tiêu chí Phát âm.
+  function crit(p, text) { var cs = CRIT[(typeof p === 'number' ? part(p) : p).crit]; return text ? cs.filter(function (x) { return x.k !== 'AUS'; }) : cs; }
 
   // ---------- Prompt giám khảo ----------
   function prompt(n, opt) {
     opt = opt || {};
-    var p = part(n), cs = crit(p);
     var text = String(opt.text || '').trim();
+    var p = part(n), cs = crit(p, !!text), L = LEVEL[p.lv];
     var lines = [
       'Du bist eine erfahrene, lizenzierte Prüferin des Goethe-Instituts für die Prüfung „' + p.exam + '“, Modul Sprechen (' + p.teil + ').',
       text
         ? 'Aufgabe (reine Textaufgabe): Bewerte meine mündliche Leistung. Unten steht, was ich gesagt habe (von mir aufgeschrieben bzw. diktiert).'
         : 'Aufgabe: Ich schicke dir eine Audioaufnahme (Datei im Anhang). Höre sie genau an, schreibe auf, was ich wirklich gesagt habe (Fehler NICHT korrigieren im Transkript), und bewerte meine mündliche Leistung.',
-      'Ich bin Vietnamese/Vietnamesin und lerne Deutsch für das Goethe-Zertifikat B1. Bewerte so streng und fair wie in der echten Prüfung, nicht zu großzügig. Schreibe alle Kommentare, Erklärungen und Tipps auf VIETNAMESISCH, einfach und ermutigend.',
+      'Ich bin Vietnamese/Vietnamesin und lerne Deutsch für das Goethe-Zertifikat B1. Bewerte wie zwei unabhängige Prüfende in der echten Prüfung, die sich auf eine gemeinsame Stufe einigen: streng und fair, nicht zu großzügig, nur Stufen A–E. Schreibe alle Kommentare, Erklärungen und Tipps auf VIETNAMESISCH, einfach und ermutigend.',
+      text ? 'Wichtig: Es gibt nur Text (Transkript), keine Audioaufnahme. Bewerte die Aussprache deshalb NICHT.' : 'Wichtig: Bewerte nur, was wirklich in der Aufnahme zu hören ist. Wenn Teile unverständlich sind, schreibe [unverständlich] ins Transkript und berücksichtige das bei Aussprache und Erfüllung.',
+      '',
+      'PRÜFUNGSREGELN (' + p.exam + '): ' + L.de,
+      'Worauf Prüfende auf diesem Niveau besonders achten: ' + L.focus,
       '',
       'AUFGABE DER PRÜFUNG (Teil ' + p.n + ' von 21 in meinem Lernplan: ' + p.de + '):',
       p.task,
@@ -76,7 +110,7 @@
     ];
     cs.forEach(function (x) { lines.push('- ' + x.de + ': ' + x.desc); });
     lines.push(
-      'Wird „Erfüllung“ mit E bewertet, zählt der ganze Teil 0 Punkte. Bestanden ab 60 %.',
+      'Wird „Erfüllung“ mit E bewertet, zählt der ganze Teil 0 Punkte. Eine Stufe pro Kriterium; keine Zwischenstufen wie B+ oder B/C.',
       '',
       'FEHLER: Nenne die wichtigsten Fehler (höchstens 12) mit genau einem Code: ' + Object.keys(CODES).join(', ') + '. KONJ = Verbkonjugation, ART = Artikel/Genus, KAS = Kasus, PRAEP = Präposition, POS = Verbposition/Satzstellung, ZEIT = Zeitform/Hilfsverb, TRENN = trennbares Verb, WAHL = Wortwahl, AUS = Aussprache, ANDERE = sonstiges. Zitiere bei „falsch“ genau, was ich gesagt habe.',
       '',
@@ -107,7 +141,8 @@
   function normKey(k) { return String(k).toUpperCase().replace(/Ä/g, 'AE').replace(/Ö/g, 'OE').replace(/Ü/g, 'UE').replace(/[^A-Z]/g, ''); }
   function norm(s) { return String(s || '').toLowerCase().replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/ß/g, 'ss').replace(/[^a-z0-9]/g, ''); }
 
-  function parse(raw, n) {
+  function parse(raw, n, opt) {
+    opt = opt || {};
     var out = { part: null, transcript: '', criteria: [], errors: [], strengths: '', tips: '', improved: '', red: [], problems: [] };
     var text = String(raw || '').replace(/\r/g, '').replace(/\\#/g, '#').replace(/\*\*/g, '').replace(/ /g, ' ');
     var s = text.search(/#{2,}\s*SPRECHEN\s*#{2,}/i);
@@ -139,7 +174,7 @@
     var p = part(n || out.part);
     if (!p) { out.problems.push('Không rõ phần số mấy.'); return finish(out); }
     if (out.part && n && out.part !== n) out.problems.push('Kết quả AI ghi phần ' + out.part + ', bạn đang ở phần ' + n + '. App vẫn lưu vào phần ' + n + '.');
-    var cs = crit(p), seen = {};
+    var cs = crit(p, !!opt.text), seen = {};
     (out._KRITERIUM || []).forEach(function (line) {
       var f = line.split('|').map(function (x) { return x.trim(); });
       var g = (f[1] || '').toUpperCase().match(/\b([A-E])\b/) || (f[1] || '').toUpperCase().match(/^([A-E])/);
@@ -175,7 +210,7 @@
     if (exact) return exact;
     var teil = n.match(/teil([123])/);
     var pool = cs.filter(function (x) { return !teil || x.g === +teil[1] || x.g === 0; });
-    var keys = [['erf', 'ERF'], ['realis', 'REAL'], ['verstand', 'REAL'], ['interak', 'INT'], ['wortsch', 'WORT'], ['struk', 'STRUK'], ['gramm', 'STRUK'], ['aussprach', 'AUS'], ['koha', 'KOH']];
+    var keys = [['erf', 'ERF'], ['realis', 'REAL'], ['verstand', 'REAL'], ['interak', 'INT'], ['wortsch', 'WORT'], ['struk', 'STRUK'], ['gramm', 'STRUK'], ['aussprach', 'AUS'], ['koha', 'KOH'], ['sprach', 'REAL']];
     for (var i = 0; i < keys.length; i++) {
       if (n.indexOf(keys[i][0]) >= 0) {
         var hit = pool.filter(function (x) { return x.k.replace(/^T\d/, '') === keys[i][1]; })[0];
@@ -188,7 +223,7 @@
   // ---------- Tính điểm ----------
   // Mỗi tiêu chí A=100 … E=0, trung bình đều. "Erfüllung" = E thì cả phần (cùng nhóm) tính 0.
   function score(n, criteria) {
-    var cs = crit(part(n)), by = {};
+    var cs = crit(part(n)), by = {};  // tiêu chí thiếu (vd. Phát âm khi gõ chữ) không tính vào trung bình
     (criteria || []).forEach(function (x) { by[x.k] = x.grade; });
     var zeroG = {};
     cs.forEach(function (x) { if (x.main && by[x.k] === 'E') zeroG[x.g] = 1; });
@@ -241,7 +276,7 @@
   // Phần n mở khi phần trước đã được chấm ít nhất 1 lần.
   function unlocked(n, st) { return n === 1 || !!(st.parts[n - 1] && st.parts[n - 1].tries); }
 
-  var api = { CODES: CODES, CRIT: CRIT, SUPPORT: SUPPORT, PASS: PASS, GRADE_PTS: GRADE_PTS, part: part, crit: crit, prompt: prompt,
+  var api = { CODES: CODES, CRIT: CRIT, LEVEL: LEVEL, examPoints: examPoints, SUPPORT: SUPPORT, PASS: PASS, GRADE_PTS: GRADE_PTS, part: part, crit: crit, prompt: prompt,
               parse: parse, score: score, gradeOf: gradeOf, stats: stats, unlocked: unlocked, fmtSec: fmtSec, dayKey: dayKey };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.TWSprechen = api;

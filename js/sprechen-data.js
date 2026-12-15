@@ -88,7 +88,7 @@
       red: [['Diese Woche …', 'Tuần này …'], ['Normalerweise …', 'Thông thường …'], ['Am Abend …', 'Buổi tối …']],
       tips: ['Trước khi nói, mở Sổ lỗi nói và đọc lại 5 câu sai tiêu biểu.', 'Mục tiêu hôm nay là ít lỗi hơn ngày 1, không phải nói thật dài.'] },
 
-    { n: 8, lv: 'A2', exam: 'Goethe-Zertifikat A2', teil: 'Teil 1', kind: 'qa', crit: 'A2',
+    { n: 8, lv: 'A2', exam: 'Goethe-Zertifikat A2', teil: 'Teil 1', kind: 'qa', crit: 'A2i',
       de: 'Fragen zur Person', vi: 'Hỏi – đáp về bản thân',
       task: 'Sie bekommen vier Karten. Stellen Sie mit jeder Karte eine Frage und antworten Sie auf die Fragen Ihres Partners.',
       taskVi: 'Hỏi – đáp mở rộng về tiểu sử và đời sống. Mỗi câu trả lời 2–3 câu, có thêm lý do (weil) hoặc thông tin (und).',
@@ -97,7 +97,7 @@
       partner: ['Was haben Sie studiert oder gelernt?', 'Wo wohnen Ihre Eltern?', 'Welche Musik hören Sie gern?', 'Was bedeutet Ihr Familienname?', 'Wohnen Sie in einer Wohnung oder in einer WG?'],
       frame: ['Was haben Sie studiert? → Ich habe ___ studiert, weil ich ___ interessant finde.', 'Wo wohnen Ihre Eltern? → Meine Eltern wohnen in ___. Ich besuche sie ___.', 'Welche Musik hören Sie gern? → Ich höre gern ___, besonders wenn ich ___.', 'Wohnen Sie allein? → Ich wohne mit ___ zusammen. Die Wohnung ist ___ und ___.'],
       red: [['…, weil ich … finde.', '…, vì tôi thấy …'], ['Außerdem …', 'Ngoài ra …'], ['Früher …, heute …', 'Trước đây …, bây giờ …'], ['Ich habe … studiert / eine Ausbildung als … gemacht.', 'Tôi đã học … / học nghề …']],
-      tips: ['A2 cần "trả lời + mở rộng": một câu chính + một câu với weil/und/aber.', 'Sau weil động từ ra CUỐI: …, weil ich Musik LIEBE.', 'Familienname: Họ của người Việt đứng trước — giải thích ngắn: In Vietnam steht der Familienname vorne.'] },
+      tips: ['A2 cần "trả lời + mở rộng": một câu chính + một câu với weil/und/aber.', 'Sau weil động từ ra CUỐI: …, weil ich Musik LIEBE.', 'Familienname: Họ của người Việt đứng trước — giải thích ngắn: In Vietnam steht der Familienname vorne.', 'Bạn cùng thi là người lạ cùng phòng thi: hỏi bằng Sie (Wo wohnen Ihre Eltern?). Giám khảo A2 chấm cả việc dùng đúng du/Sie.'] },
 
     { n: 9, lv: 'A2', exam: 'Goethe-Zertifikat A2', teil: 'Teil 2', kind: 'mono', crit: 'A2',
       de: 'Familie & Alltag', vi: 'Gia đình & đời sống',
@@ -141,7 +141,7 @@
       partner: ['Unser Kurs ist bald zu Ende. Wollen wir eine Party machen?', 'Wann machen wir die Party? Ich kann am Freitagabend.', 'Und wo? Vielleicht bei mir zu Hause? Meine Wohnung ist aber klein.', 'Was essen wir? Ich mache gern einen Salat.', 'Wer kümmert sich um die Getränke und die Musik?', 'Gut. Und wer schreibt die Einladung an die anderen?'],
       frame: ['Wollen wir die Party am Freitag machen?', 'Wie wäre es mit dem Kursraum / einem Park?', 'Ich bringe ___ mit. Kannst du ___ mitbringen?', 'Das ist eine gute Idee. / Das geht leider nicht, weil ___. Vielleicht ___?', 'Gut, dann machen wir es so: …'],
       red: [['Wollen wir …?', 'Chúng ta … nhé?'], ['Wie wäre es mit …?', '… thì sao?'], ['Gute Idee!', 'Ý hay đấy!'], ['Das finde ich nicht so gut, weil …', 'Mình thấy không ổn lắm vì …'], ['Ich schlage vor, …', 'Mình đề xuất …'], ['Also, wir machen es so: …', 'Vậy mình chốt thế này: …']],
-      tips: ['Mỗi ý: đề xuất → bạn phản hồi → chốt. Đừng nói một mình.', 'Không đồng ý thì luôn đưa phương án khác.', 'Cuối bài tóm tắt kế hoạch trong 2–3 câu.'] },
+      tips: ['Bàn với bạn cùng lớp thì dùng du (Wollen wir …? Kannst du …?), nhất quán từ đầu đến cuối.', 'Mỗi ý: đề xuất → bạn phản hồi → chốt. Đừng nói một mình.', 'Không đồng ý thì luôn đưa phương án khác.', 'Cuối bài tóm tắt kế hoạch trong 2–3 câu.'] },
 
     { n: 13, lv: 'A2', exam: 'Goethe-Zertifikat A2', teil: 'Teil 3', kind: 'plan', crit: 'A2i',
       de: 'Alltag organisieren', vi: 'Sắp xếp việc thường ngày',
@@ -191,7 +191,7 @@
       de: 'Präsentation: Gesund leben', vi: 'Thuyết trình: Sống khỏe',
       task: 'Präsentieren Sie das Thema „Gesund leben – Was tun Sie für Ihre Gesundheit?“ mit 5 Folien: 1. Thema vorstellen, 2. eigene Erfahrung, 3. Situation in Ihrem Heimatland, 4. Vor- und Nachteile + Ihre Meinung, 5. Abschluss und Dank.',
       taskVi: 'Thuyết trình ~3 phút theo 5 slide chuẩn B1. Chuyển ý mượt bằng Redemittel.',
-      prep: 7, target: [160, 200], goal: 'Trình bày trọn vẹn ~3 phút, chuyển ý mượt bằng Redemittel.', focus: ['POS', 'WAHL'],
+      prep: 7, target: [180, 240], goal: 'Trình bày trọn vẹn 3–4 phút, chuyển ý mượt bằng Redemittel.', focus: ['POS', 'WAHL'],
       cards: ['1 · Thema vorstellen', '2 · Eigene Erfahrung', '3 · Situation im Heimatland', '4 · Vor-/Nachteile + Meinung', '5 · Abschluss + Dank'],
       partner: [],
       frame: ['Folie 1: Ich spreche heute über das Thema „Gesund leben“. Meine Präsentation hat fünf Teile.', 'Folie 2: Ich persönlich mache ___. Ich gehe zum Beispiel ___ mal pro Woche ___.', 'Folie 3: In Vietnam ___. Viele Leute ___.', 'Folie 4: Ein Vorteil ist, dass ___. Ein Nachteil ist, dass ___. Meiner Meinung nach ___.', 'Folie 5: Zum Schluss möchte ich sagen, dass ___. Vielen Dank fürs Zuhören. Haben Sie Fragen?'],
@@ -202,7 +202,7 @@
       de: 'Präsentation: Arbeit', vi: 'Thuyết trình: Công việc',
       task: 'Präsentieren Sie das Thema „Arbeit und Arbeitsbedingungen – Work-Life-Balance in Vietnam und in Deutschland“ mit 5 Folien: Thema, eigene Erfahrung, Situation im Heimatland, Vor- und Nachteile + Meinung, Abschluss.',
       taskVi: 'Thuyết trình ~3 phút, nêu rõ ưu/nhược điểm và quan điểm cá nhân.',
-      prep: 7, target: [160, 200], goal: 'Trình bày ~3 phút, nêu rõ ưu/nhược và quan điểm cá nhân.', focus: ['POS', 'KONJ'],
+      prep: 7, target: [180, 240], goal: 'Trình bày 3–4 phút, nêu rõ ưu/nhược và quan điểm cá nhân.', focus: ['POS', 'KONJ'],
       cards: ['1 · Thema', '2 · Meine Arbeit', '3 · Arbeit in Vietnam', '4 · Vor-/Nachteile + Meinung', '5 · Abschluss'],
       partner: [],
       frame: ['Folie 1: Mein Thema ist „Work-Life-Balance“. Zuerst erzähle ich von mir, dann ___.', 'Folie 2: Ich arbeite als ___. Ich arbeite ___ Stunden pro Woche.', 'Folie 3: In Vietnam arbeiten viele Menschen ___. Am Wochenende ___.', 'Folie 4: Ein Vorteil von langen Arbeitszeiten ist ___, aber ___. Meiner Meinung nach ist es wichtig, dass ___.', 'Folie 5: Ich fasse zusammen: ___. Danke schön!'],
@@ -213,7 +213,7 @@
       de: 'Präsentation: Medien / Wohnen', vi: 'Thuyết trình: Truyền thông / Nhà ở',
       task: 'Wählen Sie ein Thema: A) „Medien und Digitalisierung – Wie viel Zeit am Handy ist gut?“ oder B) „Wohnen in Deutschland – allein, in der WG oder mit Familie?“ Präsentieren Sie es mit 5 Folien wie in der Prüfung.',
       taskVi: 'Chọn 1 trong 2 đề. Mô phỏng điều kiện phòng thi: chuẩn bị 10 phút, Notizen ngắn, nói ~3 phút không nhìn đọc.',
-      prep: 10, target: [160, 200], goal: 'Trình bày ~3 phút không nhìn đọc, kiểm soát tốt thì & mạo từ.', focus: ['ART', 'ZEIT'],
+      prep: 10, target: [180, 240], goal: 'Trình bày 3–4 phút không nhìn đọc, kiểm soát tốt thì & mạo từ.', focus: ['ART', 'ZEIT'],
       cards: ['A) Medien & Digitalisierung', 'B) Wohnen in Deutschland', '5 Folien: Thema · Erfahrung · Heimatland · Vor-/Nachteile + Meinung · Abschluss'],
       partner: [],
       frame: ['Ich habe das Thema ___ gewählt, weil ___.', 'Ich selbst ___ jeden Tag ungefähr ___ Stunden.', 'In Vietnam ___.', 'Einerseits ___, andererseits ___. Ich persönlich finde ___.', 'Damit bin ich am Ende. Vielen Dank!'],
@@ -229,7 +229,7 @@
       partner: ['Ich habe über das Thema Sport im Alltag gesprochen. Ich fahre jeden Tag mit dem Fahrrad zur Arbeit. In meinem Heimatland machen viele Leute Sport im Fitnessstudio. Ein Nachteil ist, dass es teuer ist. Meiner Meinung nach ist Bewegung im Alltag besser als ein Fitnessstudio.', 'Danke für Ihre Rückmeldung. Und haben Sie eine Frage an mich?', 'Ich habe auch eine Frage an Sie zu Ihrer Präsentation: Warum ist Ihnen dieses Thema wichtig?', 'Und was würden Sie anderen Menschen empfehlen?'],
       frame: ['Vielen Dank für deine Präsentation. Ich fand besonders interessant, dass ___.', 'Mir hat gut gefallen, dass du ___.', 'Ich habe eine Frage: ___?', 'Zu deiner Frage: Das ist mir wichtig, weil ___.', 'Ich würde anderen empfehlen, ___.'],
       red: [['Ich fand interessant, dass …', 'Tôi thấy thú vị là …'], ['Mir hat gut gefallen, dass …', 'Tôi rất thích việc …'], ['Ich habe noch eine Frage: …', 'Tôi còn một câu hỏi: …'], ['Das ist eine gute Frage.', 'Đó là một câu hỏi hay.'], ['Ich würde empfehlen, … zu …', 'Tôi khuyên nên …']],
-      tips: ['Rückmeldung chỉ cần 2–3 câu tích cực, cụ thể.', 'Câu hỏi nên mở (Warum …? Wie …?) để cuộc trao đổi tiếp tục.', 'Khi bị hỏi khó: "Das ist eine gute Frage. Ich denke, …" để có thời gian nghĩ.'] },
+      tips: ['Giám khảo B1 chấm cả Tương tác ở phần này: nhìn bạn khi nói, phản hồi đúng điều bạn ấy vừa trình bày.', 'Rückmeldung chỉ cần 2–3 câu tích cực, cụ thể.', 'Câu hỏi nên mở (Warum …? Wie …?) để cuộc trao đổi tiếp tục.', 'Khi bị hỏi khó: "Das ist eine gute Frage. Ich denke, …" để có thời gian nghĩ.'] },
 
     { n: 21, lv: 'B1', exam: 'Goethe-Zertifikat B1', teil: 'Teil 1–3', kind: 'sim', crit: 'B1ALL', final: true,
       de: 'Mock Test B1', vi: 'Thi thử Goethe B1',
@@ -240,7 +240,7 @@
       partner: ['Unsere Kollegin Frau Weber geht in Rente. Wollen wir ihr zusammen ein Geschenk kaufen?', 'Wie viel Geld soll jeder geben? Ich finde zwanzig Euro zu viel.', 'Wer kauft das Geschenk? Ich habe diese Woche kaum Zeit.', 'Und wann geben wir es ihr? Ihr letzter Arbeitstag ist Freitag.', 'Danke für Ihre Präsentation. Ich habe eine Frage: Kaufen Sie selbst lieber im Internet oder im Geschäft? Warum?'],
       frame: ['Teil 1: Ich schlage vor, … / Wie wäre es, wenn …? / Einverstanden, dann …', 'Teil 2: Ich spreche heute über … / Ich komme jetzt zu … / Meiner Meinung nach … / Vielen Dank.', 'Teil 3: Ich fand interessant, dass … / Ich habe eine Frage: … / Das ist eine gute Frage. Ich denke, …'],
       red: [['Ich schlage vor, dass …', 'Mình đề xuất là …'], ['Ich komme jetzt zu …', 'Bây giờ tôi chuyển sang …'], ['Meiner Meinung nach …', 'Theo ý kiến tôi …'], ['Ich fand interessant, dass …', 'Tôi thấy thú vị là …']],
-      tips: ['Đúng quy chế: 15 phút chuẩn bị, không từ điển, không điện thoại.', 'Thi thật kéo dài ~15 phút cho 2 thí sinh; phần của bạn khoảng 10 phút.', 'Đạt ≥ 60% là đủ điều kiện qua phần nói.'] }
+      tips: ['Đúng quy chế: 15 phút chuẩn bị, không từ điển, không điện thoại. Phần làm quen đầu giờ (tên, quê, học tiếng Đức bao lâu) không chấm điểm, cứ thoải mái.', 'Thi thật kéo dài ~15 phút cho 2 thí sinh; phần của bạn khoảng 10 phút.', 'Đạt ≥ 60% là đủ điều kiện qua phần nói.'] }
   ];
 
   var api = { WEEKS: WEEKS, PARTS: PARTS };

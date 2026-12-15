@@ -1425,3 +1425,8 @@ html[data-theme="dark"] .ls-basket { background: #2C2C2E; }
 #spr-del.armed { color: var(--bad); }
 
 a.btn { text-decoration: none; }
+.sp-crit-help > summary .ic { color: var(--ok); }
+.sp-chk { list-style: none; margin: 0; padding: 0; }
+.sp-chk li { padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.sp-chk li:last-child { border-bottom: 0; }
+.sp-chk li span { display: block; color: var(--muted); font-size: 13px; line-height: 1.45; margin-top: 2px; }

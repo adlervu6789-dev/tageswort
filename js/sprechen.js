@@ -181,6 +181,11 @@
       '<div class="sp-cards">' + p.cards.map(function (c) { return '<span>' + esc(c) + '</span>'; }).join('') + '</div>' +
       '<div class="sp-meta"><span>' + ic('timer') + 'Chuẩn bị ' + p.prep + ' phút</span><span>' + ic('mic') + 'Nói ' + fmtTarget(p.target) + '</span></div>' +
       '<p class="sp-goal">' + ic('circle-check') + '<span><b>Mục tiêu:</b> ' + esc(p.goal) + '</span></p></div>';
+    // Giám khảo chấm gì
+    var L = S.LEVEL[p.lv];
+    html += '<details class="sp-help sp-crit-help"><summary>' + ic('shield') + 'Giám khảo chấm gì ở phần này</summary>' +
+      '<p class="muted small" style="margin:8px 0 6px">' + esc(L.passNote) + '. Mỗi tiêu chí xếp bậc A (tốt nhất) đến E. App quy đổi ra %, đạt từ ' + S.PASS + '%.</p><ul class="sp-chk">' +
+      S.crit(p).map(function (x) { return '<li><b>' + esc(x.vi) + '</b> <small class="muted">' + esc(x.de) + '</small><span>' + esc(x.hint) + '</span></li>'; }).join('') + '</ul></details>';
     // Mức hỗ trợ
     html += '<div class="sp-sup-h">Mức hỗ trợ <small class="muted">bắt đầu dễ, lên dần khi điểm ≥ 75%</small></div><div class="segc sp-sup" role="tablist" aria-label="Mức hỗ trợ">' +
       Object.keys(S.SUPPORT).map(function (k) { return '<button type="button" data-sp-sup="' + k + '" class="' + (sup === k ? 'on' : '') + '">' + S.SUPPORT[k].vi + '</button>'; }).join('') + '</div>' +
@@ -364,7 +369,8 @@
   // Chấm và lưu
   async function grade() {
     var n = cur.n, raw = $('spp-result').value;
-    var r = S.parse(raw, n);
+    var typed0 = ($('spp-typed').value || '').trim();
+    var r = S.parse(raw, n, { text: !!typed0 });
     var msg = $('spp-msg');
     var sc = r.criteria.length ? S.score(n, r.criteria) : null;
     if (!sc) { msg.className = 'msg err'; msg.textContent = r.problems.join(' ') || 'Không đọc được kết quả.'; return; }
@@ -405,7 +411,7 @@
   }
   async function showResult(att, errors, ctx) {
     cur.att = att; cur.n = att.part;
-    var p = S.part(att.part), cs = S.crit(p), fb = att.feedback || {};
+    var p = S.part(att.part), cs = S.crit(p, att.input === 'text'), fb = att.feedback || {};
     A().show('sp-result-view'); window.scrollTo(0, 0);
     $('spr-sub').textContent = 'Phần ' + p.n + ' · ' + p.de + ' · ' + fmtDate(att.created_at);
     var pass = att.score >= S.PASS;
@@ -417,9 +423,11 @@
     var html = '<div class="sp-score ' + (pass ? 'ok' : 'lo') + '"><div class="sp-ring" style="--p:' + att.score + '"><b>' + att.score + '%</b></div>' +
       '<div><b class="sp-pass">' + (pass ? 'Đạt' : 'Chưa đạt') + ' <small>(mốc ' + S.PASS + '%)</small></b>' +
       (ctx.prevLast != null ? '<p class="small" style="margin:2px 0">So với lần trước: ' + delta(att.score, ctx.prevLast) + '</p>' : '') +
+      (function () { var ep = S.examPoints(p.lv, att.score); return ep ? '<p class="small" style="margin:2px 0">≈ <b>' + String(ep.pts).replace('.', ',') + '/' + ep.max + ' điểm</b> theo thang ' + esc(p.exam) + '</p>' : ''; })() +
       '<p class="muted small" style="margin:2px 0">' + S.SUPPORT[att.support].vi + (att.seconds ? ' · ' + S.fmtSec(att.seconds) : '') + ' · ' + errors.length + ' lỗi</p>' +
       (head ? '<p class="sp-cheer">' + esc(head) + '</p>' : '') + '</div></div>';
     if (ctx.fresh && att.score >= 75 && att.support !== 'thi') html += '<p class="set-note">Điểm tốt! Lần sau thử mức <b>' + (att.support === 'khung' ? 'Chỉ từ khóa' : 'Như thi thật') + '</b> để gần với phòng thi hơn.</p>';
+    if (att.input === 'text') html += '<p class="set-note">Bài gõ chữ nên không chấm Phát âm. Gửi file ghi âm để được chấm đủ tiêu chí như thi thật.</p>';
     html += '<div class="sec-h">Tiêu chí Goethe</div><div class="sp-crit">' + cs.map(function (x) {
       var g = byK[x.k];
       return '<div class="sp-cr"><span class="sp-g g' + (g ? g.grade : 'x') + '">' + (g ? g.grade : '–') + '</span><span><b>' + esc(x.vi) + ' <small class="muted">' + esc(x.de) + '</small></b>' + (g && g.note ? '<small>' + esc(g.note) + '</small>' : '') + '</span></div>';

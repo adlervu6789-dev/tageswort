@@ -63,3 +63,22 @@ assert.strictEqual(st.next, 3);
 assert.strictEqual(st.series.length, 14);
 assert.ok(S.unlocked(4, st) && !S.unlocked(5, st));
 console.log('sprechen OK');
+
+// Theo tiêu chí Goethe A1–B2: A2 có Tương tác & du/Sie, B1 Teil 3 có Tương tác, gõ chữ thì bỏ Phát âm
+assert.ok(S.crit(8).some(c => c.k === 'INT'));
+assert.ok(!S.crit(9).some(c => c.k === 'INT'));
+assert.ok(S.crit(20).some(c => c.k === 'INT'));
+assert.ok(S.crit(21).some(c => c.k === 'T3INT'));
+assert.ok(!S.crit(15, true).some(c => c.k === 'AUS'));
+const tp = S.prompt(15, { text: 'Wir besuchen ihn am Freitag.' });
+assert.ok(!tp.includes('KRITERIUM: Aussprache') && tp.includes('Aussprache deshalb NICHT'));
+assert.ok(S.prompt(8).includes('mindestens 15 von 25') && S.prompt(1).includes('maximal 15 Punkte') && S.prompt(17).includes('ab 60 Punkten'));
+const tr = S.parse('###SPRECHEN###\nKRITERIUM: Erfüllung | A | x\nKRITERIUM: Interaktion | B | x\nKRITERIUM: Wortschatz | B | x\nKRITERIUM: Strukturen | C | x\n###ENDE###', 15, { text: true });
+assert.deepStrictEqual(tr.problems, []);
+assert.strictEqual(S.score(15, tr.criteria).pct, Math.round((100 + 75 + 75 + 50) / 4));
+assert.deepStrictEqual(S.examPoints('A2', 68), { pts: 17, max: 25 });
+assert.deepStrictEqual(S.examPoints('A1', 70), { pts: 10.5, max: 15 });
+assert.deepStrictEqual(S.examPoints('B1', 64), { pts: 64, max: 100 });
+assert.ok(S.crit(1).every(c => c.hint));
+console.log('goethe criteria OK');
+assert.deepStrictEqual(S.parse('###SPRECHEN###\nKRITERIUM: Sprache | C | x\nKRITERIUM: Aussprache | B | y\n###ENDE###', 1).criteria.map(c => c.k), ['REAL', 'AUS']);
