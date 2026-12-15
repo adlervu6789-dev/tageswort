@@ -192,8 +192,13 @@
     $('l-prep-row').hidden = !w.prep_kasus;
     $('l-ex').textContent = w.example || '';
     $('l-exvi').textContent = w.example_vi || '';
-    $('l-suggest').hidden = !w.suggest_vi;
-    $('l-suggest-t').textContent = w.suggest_vi || '';
+    var sg = window.TWPrompts.unpackSuggest(w.suggest_vi);
+    $('l-suggest').hidden = !sg.sentence;
+    $('l-suggest-t').textContent = sg.sentence;
+    $('l-hints').hidden = !sg.hints.length;
+    $('l-hints').innerHTML = sg.hints.map(function (h) {
+      var d = document.createElement('li'); d.textContent = h; return d.outerHTML;
+    }).join('');
     $('my-sentence').placeholder = w.suggest_vi ? 'Dịch câu gợi ý sang tiếng Đức, hoặc viết câu của riêng bạn' : 'Viết 1 câu đơn giản dựa theo câu mẫu';
     $('learn-body').querySelector('.learn-card').classList.remove('hidden-de');
     paintHide(false);

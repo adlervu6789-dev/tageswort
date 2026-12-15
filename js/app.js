@@ -405,7 +405,8 @@
     ['prep_kasus', 'Giới từ + Kasus', 'full'],
     ['example', 'Câu mẫu', 'full'],
     ['example_vi', 'Nghĩa câu mẫu', 'full'],
-    ['suggest_vi', 'Câu gợi ý để bạn dịch (tiếng Việt)', 'full']
+    ['suggest_vi', 'Câu gợi ý để bạn dịch (tiếng Việt)', 'full'],
+    ['hint', 'Từ gợi ý cho câu (ngăn bằng ;)', 'full']
   ];
 
 
@@ -466,7 +467,7 @@
       var rows = parsed.map(function (w) {
         return { word_type: w.word_type || null, word: w.word, ipa: w.ipa || null,
                  meaning: w.meaning, prep_kasus: w.prep_kasus || null, example: w.example, example_vi: w.example_vi || null,
-                 suggest_vi: w.suggest_vi || null };
+                 suggest_vi: P.packSuggest(w.suggest_vi, w.hint) || null };
       });
       var ins = await db.from('words').insert(rows);
       if (ins.error) throw ins.error;

@@ -127,3 +127,18 @@ let d = P.dedupe(['der Tisch', 'Stuhl', 'Tisch', 'die See', 'der See', 'laufen',
 assert.deepStrictEqual(d.keep, ['der Tisch', 'Stuhl', 'die See', 'der See', 'essen']);
 assert.deepStrictEqual(d.dropped.map(x => x.reason), ['list', 'old']);
 console.log('dedupe OK');
+
+// HILFE: từ gợi ý cho câu VORSCHLAG
+{
+  const r2 = P.parseWords('###TAGESWORT###\nWORTART: Adjektiv\nWORT: spannend\nIPA: [ˈʃpanənt]\nBEDEUTUNG: hấp dẫn\nPRAEP: -\nBEISPIEL: Der Film ist spannend. | Bộ phim hấp dẫn.\nVORSCHLAG: Cuốn sách này kể một câu chuyện rất hấp dẫn.\nHILFE: cuốn sách = das Buch, -¨er ; kể = erzählen → erzählt (es, Präsens) ; câu chuyện = die Geschichte, -n\n###ENDE###');
+  const w = r2[0];
+  if (w.hint.indexOf('erzählt') < 0) throw new Error('hint not parsed');
+  const packed = P.packSuggest(w.suggest_vi, w.hint);
+  const u = P.unpackSuggest(packed);
+  if (u.sentence !== 'Cuốn sách này kể một câu chuyện rất hấp dẫn.') throw new Error('sentence ' + u.sentence);
+  if (u.hints.length !== 3 || u.hints[1] !== 'kể = erzählen → erzählt (es, Präsens)') throw new Error('hints ' + JSON.stringify(u.hints));
+  if (P.packSuggest('Câu', 'x'.repeat(500)) !== 'Câu') throw new Error('length cap');
+  if (P.unpackSuggest('Chỉ câu cũ').hints.length !== 0) throw new Error('old rows');
+  if (P.prompt1(['spannend']).indexOf('HILFE:') < 0) throw new Error('prompt HILFE');
+  console.log('hint ok');
+}
