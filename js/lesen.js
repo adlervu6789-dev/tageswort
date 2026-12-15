@@ -6,7 +6,7 @@
   var $ = function (id) { return document.getElementById(id); };
   function A() { return window.TWApp; }
   function esc(s) { return A().esc(s); }
-  var LIB_KEY = 'tw_lesen_lib', DRAFT_KEY = 'tw_lesen_draft', LIB_MAX = 30;
+  var LIB_KEY = 'tw_lesen_lib', DRAFT_KEY = 'tw_lesen_draft';
 
   // ---------- Lưu trên thiết bị ----------
   function readJSON(k, d) { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (e) { return d; } }
@@ -14,13 +14,43 @@
   var st = readJSON(DRAFT_KEY, {});
   st = Object.assign({ mode: 'exam', org: 'goethe', level: 'B1', teil: 'T1', topic: '', flevel: 'A2', ftext: '', ftopic: '', flen: 'vua', result: '' }, st);
   function saveDraft() { writeJSON(DRAFT_KEY, st); }
-  function lib() { return readJSON(LIB_KEY, []); }
-  function saveLib(x) { writeJSON(LIB_KEY, x.slice(0, LIB_MAX)); }
+  // Bài đọc lưu trong bảng reading_sets (theo tài khoản, mở được trên mọi thiết bị).
+  // Danh sách chỉ tải phần tóm tắt; nội dung đề (data) tải khi mở bài.
+  function db() { return A().db(); }
+  var list = [], listErr = '';
+  async function loadList() {
+    var r = await db().from('reading_sets').select('id, title, mode, meta, best, tries, last, created_at').order('created_at', { ascending: false }).limit(200);
+    if (r.error) throw r.error;
+    list = r.data || [];
+  }
+  // Bài cũ lưu trên máy (bản trước) → chuyển lên tài khoản 1 lần, rồi xoá bản trên máy.
+  async function migrateLocal() {
+    var old = readJSON(LIB_KEY, []);
+    if (!old.length) return 0;
+    var have = await db().from('reading_sets').select('client_id').not('client_id', 'is', null).limit(1000);
+    if (have.error) return 0;
+    var seen = {}; (have.data || []).forEach(function (x) { seen[x.client_id] = 1; });
+    var rows = old.filter(function (x) { return x && x.data && !seen[x.id]; }).map(function (x) {
+      return { client_id: x.id, title: String(x.data.title || '').slice(0, 200), mode: x.meta && x.meta.mode === 'free' ? 'free' : 'exam',
+        meta: x.meta || {}, data: x.data, best: x.best, tries: x.tries || 0, last: x.last || null, created_at: x.at };
+    });
+    if (rows.length) { var ins = await db().from('reading_sets').insert(rows); if (ins.error) return 0; }
+    try { localStorage.removeItem(LIB_KEY); } catch (e) {}
+    return rows.length;
+  }
 
   // ---------- Màn chọn ----------
-  function open() {
+  async function open() {
     A().show('lesen-view');
     paint();
+    $('ls-lib-h').hidden = false;
+    $('ls-lib').innerHTML = '<p class="muted small" style="margin:0 6px">Đang tải bài đã làm…</p>';
+    try {
+      var moved = await migrateLocal();
+      await loadList();
+      listErr = '';
+      if (moved) window.TWUi.toast('Đã chuyển ' + moved + ' bài đọc trên máy này lên tài khoản');
+    } catch (e) { listErr = A().err(e); }
     renderLib();
   }
   function curLevel() { return L.level(st.org, st.level); }
@@ -94,29 +124,37 @@
     var ok = await A().copyText(prompt());
     A().say('ls-msg', ok ? 'Đã copy prompt (' + meta().label + '). Mở AI (Gemini, ChatGPT, Claude…), dán vào, rồi bấm nút Copy ở góc khung code của AI.' : 'Không copy được. Mở "Xem nội dung prompt" và copy tay.', ok);
   };
-  $('ls-parse').onclick = function () {
+  $('ls-parse').onclick = async function () {
     var text = $('ls-result').value;
     if (!text.trim()) return A().say('ls-msg', 'Chưa dán câu trả lời của AI.');
     var data = L.parse(text);
     var nq = count(data);
     if (!nq) return A().say('ls-msg', 'Không tách được câu hỏi nào. ' + (data.problems[0] || '') + ' Hãy bấm nút Copy ở góc khung code của AI rồi dán lại.');
-    var item = { id: Date.now().toString(36), at: new Date().toISOString(), meta: meta(), data: data, best: null, tries: 0, ans: {} };
-    if (!item.data.title) item.data.title = item.meta.label;
-    var all = lib(); all.unshift(item); saveLib(all);
-    st.result = ''; saveDraft(); $('ls-result').value = '';
-    A().say('ls-msg', '');
-    start(item.id, item.meta.mode === 'exam' ? 'exam' : 'practice');
+    var M = meta();
+    if (!data.title) data.title = M.label;
+    var btn = this; btn.disabled = true;
+    try {
+      var r = await db().from('reading_sets').insert({ title: String(data.title).slice(0, 200), mode: M.mode, meta: M, data: data })
+        .select('id, title, mode, meta, best, tries, last, created_at, data').single();
+      if (r.error) throw r.error;
+      list.unshift(r.data);
+      st.result = ''; saveDraft(); $('ls-result').value = '';
+      A().say('ls-msg', '');
+      show(r.data, M.mode === 'exam' ? 'exam' : 'practice');
+    } catch (e) {
+      A().say('ls-msg', 'Chưa lưu được bài lên tài khoản: ' + A().err(e) + '. Kết quả AI vẫn còn trong ô, bấm lại khi có mạng.');
+    } finally { btn.disabled = false; }
   };
   function count(d) { return d.sections.reduce(function (a, s) { return a + s.questions.length; }, 0); }
 
-  // Thư viện bài đã làm (trên thiết bị này)
+  // Thư viện bài đã làm (theo tài khoản)
   function renderLib() {
-    var all = lib();
-    $('ls-lib-h').hidden = !all.length;
-    $('ls-lib').innerHTML = all.map(function (x) {
-      var d = new Date(x.at);
-      return '<div class="ls-li"><button type="button" class="ls-li-open" data-ls-open="' + x.id + '"><span class="li-t"><b>' + esc(x.data.title) + '</b>' +
-        '<small>' + esc(x.meta.label) + ' · ' + count(x.data) + ' câu · ' + d.getDate() + '/' + (d.getMonth() + 1) +
+    $('ls-lib-h').hidden = !list.length && !listErr;
+    if (listErr) { $('ls-lib').innerHTML = '<div class="msg err" style="display:block">Chưa tải được bài đã làm: ' + esc(listErr) + '</div>'; return; }
+    $('ls-lib').innerHTML = list.map(function (x) {
+      var d = new Date(x.created_at), m = x.meta || {};
+      return '<div class="ls-li"><button type="button" class="ls-li-open" data-ls-open="' + x.id + '"><span class="li-t"><b>' + esc(x.title) + '</b>' +
+        '<small>' + esc(m.label || '') + (x.tries ? ' · đã làm ' + x.tries + ' lần' : '') + ' · ' + d.getDate() + '/' + (d.getMonth() + 1) +
         (x.best != null ? ' · cao nhất <b>' + x.best + '%</b>' : ' · chưa làm') + '</small></span></button>' +
         '<button type="button" class="qw-del" data-ls-del="' + x.id + '" aria-label="Xoá bài"><svg class="ic"><use href="#i-trash-2"/></svg><span>Xoá</span></button></div>';
     }).join('');
@@ -127,17 +165,25 @@
     var d = e.target.closest('[data-ls-del]');
     if (!d) return;
     if (!d.classList.contains('armed')) { document.querySelectorAll('#ls-lib .armed').forEach(function (x) { x.classList.remove('armed'); }); d.classList.add('armed'); return; }
-    saveLib(lib().filter(function (x) { return x.id !== d.getAttribute('data-ls-del'); }));
-    renderLib();
+    var id = d.getAttribute('data-ls-del');
+    d.disabled = true;
+    db().from('reading_sets').delete().eq('id', id).then(function (r) {
+      if (r.error) { d.disabled = false; return window.TWUi.toast('Chưa xoá được: ' + A().err(r.error)); }
+      list = list.filter(function (x) { return x.id !== id; });
+      renderLib();
+    });
   });
 
   // ---------- Làm bài ----------
   var cur = null, mode = 'practice', answers = {}, done = false, picked = {}, timer = null, t0 = 0;
 
-  function start(id, m) {
-    var item = lib().filter(function (x) { return x.id === id; })[0];
-    if (!item) return;
-    cur = item; mode = m; answers = {}; done = false; picked = {};
+  async function start(id, m) {
+    var r = await db().from('reading_sets').select('id, title, mode, meta, best, tries, last, created_at, data').eq('id', id).maybeSingle();
+    if (r.error || !r.data) return window.TWUi.toast('Chưa mở được bài: ' + (r.error ? A().err(r.error) : 'không tìm thấy'));
+    show(r.data, m);
+  }
+  function show(item, m) {
+    cur = item; cur.meta = cur.meta || {}; mode = m; answers = {}; done = false; picked = {};
     A().show('lesen-do-view');
     render();
   }
@@ -335,14 +381,13 @@
     cur.data.sections.forEach(function (s) { s.questions.forEach(function (q) { reveal(q.nr); }); });
     var sc = L.score(cur.data, answers);
     var secs = Math.round((Date.now() - t0) / 1000);
-    // Lưu điểm vào thư viện trên thiết bị.
-    var all = lib(), it = all.filter(function (x) { return x.id === cur.id; })[0];
-    if (it) {
-      it.tries = (it.tries || 0) + 1;
-      if (sc.total && (it.best == null || sc.pct > it.best)) it.best = sc.pct;
-      it.last = { pct: sc.pct, right: sc.right, total: sc.total, secs: secs, at: new Date().toISOString(), mode: mode };
-      saveLib(all); cur = it;
-    }
+    // Lưu điểm lên tài khoản.
+    cur.tries = (cur.tries || 0) + 1;
+    if (sc.total && (cur.best == null || sc.pct > cur.best)) cur.best = sc.pct;
+    cur.last = { pct: sc.pct, right: sc.right, total: sc.total, secs: secs, at: new Date().toISOString(), mode: mode };
+    db().from('reading_sets').update({ tries: cur.tries, best: cur.best, last: cur.last, updated_at: new Date().toISOString() }).eq('id', cur.id)
+      .then(function (r) { if (r.error) window.TWUi.toast('Chưa lưu được điểm: ' + A().err(r.error)); });
+    list.forEach(function (x) { if (x.id === cur.id) { x.tries = cur.tries; x.best = cur.best; x.last = cur.last; } });
     var rows = Object.keys(sc.byType).map(function (k) {
       var t = sc.byType[k], p = Math.round(t.right / t.total * 100);
       return '<div class="ls-ty"><span>' + L.TYPES[k].vi + '</span><span class="mono">' + t.right + '/' + t.total + '</span></div>' +
