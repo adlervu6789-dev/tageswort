@@ -20,7 +20,7 @@
   }
   function show(view) {
     window.twShow(view);
-    $('main').classList.toggle('wide', view === 'prep-view' || view === 'learn-view' || view === 'review-view' || view === 'bank-view' || view === 'word-view' || /^(verbs|verb|vrv)-view$/.test(view));
+    $('main').classList.toggle('wide', view === 'prep-view' || view === 'learn-view' || view === 'review-view' || view === 'bank-view' || view === 'word-view' || /^(verbs|verb|vrv|lesen|lesen-do)-view$/.test(view));
     window.scrollTo(0, 0);
   }
   function err(e) { return window.twError(e); }
@@ -611,6 +611,7 @@
     if (!b || !session) return;
     var t = b.getAttribute('data-tab');
     if (t !== 'verbs') leaving();
+    if (window.TWLesenUi) window.TWLesenUi.leave();
     if (t === 'home') return loadHome();
     if (t === 'guide') return show('guide-view');
     if (t === 'notes') return window.TWNotes.open();
@@ -623,6 +624,7 @@
   $('open-verb-review').onclick = function () { leaving(); window.TWVerbs.open('review'); };
   $('open-feedback').onclick = function () { window.TWFeedback.open(); };
   $('open-errors').onclick = function () { window.TWErrors.open(); };
+  $('open-lesen').onclick = function () { window.TWLesenUi.open(); };
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-nav]');
     if (b && b.getAttribute('data-nav') === 'prep') openPrep();
@@ -631,7 +633,7 @@
   $('prep-back').onclick = loadHome;
 
   window.TWApp = {
-    esc: esc, say: say, show: show, copyText: copyText, err: err, addBox: addBox, cleanQuery: cleanQuery,
+    esc: esc, say: say, show: show, copyText: copyText, err: err, addBox: addBox, cleanQuery: cleanQuery, addToPrep: addToPrep, openPrep: function () { return openPrep(); },
     home: function () { return loadHome(); },
     settingsView: openSettings,
     db: function () { return db; },
@@ -641,7 +643,7 @@
       var sameUser = session && session.user.id === s.user.id;
       session = s; db = window.twDb;
       // Phiên đăng nhập tự làm mới (mỗi giờ) không được kéo người dùng về trang chủ.
-      var inApp = ['home-view', 'settings-view', 'prep-view', 'learn-view', 'summary-view', 'errors-view', 'review-view', 'rv-summary-view', 'bank-view', 'word-view', 'verbs-view', 'verb-view', 'vrv-view', 'vrv-summary-view', 'rank-view', 'guide-view', 'notes-view', 'note-view', 'feedback-view', 'community-view', 'notif-view'].some(function (v) { return !$(v).classList.contains('hidden'); });
+      var inApp = ['home-view', 'settings-view', 'prep-view', 'learn-view', 'summary-view', 'errors-view', 'review-view', 'rv-summary-view', 'bank-view', 'word-view', 'verbs-view', 'verb-view', 'vrv-view', 'vrv-summary-view', 'rank-view', 'guide-view', 'notes-view', 'note-view', 'feedback-view', 'community-view', 'notif-view', 'lesen-view', 'lesen-do-view'].some(function (v) { return !$(v).classList.contains('hidden'); });
       if (sameUser && inApp) return;
       loadHome();
     }
