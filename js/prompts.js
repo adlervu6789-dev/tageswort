@@ -25,8 +25,9 @@
       '5. PRAEP: obligatorische Präposition + Kasus (Akk/Dat/Gen) oder "-" wenn keine.',
       '6. BEISPIEL: ein kurzer Satz (unter 10 Wörtern) | vietnamesische Übersetzung. Der Satz muss so klingen, wie Muttersprachler im Alltag wirklich sprechen: idiomatisch, keine doppelte Bedeutung (z.B. NICHT "auf dem Weg unterwegs"), nur Grammatik bis B1, das Wort in der angegebenen BEDEUTUNG.',
       '7. VORSCHLAG: ein ANDERER Satz auf VIETNAMESISCH (nicht die Übersetzung von BEISPIEL), den ich selbst ins Deutsche übersetzen soll. Eine typische, echte Alltagssituation, in der man genau dieses Wort oft benutzt (Wohnung, Arbeit, Einkaufen, Behörde, Arzt, Freunde, Familie …). 6 bis 12 Wörter, natürliches Vietnamesisch. Die deutsche Übersetzung muss das Wort in der angegebenen BEDEUTUNG enthalten und darf nur Wortschatz und Grammatik A1 bis B1 brauchen. Schreibe NUR den vietnamesischen Satz, KEINE deutsche Übersetzung.',
+      '8. HILFE: Wortschatz-Hilfe, damit ich VORSCHLAG selbst übersetzen kann. Nimm die 2 bis 5 wichtigsten Wörter aus VORSCHLAG (NICHT das gelernte WORT selbst) und schreibe für jedes: vietnamesisches Wort = deutsches Wort. Nomen mit Artikel und Plural (cuốn sách = das Buch, -¨er). Bei Verben: Infinitiv → die Form, die genau in diesem Satz gebraucht wird, mit Person und Zeit in Klammern (kể = erzählen → erzählt (es, Präsens)); trennbare Verben mit | im Infinitiv. Adjektive in der Grundform. Alles in EINER Zeile, Einträge mit " ; " trennen. Nicht den ganzen deutschen Satz verraten.',
       '',
-      'SELBSTKONTROLLE (still, nicht ausgeben): Prüfe vor der Antwort jedes Feld noch einmal: Schreibweise, Artikel, Plural, IPA, Präposition + Kasus, Grammatik und Natürlichkeit des Beispielsatzes, Übersetzung, und ob VORSCHLAG vietnamesisch ist und sich auf A1 bis B1 mit dem Wort übersetzen lässt. Korrigiere jeden Fehler, bevor du antwortest.',
+      'SELBSTKONTROLLE (still, nicht ausgeben): Prüfe vor der Antwort jedes Feld noch einmal: Schreibweise, Artikel, Plural, IPA, Präposition + Kasus, Grammatik und Natürlichkeit des Beispielsatzes, Übersetzung, und ob VORSCHLAG vietnamesisch ist und sich auf A1 bis B1 mit dem Wort übersetzen lässt, und ob die Verbformen in HILFE genau zum Satz passen. Korrigiere jeden Fehler, bevor du antwortest.',
       '',
       '###TAGESWORT###',
       'WORTART:',
@@ -36,6 +37,7 @@
       'PRAEP:',
       'BEISPIEL:',
       'VORSCHLAG:',
+      'HILFE:',
       '###ENDE###'
     ].join('\n');
   }
@@ -73,7 +75,7 @@
   }
 
   var FIELDS = {
-    TAGESWORT: ['WORTART', 'WORT', 'IPA', 'BEDEUTUNG', 'PRAEP', 'BEISPIEL', 'VORSCHLAG'],
+    TAGESWORT: ['WORTART', 'WORT', 'IPA', 'BEDEUTUNG', 'PRAEP', 'BEISPIEL', 'VORSCHLAG', 'HILFE'],
     KETQUA: ['WORT', 'MEIN SATZ', 'ERGEBNIS', 'KORREKTUR', 'FEHLER', 'ERKLAERUNG']
   };
 
@@ -83,7 +85,7 @@
     // có khi thêm **đậm** hoặc \#. Chuẩn hoá trước: tách dấu mốc và tên ô ra dòng riêng.
     text = String(text || '').replace(/\r/g, '').replace(/\\#/g, '#').replace(/\*\*/g, '').replace(/\u00a0/g, ' ')
       .replace(/(#{2,}\s*(?:TAGESWORT|KETQUA|ENDE)\s*#{2,})/gi, '\n$1\n')
-      .replace(/[ \t]+(?=(?:WORTART|WORT|IPA|BEDEUTUNG|PRAEP|BEISPIEL|MEIN SATZ|ERGEBNIS|KORREKTUR|FEHLER|ERKLAERUNG):)/g, '\n');
+      .replace(/[ \t]+(?=(?:WORTART|WORT|IPA|BEDEUTUNG|PRAEP|BEISPIEL|VORSCHLAG|HILFE|MEIN SATZ|ERGEBNIS|KORREKTUR|FEHLER|ERKLAERUNG):)/g, '\n');
     // Dòng ``` (khung code của AI) được coi như kết thúc khối đang mở.
     var lines = text.split('\n').map(function (l) {
       return /^\s*```/.test(l) ? '###ENDE###' : cleanLine(l);
@@ -112,6 +114,25 @@
     return blocks;
   }
 
+  // Câu gợi ý + từ gợi ý lưu chung một ô suggest_vi (≤400 ký tự): dòng 1 = câu, các dòng sau = từng từ gợi ý.
+  function hintList(h) {
+    return String(h || '').split(/\s*(?:;|\n)\s*/).map(function (x) { return x.replace(/^[-*•]\s*/, '').trim(); })
+      .filter(function (x) { return x && x !== '-'; });
+  }
+  function packSuggest(sentence, hint) {
+    sentence = String(sentence || '').trim().replace(/\s*\n\s*/g, ' ');
+    if (!sentence) return '';
+    var out = sentence.slice(0, 400);
+    hintList(hint).forEach(function (x) {
+      if ((out + '\n' + x).length <= 400) out += '\n' + x;
+    });
+    return out;
+  }
+  function unpackSuggest(v) {
+    var lines = String(v || '').split('\n');
+    return { sentence: (lines.shift() || '').trim(), hints: lines.map(function (x) { return x.trim(); }).filter(Boolean) };
+  }
+
   function dashToEmpty(v) {
     v = (v || '').trim();
     return (v === '-' || v === '–' || v === '—') ? '' : v;
@@ -130,7 +151,8 @@
         prep_kasus: dashToEmpty(b.PRAEP),
         example: cut >= 0 ? ex.slice(0, cut).trim() : ex.trim(),
         example_vi: cut >= 0 ? ex.slice(cut + 1).trim() : '',
-        suggest_vi: dashToEmpty(b.VORSCHLAG)
+        suggest_vi: dashToEmpty(b.VORSCHLAG).replace(/\s*\n\s*/g, ' '),
+        hint: dashToEmpty(b.HILFE)
       };
       w.problems = checkWord(w);
       return w;
@@ -263,7 +285,7 @@
 
   var api = { ERROR_CODES: ERROR_CODES, WORD_TYPES: WORD_TYPES, prompt1: prompt1, prompt2: prompt2, parseResult: parseResult,
               parseBlocks: parseBlocks, parseWords: parseWords, checkWord: checkWord, wordKey: wordKey, sameWord: sameWord, dedupe: dedupe,
-              looksGerman: looksGerman, addToList: addToList };
+              looksGerman: looksGerman, addToList: addToList, hintList: hintList, packSuggest: packSuggest, unpackSuggest: unpackSuggest };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.TWPrompts = api;
 })(this);
