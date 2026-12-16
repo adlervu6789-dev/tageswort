@@ -150,7 +150,7 @@
   }
 
   // ---------- Màn một phần (đề + gợi ý + phòng nói) ----------
-  var rec = { mr: null, chunks: [], stream: null, t0: 0, timer: null, sec: 0, blob: null, url: null, mime: '' };
+  var rec = { mr: null, chunks: [], stream: null, t0: 0, timer: null, sec: 0, blob: null, url: null, mime: '', mp3: null, mp3For: null, mp3Busy: null, mp3Fail: null };
   var prep = { timer: null, left: 0 };
   var partnerIdx = 0;
   function supportOf(n) { return pref.support[n] || 'khung'; }
@@ -256,19 +256,42 @@
     $('spp-pnext').disabled = i >= p.partner.length;
     $('spp-prep-again').disabled = i === 0;
   }
-  function ext() { return /mp4|m4a|aac/.test(rec.mime) ? 'm4a' : /ogg/.test(rec.mime) ? 'ogg' : 'webm'; }
+  // File gửi đi: MP3 (mở được trên iPhone, gửi qua Zalo, AirDrop, Gemini, ChatGPT).
+  // rec.mp3 chỉ dùng khi được đổi từ đúng bản ghi hiện tại (rec.mp3For === rec.blob).
+  function mp3Ready() { return !!(rec.mp3 && rec.mp3For === rec.blob); }
+  function outBlob() { return mp3Ready() ? rec.mp3 : rec.blob; }
+  function ext() { if (mp3Ready()) return 'mp3'; return /mp4|m4a|aac/.test(rec.mime) ? 'm4a' : /ogg/.test(rec.mime) ? 'ogg' : 'webm'; }
   function fileName() { var p = S.part(cur.n); return 'Sprechen-Phan' + cur.n + '-' + p.de.replace(/[^A-Za-z0-9ÄÖÜäöüß]+/g, '-').replace(/-+$/, '') + '.' + ext(); }
+  function convertMp3() {
+    var src = rec.blob;
+    if (!src || rec.mp3Busy === src || rec.mp3Fail === src) return;
+    if (!window.TWMp3) { rec.mp3Fail = src; return; }
+    rec.mp3Busy = src;
+    window.TWMp3.fromBlob(src).then(function (mp3) {
+      if (rec.blob !== src) return;
+      rec.mp3 = mp3; rec.mp3For = src;
+    }).catch(function () { rec.mp3Fail = src; }).then(function () {
+      if (rec.mp3Busy === src) rec.mp3Busy = null;
+      if (rec.blob === src) paintAfter();
+    });
+  }
   function paintAfter() {
     var box = $('spp-after'); if (!box) return;
     if (!rec.blob) { box.innerHTML = ''; return; }
     if (!rec.url) rec.url = URL.createObjectURL(rec.blob);
-    var canShare = false;
-    try { canShare = !!(navigator.canShare && navigator.canShare({ files: [new File([rec.blob], fileName(), { type: rec.blob.type || rec.mime })] })); } catch (e) {}
+    if (!mp3Ready()) convertMp3();
+    var busy = rec.mp3Busy === rec.blob, failed = rec.mp3Fail === rec.blob;
+    var canShare = false, ob = outBlob();
+    try { canShare = !!(navigator.canShare && navigator.canShare({ files: [new File([ob], fileName(), { type: ob.type || rec.mime })] })); } catch (e) {}
+    var dis = busy ? ' disabled' : '';
+    var note = busy ? 'Đang chuyển sang MP3…' :
+      failed ? 'Không chuyển được sang MP3 trên trình duyệt này, file tải về giữ định dạng .' + ext() + '.' :
+      'File MP3: gửi được cho Gemini, ChatGPT (gói trả phí), Zalo, AirDrop.';
     box.innerHTML = '<div class="sp-after"><audio controls src="' + rec.url + '"></audio>' +
-      '<div class="sp-prow">' + (canShare ? '<button type="button" class="btn gold sm" id="spp-share">' + ic('share-2') + 'Chia sẻ sang Gemini</button>' : '') +
-      '<button type="button" class="btn sec sm" id="spp-dl">' + ic('download') + 'Tải bản ghi</button>' +
+      '<div class="sp-prow">' + (canShare ? '<button type="button" class="btn gold sm" id="spp-share"' + dis + '>' + ic('share-2') + 'Chia sẻ (Gemini, Zalo, AirDrop…)</button>' : '') +
+      '<button type="button" class="btn sec sm" id="spp-dl"' + dis + '>' + ic('download') + 'Tải bản ghi' + (mp3Ready() ? ' (MP3)' : '') + '</button>' +
       '<button type="button" class="btn sec sm danger-t" id="spp-redo">' + ic('rotate-ccw') + 'Ghi lại</button></div>' +
-      '<p class="muted small" style="margin:6px 0 0">Bản ghi ' + S.fmtSec(rec.sec) + ' chỉ lưu trên máy này.' + (canShare ? ' Chia sẻ → chọn ứng dụng Gemini, rồi dán prompt vào cùng tin nhắn.' : ' Tải về rồi đính kèm vào Gemini (nút +).') + '</p></div>';
+      '<p class="muted small" style="margin:6px 0 0">Bản ghi ' + S.fmtSec(rec.sec) + ' chỉ lưu trên máy này. ' + note + (canShare ? ' Chia sẻ → chọn Gemini, rồi dán prompt vào cùng tin nhắn.' : ' Tải về rồi đính kèm vào Gemini (nút +).') + '</p></div>';
   }
 
   // Ghi âm
@@ -354,7 +377,8 @@
 
   async function shareRec() {
     try {
-      var f = new File([rec.blob], fileName(), { type: rec.blob.type || rec.mime });
+      var ob = outBlob();
+      var f = new File([ob], fileName(), { type: ob.type || rec.mime });
       await A().copyText(curPrompt());
       toast('Đã copy prompt · chọn Gemini rồi dán prompt');
       await navigator.share({ files: [f], title: fileName() });
@@ -362,8 +386,10 @@
   }
   function downloadRec() {
     var a = document.createElement('a');
-    a.href = rec.url || URL.createObjectURL(rec.blob); a.download = fileName();
+    var ob = outBlob(), u = ob === rec.blob && rec.url ? rec.url : URL.createObjectURL(ob);
+    a.href = u; a.download = fileName();
     document.body.appendChild(a); a.click(); a.remove();
+    if (u !== rec.url) setTimeout(function () { URL.revokeObjectURL(u); }, 30000);
   }
 
   // Chấm và lưu
