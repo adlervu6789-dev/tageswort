@@ -87,7 +87,7 @@
   function prompt(n, opt) {
     opt = opt || {};
     var text = String(opt.text || '').trim();
-    var p = part(n), cs = crit(p, !!text), L = LEVEL[p.lv];
+    var p = opt.part || part(n), cs = crit(p, !!text), L = LEVEL[p.lv]; // opt.part: đề mới do AI soạn
     var lines = [
       'Du bist eine erfahrene, lizenzierte Prüferin des Goethe-Instituts für die Prüfung „' + p.exam + '“, Modul Sprechen (' + p.teil + ').',
       text

@@ -126,6 +126,7 @@
   function renderPractice() {
     var c = current, o = stats[c];
     $('practice-title').textContent = 'Luyện lỗi ' + c + ' – ' + LABEL[c];
+    $('practice-nap').setAttribute('data-nap', 'open:loi:' + c);
     $('practice-streak').textContent = o.fixed ? 'Đã khắc phục (3 lần đúng liên tiếp)' : 'Chuỗi đúng: ' + Math.min(o.streak, 3) + '/3';
     var past = rows.filter(function (r) { return r.result === 'sai' && (r.error_codes || []).indexOf(c) >= 0; }).slice(-5).reverse();
     $('practice-past').innerHTML = past.length ? '<p class="muted">Câu sai gần đây:</p>' + past.map(function (r) {

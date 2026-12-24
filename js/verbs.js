@@ -601,7 +601,7 @@
       return pa - pb || (seen[a.v.id] || 0) - (seen[b.v.id] || 0) || (LV[a.v.lv] || 0) - (LV[b.v.lv] || 0) || a.i - b.i;
     });
     pool = pool.slice(0, ROUND).map(function (x) { return x.v; });
-    if (!pool.length) return A.say('home-msg', 'Hôm nay bạn đã luyện hết cả Kho từ và Động từ. Tuyệt vời!', true);
+    if (!pool.length) { A.say('home-msg', 'Hôm nay bạn đã luyện hết cả Kho từ và Động từ. Tuyệt vời!', true); if (window.TWNapUi) window.TWNapUi.offer('home-msg', 'verb'); return; }
     begin('tu_do', S.shuffle(pool), true);
   }
 

@@ -12,7 +12,7 @@
   function readJSON(k, d) { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (e) { return d; } }
   function writeJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   var st = readJSON(DRAFT_KEY, {});
-  st = Object.assign({ mode: 'exam', org: 'goethe', level: 'B1', teil: 'T1', topic: '', flevel: 'A2', ftext: '', ftopic: '', flen: 'vua', result: '' }, st);
+  st = Object.assign({ mode: 'exam', org: 'goethe', level: 'B1', teil: 'T1', topic: '', flevel: 'A2', ftext: '', ftopic: '', flen: 'vua', diff: 'tb', fcount: 6, fkind: 'mix', result: '' }, st);
   function saveDraft() { writeJSON(DRAFT_KEY, st); }
   // Bài đọc lưu trong bảng reading_sets (theo tài khoản, mở được trên mọi thiết bị).
   // Danh sách chỉ tải phần tóm tắt; nội dung đề (data) tải khi mở bài.
@@ -40,9 +40,12 @@
   }
 
   // ---------- Màn chọn ----------
-  async function open() {
+  // raw: kết quả AI dán ở mục Nạp câu hỏi, đưa thẳng vào ô dán của Luyện đọc.
+  async function open(raw) {
+    if (typeof raw === 'string') { st.result = raw; saveDraft(); }
     A().show('lesen-view');
     paint();
+    if (typeof raw === 'string') { A().say('ls-msg', 'Đã nhận bài đọc. Kiểm tra lựa chọn ở trên rồi bấm "Tách đề và bắt đầu".', true); $('ls-parse').scrollIntoView({ block: 'center' }); }
     $('ls-lib-h').hidden = false;
     $('ls-lib').innerHTML = '<p class="muted small" style="margin:0 6px">Đang tải bài đã làm…</p>';
     try {
@@ -77,6 +80,7 @@
     }).join('') +
       '<button type="button" class="ls-teil all' + (st.teil === 'ALL' ? ' on' : '') + '" data-ls-teil="ALL"><span class="ls-radio"></span><span class="ls-tt"><b>Cả bài đọc (' + lv.teile.length + ' phần)</b>' +
       '<small>Thi thử trọn phần Lesen · ' + sumN + ' câu · ~' + sumM + ' phút</small><small class="muted">Câu trả lời của AI rất dài: nếu AI dừng giữa chừng, hãy bảo AI "weiter" rồi dán cả 2 phần.</small></span></button>';
+    $('ls-tune').innerHTML = chips('diff', L.DIFFS, st.diff, 'Độ khó') + (st.mode === 'free' ? chips('fcount', L.COUNTS.reduce(function (o, n) { o[n] = n + ' câu'; return o; }, {}), st.fcount, 'Số câu') + chips('fkind', L.FREE_KINDS, st.fkind, 'Dạng câu') : '<p class="muted small" style="margin:8px 0 0">Dạng câu và số câu giữ đúng như đề thi thật.</p>');
     $('ls-topic').value = st.topic;
     $('ls-ftext').value = st.ftext;
     $('ls-ftopic').value = st.ftopic;
@@ -85,8 +89,13 @@
     $('ls-ftext-n').textContent = st.ftext.trim() ? st.ftext.trim().split(/\s+/).length + ' từ' : '';
     $('ls-prompt').textContent = prompt();
   }
+  function chips(k, map, on, lab) {
+    return '<div class="small muted gr-kl">' + lab + '</div><div class="gr-kinds" role="group" aria-label="' + lab + '">' + Object.keys(map).map(function (x) {
+      var y = String(on) === x; return '<button type="button" data-ls-set="' + k + ':' + x + '" aria-pressed="' + y + '" class="' + (y ? 'on' : '') + '">' + map[x] + '</button>';
+    }).join('') + '</div>';
+  }
   function prompt() {
-    return st.mode === 'exam' ? L.promptExam(st.org, st.level, st.teil, st.topic) : L.promptFree(st.flevel, st.ftext, st.ftopic, st.flen);
+    return st.mode === 'exam' ? L.promptExam(st.org, st.level, st.teil, st.topic, { diff: st.diff }) : L.promptFree(st.flevel, st.ftext, st.ftopic, st.flen, { diff: st.diff, count: st.fcount, kind: st.fkind });
   }
   function meta() {
     var o = L.ORGS[st.org], lv = curLevel();
@@ -98,8 +107,9 @@
   }
 
   $('lesen-view').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-ls-mode],[data-ls-org],[data-ls-level],[data-ls-flevel],[data-ls-len],[data-ls-teil]');
+    var b = e.target.closest('[data-ls-mode],[data-ls-org],[data-ls-level],[data-ls-flevel],[data-ls-len],[data-ls-teil],[data-ls-set]');
     if (!b) return;
+    if (b.hasAttribute('data-ls-set')) { var kv = b.getAttribute('data-ls-set').split(':'); st[kv[0]] = kv[0] === 'fcount' ? +kv[1] : kv[1]; }
     if (b.hasAttribute('data-ls-mode')) st.mode = b.getAttribute('data-ls-mode');
     if (b.hasAttribute('data-ls-org')) st.org = b.getAttribute('data-ls-org');
     if (b.hasAttribute('data-ls-level')) st.level = b.getAttribute('data-ls-level');
