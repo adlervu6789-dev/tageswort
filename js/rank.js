@@ -283,7 +283,7 @@
     var s = S || { tier: 0 };
     var words = $('stat-words') ? $('stat-words').textContent : '';
     var text = 'Mình đang ở hạng ' + label(s.tier) + ' trên Tageswort 🇩🇪' + (words && words !== '–' ? ', kho từ đã có ' + words + ' từ' : '') +
-      '. Cùng học từ vựng tiếng Đức và thi đua nhé: https://tageswort.pages.dev';
+      '. Cùng học từ vựng tiếng Đức và thi đua nhé: https://tageswort.adlervu.id.vn';
     try {
       if (navigator.share) { await navigator.share({ title: 'Tageswort', text: text }); return; }
     } catch (e) { if (e && e.name === 'AbortError') return; }
