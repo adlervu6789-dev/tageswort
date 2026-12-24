@@ -11,3 +11,7 @@ Kho từ vựng tiếng Đức cá nhân: chuẩn bị từ vào hàng chờ, h�
 - Lõi chia 6 ngôi Präsens/Präteritum/Perfekt, câu hỏi, chấm + phân loại lỗi: `js/verbcore.js` (kiểm thử: `node tests/verbcore.test.js`).
 - Giao diện: `js/verbs.js` (Tổng quan · Học · Ôn tập/Luyện tự do, ghi thời gian học).
 - DB: migration `0006_verbs.sql` (verb_progress, verb_reviews, verb_time + hàm add_verb_time).
+
+## Ngữ Pháp (mục riêng, không tính xếp hạng)
+- Nội dung 14 ngày + 190 câu bài tập: `js/grammar-data.js`. Chấm, prompt AI, tách kết quả, thống kê: `js/grammar-core.js` (kiểm thử: `node tests/grammar.test.js`). Giao diện: `js/grammar.js`.
+- DB: migration `0024_grammar.sql` (grammar_attempts, grammar_errors, grammar_time + hàm add_grammar_time).
