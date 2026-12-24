@@ -1502,12 +1502,28 @@ section[id^="gr-"] .top-bar { padding-right: 52px; }
 section[id^="gr-"] .linkish { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; min-height: 36px; text-align: left; } section[id^="gr-"] .linkish .ic { width: 16px; height: 16px; }
 section[id^="gr-"] .step > p.small { margin: 8px 0; line-height: 1.5; }
 section[id^="gr-"] input[type="text"], section[id^="gr-"] select, #gf-q { margin-bottom: 10px; }
-.gr-nav { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 2px 0 12px; padding: 2px; position: relative; }
-.gr-nav::-webkit-scrollbar { display: none; }
-.gr-nav button { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; padding: 8px 13px; border-radius: 999px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); font: inherit; font-size: 14px; cursor: pointer; white-space: nowrap; }
-.gr-nav button.on { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
-.gr-si { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--surface2); color: var(--muted); }
-.gr-si .ic { width: 11px; height: 11px; } .gr-si.submitted { background: var(--ok-bg); color: var(--ok); } .gr-si.in_progress { background: var(--gold-bg); color: var(--gold-fg); }
+/* Thanh bước của ngày: ô đen = đang mở, màu vòng số = trạng thái */
+.gr-nav { display: flex; gap: 2px; margin: 2px 0 14px; padding: 6px; border-radius: var(--r-card); background: var(--surface); border: var(--card-bd); box-shadow: 0 1px 3px rgba(0,0,0,.05); }
+.gr-nav button { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 10px 1px 9px; border: 0; border-radius: 12px; background: none; color: var(--text); font: inherit; cursor: pointer; transition: background-color .15s, transform .15s var(--spring); }
+.gr-nav button:active { transform: scale(.97); }
+.gr-nav button::before, .gr-nav button::after { content: ""; position: absolute; top: 26px; width: calc(50% - 21px); height: 2px; background: var(--line-strong); }
+.gr-nav button::before { left: -1px; } .gr-nav button::after { right: -1px; }
+.gr-nav button.submitted::before, .gr-nav button.submitted::after { background: var(--ok); }
+.gr-nav button:first-child::before, .gr-nav button:last-child::after, .gr-nav button.on::before, .gr-nav button.on::after { display: none; }
+.gr-no { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--muted); background: var(--surface); font-size: 16px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.gr-lb { max-width: 100%; font-size: 14px; font-weight: 600; line-height: 1.2; letter-spacing: -.01em; white-space: nowrap; }
+.gr-nav .nx .gr-no { border-color: var(--text); box-shadow: 0 0 0 3px var(--gold-bg); }
+.gr-nav .on { background: var(--primary); color: var(--on-primary); }
+.gr-nav .on .gr-no { background: var(--on-primary); border-color: var(--on-primary); color: var(--primary); }
+.gr-nav .submitted .gr-no { background: var(--ok); border-color: var(--ok); color: var(--on-primary); }
+.gr-nav .in_progress .gr-no { background: #FFCC00; border-color: #FFCC00; color: #111; }
+.gr-nav .skipped .gr-no { border-style: dashed; }
+.gr-si { position: absolute; right: -7px; bottom: -5px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid currentColor; background: var(--surface); color: var(--muted); }
+.gr-si .ic { width: 11px; height: 11px; stroke-width: 3; } .submitted .gr-si { color: var(--ok); } .in_progress .gr-si { color: var(--gold-fg); }
+@media (hover: hover) { .gr-nav button:not(.on):hover { background: var(--surface2); } }
+@media (max-width: 480px) { .gr-lb { font-size: 13px; } }
+@media (max-width: 359px) { .gr-nav { padding: 4px; gap: 0; } .gr-lb { font-size: 11.5px; letter-spacing: -.02em; } }
+@media (prefers-reduced-motion: reduce) { .gr-nav button { transition: none; } }
 section[id^="gr-"] .sp-help { padding: 4px 14px; } section[id^="gr-"] .sp-help[open] { padding-bottom: 14px; } section[id^="gr-"] .sp-help > summary { min-height: 44px; }
 .gr-card { padding: 14px 16px; margin: 0 0 12px; } .step + .gr-card { margin-top: 12px; }
 .gr-card h3 { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 15.5px; margin: 0 0 6px; } .gr-card h3 small { font-weight: 400; font-size: 12.5px; } .gr-card h3 .ic { width: 18px; height: 18px; color: var(--ok); }
