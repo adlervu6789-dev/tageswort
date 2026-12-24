@@ -212,14 +212,17 @@
     var n = cur.n, d = G.day(n), st = stats(), s = st.days[n], ps = panes(d), i = ps.findIndex(function (p) { return p[0] === cur.pane; }), y = window.scrollY;
     $('gd-title').textContent = 'Ngày ' + n + ' · ' + d.vi;
     $('gd-sub').textContent = d.lv + ' · tối đa 120 phút · ' + G.STATE[s.state];
-    var nav = '<div class="gr-nav" role="group" aria-label="Các phần của ngày">' + ps.map(function (p) {
-      var x = secState(s, p[0]);
-      return '<button type="button" data-gr="pane:' + p[0] + '"' + (p[0] === cur.pane ? ' class="on" aria-current="step"' : '') + '>' + (SICON[x] ? '<span class="gr-si ' + x + '" title="' + SNAME[x] + '">' + ic(SICON[x]) + '</span>' : '') + p[1] + '</button>';
+    var xs = ps.map(function (p) { return secState(s, p[0]); });
+    if (xs.some(Boolean)) xs[0] = 'submitted'; // Mục tiêu chỉ để đọc: coi là xong khi đã bắt đầu bước sau
+    var nx = xs.findIndex(function (x, j) { return j && (!x || x === 'in_progress'); });
+    var nav = '<div class="gr-nav" role="group" aria-label="Các bước của ngày, làm lần lượt">' + ps.map(function (p, j) {
+      var x = xs[j], on = p[0] === cur.pane, nm = x && (j ? SNAME[x] : 'đã xem');
+      return '<button type="button" data-gr="pane:' + p[0] + '" class="' + [x, on ? 'on' : j === nx ? 'nx' : ''].filter(Boolean).join(' ') + '"' + (on ? ' aria-current="step"' : '') + (nm ? ' title="' + nm + '"' : '') + '>' +
+        '<span class="gr-no"><span class="sr-only">Bước </span>' + (j + 1) + (x ? '<span class="gr-si">' + ic(SICON[x]) + '</span>' : '') + '</span><span class="gr-lb">' + p[1] + '</span>' + (nm ? '<span class="sr-only">, ' + nm + '</span>' : '') + '</button>';
     }).join('') + '</div>';
     var body = { goal: goalPane, theory: theoryPane, check: checkPane, main: mainPane, use: usePane }[cur.pane](d, s);
     $('gd-body').innerHTML = nav + body + '<div class="sp-prow gr-step">' +
       (i + 1 < ps.length ? btn('pane:' + ps[i + 1][0], 'Tiếp: ' + ps[i + 1][1] + ic('chevron-right'), 'btn' + (cur.pane === 'goal' ? '' : ' sec')) : n < G.N ? btn('day:' + (n + 1), 'Sang Ngày ' + (n + 1) + ic('chevron-right'), 'btn sec') : btn('prac', 'Luyện tập cá nhân' + ic('chevron-right'), 'btn sec')) + '</div>';
-    var on = document.querySelector('.gr-nav .on'); if (on) { var box = on.parentNode; box.scrollLeft = on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2; }
     paint();
     window.scrollTo(0, keep ? y : 0);
   }
