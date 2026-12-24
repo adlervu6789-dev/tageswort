@@ -155,4 +155,33 @@ assert.strictEqual(G.focus(G.topics([set('2027-01-05T10:00:00', 1, 5)], now))[0]
 const old = G.trace([{ t: 'M', q: G.builtin(1)[0].q, a: G.builtin(1)[0].a, u: 'x', ok: true }, { t: 'L', q: 'lạ ___', a: ['a'], u: '', ok: false }], {});
 assert.strictEqual(old[0][2], 1); assert.strictEqual(old[1][3] & G.HELP, G.HELP);
 const csv = G.csv(G.stats(low, [], now, {}), G.topics(low)); assert.ok(csv.startsWith('\uFEFF') && csv.includes('Đã học') && csv.split('\r\n').length > 90);
+// ---------- Trình bày câu hỏi (ask) ----------
+{
+  const ASK = require('../js/grammar-ask.js'), POOL = require('../js/grammar-pool.js'), list = [];
+  for (let n = 1; n <= 14; n++) list.push(...G.builtin(n), ...(n < 14 ? G.checks(n) : []));
+  POOL.forEach((r, i) => { const x = G.item('P' + String(i + 1).padStart(3, '0')); if (x) list.push(x); });
+  assert.ok(list.length >= 282 + 270, 'số câu ' + list.length);
+  list.forEach(x => {
+    const k = G.ask(x);
+    assert.ok(ASK[x.id] || G.ask(x).vi, x.id + ': chưa có nghĩa');
+    assert.ok(k.do.length > 8 && k.vi, x.id + ': thiếu lời dặn hoặc nghĩa');
+    assert.ok((k.do.match(/\*\*/g) || []).length % 2 === 0, x.id + ': dấu ** lẻ');
+    assert.ok(!/[()]|Bắt đầu|Dùng/.test(k.de), x.id + ': lời dặn còn dính trong câu Đức: ' + k.de);
+    if (x.t === 'E') { assert.strictEqual(k.de, G.source(x)); assert.ok(k.hint, x.id + ': câu sửa lỗi phải có gợi ý'); assert.ok(!x.a.includes(k.de)); }
+    if ((x.t === 'M' || x.t === 'L') && /_{2,}/.test(x.q)) assert.ok(/_{2,}/.test(k.de), x.id);
+    if (x.t === 'U' || x.t === 'E') x.a.forEach(a => assert.ok(!(k.do + ' ' + k.hint).includes(a), x.id + ': lời dặn lộ đáp án'));
+    // Chữ mở đầu gợi ý phải khớp với một đáp án.
+    if (k.start) assert.ok(x.a.some(a => a.startsWith(k.start.replace(/\s*…$/, ''))), x.id + ': ' + k.start);
+  });
+  const ids = new Set(list.map(x => x.id)); Object.keys(ASK).forEach(id => assert.ok(ids.has(id) || /^P\d+$/.test(id), 'mã lạ ' + id));
+  // Câu cũ trong lịch sử không có mã vẫn tìm ra lời dặn theo nội dung.
+  const old = G.item('D01-Q15'); delete old.id; assert.strictEqual(G.ask(old).vi, G.ask(G.item('D01-Q15')).vi);
+  // Câu do AI soạn: có nghĩa thì hiện, bộ cũ không có nghĩa vẫn dùng được.
+  const one = (typ, q, sol, more) => G.parseExercise('###UEBUNG###\nTAG: 3\n###AUFGABE###\nTYP: ' + typ + '\nCODE: ' + cd + '\nFRAGE: ' + q + '\nLOESUNG: ' + sol + '\n' + (more || '') + 'ERKLAERUNG: vì sao\n###ENDE###', 3).items[0];
+  let y = one('KORRIGIEREN', 'Sửa vị trí động từ: Heute ich arbeite.', 'Heute arbeite ich.', 'BEDEUTUNG: Hôm nay tôi làm việc.\n');
+  assert.strictEqual(y.v, 'Hôm nay tôi làm việc.'); assert.strictEqual(y.e, 'vì sao');
+  assert.deepStrictEqual([G.ask(y).de, G.ask(y).vi, G.ask(y).hint], ['Heute ich arbeite.', 'Hôm nay tôi làm việc.', 'Sửa vị trí động từ']);
+  y = one('LUECKE', 'Ich ___ heute lange. (arbeiten)', 'arbeite'); assert.ok(!y.v && !G.ask(y).vi); assert.strictEqual(G.ask(y).de, 'Ich ___ heute lange.');
+  assert.ok(G.promptExercise(null, { codes: [cd], count: 10, kind: 'E' }).includes('BEDEUTUNG:'));
+}
 console.log('grammar: ok');

@@ -292,12 +292,29 @@
   }
   function topicTheory(code) { var t = G.topic(code), d = G.day(t.day); return t.sec.map(function (i) { return '<h4>' + esc(d.sec[i].h) + '</h4>' + blocks(d.sec[i].b); }).join(''); }
 
+  // Phần đề dùng chung: lời dặn, câu tiếng Đức, nghĩa và gợi ý, mỗi thứ một dòng. Đề kiểm định không hiện nghĩa.
+  function qHtml(x, done, exam) {
+    var k = G.ask(x), de = x.t === 'O' ? G.chips(x.q).parts.join(' / ') : k.de, h = '<p class="gr-do">' + md(k.do) + '</p>';
+    if (x.t === 'M' || x.t === 'L') h += de ? '<p class="gr-qt" lang="de">' + gap(de, done ? x.a[0] : '') + '</p>' : '';
+    else if (de && !(x.t === 'O' && x.c2)) h += '<div class="gr-src' + (x.t === 'E' ? ' bad' : '') + '"><small>' + (x.t === 'E' ? ic('x') + 'Câu sai' : x.t === 'U' && /[.?!]$/.test(de) ? 'Câu gốc' : 'Từ cho sẵn') + '</small><p lang="de">' + esc(de) + '</p></div>';
+    if (k.vi && (!exam || !de)) h += '<p class="gr-vi"><b>' + (x.t === 'E' ? 'Ý muốn nói:' : de ? 'Nghĩa:' : 'Ý cần nói:') + '</b> ' + esc(k.vi) + '</p>';
+    if (k.hint && !done) h += '<p class="gr-vi hint"><b>Gợi ý:</b> ' + md(k.hint) + '</p>';
+    return h;
+  }
+  // Tô đậm những từ đã đổi hoặc đổi chỗ so với câu sai.
+  function changed(from, to) {
+    var w = function (s) { return s.split(/\s+/).filter(Boolean); }, k = function (s) { return s.replace(/[.,!?;:]/g, ''); }, a = w(from).map(k), b = w(to), c = b.map(k), t = [], i, j, out = [];
+    for (i = a.length; i >= 0; i--) { t[i] = []; for (j = c.length; j >= 0; j--) t[i][j] = i === a.length || j === c.length ? 0 : a[i] === c[j] ? t[i + 1][j + 1] + 1 : Math.max(t[i + 1][j], t[i][j + 1]); }
+    for (i = 0, j = 0; j < c.length;) { if (i < a.length && a[i] === c[j]) { out.push(esc(b[j])); i++; j++; } else if (i < a.length && t[i + 1][j] >= t[i][j + 1]) i++; else { out.push('<b>' + esc(b[j]) + '</b>'); j++; } }
+    return out.join(' ');
+  }
+
   // ---------- Tự kiểm 4 câu ----------
   function checkPane(d, s) {
     var st = draft(d.n).chk || {}, list = G.checks(d.n), done = list.every(function (x) { return st[x.id] && st[x.id].st != null && st[x.id].st !== 2; }), sent = (s.sections.check || {}).s === 'submitted';
     var html = '<p class="muted small" style="margin:0 6px 10px">4 câu nhanh, không tính điểm. Kết quả chỉ dùng để xếp lịch ôn.</p>' + list.map(function (x, i) {
-      var r = st[x.id] || {}, a = r.st != null, h = '<div class="card gr-card gr-chk"><small class="muted">Câu ' + (i + 1) + ' · ' + G.TYPES[x.t] + '</small><p class="gr-qt sm">' + (x.t === 'L' ? gap(x.q, r.st === 1 || r.st === 0 ? x.a[0] : '') : esc(x.q)) + '</p>';
-      if (!a) return h + '<label class="sr-only" for="ck-' + i + '">Trả lời câu ' + (i + 1) + '</label><input id="ck-' + i + '" type="text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Đáp án của bạn" value="' + esc(r.u || '') + '"><div class="sp-prow">' + btn('ck:' + i, 'Kiểm tra', 'btn soft sm') + btn('cks:' + i, 'Xem đáp án', 'btn sec sm') + '</div></div>';
+      var r = st[x.id] || {}, a = r.st != null, h = '<div class="card gr-card gr-chk"><small class="muted">Câu ' + (i + 1) + ' · ' + G.TYPES[x.t] + '</small>' + qHtml(x, a);
+      if (!a) return h + '<label class="sr-only" for="ck-' + i + '">Trả lời câu ' + (i + 1) + '</label><input id="ck-' + i + '" type="text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="' + (x.t === 'L' || x.t === 'M' ? 'Đáp án của bạn' : esc(G.ask(x).start || 'Viết cả câu')) + '" value="' + esc(r.u || '') + '"><div class="sp-prow">' + btn('ck:' + i, 'Kiểm tra', 'btn soft sm') + btn('cks:' + i, 'Xem đáp án', 'btn sec sm') + '</div></div>';
       return h + (r.u ? '<p class="small">Bạn viết: ' + esc(r.u) + '</p>' : '') + verdict(x, r, r.st === 2 ? btn('ckv:' + i + ':1', 'Câu của tôi đúng', 'btn soft sm') + btn('ckv:' + i + ':0', 'Câu của tôi sai', 'btn sec sm') : '') + btn('th:' + x.c, 'Xem lý thuyết: ' + esc(G.TOPICS[x.c][1]), 'linkish') + '</div>';
     }).join('') + '<div class="msg" id="gd-cmsg"></div>';
     if (done && !sent) html += btn('cksend', ic('check') + 'Lưu phần tự kiểm');
@@ -310,7 +327,7 @@
     var many = x.a.length > 1 && x.t !== 'M' && !/_{2,}/.test(x.q) ? x.a.slice(1, 6) : x.t === 'L' ? x.a.slice(1).filter(function (y) { return !/^-/.test(y); }).slice(0, 4) : [];
     return '<div class="gr-fb ' + (r.st === 1 ? 'ok' : r.st === 2 ? 'wait' : 'bad') + '" role="status"><b>' + ic(r.st === 1 ? 'check' : r.st === 2 ? 'hourglass' : 'x') + (r.ov ? (r.st === 1 ? 'Đã tính là đúng' : 'Đã tính là sai') : t) + '</b>' +
       (r.nt ? '<p>' + esc(r.nt) + '</p>' : '') + (r.st === 2 ? '<p>Câu của bạn khác câu mẫu nhưng có thể vẫn đúng. So với câu mẫu rồi tự xác nhận, hoặc để đó nhờ AI chấm sau.</p>' : '') +
-      '<p class="gr-sol">' + (x.t === 'M' || x.t === 'L' ? '<b>' + esc(x.a[0]) + '</b> ' : '') + '<span lang="de">' + esc(G.full(x)) + '</span> ' + say(G.full(x).replace(/ – /g, '. ')) + '</p>' +
+      '<p class="gr-sol">' + ((x.t === 'M' || x.t === 'L') && G.full(x) !== x.a[0] ? '<b>' + esc(x.a[0]) + '</b> ' : '') + '<span lang="de">' + (x.t === 'E' ? changed(G.source(x), x.a[0]) : esc(G.full(x))) + '</span> ' + say(G.full(x).replace(/ – /g, '. ')) + '</p>' +
       (many.length ? '<p class="small">Cũng đúng: ' + many.map(esc).join(' · ') + '</p>' : '') + (x.e ? '<p>' + md(x.e) + '</p>' : '') + (extra ? '<div class="sp-prow">' + extra + '</div>' : '') + '</div>';
   }
   function ckSet(i, r) { var o = draft(cur.n).chk || {}, x = G.checks(cur.n)[i]; o[x.id] = Object.assign(o[x.id] || {}, r); setDraft(cur.n, { chk: o }); setSec(cur.n, 'check', 'in_progress'); renderDay(true); }
@@ -390,7 +407,7 @@
     var seen = G.seenIds(attempts);
     run = { v: G.VERSION, n: o.n || null, kind: o.kind || 'ueben', mode: o.mode || '', source: o.source || 'app', exam: !!o.exam, code: o.code || null, ret: o.ret || '', i: 0, sec: 0, items: items.map(function (x) {
       var it = { id: G.idOf(x), t: x.t, c: x.c || '', d: x.d, q: x.q, a: x.a, e: x.e || '' };
-      if (x.i) it.i = x.i;
+      if (x.i) it.i = x.i; if (x.v) it.v = x.v;
       if (x.o) it.o = G.shuffle(x.o);
       if (seen[it.id]) it.old = true;
       if (x.t === 'O') deal(it);
@@ -426,9 +443,7 @@
     $('gq-bar').style.width = Math.round((run.exam ? n : run.i + (answered ? 1 : 0)) / total * 100) + '%';
     var tp = it.c ? G.topic(it.c) : null;
     var html = '<div class="gr-q"><small class="muted">' + G.TYPES[it.t] + (tp && !run.exam && (answered || run.kind === 'loi') ? ' · ' + esc(tp.vi) : '') + (it.old ? ' · <b>câu cũ</b>' : '') + (run.exam ? '<span id="gq-time" class="gr-time"></span>' : '') + '</small>';
-    if (it.i) html += '<p class="gr-inst">' + esc(it.i) + '</p>';
-    if (it.t === 'M' || it.t === 'L') html += '<p class="gr-qt">' + gap(it.q, answered ? it.a[0] : '') + '</p>';
-    else if (it.t !== 'O') html += '<p class="gr-qt">' + esc(it.q) + '</p>';
+    html += qHtml(it, answered, run.exam);
     if (it.t === 'M') html += '<div class="gr-opts" role="group" aria-label="Các phương án">' + it.o.map(function (o, i) {
       var good = answered && G.check(it, o).ok, mine = o === it.u, cl = answered ? (good ? 'ok' : mine ? 'bad' : '') : mine ? 'on' : '';
       return '<button type="button" class="gr-opt ' + cl + '" data-gr="opt:' + i + '"' + (answered ? ' disabled' : '') + (run.exam ? ' aria-pressed="' + mine + '"' : '') + '>' + esc(o) + (good ? '<span>' + ic('check') + 'Đúng</span>' : answered && mine ? '<span>' + ic('x') + 'Bạn chọn</span>' : '') + '</button>';
@@ -437,8 +452,8 @@
       var end = G.chips(it.q).end;
       html += '<div class="gr-build">' + (answered ? '<span class="gr-line">' + esc(it.u || '(bỏ qua)') + '</span>' : (it.p.length ? it.p.map(function (k, j) { return btn('un:' + j, esc(it.c2[k]), 'gr-chip on'); }).join('') : '<span class="muted">Chạm từng thẻ theo đúng thứ tự</span>') + '<b class="gr-end">' + end + '</b>') + '</div>';
       if (!answered) html += '<div class="gr-chips">' + it.c2.map(function (w, i) { return '<button type="button" class="gr-chip" data-gr="pick:' + i + '"' + (it.p.indexOf(i) >= 0 ? ' disabled' : '') + '>' + esc(w) + '</button>'; }).join('') + '</div>';
-    } else html += '<label class="sr-only" for="gq-in">Đáp án của bạn</label>' + (it.t === 'L' ? '<input id="gq-in" type="text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Đáp án của bạn" value="' + esc(it.u || '') + '"' + (answered ? ' readonly' : '') + '>'
-      : '<textarea id="gq-in" rows="3" autocapitalize="sentences" autocomplete="off" spellcheck="false" placeholder="Viết cả câu, nhớ dấu phẩy nếu câu cần"' + (answered ? ' readonly' : '') + '>' + esc(it.u || '') + '</textarea>');
+    } else if (!(answered && !it.u)) html += '<label class="' + (it.t === 'L' ? 'sr-only' : 'gr-lab') + '" for="gq-in">' + (it.t === 'E' && !answered ? 'Sửa ngay trong ô này' : it.t === 'L' ? 'Đáp án của bạn' : 'Câu của bạn') + '</label>' + (it.t === 'L' ? '<input id="gq-in" type="text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Đáp án của bạn" value="' + esc(it.u || '') + '"' + (answered ? ' readonly' : '') + '>'
+      : '<textarea id="gq-in" rows="3" autocapitalize="sentences" autocomplete="off" spellcheck="false" placeholder="' + esc(G.ask(it).start || 'Viết cả câu, nhớ dấu phẩy nếu câu cần') + '"' + (answered ? ' readonly' : '') + '>' + esc(it.u || (it.t === 'E' ? G.source(it) : '')) + '</textarea>');
     html += '</div>';
     if (answered) html += verdict(it, it, it.st === 2 ? btn('ov:1', 'Câu của tôi đúng', 'btn soft sm') + btn('ov:0', 'Câu của tôi sai', 'btn sec sm') : it.st === 0 && it.u && !it.ov && !it.nt && it.t !== 'M' && (it.t !== 'L' || run.source === 'ai') ? btn('ov:1', 'Câu của tôi cũng đúng? Tính là đúng', 'linkish') : '');
     if (!run.exam && it.c) html += '<div class="gr-helpbox">' + btn('help', ic('book-open') + (cur.help ? 'Đóng lý thuyết' : 'Xem lý thuyết' + (answered || it.h ? '' : ' (câu này sẽ ghi là có hỗ trợ)')), 'linkish') + (cur.help ? '<div class="gr-th in">' + topicTheory(it.c) + '</div>' : '') + '</div>';
@@ -446,7 +461,7 @@
     if (run.exam) html += '<div class="sp-prow">' + (run.i ? btn('exprev', ic('chevron-left') + 'Câu trước', 'btn sec') : '') + btn('exnext', run.i + 1 < total ? 'Câu tiếp' + ic('chevron-right') : 'Xem lại và nộp') + '</div><div class="gr-dots" role="group" aria-label="Đi tới câu">' + run.items.map(function (x, i) { return '<button type="button" data-gr="exgoto:' + i + '" class="' + (x.u ? 'a ' : '') + (i === run.i ? 'on' : '') + '" aria-label="Câu ' + (i + 1) + (x.u ? ', đã trả lời' : ', còn trống') + '">' + (i + 1) + '</button>'; }).join('') + '</div>';
     else html += answered ? '<button type="button" class="btn" id="gq-next" data-gr="next">' + (run.i + 1 < total ? 'Câu tiếp' : 'Nộp bài và xem kết quả') + '</button>' : (it.t === 'M' ? '' : btn('submit', 'Kiểm tra')) + btn('skipq', 'Không biết, xem đáp án', 'btn sec');
     $('gq-body').innerHTML = html + '</div>'; clock();
-    if (!answered && $('gq-in') && !cur.help) $('gq-in').focus({ preventScroll: true });
+    if (!answered && $('gq-in') && !cur.help) { var box = $('gq-in'); box.focus({ preventScroll: true }); box.setSelectionRange(box.value.length, box.value.length); }
     else if (answered && $('gq-next')) $('gq-next').focus({ preventScroll: true });
   }
   function built(it) { return it.p.map(function (i) { return it.c2[i]; }).join(' ') + G.chips(it.q).end; }
@@ -456,13 +471,16 @@
     it.u = String(val || '').trim().slice(0, 500); it.st = r.st; if (r.note) it.nt = r.note; if (!it.u) it.h = 1;
     saveRun(); window.TWUi.haptic(r.ok ? 'ok' : 'bad'); renderQ();
   }
+  // Ô sửa lỗi điền sẵn câu sai: để nguyên thì coi như chưa trả lời.
+  function same(it, v) { return it.t === 'E' && v.replace(/\s+/g, ' ').trim() === G.source(it); }
   function submit() {
     var it = run.items[run.i], v = it.t === 'O' ? built(it) : $('gq-in') ? $('gq-in').value : '';
     if (it.t === 'O' ? it.p.length < it.c2.length : !v.trim()) return msg('gq-msg', 'err', it.t === 'O' ? 'Hãy dùng hết các thẻ từ.' : 'Bạn chưa nhập đáp án.');
+    if (same(it, v)) return msg('gq-msg', 'err', 'Câu trong ô vẫn là câu sai ban đầu. Hãy sửa chỗ sai rồi bấm Kiểm tra.');
     answer(v);
   }
   // Đề kiểm định: chỉ ghi câu trả lời, chưa chấm.
-  function keepExam() { var it = run.items[run.i]; if (it.t !== 'M' && it.t !== 'O' && $('gq-in')) it.u = $('gq-in').value.trim().slice(0, 500); if (it.t === 'O') it.u = it.p.length === it.c2.length ? built(it) : ''; saveRun(); }
+  function keepExam() { var it = run.items[run.i]; if (it.t !== 'M' && it.t !== 'O' && $('gq-in')) it.u = same(it, $('gq-in').value) ? '' : $('gq-in').value.trim().slice(0, 500); if (it.t === 'O') it.u = it.p.length === it.c2.length ? built(it) : ''; saveRun(); }
   function goExam(i) { if (!run.done) keepExam(); run.done = i >= run.items.length; if (!run.done) run.i = i; saveRun(); renderQ(); window.scrollTo(0, 0); }
   function renderSubmit() {
     var blank = run.items.map(function (x, i) { return x.u ? 0 : i + 1; }).filter(Boolean);
@@ -481,7 +499,7 @@
   // Ghi một lượt làm bài. Trả về dòng đã lưu.
   function slim(x) {
     var o = { id: x.id, t: x.t, c: x.c, d: x.d, q: x.q, a: x.a, e: x.e, u: x.u || '', st: x.st, ok: x.st === 1 };
-    ['i', 'o', 'ov', 'h', 'old', 'nt', 'ai'].forEach(function (k) { if (x[k]) o[k] = x[k]; }); return o;
+    ['i', 'o', 'v', 'ov', 'h', 'old', 'nt', 'ai'].forEach(function (k) { if (x[k]) o[k] = x[k]; }); return o;
   }
   function traceOf(items) { return items.map(function (x) { return [x.id, x.c, x.st, (x.h ? G.HELP : 0) | (x.old ? G.SEEN : 0) | (x.ov ? G.SELF : 0)]; }); }
   function tally(items) { var ok = items.filter(function (x) { return x.st === 1; }).length, p = items.filter(function (x) { return x.st === 2; }).length; return { ok: ok, pend: p, score: G.pct(ok, items.length - p), bad: items.length - ok - p }; }
@@ -505,7 +523,7 @@
   async function book(id, items) {
     var known = {}, warn = ''; openErrs().forEach(function (e) { if (e.item && e.item.q) known[G.key(e.item)] = e; });
     var add = items.filter(function (x) { return x.st === 0 && x.d && !known[G.key(x)]; }).map(function (x) {
-      var it = { id: x.id, t: x.t, c: x.c, d: x.d, q: x.q, a: x.a, e: x.e }; if (x.o) it.o = x.o; if (x.i) it.i = x.i;
+      var it = { id: x.id, t: x.t, c: x.c, d: x.d, q: x.q, a: x.a, e: x.e }; if (x.o) it.o = x.o; if (x.i) it.i = x.i; if (x.v) it.v = x.v;
       return { attempt_id: id, day: x.d, item: it, wrong: (x.u || '(bỏ qua)').slice(0, 600), correct: G.full(x).slice(0, 600), note: (x.e || '').slice(0, 1000) || null };
     });
     var fixed = items.filter(function (x) { return x.st === 1 && !x.ov && !x.h && known[G.key(x)]; }).map(function (x) { return known[G.key(x)].id; });
@@ -665,9 +683,10 @@
     $('gx-body').innerHTML = html + '<button type="button" class="btn sec sm danger-t" id="gx-del" data-gr="del">' + ic('trash-2') + 'Xoá lượt này</button>';
   }
   function uniq(l) { return l.filter(function (x, i) { return l.indexOf(x) === i; }); }
-  function qLine(x) { return (x.i ? x.i + ': ' : '') + (x.t === 'O' ? G.chips(x.q).parts.join(' / ') : x.q); }
+  function qText(x) { var k = G.ask(x), de = x.t === 'O' ? G.chips(x.q).parts.join(' / ') : k.de || k.vi; return k.do.replace(/\*\*/g, '').replace(/\.$/, '') + (de ? ': ' + de : ''); }
+  function qLine(x) { var k = G.ask(x), de = x.t === 'O' ? G.chips(x.q).parts.join(' / ') : k.de; return '<small>' + md(k.do) + '</small>' + (de ? '<p class="gr-ql" lang="de">' + esc(de) + '</p>' : '') + (k.vi ? '<small>Nghĩa: ' + esc(k.vi) + '</small>' : ''); }
   function itemHtml(x, act) {
-    return '<div class="sp-err"><small>' + esc(qLine(x)) + '</small>' + (x.st === 1 ? '' : '<p class="' + (x.st === 2 ? '' : 'w') + '" lang="de">' + esc(x.u || '(bỏ trống)') + '</p>') + '<p class="r" lang="de">' + esc(G.full(x)) + ' ' + say(G.full(x)) + '</p>' + (x.nt ? '<small>' + esc(x.nt) + '</small>' : '') + (x.ai ? '<small>AI: ' + esc(x.ai) + '</small>' : '') + (x.e ? '<small>' + md(x.e) + '</small>' : '') + (act ? '<div class="sp-prow">' + act + '</div>' : '') + '</div>';
+    return '<div class="sp-err">' + qLine(x) + (x.st === 1 ? '' : '<p class="' + (x.st === 2 ? '' : 'w') + '" lang="de">' + esc(x.u || '(bỏ trống)') + '</p>') + '<p class="r" lang="de">' + esc(G.full(x)) + ' ' + say(G.full(x)) + '</p>' + (x.nt ? '<small>' + esc(x.nt) + '</small>' : '') + (x.ai ? '<small>AI: ' + esc(x.ai) + '</small>' : '') + (x.e ? '<small>' + md(x.e) + '</small>' : '') + (act ? '<div class="sp-prow">' + act + '</div>' : '') + '</div>';
   }
   // Ghi lại lượt đang xem sau khi chấm nốt câu chờ hoặc đính chính.
   async function resave(a, patch, fbPatch) {
@@ -702,7 +721,7 @@
     settle(Object.keys(r.by).map(function (k) { return [w[k - 1][1], r.by[k].st, r.by[k].why]; }));
   }
   function errHtml(e) {
-    var c = errCode(e), q = e.item && e.item.q ? '<small>' + esc(qLine(e.item)) + '</small>' : '';
+    var c = errCode(e), q = e.item && e.item.q ? qLine(e.item) : '';
     return '<div class="sp-err' + (e.fixed ? ' fixed' : '') + '"><div class="sp-err-h">' + (c && G.TOPICS[c] ? '<span class="tag c-blue">' + esc(G.TOPICS[c][1]) + '</span>' : e.code ? '<span class="tag">' + esc(G.CODES[e.code] || e.code) + '</span>' : e.id ? '<span class="tag c-blue">Bài tập</span>' : '') +
       (e.id ? '<button type="button" class="sp-fix' + (e.fixed ? ' on' : '') + '" data-gr="fix:' + e.id + '">' + ic('check') + (e.fixed ? 'Đã sửa' : 'Đánh dấu đã sửa') + '</button>' : '') + '</div>' + q +
       '<p class="w" lang="de">' + esc(e.wrong) + '</p>' + (e.correct ? '<p class="r" lang="de">' + esc(e.correct) + ' ' + say(e.correct) + '</p>' : '') + (e.note ? '<small>' + md(e.note) + '</small>' : '') + '</div>';
@@ -901,7 +920,7 @@
       if (!s.length) { toast('Kho đã hết câu mới của chủ điểm này. Hãy soạn bộ mới bằng AI.'); return openTopic(cs[0]); }
       startRun(s, { kind: 'loi', mode: 'topic', ret: 'gr-prac-view' });
     },
-    set: function (v) { settle([[+v[0], +v[1]]]); }, ccopy: function () { copy(G.promptCheck(waitList().map(function (p) { return Object.assign({}, p[0], { q: qLine(p[0]) }); })), 'Prompt'); }, cgrade: aiSettle,
+    set: function (v) { settle([[+v[0], +v[1]]]); }, ccopy: function () { copy(G.promptCheck(waitList().map(function (p) { return Object.assign({}, p[0], { q: qText(p[0]) }); })), 'Prompt'); }, cgrade: aiSettle,
     fixuse: function (v) { fixUse(+v[0], v[1] === '1'); }, fixreq: function (v) { fixUse(+v[0], null, true); },
     ef: function (v) { ef = v[0]; renderErrors(); }, fix: function (v) { toggleFix(v[0]); },
     drill: function () { startRun(G.shuffle(drillable().slice(0, 20)).map(function (e) { return e.item; }), { kind: 'loi', mode: 'fix', ret: 'gr-err-view' }); },
