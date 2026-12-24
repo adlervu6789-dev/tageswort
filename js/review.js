@@ -66,6 +66,7 @@
   function note(t, ok) {
     var onSum = !$('rv-summary-view').classList.contains('hidden');
     A.say(onSum ? 'rs-msg' : 'home-msg', t, ok);
+    if (window.TWNapUi) window.TWNapUi.offer(onSum ? 'rs-msg' : 'home-msg', 'vocab');
     if (onSum) window.TWUi.toast(t);
   }
   function toVerbs(why) {

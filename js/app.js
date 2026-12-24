@@ -20,7 +20,7 @@
   }
   function show(view) {
     window.twShow(view);
-    $('main').classList.toggle('wide', view === 'prep-view' || view === 'learn-view' || view === 'review-view' || view === 'bank-view' || view === 'word-view' || /^(verbs|verb|vrv|lesen|lesen-do|sp|sp-part|sp-result|sp-err|gr|gr-day|gr-run|gr-result|gr-err|gr-rep)-view$/.test(view));
+    $('main').classList.toggle('wide', view === 'prep-view' || view === 'learn-view' || view === 'review-view' || view === 'bank-view' || view === 'word-view' || /^(verbs|verb|vrv|lesen|lesen-do|sp|sp-part|sp-result|sp-err|gr|gr-day|gr-run|gr-result|gr-err|gr-rep|nap|nap-done|hs)-view$/.test(view));
     window.scrollTo(0, 0);
   }
   function err(e) { return window.twError(e); }
@@ -630,6 +630,8 @@
   $('open-lesen').onclick = function () { window.TWLesenUi.open(); };
   $('open-grammar').onclick = function () { window.TWGrammarUi.open(); };
   $('open-sprechen').onclick = function () { window.TWSprechenUi.open(); };
+  $('open-nap').onclick = function () { window.TWNapUi.open(); };
+  $('open-hoso').onclick = function () { window.TWHoSo.open(); };
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-nav]');
     if (b && b.getAttribute('data-nav') === 'prep') openPrep();
@@ -648,7 +650,7 @@
       var sameUser = session && session.user.id === s.user.id;
       session = s; db = window.twDb;
       // Phiên đăng nhập tự làm mới (mỗi giờ) không được kéo người dùng về trang chủ.
-      var inApp = ['home-view', 'settings-view', 'prep-view', 'learn-view', 'summary-view', 'errors-view', 'review-view', 'rv-summary-view', 'bank-view', 'word-view', 'verbs-view', 'verb-view', 'vrv-view', 'vrv-summary-view', 'rank-view', 'guide-view', 'notes-view', 'note-view', 'feedback-view', 'community-view', 'notif-view', 'lesen-view', 'lesen-do-view', 'sp-view', 'sp-part-view', 'sp-result-view', 'sp-err-view', 'gr-view', 'gr-day-view', 'gr-run-view', 'gr-result-view', 'gr-err-view', 'gr-rep-view', 'gr-prac-view', 'gr-prof-view', 'gr-topic-view'].some(function (v) { return !$(v).classList.contains('hidden'); });
+      var inApp = ['home-view', 'settings-view', 'prep-view', 'learn-view', 'summary-view', 'errors-view', 'review-view', 'rv-summary-view', 'bank-view', 'word-view', 'verbs-view', 'verb-view', 'vrv-view', 'vrv-summary-view', 'rank-view', 'guide-view', 'notes-view', 'note-view', 'feedback-view', 'community-view', 'notif-view', 'lesen-view', 'lesen-do-view', 'sp-view', 'sp-part-view', 'sp-result-view', 'sp-err-view', 'gr-view', 'gr-day-view', 'nap-view', 'nap-done-view', 'hs-view', 'gr-run-view', 'gr-result-view', 'gr-err-view', 'gr-rep-view', 'gr-prac-view', 'gr-prof-view', 'gr-topic-view'].some(function (v) { return !$(v).classList.contains('hidden'); });
       if (sameUser && inApp) return;
       loadHome();
     }

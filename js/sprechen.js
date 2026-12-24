@@ -74,7 +74,7 @@
     A().show('sp-view');
     $('sp-dash').innerHTML = '<p class="muted small" style="margin:0 6px">Đang tải tiến độ…</p>';
     $('sp-map').innerHTML = '';
-    try { await Promise.all([loadAttempts(), loadErrCounts()]); loadErr = ''; }
+    try { await Promise.all([loadAttempts(), loadErrCounts(), window.TWNapUi ? window.TWNapUi.load() : null]); loadErr = ''; }
     catch (e) { loadErr = A().err(e); }
     renderMap();
   }
@@ -153,29 +153,46 @@
   var rec = { mr: null, chunks: [], stream: null, t0: 0, timer: null, sec: 0, blob: null, url: null, mime: '', mp3: null, mp3For: null, mp3Busy: null, mp3Fail: null };
   var prep = { timer: null, left: 0 };
   var partnerIdx = 0;
+  // Đề do AI soạn (js/nap.js) thay phần đề, thẻ, lời thoại, gợi ý; giữ nguyên trình độ, dạng và tiêu chí chấm của phần gốc.
+  function taskRow() { return cur.task && window.TWNapUi ? window.TWNapUi.speakTasks(cur.n).filter(function (r) { return r.id === cur.task; })[0] : null; }
+  function thePart(n) { var p = S.part(n), r = n === cur.n ? taskRow() : null; return r ? Object.assign({}, p, r.data, { tips: r.data.tips.length ? r.data.tips : p.tips, compare: null }) : p; }
+  // Ghi chú, bản ghi âm, kết quả dán: giữ riêng cho từng đề.
+  function dk() { return cur.task ? cur.n + '|' + cur.task : cur.n; }
+  function tasksHtml(n) {
+    var l = window.TWNapUi ? window.TWNapUi.speakTasks(n) : [];
+    return '<div class="nap-tasks"><div class="gr-kinds" role="group" aria-label="Chọn đề"><button type="button" data-sp-task="" aria-pressed="' + !cur.task + '" class="' + (cur.task ? '' : 'on') + '">Đề gốc</button>' + l.map(function (r) {
+      var on = r.id === cur.task; return '<button type="button" lang="de" data-sp-task="' + r.id + '" aria-pressed="' + on + '" class="' + (on ? 'on' : '') + '">' + esc(r.data.de) + '</button>';
+    }).join('') + '<button type="button" class="add" data-nap="open:noi::' + n + '">' + ic('plus') + 'Đề mới bằng AI</button></div></div>';
+  }
+  async function openTask(n, id) {
+    if (!loaded) { try { await loadAttempts(); } catch (e) { return toast('Chưa tải được tiến độ: ' + A().err(e)); } }
+    if (!S.unlocked(n, S.stats(attempts))) return toast('Hãy chấm Phần ' + (n - 1) + ' ít nhất 1 lần để mở phần này');
+    openPart(n, id);
+  }
   function supportOf(n) { return pref.support[n] || 'khung'; }
-  async function openPart(n) {
+  async function openPart(n, task) {
     stopAll();
     var st = S.stats(attempts);
     if (!S.unlocked(n, st)) { toast('Hãy chấm Phần ' + (n - 1) + ' ít nhất 1 lần để mở phần này'); return; }
-    cur.n = n; partnerIdx = 0;
-    var p = S.part(n);
+    cur.n = n; cur.task = task || ''; partnerIdx = 0;
+    var p = thePart(n);
     A().show('sp-part-view');
     window.scrollTo(0, 0);
     $('spp-title').textContent = 'Phần ' + n + ' · ' + p.de;
     $('spp-sub').textContent = p.exam + ' · ' + p.teil + ' · ' + KIND[p.kind];
     rec.blob = null; if (rec.url) { URL.revokeObjectURL(rec.url); rec.url = null; }
-    var draft = await recGet('draft-' + n);
+    var draft = await recGet('draft-' + dk());
     if (draft && draft.blob) { rec.blob = draft.blob; rec.mime = draft.mime; rec.sec = draft.sec || 0; }
     renderPart();
   }
   function say(t) { return '<button type="button" class="sp-say" data-sp-say="' + esc(t) + '" aria-label="Nghe">' + ic('volume-2') + '</button>'; }
   function renderPart() {
-    var n = cur.n, p = S.part(n), sup = supportOf(n), st = S.stats(attempts), ps = st.parts[n];
+    var n = cur.n, p = thePart(n), sup = supportOf(n), st = S.stats(attempts), ps = st.parts[n];
     var showFrame = sup === 'khung', showHints = sup !== 'thi';
     var hist = attempts.filter(function (a) { return a.part === n; }).slice().reverse();
     var html = '';
     // Đề
+    html += tasksHtml(n);
     html += '<div class="sp-task"><div class="sp-task-h"><span class="tag c-blue">' + esc(p.lv) + '</span><span class="tag">' + KIND[p.kind] + '</span>' + (p.compare ? '<span class="tag c-green">so với Phần ' + p.compare + '</span>' : '') + '</div>' +
       '<p class="sp-de">' + esc(p.task) + ' ' + say(p.task) + '</p><p class="sp-vi">' + esc(p.taskVi) + '</p>' +
       '<div class="sp-cards">' + p.cards.map(function (c) { return '<span>' + esc(c) + '</span>'; }).join('') + '</div>' +
@@ -203,7 +220,7 @@
     html += '<div class="step"><div class="step-h"><span class="num">1</span> Chuẩn bị <span class="count" id="spp-prep-c">' + p.prep + ':00</span></div>' +
       '<button type="button" class="btn soft sm" id="spp-prep">' + ic('timer') + 'Bắt đầu đếm giờ chuẩn bị</button>' +
       '<label class="small muted" for="spp-notes" style="display:block;margin-top:10px">Notizen: chỉ ghi từ khóa, đừng viết câu</label>' +
-      '<textarea id="spp-notes" rows="3" placeholder="Ví dụ: Adler · 34 · Vietnam · Hanoi · Koch · kochen, lesen">' + esc(pref.notes[n] || '') + '</textarea><p class="sp-warn" id="spp-notes-w" hidden></p></div>';
+      '<textarea id="spp-notes" rows="3" placeholder="Ví dụ: Adler · 34 · Vietnam · Hanoi · Koch · kochen, lesen">' + esc(pref.notes[dk()] || '') + '</textarea><p class="sp-warn" id="spp-notes-w" hidden></p></div>';
     // Bước 2: nói
     html += '<div class="step"><div class="step-h"><span class="num">2</span> Nói và ghi âm</div>' +
       '<p class="muted small" style="margin:0 0 8px">Trước khi nói, kiểm tra 3 giây: mạo từ · chia động từ · vị trí động từ.</p>' +
@@ -213,15 +230,15 @@
       '<div class="sp-rec-r"><b id="spp-time">0:00</b><div class="sp-tbar"><i id="spp-tfill"></i><span class="z" style="left:' + Math.round(p.target[0] / p.target[1] / 1.25 * 100) + '%;width:' + Math.round((p.target[1] - p.target[0]) / p.target[1] / 1.25 * 100) + '%"></span></div>' +
       '<small class="muted" id="spp-rec-s">Bấm micro để bắt đầu · mục tiêu ' + fmtTarget(p.target) + '</small></div></div>' +
       '<div id="spp-after"></div>' +
-      '<details class="sp-typed"' + (pref.typed[n] ? ' open' : '') + '><summary>Không ghi âm được? Gõ lại lời bạn đã nói</summary>' +
-      '<textarea id="spp-typed" rows="4" placeholder="Gõ hoặc đọc chính tả (micro của bàn phím) đúng những gì bạn nói, kể cả chỗ sai.">' + esc(pref.typed[n] || '') + '</textarea>' +
+      '<details class="sp-typed"' + (pref.typed[dk()] ? ' open' : '') + '><summary>Không ghi âm được? Gõ lại lời bạn đã nói</summary>' +
+      '<textarea id="spp-typed" rows="4" placeholder="Gõ hoặc đọc chính tả (micro của bàn phím) đúng những gì bạn nói, kể cả chỗ sai.">' + esc(pref.typed[dk()] || '') + '</textarea>' +
       '<p class="muted small" style="margin:4px 0 0">Nếu có nội dung ở đây, prompt sẽ gửi chữ thay cho file ghi âm.</p></details></div>';
     // Bước 3: chấm
     html += '<div class="step"><div class="step-h"><span class="num">3</span> AI giám khảo chấm</div>' +
       '<ol class="sp-howto"><li>Bấm <b>Copy Prompt Giám khảo</b>.</li><li>Mở Gemini, <b>đính kèm file ghi âm</b> (nút + hoặc Chia sẻ ở trên) và dán prompt, rồi gửi.</li><li>Copy cả khung code AI trả về, dán vào ô dưới.</li></ol>' +
       '<div class="sp-prow"><button type="button" class="btn soft" id="spp-copy">' + ic('clipboard-copy') + 'Copy Prompt Giám khảo</button><a class="btn sec" href="https://gemini.google.com/app" target="_blank" rel="noopener">Mở Gemini ' + ic('chevron-right') + '</a></div>' +
       '<details class="prompt-box"><summary>Xem nội dung prompt</summary><pre id="spp-prompt"></pre></details>' +
-      '<textarea id="spp-result" data-no-umlaut rows="5" placeholder="Dán kết quả AI (có ###SPRECHEN### … ###ENDE###)">' + esc(pref.result[n] || '') + '</textarea>' +
+      '<textarea id="spp-result" data-no-umlaut rows="5" placeholder="Dán kết quả AI (có ###SPRECHEN### … ###ENDE###)">' + esc(pref.result[dk()] || '') + '</textarea>' +
       '<button type="button" class="btn" id="spp-grade">' + ic('check') + 'Chấm điểm và lưu</button><div class="msg" id="spp-msg"></div></div>';
     // Lịch sử
     html += '<div class="sec-h">Lịch sử chấm phần này <small class="muted">' + (ps ? ps.tries + ' lượt · cao nhất ' + ps.best + '%' : 'chưa có') + '</small></div>';
@@ -245,11 +262,11 @@
   }
   function curPrompt() {
     var typed = ($('spp-typed') && $('spp-typed').value.trim()) || '';
-    return S.prompt(cur.n, { support: supportOf(cur.n), seconds: rec.blob ? rec.sec : 0, text: typed });
+    return S.prompt(cur.n, { support: supportOf(cur.n), seconds: rec.blob ? rec.sec : 0, text: typed, part: thePart(cur.n) });
   }
   function paintPrompt() { if ($('spp-prompt')) $('spp-prompt').textContent = curPrompt(); }
   function paintPartner() {
-    var p = S.part(cur.n); if (!p.partner.length || !$('spp-pline')) return;
+    var p = thePart(cur.n); if (!p.partner.length || !$('spp-pline')) return;
     var i = Math.min(partnerIdx, p.partner.length);
     $('spp-pline').textContent = i === 0 ? 'Bấm "Lượt tiếp" để nghe câu đầu tiên. Nên bấm ghi âm trước.' : p.partner[i - 1];
     $('spp-pcount').textContent = i + '/' + p.partner.length;
@@ -261,7 +278,7 @@
   function mp3Ready() { return !!(rec.mp3 && rec.mp3For === rec.blob); }
   function outBlob() { return mp3Ready() ? rec.mp3 : rec.blob; }
   function ext() { if (mp3Ready()) return 'mp3'; return /mp4|m4a|aac/.test(rec.mime) ? 'm4a' : /ogg/.test(rec.mime) ? 'ogg' : 'webm'; }
-  function fileName() { var p = S.part(cur.n); return 'Sprechen-Phan' + cur.n + '-' + p.de.replace(/[^A-Za-z0-9ÄÖÜäöüß]+/g, '-').replace(/-+$/, '') + '.' + ext(); }
+  function fileName() { var p = thePart(cur.n); return 'Sprechen-Phan' + cur.n + '-' + p.de.replace(/[^A-Za-z0-9ÄÖÜäöüß]+/g, '-').replace(/-+$/, '') + '.' + ext(); }
   function convertMp3() {
     var src = rec.blob;
     if (!src || rec.mp3Busy === src || rec.mp3Fail === src) return;
@@ -318,7 +335,7 @@
       if (rec.url) { URL.revokeObjectURL(rec.url); rec.url = null; }
       if (rec.stream) rec.stream.getTracks().forEach(function (t) { t.stop(); });
       rec.stream = null;
-      recPut({ id: 'draft-' + cur.n, part: cur.n, blob: rec.blob, mime: rec.mime, sec: rec.sec, at: Date.now() });
+      recPut({ id: 'draft-' + dk(), part: cur.n, blob: rec.blob, mime: rec.mime, sec: rec.sec, at: Date.now() });
       if (!$('spp-after')) return;
       $('spp-rec').classList.remove('on');
       $('spp-rec-s').textContent = feedbackTime();
@@ -333,7 +350,7 @@
   }
   function tick() {
     rec.sec = Math.round((Date.now() - rec.t0) / 1000);
-    var p = S.part(cur.n);
+    var p = thePart(cur.n);
     if (!$('spp-time')) return;
     $('spp-time').textContent = S.fmtSec(rec.sec);
     var f = $('spp-tfill');
@@ -341,7 +358,7 @@
     f.className = rec.sec < p.target[0] ? '' : rec.sec <= p.target[1] ? 'ok' : 'over';
   }
   function feedbackTime() {
-    var p = S.part(cur.n);
+    var p = thePart(cur.n);
     if (rec.sec < p.target[0]) return 'Bạn nói ' + S.fmtSec(rec.sec) + ', hơi ngắn so với mục tiêu ' + fmtTarget(p.target) + '. Vẫn chấm được, lần sau thử thêm 1–2 ý.';
     if (rec.sec <= p.target[1]) return 'Tuyệt, ' + S.fmtSec(rec.sec) + ' nằm đúng khung thời gian mục tiêu.';
     return 'Bạn nói ' + S.fmtSec(rec.sec) + ', dài hơn mục tiêu. Khi thi nên gọn hơn một chút.';
@@ -357,7 +374,7 @@
     if (window.speechSynthesis) window.speechSynthesis.cancel();
   }
   function startPrep() {
-    var p = S.part(cur.n);
+    var p = thePart(cur.n);
     if (prep.timer) { stopPrep(); $('spp-prep').innerHTML = ic('timer') + 'Bắt đầu đếm giờ chuẩn bị'; return; }
     prep.left = p.prep * 60;
     $('spp-prep').innerHTML = ic('pause') + 'Dừng đếm giờ';
@@ -394,7 +411,7 @@
 
   // Chấm và lưu
   async function grade() {
-    var n = cur.n, raw = $('spp-result').value;
+    var n = cur.n, raw = $('spp-result').value, p0 = thePart(n);
     var typed0 = ($('spp-typed').value || '').trim();
     var r = S.parse(raw, n, { text: !!typed0 });
     var msg = $('spp-msg');
@@ -406,7 +423,7 @@
     try {
       var row = { part: n, support: supportOf(n), input: typed ? 'text' : 'audio', seconds: rec.blob && !typed ? rec.sec : null,
         score: sc.pct, grade: sc.grade, criteria: r.criteria, transcript: (r.transcript || typed || '').slice(0, 20000),
-        feedback: { strengths: r.strengths, tips: r.tips, improved: r.improved, red: r.red.slice(0, 20), problems: r.problems }, error_count: Math.min(500, r.errors.length) };
+        feedback: { task: cur.task ? { id: cur.task, de: p0.de } : undefined, strengths: r.strengths, tips: r.tips, improved: r.improved, red: r.red.slice(0, 20), problems: r.problems }, error_count: Math.min(500, r.errors.length) };
       var ins = await db().from('sprechen_attempts').insert(row).select('id, part, score, grade, support, input, seconds, error_count, created_at').single();
       if (ins.error) throw ins.error;
       var att = ins.data;
@@ -414,12 +431,12 @@
         var er = await db().from('sprechen_errors').insert(r.errors.map(function (e) { return { attempt_id: att.id, part: n, code: e.code, wrong: e.wrong, correct: e.correct || null, note: e.note || null }; }));
         if (er.error) toast('Đã lưu điểm, nhưng chưa lưu được Sổ lỗi nói: ' + A().err(er.error));
       }
-      if (rec.blob && !typed) { recPut({ id: att.id, part: n, blob: rec.blob, mime: rec.mime, sec: rec.sec, at: Date.now() }); recDel('draft-' + n); }
+      if (rec.blob && !typed) { recPut({ id: att.id, part: n, blob: rec.blob, mime: rec.mime, sec: rec.sec, at: Date.now() }); recDel('draft-' + dk()); }
       var prevBest = (S.stats(attempts).parts[n] || {}).best;
       var prevLast = (S.stats(attempts).parts[n] || {}).last;
       attempts.push(att);
       errCounts = null;
-      delete pref.result[n]; delete pref.typed[n]; savePref();
+      delete pref.result[dk()]; delete pref.typed[dk()]; savePref();
       rec.blob = null; if (rec.url) { URL.revokeObjectURL(rec.url); rec.url = null; }
       showResult(Object.assign({}, att, { criteria: r.criteria, transcript: row.transcript, feedback: row.feedback }), r.errors, { prevBest: prevBest, prevLast: prevLast, fresh: true });
     } catch (e) {
@@ -436,10 +453,10 @@
     showResult(r.data, e.data || [], { prevLast: hist.length ? hist[hist.length - 1].score : undefined });
   }
   async function showResult(att, errors, ctx) {
-    cur.att = att; cur.n = att.part;
+    var tk = (att.feedback || {}).task; cur.att = att; cur.n = att.part; cur.task = tk ? tk.id : '';
     var p = S.part(att.part), cs = S.crit(p, att.input === 'text'), fb = att.feedback || {};
     A().show('sp-result-view'); window.scrollTo(0, 0);
-    $('spr-sub').textContent = 'Phần ' + p.n + ' · ' + p.de + ' · ' + fmtDate(att.created_at);
+    $('spr-sub').textContent = 'Phần ' + p.n + ' · ' + (tk ? tk.de : p.de) + ' · ' + fmtDate(att.created_at);
     var pass = att.score >= S.PASS;
     var head = ctx.fresh && ctx.prevBest != null && att.score > ctx.prevBest ? '🎉 Kỷ lục mới của phần này!' :
       ctx.fresh && ctx.prevLast != null && att.score > ctx.prevLast ? '👏 Tiến bộ so với lần trước!' :
@@ -486,7 +503,7 @@
     errCounts = null;
     recDel(id);
     toast('Đã xoá lượt chấm');
-    openPart(cur.n);
+    openPart(cur.n, cur.task);
   }
 
   // ---------- Sổ lỗi nói ----------
@@ -522,7 +539,7 @@
 
   // ---------- Sự kiện ----------
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-sp-part],[data-sp-say],[data-sp-add],[data-sp-sup],[data-sp-att],[data-sp-map],[data-sp-home],[data-sp-errors],[data-sp-ef],[data-sp-fix],[data-sp-again],[data-sp-back-part],#spp-prep,#spp-rec,#spp-pnext,#spp-prep-again,#spp-share,#spp-dl,#spp-redo,#spp-copy,#spp-grade,#spr-del');
+    var t = e.target.closest('[data-sp-part],[data-sp-say],[data-sp-add],[data-sp-sup],[data-sp-task],[data-sp-att],[data-sp-map],[data-sp-home],[data-sp-errors],[data-sp-ef],[data-sp-fix],[data-sp-again],[data-sp-back-part],#spp-prep,#spp-rec,#spp-pnext,#spp-prep-again,#spp-share,#spp-dl,#spp-redo,#spp-copy,#spp-grade,#spr-del');
     if (!t) return;
     if (t.hasAttribute('data-sp-part')) return openPart(+t.getAttribute('data-sp-part'));
     if (t.hasAttribute('data-sp-say')) { if (window.twSpeak) window.twSpeak(t.getAttribute('data-sp-say')); return; }
@@ -539,15 +556,16 @@
     if (t.hasAttribute('data-sp-errors')) return openErrors();
     if (t.hasAttribute('data-sp-ef')) { ef = t.getAttribute('data-sp-ef'); return renderErrors(); }
     if (t.hasAttribute('data-sp-fix')) return toggleFix(t.getAttribute('data-sp-fix'), t);
-    if (t.hasAttribute('data-sp-again') || t.hasAttribute('data-sp-back-part')) return openPart(cur.n);
+    if (t.hasAttribute('data-sp-again') || t.hasAttribute('data-sp-back-part')) return openPart(cur.n, cur.task);
+    if (t.hasAttribute('data-sp-task')) return openPart(cur.n, t.getAttribute('data-sp-task'));
     switch (t.id) {
       case 'spp-prep': return startPrep();
       case 'spp-rec': return toggleRec();
-      case 'spp-pnext': { var p = S.part(cur.n); if (partnerIdx < p.partner.length) { partnerIdx++; window.twSpeak && window.twSpeak(p.partner[partnerIdx - 1]); paintPartner(); } return; }
-      case 'spp-prep-again': { var q = S.part(cur.n); if (partnerIdx) window.twSpeak && window.twSpeak(q.partner[partnerIdx - 1]); return; }
+      case 'spp-pnext': { var p = thePart(cur.n); if (partnerIdx < p.partner.length) { partnerIdx++; window.twSpeak && window.twSpeak(p.partner[partnerIdx - 1]); paintPartner(); } return; }
+      case 'spp-prep-again': { var q = thePart(cur.n); if (partnerIdx) window.twSpeak && window.twSpeak(q.partner[partnerIdx - 1]); return; }
       case 'spp-share': return shareRec();
       case 'spp-dl': return downloadRec();
-      case 'spp-redo': rec.blob = null; if (rec.url) { URL.revokeObjectURL(rec.url); rec.url = null; } recDel('draft-' + cur.n); paintAfter(); paintPrompt(); $('spp-time').textContent = '0:00'; $('spp-tfill').style.width = '0'; return;
+      case 'spp-redo': rec.blob = null; if (rec.url) { URL.revokeObjectURL(rec.url); rec.url = null; } recDel('draft-' + dk()); paintAfter(); paintPrompt(); $('spp-time').textContent = '0:00'; $('spp-tfill').style.width = '0'; return;
       case 'spp-copy': return A().copyText(curPrompt()).then(function (ok) { toast(ok ? 'Đã copy Prompt Giám khảo' : 'Không copy được, hãy mở "Xem nội dung prompt"'); });
       case 'spp-grade': return grade();
       case 'spr-del': return delAttempt(t);
@@ -555,10 +573,10 @@
   });
   document.addEventListener('input', function (e) {
     var id = e.target.id;
-    if (id === 'spp-notes') { pref.notes[cur.n] = e.target.value; savePref(); checkNotes(); }
-    else if (id === 'spp-result') { pref.result[cur.n] = e.target.value; savePref(); }
-    else if (id === 'spp-typed') { pref.typed[cur.n] = e.target.value; savePref(); paintPrompt(); }
+    if (id === 'spp-notes') { pref.notes[dk()] = e.target.value; savePref(); checkNotes(); }
+    else if (id === 'spp-result') { pref.result[dk()] = e.target.value; savePref(); }
+    else if (id === 'spp-typed') { pref.typed[dk()] = e.target.value; savePref(); paintPrompt(); }
   });
 
-  window.TWSprechenUi = { open: open, leave: stopAll };
+  window.TWSprechenUi = { open: open, openTask: openTask, leave: stopAll };
 })();

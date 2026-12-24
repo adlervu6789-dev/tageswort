@@ -152,6 +152,9 @@
       else { o.do = (!x && pre) || fillText(it.c, given ? w : '', par.slice(w.length), gapAt && gapAt[1], gapAt ? gapAt[2] : ''); if (!x) o.hint = par; }
       o.de = it.t === 'U' ? q.replace(/\s*(Bắt đầu|Dùng)\s.*$/, '') : q;
     }
+    // Câu của các phần khác: AI ghi sẵn lời dặn tiếng Việt. Câu dịch: đề là câu tiếng Việt.
+    if (it.do && it.t !== 'E') { o.do = it.do.replace(/([^.?!])$/, '$1.'); if (it.t === 'U' && VI.test(o.de)) { o.vi = o.de; o.de = ''; } }
+    else if (it.do) o.hint = it.do;
     if (!x && it.i && it.t !== 'O') o.hint = [it.i, o.hint].filter(Boolean).join('. ');
     if (x && x[1]) o.do = x[1];
     if (x && x.length > 3) o.de = x[3];
@@ -166,6 +169,7 @@
     codes.forEach(function (c) {
       var src = shuffle(POOLS.filter(function (x) { return x.c === c; }), o.rnd);
       D.DAYS.forEach(function (d) { if (o.done && o.done[d.n]) src = src.concat(shuffle(MAIN[d.n].filter(function (x) { return x.c === c; }), o.rnd)); });
+      if (o.extra) src = src.concat(o.extra.filter(function (x) { return x.c === c; })); // câu AI đã nạp vào kho
       by[c] = src.filter(function (x) { return !seen[x.id]; }).concat(src.filter(function (x) { return seen[x.id]; }));
     });
     for (var r = 0; r < per && out.length < max; r++) codes.forEach(function (c) {
@@ -215,6 +219,25 @@
   var KINDS = { mix: 'Trộn 5 dạng', M: 'Trắc nghiệm', L: 'Điền từ', O: 'Xếp câu', U: 'Viết lại câu', E: 'Sửa lỗi' };
   var TYP_NAME = { M: 'MC', L: 'LUECKE', O: 'ORDNEN', U: 'UMFORMEN', E: 'KORRIGIEREN' };
   function codeLine(c) { return '- ' + c + ' = ' + TOPICS[c][0]; }
+  // Độ khó dùng chung cho mọi prompt soạn câu (Ngữ Pháp và mục Nạp câu hỏi).
+  var DIFFS = { mix: 'Dễ đến khó', de: 'Dễ', tb: 'Trung bình', kho: 'Khó' };
+  var DIFF_DE = {
+    de: 'leicht = Hauptsatz mit höchstens 8 sehr häufigen Wörtern, nur eine Regel, klarer Kontext, falsche Optionen deutlich falsch',
+    tb: 'mittel = natürlicher Alltagssatz mit 8 bis 14 Wörtern, auch mit Nebensatz, falsche Optionen sind typische Fehler von Lernenden',
+    kho: 'schwer = längerer Satz oder zwei Sätze mit Kontext, zwei Regeln treffen zusammen oder eine Ausnahme wird geprüft, falsche Optionen sehr ähnlich, keine zusätzlichen Hinweise'
+  };
+  function diffLines(k) {
+    return k === 'mix' ? ['SCHWIERIGKEIT: ein Drittel leicht, ein Drittel mittel, ein Drittel schwer, in dieser Reihenfolge.', '- ' + DIFF_DE.de, '- ' + DIFF_DE.tb, '- ' + DIFF_DE.kho, 'STUFE = leicht, mittel oder schwer.']
+      : DIFF_DE[k] ? ['SCHWIERIGKEIT (alle Aufgaben): ' + DIFF_DE[k] + '. Der Wortschatz bleibt auf dem genannten Niveau.', 'STUFE = ' + DIFF_DE[k].split(' ')[0] + '.'] : [];
+  }
+  function diffOf(txt, dflt) { return /leicht/i.test(txt) ? 'de' : /schwer/i.test(txt) ? 'kho' : /mittel/i.test(txt) ? 'tb' : DIFF_DE[dflt] ? dflt : 'tb'; }
+  var RULES = {
+    M: 'MC: FRAGE mit genau einer Lücke ___ ; drei Optionen A, B, C; LOESUNG = nur der Buchstabe. Genau eine Option ist grammatisch und inhaltlich richtig, die anderen zwei sind eindeutig falsch. A, B und C gleichmäßig als Lösung verteilen.',
+    L: 'LUECKE: FRAGE mit genau einer Lücke ___ und dem Grundwort oder einem klaren Hinweis in Klammern am Ende, z. B. (arbeiten, Präteritum), damit nur eine Lösung möglich ist; LOESUNG = nur das, was in die Lücke gehört. Bei trennbaren Verben im Hauptsatz nur einen Teil als Lücke.',
+    O: 'ORDNEN: FRAGE = Wörter oder Wortgruppen in gemischter Reihenfolge, getrennt mit / , am Ende . oder ? ; keine Kommas. LOESUNG = vollständiger Satz aus genau diesen Wörtern (nichts weglassen, nichts hinzufügen). ALLE richtigen Reihenfolgen angeben, getrennt mit || .',
+    U: 'UMFORMEN: FRAGE = kurze Anweisung auf Vietnamesisch, dann Doppelpunkt, dann der deutsche Ausgangssatz. Eindeutig sagen, welche Struktur und welche Zeitform verlangt ist. LOESUNG = vollständiger Satz; ALLE richtigen Varianten angeben, getrennt mit || .',
+    E: 'KORRIGIEREN: FRAGE = kurze Anweisung auf Vietnamesisch, welcher Punkt geprüft wird, dann Doppelpunkt, dann ein deutscher Satz mit GENAU EINEM Grammatikfehler zu diesem Punkt. LOESUNG = der ganze Satz richtig; ALLE richtigen Varianten, getrennt mit || .'
+  };
   function tidy(lines) { return lines.filter(function (l, i, a) { return !(l === '' && (i === 0 || a[i - 1] === '')); }).join('\n').replace(/\n{3,}/g, '\n\n'); }
   // n = ngày trong lộ trình, hoặc null khi luyện theo chủ điểm (opt.codes, opt.count).
   function promptExercise(n, opt) {
@@ -222,13 +245,6 @@
     var d = n ? day(n) : null, kind = KINDS[opt.kind] ? opt.kind : 'mix', errs = (opt.errors || []).slice(0, 8), known = (opt.known || []).slice(0, 8);
     var codes = opt.codes && opt.codes.length ? opt.codes : d.final ? Object.keys(TOPICS) : d.codes, count = opt.count || d.total;
     var lv = d ? (d.final ? 'B1' : d.lv.slice(-2)) : codes.map(level).sort().pop();
-    var rules = {
-      M: 'MC: FRAGE mit genau einer Lücke ___ ; drei Optionen A, B, C; LOESUNG = nur der Buchstabe. Genau eine Option ist grammatisch und inhaltlich richtig, die anderen zwei sind eindeutig falsch. A, B und C gleichmäßig als Lösung verteilen.',
-      L: 'LUECKE: FRAGE mit genau einer Lücke ___ und dem Grundwort oder einem klaren Hinweis in Klammern am Ende, z. B. (arbeiten, Präteritum), damit nur eine Lösung möglich ist; LOESUNG = nur das, was in die Lücke gehört. Bei trennbaren Verben im Hauptsatz nur einen Teil als Lücke.',
-      O: 'ORDNEN: FRAGE = Wörter oder Wortgruppen in gemischter Reihenfolge, getrennt mit / , am Ende . oder ? ; keine Kommas. LOESUNG = vollständiger Satz aus genau diesen Wörtern (nichts weglassen, nichts hinzufügen). ALLE richtigen Reihenfolgen angeben, getrennt mit || .',
-      U: 'UMFORMEN: FRAGE = kurze Anweisung auf Vietnamesisch, dann Doppelpunkt, dann der deutsche Ausgangssatz. Eindeutig sagen, welche Struktur und welche Zeitform verlangt ist. LOESUNG = vollständiger Satz; ALLE richtigen Varianten angeben, getrennt mit || .',
-      E: 'KORRIGIEREN: FRAGE = kurze Anweisung auf Vietnamesisch, welcher Punkt geprüft wird, dann Doppelpunkt, dann ein deutscher Satz mit GENAU EINEM Grammatikfehler zu diesem Punkt. LOESUNG = der ganze Satz richtig; ALLE richtigen Varianten, getrennt mit || .'
-    };
     var use = kind === 'mix' ? ['M', 'L', 'O', 'U', 'E'] : [kind];
     var lines = [
       'Du bist eine erfahrene Lehrerin für Deutsch als Fremdsprache und schreibst Grammatikübungen auf dem Niveau des Goethe-Instituts.',
@@ -241,13 +257,14 @@
       'Situationen: echter Alltag in Deutschland (Arbeit, Wohnung, Einkaufen, Arzt, Behörde, Freunde, Verkehr). Wortschatz nicht schwerer als Niveau ' + lv + '. Jeder Satz muss so sein, wie Muttersprachler ihn wirklich sagen. Keine Aufgaben aus Prüfungen oder Lehrbüchern kopieren.',
       opt.topic ? 'Gewünschter Themenbereich der Sätze: ' + squash(opt.topic).slice(0, 200) + '.' : ''
     ]);
+    if (DIFFS[opt.diff]) lines = lines.concat('', diffLines(opt.diff));
     if (errs.length) {
       lines.push('', 'MEINE LETZTEN FEHLER (baue etwa ein Drittel der Aufgaben so, dass ich genau diese Punkte übe, aber mit anderen Sätzen):');
       errs.forEach(function (e) { lines.push((/^\(bỏ qua\)$/.test(e.wrong) ? '- nicht gewusst: ' : '- ' + squash(e.wrong).slice(0, 160) + ' → richtig: ') + squash(e.correct).slice(0, 160)); });
     }
     if (known.length) lines = lines.concat('', 'DIESE SÄTZE KENNE ICH SCHON (nicht wiederholen, auch nicht nur mit anderen Namen):', known.map(function (x) { return '- ' + squash(x).slice(0, 160); }));
     lines.push('', kind === 'mix' ? 'AUFGABENTYPEN (gemischt, etwa 20 % MC, 25 % LUECKE, 20 % ORDNEN, 20 % UMFORMEN, 15 % KORRIGIEREN):' : 'AUFGABENTYP (nur dieser):');
-    use.forEach(function (k) { lines.push('- ' + rules[k]); });
+    use.forEach(function (k) { lines.push('- ' + RULES[k]); });
     lines.push('',
       'SELBSTKONTROLLE (still, nicht ausgeben): Löse jede Aufgabe selbst, ohne auf die Lösung zu schauen. Prüfe Genus, Kasus, Verbform und Wortstellung nach Duden. Wenn mehr als eine Antwort möglich ist, die nicht angegeben ist, schreibe die Aufgabe neu. CODE = genau ein Code aus der Liste oben, der die geprüfte Struktur nennt. Zähle nach: genau ' + count + ' Aufgaben.',
       '',
@@ -262,7 +279,7 @@
       U: ['FRAGE: Anweisung auf Vietnamesisch: Ausgangssatz', 'LOESUNG: Satz || andere richtige Variante'],
       E: ['FRAGE: Anweisung auf Vietnamesisch: Satz mit einem Fehler', 'LOESUNG: richtiger Satz || andere richtige Variante']
     };
-    use.forEach(function (k) { lines.push('###AUFGABE###', 'TYP: ' + TYP_NAME[k], 'CODE: ' + codes[0]); lines = lines.concat(tpl[k], 'BEDEUTUNG: Übersetzung auf Vietnamesisch', 'ERKLAERUNG: Regel auf Vietnamesisch'); });
+    use.forEach(function (k) { lines.push('###AUFGABE###', 'TYP: ' + TYP_NAME[k], 'CODE: ' + codes[0]); if (DIFFS[opt.diff]) lines.push('STUFE: leicht, mittel oder schwer'); lines = lines.concat(tpl[k], 'BEDEUTUNG: Übersetzung auf Vietnamesisch', 'ERKLAERUNG: Regel auf Vietnamesisch'); });
     lines.push('###ENDE###');
     return tidy(lines);
   }
@@ -332,9 +349,13 @@
   }
   var TYP = { MC: 'M', LUECKE: 'L', LUECKENTEXT: 'L', ORDNEN: 'O', UMFORMEN: 'U', KORRIGIEREN: 'E', KORREKTUR: 'E' };
   // opt: { codes: mã được phép, known: { id: 1 } câu đã làm }
+  // Dán nhầm chính prompt (quên copy câu trả lời của AI): mẫu trong prompt không được thành câu hỏi.
+  var PASTED = 'Đây là prompt, chưa phải câu trả lời của AI. Hãy gửi prompt cho AI trước, rồi copy câu trả lời của AI.';
+  function isPrompt(raw) { return /^\s*Du bist (eine?|mein|erfahrene)[\s\S]*Antworte nur mit/.test(String(raw || '')); }
   function parseExercise(raw, n, opt) {
     opt = opt || {};
     var out = { items: [], dropped: [], problems: [] }, codes = opt.codes || (n ? (day(n).final ? Object.keys(TOPICS) : day(n).codes) : Object.keys(TOPICS)), known = opt.known || {};
+    if (isPrompt(raw)) { out.problems.push(PASTED); return out; }
     var text = prep(raw), s = text.search(/###(UEBUNG|ÜBUNG|AUFGABE)###/i);
     if (s < 0) { out.problems.push('Không thấy dòng ###UEBUNG### hoặc ###AUFGABE### trong kết quả AI.'); return out; }
     text = text.slice(s);
@@ -345,11 +366,22 @@
     if (tag && n && +tag !== n) out.problems.push('Bộ bài này AI ghi là Ngày ' + tag + ', bạn đang ở Ngày ' + n + '.');
     var seen = {}, nocode = 0;
     parts.slice(1).forEach(function (b, i) {
-      var f = {}; fields(b, ['TYP', 'CODE', 'FRAGE', 'A', 'B', 'C', 'D', 'LOESUNG', 'LÖSUNG', 'BEDEUTUNG', 'ERKLAERUNG', 'ERKLÄRUNG']).forEach(function (x) { if (f[x[0]] == null) f[x[0]] = x[1]; });
-      var code = (String(f.CODE || '').toUpperCase().match(/[AB][12](\.[A-Z0-9]+)+/) || [''])[0];
+      var f = {}; fields(b, ['TYP', 'CODE', 'WORT', 'STUFE', 'ANWEISUNG', 'FRAGE', 'A', 'B', 'C', 'D', 'LOESUNG', 'LÖSUNG', 'BEDEUTUNG', 'ERKLAERUNG', 'ERKLÄRUNG']).forEach(function (x) { if (f[x[0]] == null) f[x[0]] = x[1]; });
+      // opt.code: bộ mã của phần khác (Kho từ, Động từ, Sổ lỗi), không gắn với 14 ngày.
+      var code = opt.code ? opt.code(String(f.CODE || '')) : (String(f.CODE || '').toUpperCase().match(/[AB][12](\.[A-Z0-9]+)+/) || [''])[0];
       if (codes.indexOf(code) < 0) code = codes.length === 1 ? codes[0] : '';
-      var it = { t: TYP[normKey(f.TYP || '')] || (f.A && f.B ? 'M' : ''), c: code, d: n || (code ? TOPICS[code][2] : null), q: squash(f.FRAGE), a: [], e: squash(f.ERKLAERUNG).slice(0, 600) };
+      var it = { t: TYP[normKey(f.TYP || '')] || (f.A && f.B ? 'M' : ''), c: code, d: n || (TOPICS[code] ? TOPICS[code][2] : null), q: squash(f.FRAGE), a: [], e: squash(f.ERKLAERUNG).slice(0, 600) };
       if (squash(f.BEDEUTUNG)) it.v = squash(f.BEDEUTUNG).slice(0, 400);
+      if (f.STUFE != null || opt.diff) it.s = diffOf(f.STUFE || '', opt.diff);
+      if (opt.code) {
+        it.w = squash(f.WORT).slice(0, 200);
+        it.do = squash(f.ANWEISUNG).replace(/\s*:\s*/g, ' ').slice(0, 200);
+        if (it.t === 'U' || it.t === 'E') {
+          var lead = it.q.match(/^([^:]*):\s*(.+)$/);
+          if (lead && VI.test(lead[1]) && !VI.test(lead[2])) it.q = lead[2];
+          it.q = (it.do || (it.t === 'E' ? 'Sửa lỗi' : 'Viết lại câu')) + ': ' + it.q;
+        }
+      }
       var sol = squash(f.LOESUNG), why = '';
       if (it.t === 'M') {
         it.o = ['A', 'B', 'C', 'D'].filter(function (k) { return squash(f[k]); }).map(function (k) { return squash(f[k]); });
@@ -362,10 +394,10 @@
       }
       it.q = it.q.slice(0, 600); it.a = it.a.slice(0, 12).map(function (x) { return x.slice(0, 400); });
       if (!it.t) why = 'không rõ dạng câu'; else why = invalid(it);
-      if (!why && !it.d) why = 'thiếu mã chủ điểm';
-      if (!why) { it.id = idOf(it); if (seen[it.id]) why = 'trùng câu trước'; else if (known[it.id]) why = 'trùng câu bạn đã làm'; }
+      if (!why && !it.d && !opt.code) why = 'thiếu mã chủ điểm';
+      if (!why) { it.id = idOf(it); if (seen[it.id]) why = 'trùng câu trước'; else if (known[it.id]) why = 'trùng câu bạn đã có'; }
       if (why) { out.dropped.push({ nr: i + 1, why: why }); return; }
-      if (!it.c) nocode++;
+      if (!it.c && !opt.code) nocode++;
       seen[it.id] = 1; out.items.push(it);
     });
     out.items = out.items.slice(0, 60);
@@ -619,6 +651,7 @@
   var api = { VERSION: V, DAYS: D.DAYS, PHASES: D.PHASES, SOURCES: D.SOURCES, TOPICS: TOPICS, N: N, PASS: PASS, PASS_FINAL: PASS_FINAL, MIN_USES: MIN_USES, MIN_GROUPS: MIN_GROUPS, MIN_SAMPLE: MIN_SAMPLE, SET: SET,
     HELP: HELP, SEEN: SEEN, SELF: SELF, USE: USE, TYPES: TYPES, KINDS: KINDS, CODES: CODES, STATE: STATE, TSTATE: TSTATE,
     day: day, topic: topic, level: level, passOf: passOf, check: check, full: full, source: source, builtin: builtin, checks: checks, item: item, idOf: idOf, pick: pick, exam: exam, shuffle: shuffle, chips: chips, ask: ask, key: key, invalid: invalid, loose: loose, strict: strict,
+    DIFFS: DIFFS, diffLines: diffLines, diffOf: diffOf, RULES: RULES, TYP_NAME: TYP_NAME, tidy: tidy, squash: squash, hash: hash, prep: prep, isPrompt: isPrompt, PASTED: PASTED, fields: fields, VI: VI,
     promptExercise: promptExercise, promptGrade: promptGrade, promptCheck: promptCheck, parseExercise: parseExercise, parseGrade: parseGrade, parseCheck: parseCheck, json: json, quoted: quoted, bodyWords: bodyWords,
     pct: pct, trace: trace, seenIds: seenIds, counts: counts, groups: groups, independent: independent, reached: reached, isWork: isWork, isText: isText, topics: topics, due: due, focus: focus, stats: stats, byLevel: byLevel, dateKey: dateKey, addDays: addDays, diffDays: diffDays, csv: csv };
   if (node) module.exports = api;

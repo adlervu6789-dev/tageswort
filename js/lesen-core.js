@@ -196,8 +196,16 @@
     ].concat(withWords ? ['###WORTSCHATZ###', 'der Lastwagen, - | xe tải'] : []).concat(['###ENDE###']).join('\n');
   }
 
+  // Độ khó: thay đổi câu hỏi và phương án nhiễu, không đổi trình độ và dạng đề.
+  var DIFFS = { de: 'Dễ', tb: 'Trung bình', kho: 'Khó' };
+  var DIFF_DE = {
+    de: 'SCHWIERIGKEIT: leicht. Die Antwort steht fast wörtlich im Text, die falschen Optionen sind klar falsch.',
+    kho: 'SCHWIERIGKEIT: anspruchsvoll, aber auf demselben Niveau. Die Fragen benutzen Synonyme und Umschreibungen, für manche Antworten muss man zwei Informationen verbinden, die falschen Optionen klingen sehr ähnlich.'
+  };
+  var COUNTS = [6, 10, 15], FREE_KINDS = { mix: 'Trộn cả hai', RF: 'Đúng / Sai', MC: 'Trắc nghiệm A B C' };
+
   // Luyện đề thi: tổ chức + trình độ + 1 phần (hoặc 'ALL' = cả bài đọc).
-  function promptExam(org, lv, teilKey, topic) {
+  function promptExam(org, lv, teilKey, topic, opt) {
     var o = ORGS[org], L = level(org, lv);
     if (!o || !L) return '';
     var teile = teilKey === 'ALL' ? L.teile : L.teile.filter(function (t) { return t.k === teilKey; });
@@ -208,6 +216,7 @@
       o.style,
       'Niveau: ' + lv + '. Wortschatz, Grammatik, Textlänge und Schwierigkeit genau wie in der echten Prüfung ' + lv + '.',
       'Thema: ' + (topic && topic.trim() ? topic.trim() : 'frei wählen, typisch für die Prüfung (Alltag, Arbeit, Wohnen, Freizeit, Gesundheit, Behörden, Medien)') + '.',
+      DIFF_DE[(opt || {}).diff] || 'SCHWIERIGKEIT: genau wie in der echten Prüfung.',
       '',
       'Erstelle ' + (teile.length > 1 ? 'diese Teile, jeden mit eigenem ###TEIL###-Block:' : 'diesen Teil:')
     ];
@@ -223,8 +232,9 @@
 
   // Luyện đọc tự do: bài của người dùng (dán vào) hoặc AI tự viết theo chủ đề. Không chọn dạng đề.
   var LENGTHS = { ngan: 150, vua: 300, dai: 500 };
-  function promptFree(lv, text, topic, len) {
-    var words = LENGTHS[len] || LENGTHS.vua;
+  function promptFree(lv, text, topic, len, opt) {
+    opt = opt || {};
+    var kind = { RF: 'alle vom TYP RF', MC: 'alle vom TYP MC (A/B/C)' }[opt.kind] || 'gemischt RF und MC (A/B/C)', words = LENGTHS[len] || LENGTHS.vua;
     var own = text && text.trim();
     var lines = [
       'Du bist mein Deutschlehrer und Muttersprachler. Ich lerne Deutsch auf Niveau ' + lv + '.',
@@ -239,7 +249,7 @@
         'Wortschatz und Grammatik genau auf Niveau ' + lv + '; so, wie Muttersprachler wirklich schreiben (E-Mail, Artikel, Blog oder Nachricht).');
     }
     lines.push('',
-      'Dann: 6 bis 8 Verständnisaufgaben, gemischt RF und MC (A/B/C), in der Reihenfolge des Textes. NAME des Teils: Leseübung.',
+      'Dann: genau ' + (opt.count || 6) + ' Verständnisaufgaben, ' + kind + ', in der Reihenfolge des Textes. ' + (DIFF_DE[opt.diff] ? DIFF_DE[opt.diff] + ' ' : '') + ' NAME des Teils: Leseübung.',
       'Zum Schluss ###WORTSCHATZ###: 8 bis 12 wichtige Wörter aus dem Text, die für Niveau ' + lv + ' nützlich sind, je eine Zeile: Grundform (Nomen mit Artikel und Plural, Verben im Infinitiv) | vietnamesische Bedeutung im Text.',
       '');
     lines = lines.concat(TYP_RULES.slice(0, 4), '', FORMAT_RULES, '- PRUEFUNG: frei',
@@ -460,7 +470,7 @@
   }
 
   var api = {
-    TYPES: TYPES, ORGS: ORGS, LEVELS: LEVELS, LENGTHS: LENGTHS,
+    TYPES: TYPES, ORGS: ORGS, LEVELS: LEVELS, LENGTHS: LENGTHS, DIFFS: DIFFS, COUNTS: COUNTS, FREE_KINDS: FREE_KINDS,
     level: level, promptExam: promptExam, promptFree: promptFree,
     parse: parse, findEvidence: findEvidence, sentences: sentences, norm: norm, isRight: isRight, score: score, hasNone: hasNone
   };

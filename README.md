@@ -12,6 +12,14 @@ Kho từ vựng tiếng Đức cá nhân: chuẩn bị từ vào hàng chờ, h�
 - Giao diện: `js/verbs.js` (Tổng quan · Học · Ôn tập/Luyện tự do, ghi thời gian học).
 - DB: migration `0006_verbs.sql` (verb_progress, verb_reviews, verb_time + hàm add_verb_time).
 
+## Nạp câu hỏi bằng AI và Hồ sơ năng lực (không tính xếp hạng)
+
+- App không gọi AI: soạn prompt theo tuỳ chỉnh, người học copy sang AI, dán câu trả lời về, app kiểm tra rồi cất vào kho.
+- `js/nap-core.js`: prompt, tách kết quả, chọn câu trong kho, cách tính Hồ sơ năng lực (chỉ logic). `js/nap.js`: màn Nạp câu hỏi. `js/hoso.js`: màn Hồ sơ năng lực. Màn làm bài dùng chung với Ngữ Pháp (`js/grammar.js`, `play`).
+- DB: migration `0026_ai_questions.sql` (ai_questions: câu đã nạp và lịch ôn; ai_answers: từng câu trả lời; hàm ai_save_run ghi cả lượt, gọi lại không ghi trùng).
+- Hồ sơ: tỉ lệ đúng của 40 câu gần nhất trong 120 ngày, dưới 10 câu ghi "Chưa đủ mẫu". Câu cũ, câu có xem gợi ý không tính.
+- Kiểm thử: `node tests/nap.test.js`.
+
 ## Ngữ Pháp (mục riêng, không tính xếp hạng)
 - Nguồn nội dung và đặc tả: tài liệu "Tageswort 14 ngày Ngữ pháp A1–B1 v3.0".
 - Lý thuyết 14 ngày, 190 câu bài chính, 52 câu tự kiểm, đề ngày 14, 62 mã chủ điểm: `js/grammar-data.js`. Kho câu ôn tập (chỉ thêm vào cuối, mã câu tính theo vị trí): `js/grammar-pool.js`. Lời dặn, nghĩa tiếng Việt và gợi ý hiện cho người học (theo mã câu, không đổi đề và đáp án): `js/grammar-ask.js`.
