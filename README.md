@@ -2,7 +2,7 @@
 
 Kho từ vựng tiếng Đức cá nhân: chuẩn bị từ vào hàng chờ, học không giới hạn phiên (đặt câu + chấm xong mới vào Kho từ), đồng hồ chỉ tính lúc đang thao tác, chấm câu tự đặt bằng AI bên ngoài, ôn tập lặp lại ngắt quãng (SM-2), sổ lỗi theo tuần.
 
-- Web: Cloudflare Pages (trang tĩnh, không cần bước build)
+- Web: https://tageswort.adlervu.id.vn (Cloudflare Pages, trang tĩnh, không cần bước build; địa chỉ cũ https://tageswort.pages.dev vẫn chạy)
 - Dữ liệu: Supabase (đăng nhập + dữ liệu riêng từng tài khoản)
 - Không gọi AI/API trả phí bên trong app.
 
