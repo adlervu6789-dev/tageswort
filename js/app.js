@@ -21,7 +21,7 @@
   function show(view) {
     window.twShow(view);
     $('main').classList.toggle('wide', view === 'prep-view' || view === 'learn-view' || view === 'review-view' || view === 'bank-view' || view === 'word-view' || /^(verbs|verb|vrv|lesen|lesen-do|sp|sp-part|sp-result|sp-err|gr|gr-day|gr-run|gr-result|gr-err|gr-rep|nap|nap-done|hs)-view$/.test(view));
-    window.scrollTo(0, 0);
+    window.scrollTo(0, window.TWMotion ? window.TWMotion.scrollFor(view) : 0);
   }
   function err(e) { return window.twError(e); }
 
