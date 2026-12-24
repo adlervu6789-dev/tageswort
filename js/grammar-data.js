@@ -179,7 +179,7 @@
           t: [['', 'đực', 'cái', 'trung', 'số nhiều (kein-)'], ['Nom.', 'ein alter', 'eine alte', 'ein altes', 'keine alten'], ['Akk.', 'einen alten', 'eine alte', 'ein altes', 'keine alten'], ['Dat.', 'einem alten', 'einer alten', 'einem alten', 'keinen alten']] },
         { h: 'Không có mạo từ', p: ['Tính từ mang đuôi giống der/die/das: schwarz**er** Kaffee (Nom.), schwarz**en** Kaffee (Akk.), kalt**es** Wasser, frisch**e** Milch.'] },
         { h: 'So sánh', p: ['So sánh hơn: **-er + als**. Bằng: **so … wie**. Nhất: **am …-sten** hoặc **der/die/das …-ste**. Nhiều từ ngắn thêm umlaut: warm → wärmer, alt → älter, groß → größer.'],
-          t: [['gut', 'besser', 'am besten'], ['gern', 'lieber', 'am liebsten'], ['viel', 'mehr', 'am meisten'], ['hoch', 'höher', 'am höchsten']] }
+          t: [['Gốc', 'So sánh hơn', 'Nhất'], ['gut', 'besser', 'am besten'], ['gern', 'lieber', 'am liebsten'], ['viel', 'mehr', 'am meisten'], ['hoch', 'höher', 'am höchsten']] }
       ],
       trap: 'Tính từ đứng sau sein thì không có đuôi: Das Haus ist alt. Chỉ có đuôi khi đứng trước danh từ: das alte Haus.',
       task: 'Vergleichen Sie zwei Städte (oder Ihre alte und Ihre neue Wohnung) in 8–10 Sätzen. Benutzen Sie mindestens 5 Adjektive vor einem Nomen, 2 Komparative und 1 Superlativ.',
