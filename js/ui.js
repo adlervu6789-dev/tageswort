@@ -158,7 +158,8 @@
                  'errors-view': 'home', 'settings-view': 'settings', 'rank-view': 'home', 'guide-view': 'guide',
                  'notes-view': 'notes', 'note-view': 'notes', 'feedback-view': 'settings',
                  'community-view': 'community', 'notif-view': 'community', 'lesen-view': 'home', 'sp-view': 'home', 'sp-part-view': 'home', 'sp-result-view': 'home', 'sp-err-view': 'home',
-                 'gr-view': 'home', 'gr-day-view': 'home', 'gr-result-view': 'home', 'gr-err-view': 'home', 'gr-rep-view': 'home' };
+                 'gr-view': 'home', 'gr-day-view': 'home', 'gr-result-view': 'home', 'gr-err-view': 'home', 'gr-rep-view': 'home',
+                 'gr-prac-view': 'home', 'gr-prof-view': 'home', 'gr-topic-view': 'home' };
   function syncTabbar(view) {
     var tab = TAB_OF[view];
     document.body.classList.toggle('has-tabbar', !!tab);

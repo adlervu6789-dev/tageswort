@@ -13,5 +13,7 @@ Kho từ vựng tiếng Đức cá nhân: chuẩn bị từ vào hàng chờ, h�
 - DB: migration `0006_verbs.sql` (verb_progress, verb_reviews, verb_time + hàm add_verb_time).
 
 ## Ngữ Pháp (mục riêng, không tính xếp hạng)
-- Nội dung 14 ngày + 190 câu bài tập: `js/grammar-data.js`. Chấm, prompt AI, tách kết quả, thống kê: `js/grammar-core.js` (kiểm thử: `node tests/grammar.test.js`). Giao diện: `js/grammar.js`.
-- DB: migration `0024_grammar.sql` (grammar_attempts, grammar_errors, grammar_time + hàm add_grammar_time).
+- Nguồn nội dung và đặc tả: tài liệu "Tageswort 14 ngày Ngữ pháp A1–B1 v3.0".
+- Lý thuyết 14 ngày, 190 câu bài chính, 52 câu tự kiểm, đề ngày 14, 62 mã chủ điểm: `js/grammar-data.js`. Kho câu ôn tập (chỉ thêm vào cuối, mã câu tính theo vị trí): `js/grammar-pool.js`.
+- Chấm, lịch ôn 1/3/7/14 ngày, hồ sơ năng lực, prompt AI, tách kết quả, thống kê: `js/grammar-core.js` (kiểm thử: `node tests/grammar.test.js`). Giao diện: `js/grammar.js`.
+- DB: migration `0024_grammar.sql` (grammar_attempts, grammar_errors, grammar_time + hàm add_grammar_time), `0025_grammar_progress.sql` (grammar_progress: trạng thái từng phần của mỗi ngày; bản sao dữ liệu trước 3.0 nằm ở schema `backup`).
