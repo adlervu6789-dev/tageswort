@@ -1552,7 +1552,17 @@ section[id^="gr-"] .sp-help { padding: 4px 14px; } section[id^="gr-"] .sp-help[o
 .gr-sum { display: flex; justify-content: space-between; gap: 8px; text-align: center; } .gr-sum span { flex: 1; } .gr-sum b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; } .gr-sum small { color: var(--muted); font-size: 12px; }
 .gr-step + .step, .step > .gr-ai:first-child { margin-top: 0; border-top: 0; padding-top: 0; }
 .gr-kinds.sm { margin-top: -4px; } .gr-kinds.sm button { font-size: 12.5px; color: var(--muted); }
-.gr-inst { margin: 8px 0 0; font-size: 14px; color: var(--muted); line-height: 1.5; }
+.gr-do { margin: 10px 0 0; font-size: 16px; line-height: 1.5; font-weight: 500; }
+.gr-do b { font-weight: 700; }
+.gr-q .gr-do + .gr-qt, .gr-chk .gr-do + .gr-qt { margin: 10px 0 0; }
+.gr-src { margin: 12px 0 0; padding: 10px 14px 12px; border-radius: 12px; background: var(--surface2); border-left: 3px solid var(--line-strong); }
+.gr-src small { display: flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--muted); } .gr-src small .ic { width: 14px; height: 14px; }
+.gr-src p { margin: 3px 0 0; font-size: 18px; line-height: 1.5; font-weight: 600; overflow-wrap: anywhere; }
+.gr-src.bad { background: var(--bad-bg); border-left-color: var(--bad); } .gr-src.bad small { color: var(--bad); } .gr-src.bad p { color: var(--text); }
+.gr-vi { margin: 8px 0 0; font-size: 15px; line-height: 1.5; color: var(--muted); } .gr-vi b { font-weight: 600; } .gr-vi.hint { color: var(--text); }
+.gr-q .gr-vi + .gr-opts, .gr-q .gr-vi + .sr-only + input, .gr-chk .gr-vi + .sr-only + input { margin-top: 14px; }
+.gr-lab { display: block; margin: 14px 0 6px; font-size: 13.5px; font-weight: 600; } .gr-lab + textarea { margin-top: 0; }
+.sp-err .gr-ql { margin: 3px 0 2px; font-size: 15px; line-height: 1.45; color: var(--text); text-decoration: none; }
 .gr-opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .gr-opt span { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; } .gr-opt span .ic { width: 15px; height: 15px; } .gr-opt.on { border-color: var(--c-blue); background: var(--c-blue-bg); }
 .gr-fb > b { display: flex; align-items: center; gap: 6px; } .gr-fb > b .ic { width: 17px; height: 17px; } .gr-fb.wait { background: var(--gold-bg); color: var(--gold-fg); } .gr-fb p.small { font-size: 13.5px; }
 .gr-fb .sp-prow { margin-top: 10px; }

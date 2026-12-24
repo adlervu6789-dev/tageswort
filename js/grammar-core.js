@@ -5,6 +5,7 @@
   var node = typeof module !== 'undefined' && module.exports;
   var D = node ? require('./grammar-data.js') : root.TWGrammarData;
   var POOL = node ? require('./grammar-pool.js') : root.TWGrammarPool;
+  var ASK = node ? require('./grammar-ask.js') : root.TWGrammarAsk;
   var N = D.DAYS.length, V = D.VERSION, TOPICS = D.TOPICS;
   var PASS = 80, PASS_FINAL = 85, MIN_USES = 6, MIN_GROUPS = 3, MIN_SAMPLE = 5, SET = 10;
   var TYPES = { M: 'Chọn đáp án', L: 'Điền vào chỗ trống', O: 'Xếp thành câu', U: 'Viết lại câu', E: 'Sửa lỗi' };
@@ -105,6 +106,59 @@
     var m = squash(q).match(/^(.*?)\s*([.?!])?$/);
     return { parts: m[1].split(/\s*\/\s*/).map(function (x) { return x.replace(/,$/, '').trim(); }).filter(Boolean), end: m[2] || '.' };
   }
+
+  // ---------- Trình bày câu hỏi ----------
+  // Đề gốc gộp lời dặn, câu Đức và ghi chú vào một dòng. ask() tách ra để người học đọc là hiểu:
+  // { do: lời dặn, de: câu tiếng Đức, vi: nghĩa, hint: gợi ý, start: chữ mở đầu câu trả lời }. Không đổi đề gốc và cách chấm.
+  var VI = /[ăâđêôơưàảãáạằắẳẵặầấẩẫậèẻẽéẹềếểễệìỉĩíịòỏõóọồốổỗộờớởỡợùủũúụừứửữựỳýỷỹỵ]/i;
+  var ART = /^(der|die|das)$/, POSS = /^(ein|kein|mein|dein|unser|euer|ihr|Ihr)$/, PRON = /^(ich|du|er|es|wir|sie)$/;
+  var TERM = /^(Präsens|Präteritum|Perfekt|Plusquamperfekt|Futur|Passiv|Konjunktiv|Imperativ|Infinitiv|Partizip|Nominativ|Akkusativ|Dativ|Genitiv|Singular|Plural|Komparativ|Superlativ)$/;
+  // Lời dặn mẫu cho câu điền từ: c = mã chủ điểm, w = từ cho sẵn, spec = phần ghi thêm sau dấu phẩy, end = chữ đứng ngay sau chỗ trống.
+  function fillText(c, w, spec, stem, end) {
+    var k = String(c || '').slice(3), W = '**' + w + '**', is = function (re) { return re.test(k); };
+    if (stem) return is(/^ADJ/) ? 'Điền **đuôi** đúng của tính từ.' : 'Điền phần còn thiếu của từ.';
+    if (!w) return is(/^RELATIV/) ? 'Điền đại từ quan hệ đúng.' : is(/^KOMPARATION/) ? 'Điền từ còn thiếu trong câu so sánh.' : is(/^REFLEXIV/) ? 'Điền đại từ phản thân đúng.'
+      : is(/PRAEP$/) ? 'Điền giới từ đúng.' : is(/^DAWO/) ? 'Điền từ để hỏi về sự việc (**wo(r)- + giới từ**).' : is(/^PLURAL/) ? 'Điền số nhiều của danh từ.' : is(/^DOPPELKONJ/) ? 'Điền phần còn lại của cặp từ nối.'
+      : is(/^PASSIV/) ? 'Điền động từ còn thiếu để thành câu bị động.' : is(/^FUTUR/) ? 'Điền động từ còn thiếu để nói về tương lai (**Futur I**).' : 'Điền từ còn thiếu vào chỗ trống.';
+    if (w === 'sich') return 'Đổi **sich** cho hợp với chủ ngữ.';
+    if (ART.test(w)) return is(/^GENITIV/) ? 'Điền mạo từ ' + W + ' ở Genitiv.' : 'Điền mạo từ ' + W + ' ở dạng đúng. Có thể giữ nguyên hoặc phải đổi.';
+    if (POSS.test(w)) return 'Điền ' + W + ' với đuôi đúng. Có thể không cần thêm đuôi.';
+    if (PRON.test(w)) return 'Đổi ' + W + ' sang dạng đúng.';
+    if (/^[A-ZÄÖÜ]/.test(w.replace(/^(der|die|das) /, ''))) return is(/^PLURAL/) ? 'Điền số nhiều của ' + W + '.' : 'Điền danh từ **' + w.replace(/^(der|die|das) /, '') + '** ở dạng đúng.';
+    if (is(/^KOMPARATION/)) return 'Điền dạng so sánh ' + (/^als\b/.test(end) || /\bals\b/.test(end) ? 'hơn' : 'đúng') + ' của ' + W + '.';
+    if (is(/^IMP/)) return 'Điền dạng mệnh lệnh của ' + W + (/\bSie\b/.test(spec) ? ', nói lịch sự với **Sie**' : /\bdu\b/.test(spec) ? ', nói với một người thân quen (**du**)' : /\bihr\b/.test(spec) ? ', nói với nhiều người (**ihr**)' : '') + '.';
+    if (is(/^PREFIX/) && !/^(be|er|ver|ent|zer|ge|emp|miss)/.test(w)) return 'Động từ là ' + W + '. Điền phần còn thiếu.';
+    if (is(/^(INFINITIV|UMZU|OHNE)/)) return 'Điền ' + W + ' ở dạng có **zu**.';
+    if (is(/^KONJ2/)) return 'Điền ' + W + ' ở **Konjunktiv II**' + (is(/WUERDE/) ? '.' : ' (điều không có thật).');
+    if (/Präteritum/.test(spec) || is(/^PRAETERITUM/)) return 'Chia động từ ' + W + ' ở quá khứ đơn (**Präteritum**).';
+    if (is(/^(PARTIZIP2|PERFEKT)/) || (is(/^PASSIV/) && w !== 'werden')) return 'Điền Partizip II của ' + W + '.';
+    return /n$/.test(w) ? 'Chia động từ ' + W + ' theo chủ ngữ.' : 'Điền dạng đúng của ' + W + '.';
+  }
+  function ask(it) {
+    var x = ASK[it.id] || ASK[BYPRINT[print(it)]] || null, q = squash(it.q), par = '', pre = '', o = { do: '', de: '', vi: (x && x[0]) || it.v || '', hint: (x && x[2]) || '' }, m;
+    if (it.t === 'O') {
+      m = String(it.i || '').match(/^Bắt đầu bằng ([^.,]+)/);
+      o.do = 'Xếp các từ thành ' + (chips(q).end === '?' ? 'câu hỏi' : 'câu') + ' đúng' + (m ? ', bắt đầu bằng **' + m[1] + '**' : '') + '.' +
+        (/trật tự trung tính/.test(it.i) ? ' Theo thứ tự từ thông thường.' : '') + (/phủ định cả câu/.test(it.i) ? ' Phủ định cả câu.' : '') + (it.i && !m && !/^Câu hỏi/.test(it.i) ? ' ' + it.i : '');
+    } else {
+      if ((m = q.match(/\s*\(((?:[^()]|\([^()]*\))*)\)\s*$/))) { par = m[1]; q = q.slice(0, m.index); }
+      if (it.t === 'U' || it.t === 'E') { if ((m = q.match(/^([^:]*):\s*(.+)$/))) { pre = m[1]; q = m[2]; } }
+      else if ((m = q.match(/^[^:_]*:\s*/)) && VI.test(m[0])) { pre = m[0].replace(/:\s*$/, ''); q = q.slice(m[0].length); }
+      else if (!/_{2,}/.test(q) && VI.test(q)) { pre = q; q = ''; }
+      var gapAt = q.match(/([A-Za-zÄÖÜäöüß]*)_{2,}\s*(.*)$/), w = par.split(/,\s*/)[0], given = /^((der|die|das) )?[A-Za-zÄÖÜäöüß]+$/.test(w) && !TERM.test(w);
+      if (it.t === 'E') { o.do = 'Câu dưới đây có **1 lỗi**. Hãy sửa lại cho đúng.'; if (!x) o.hint = [pre, par].filter(Boolean).join('. '); }
+      else if (it.t === 'U') { o.do = pre || 'Viết lại câu theo yêu cầu.'; if (!x) o.hint = par; }
+      else if (it.t === 'M') { o.do = given && (ART.test(w) || POSS.test(w)) ? 'Chọn dạng đúng của **' + w + '**.' : gapAt ? (!x && pre) || 'Chọn từ đúng cho chỗ trống.' : pre || 'Chọn câu đúng.'; if (!x) o.hint = par; }
+      else { o.do = (!x && pre) || fillText(it.c, given ? w : '', par.slice(w.length), gapAt && gapAt[1], gapAt ? gapAt[2] : ''); if (!x) o.hint = par; }
+      o.de = it.t === 'U' ? q.replace(/\s*(Bắt đầu|Dùng)\s.*$/, '') : q;
+    }
+    if (!x && it.i && it.t !== 'O') o.hint = [it.i, o.hint].filter(Boolean).join('. ');
+    if (x && x[1]) o.do = x[1];
+    if (x && x.length > 3) o.de = x[3];
+    m = (o.do + ' ' + o.hint).match(/[Bb]ắt đầu bằng \**([^*]*…)/); o.start = m ? m[1].trim() : '';
+    return o;
+  }
+
   // Chọn câu theo mã: câu mới trước, hết câu mới mới lấy câu cũ (gắn old). Câu bài chính chỉ dùng khi ngày đó đã nộp.
   function pick(codes, o) {
     o = o || {};
@@ -197,7 +251,7 @@
     lines.push('',
       'SELBSTKONTROLLE (still, nicht ausgeben): Löse jede Aufgabe selbst, ohne auf die Lösung zu schauen. Prüfe Genus, Kasus, Verbform und Wortstellung nach Duden. Wenn mehr als eine Antwort möglich ist, die nicht angegeben ist, schreibe die Aufgabe neu. CODE = genau ein Code aus der Liste oben, der die geprüfte Struktur nennt. Zähle nach: genau ' + count + ' Aufgaben.',
       '',
-      'Antworte nur mit dem Block im Format unten, als EIN Markdown-Codeblock, damit ich ihn kopieren kann. Keine Einleitung, kein Fettdruck, keine Lösungen außerhalb des Blocks. ERKLAERUNG immer auf VIETNAMESISCH, ein kurzer Satz mit der Regel. Zeilen A, B, C nur bei MC.',
+      'Antworte nur mit dem Block im Format unten, als EIN Markdown-Codeblock, damit ich ihn kopieren kann. Keine Einleitung, kein Fettdruck, keine Lösungen außerhalb des Blocks. BEDEUTUNG = natürliche vietnamesische Übersetzung des richtigen, vollständigen Satzes (bei UMFORMEN: des Ausgangssatzes). ERKLAERUNG immer auf VIETNAMESISCH, ein kurzer, einfacher Satz mit der Regel, ohne Abkürzungen. Zeilen A, B, C nur bei MC.',
       '',
       '###UEBUNG###',
       n ? 'TAG: ' + n : '');
@@ -208,7 +262,7 @@
       U: ['FRAGE: Anweisung auf Vietnamesisch: Ausgangssatz', 'LOESUNG: Satz || andere richtige Variante'],
       E: ['FRAGE: Anweisung auf Vietnamesisch: Satz mit einem Fehler', 'LOESUNG: richtiger Satz || andere richtige Variante']
     };
-    use.forEach(function (k) { lines.push('###AUFGABE###', 'TYP: ' + TYP_NAME[k], 'CODE: ' + codes[0]); lines = lines.concat(tpl[k], 'ERKLAERUNG: Regel auf Vietnamesisch'); });
+    use.forEach(function (k) { lines.push('###AUFGABE###', 'TYP: ' + TYP_NAME[k], 'CODE: ' + codes[0]); lines = lines.concat(tpl[k], 'BEDEUTUNG: Übersetzung auf Vietnamesisch', 'ERKLAERUNG: Regel auf Vietnamesisch'); });
     lines.push('###ENDE###');
     return tidy(lines);
   }
@@ -291,10 +345,11 @@
     if (tag && n && +tag !== n) out.problems.push('Bộ bài này AI ghi là Ngày ' + tag + ', bạn đang ở Ngày ' + n + '.');
     var seen = {}, nocode = 0;
     parts.slice(1).forEach(function (b, i) {
-      var f = {}; fields(b, ['TYP', 'CODE', 'FRAGE', 'A', 'B', 'C', 'D', 'LOESUNG', 'LÖSUNG', 'ERKLAERUNG', 'ERKLÄRUNG']).forEach(function (x) { if (f[x[0]] == null) f[x[0]] = x[1]; });
+      var f = {}; fields(b, ['TYP', 'CODE', 'FRAGE', 'A', 'B', 'C', 'D', 'LOESUNG', 'LÖSUNG', 'BEDEUTUNG', 'ERKLAERUNG', 'ERKLÄRUNG']).forEach(function (x) { if (f[x[0]] == null) f[x[0]] = x[1]; });
       var code = (String(f.CODE || '').toUpperCase().match(/[AB][12](\.[A-Z0-9]+)+/) || [''])[0];
       if (codes.indexOf(code) < 0) code = codes.length === 1 ? codes[0] : '';
       var it = { t: TYP[normKey(f.TYP || '')] || (f.A && f.B ? 'M' : ''), c: code, d: n || (code ? TOPICS[code][2] : null), q: squash(f.FRAGE), a: [], e: squash(f.ERKLAERUNG).slice(0, 600) };
+      if (squash(f.BEDEUTUNG)) it.v = squash(f.BEDEUTUNG).slice(0, 400);
       var sol = squash(f.LOESUNG), why = '';
       if (it.t === 'M') {
         it.o = ['A', 'B', 'C', 'D'].filter(function (k) { return squash(f[k]); }).map(function (k) { return squash(f[k]); });
@@ -563,7 +618,7 @@
 
   var api = { VERSION: V, DAYS: D.DAYS, PHASES: D.PHASES, SOURCES: D.SOURCES, TOPICS: TOPICS, N: N, PASS: PASS, PASS_FINAL: PASS_FINAL, MIN_USES: MIN_USES, MIN_GROUPS: MIN_GROUPS, MIN_SAMPLE: MIN_SAMPLE, SET: SET,
     HELP: HELP, SEEN: SEEN, SELF: SELF, USE: USE, TYPES: TYPES, KINDS: KINDS, CODES: CODES, STATE: STATE, TSTATE: TSTATE,
-    day: day, topic: topic, level: level, passOf: passOf, check: check, full: full, source: source, builtin: builtin, checks: checks, item: item, idOf: idOf, pick: pick, exam: exam, shuffle: shuffle, chips: chips, key: key, invalid: invalid, loose: loose, strict: strict,
+    day: day, topic: topic, level: level, passOf: passOf, check: check, full: full, source: source, builtin: builtin, checks: checks, item: item, idOf: idOf, pick: pick, exam: exam, shuffle: shuffle, chips: chips, ask: ask, key: key, invalid: invalid, loose: loose, strict: strict,
     promptExercise: promptExercise, promptGrade: promptGrade, promptCheck: promptCheck, parseExercise: parseExercise, parseGrade: parseGrade, parseCheck: parseCheck, json: json, quoted: quoted, bodyWords: bodyWords,
     pct: pct, trace: trace, seenIds: seenIds, counts: counts, groups: groups, independent: independent, reached: reached, isWork: isWork, isText: isText, topics: topics, due: due, focus: focus, stats: stats, byLevel: byLevel, dateKey: dateKey, addDays: addDays, diffDays: diffDays, csv: csv };
   if (node) module.exports = api;
