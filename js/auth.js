@@ -18,15 +18,14 @@
   var NO_SEARCH = ['auth-view', 'reset-view', 'loading'];
   window.twShow = function (id) {
     var was = document.querySelector('#main > section:not(.hidden)');
+    if (was && window.TWMotion) window.TWMotion.leave(was.id);
     show(id);
     // Kính lúp ở đầu trang: hiện ở mọi màn hình khi đã đăng nhập.
     document.getElementById('hdr-search').hidden = NO_SEARCH.indexOf(id) >= 0;
     if (window.TWUi) window.TWUi.syncTabbar(id);
-    // Hiện mục mới bằng chuyển động nhẹ (không áp dụng khi bật Giảm chuyển động).
+    // Hiện mục mới: đi tới, quay lại hay đổi tab có hướng chuyển động riêng (js/motion.js, tự tắt khi bật Giảm chuyển động).
     var el = $(id);
-    if (el && el.tagName === 'SECTION' && (!was || was.id !== id) && !(window.TWUi && window.TWUi.reduceMotion)) {
-      el.classList.remove('view-in'); void el.offsetWidth; el.classList.add('view-in');
-    }
+    if (el && el.tagName === 'SECTION' && (!was || was.id !== id) && window.TWMotion) window.TWMotion.enter(el);
   };
   function say(boxId, text, ok) {
     var el = $(boxId);

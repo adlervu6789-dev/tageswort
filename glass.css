@@ -1,0 +1,194 @@
+/* Liquid Glass + chuyển động. Nạp sau style.css, đi cùng js/motion.js.
+   Muốn về giao diện cũ: bỏ dòng nạp glass.css và js/motion.js trong index.html.
+   Nguyên tắc: chỉ lớp nổi (thanh tab, sheet, thông báo, thanh phím) dùng backdrop-filter thật.
+   Thẻ nội dung nằm trên nền màu mịn nên chỉ cần nền trong + viền sáng: nhìn như kính mà máy không phải tính nhiều. */
+
+:root {
+  --r-card: 22px; --r-btn: 18px; --r-in: 14px; --tabbar-h: 88px;
+  --g-fill: rgba(255,255,255,.60); --g-fill-lens: rgba(255,255,255,.46); --g-card: rgba(255,255,255,.70); --g-chip: rgba(255,255,255,.62); --g-sheet: rgba(252,252,249,.86);
+  --g-hi: rgba(255,255,255,.95); --g-lo: rgba(255,255,255,.55); --g-rim: rgba(40,34,10,.10);
+  --g-sh: 0 14px 34px rgba(40,34,10,.18), 0 2px 8px rgba(40,34,10,.08);
+  --g-card-sh: 0 1px 2px rgba(40,34,10,.04), 0 8px 24px rgba(40,34,10,.06);
+  --g-lens: rgba(17,17,17,.09); --g-glow: rgba(255,255,255,.75);
+  --g-tab: #4A4A46; --muted: #5C5C57;
+  --amb: radial-gradient(62vmax 52vmax at 4% -8%, rgba(255,204,0,.30), transparent 70%),
+    radial-gradient(56vmax 50vmax at 106% 14%, rgba(70,130,255,.22), transparent 70%),
+    radial-gradient(60vmax 50vmax at -8% 74%, rgba(255,110,90,.16), transparent 70%),
+    radial-gradient(58vmax 48vmax at 104% 104%, rgba(40,190,140,.18), transparent 70%);
+  --spring-soft: cubic-bezier(.22, 1, .36, 1);
+  --spring-pop: cubic-bezier(.3, 1.45, .45, 1);
+}
+html[data-theme="dark"] {
+  --g-fill: rgba(38,38,44,.58); --g-fill-lens: rgba(38,38,44,.46); --g-card: rgba(48,48,56,.52); --g-chip: rgba(70,70,80,.45); --g-sheet: rgba(26,26,30,.86);
+  --g-hi: rgba(255,255,255,.24); --g-lo: rgba(255,255,255,.07); --g-rim: rgba(255,255,255,.10);
+  --g-sh: 0 14px 36px rgba(0,0,0,.55), 0 2px 8px rgba(0,0,0,.35);
+  --g-card-sh: 0 8px 24px rgba(0,0,0,.22);
+  --g-lens: rgba(255,255,255,.16); --g-glow: rgba(255,255,255,.13);
+  --g-tab: #C2C2C8; --muted: #A3A3AB;
+  --amb: radial-gradient(62vmax 52vmax at 4% -8%, rgba(255,190,0,.20), transparent 70%),
+    radial-gradient(56vmax 50vmax at 106% 14%, rgba(60,110,255,.26), transparent 70%),
+    radial-gradient(60vmax 50vmax at -8% 74%, rgba(230,50,50,.17), transparent 70%),
+    radial-gradient(58vmax 48vmax at 104% 104%, rgba(20,170,130,.18), transparent 70%);
+}
+
+/* ---------- Nền màu mịn phía sau kính (đứng yên, không lặp chuyển động) ---------- */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--amb); }
+
+/* ---------- Thẻ kính ---------- */
+.card, .wcard, .step, .sess, .vbox, .wd-box, .set-box, .vblock, .list, .stats, .set-group, .danger-box, .vb-list, .vb-ladder,
+.mtile, .rank-chip, .note-body, .ls-org, .ls-teil, .ls-li, .sp-dash, .sp-node, .sp-task, .sp-help, .sp-hchart, .sp-hrow, .sp-score, .sp-cr, .sp-err, .sp-box,
+.gr-q, .gr-nav, .gr-th, .gr-traps > div, .gr-tr, .nap-areas button, .etable, .wd-grid {
+  background-color: var(--g-card);
+}
+.card, .wcard, .step, .sess, .vbox, .wd-box, .set-box, .vblock, .list, .stats, .set-group, .danger-box, .vb-list, .vb-ladder,
+.mtile, .sp-dash, .sp-node, .sp-task, .sp-help, .sp-hchart, .sp-score, .sp-box, .gr-q, .gr-nav, .gr-th, .etable-wrap {
+  border: 1px solid var(--g-rim);
+  box-shadow: inset 0 1px 0 var(--g-hi), inset 0 -1px 0 var(--g-lo), var(--g-card-sh);
+}
+.etable { background-color: transparent; } .etable-wrap { background: var(--g-card); }
+.etable th { background: var(--g-chip); }
+.list .set-group, .set-group .card, .card .card, .step .card, .card .list { box-shadow: none; }
+.rv-card, .learn-card { box-shadow: inset 0 1px 0 var(--g-hi), inset 0 -1px 0 var(--g-lo), var(--g-sh); }
+.sp-node { border-radius: 18px; }
+/* Thẻ Xếp hạng luôn nền tối, nên viền kính bên trong dùng màu của nền tối ở cả hai giao diện */
+.vb-card { --g-chip: rgba(70,70,80,.45); --g-hi: rgba(255,255,255,.22); --g-lo: rgba(255,255,255,.06); --g-rim: rgba(255,255,255,.12); }
+/* Hàng vuốt phải đặc để che nút thao tác nằm bên dưới */
+.brow { background: var(--surface); }
+
+/* ---------- Kính nổi thật ---------- */
+.tabbar, .toast, .vd-foot, .uml-bar, .cm-picker {
+  background: var(--g-fill); border: 0;
+  -webkit-backdrop-filter: blur(14px) saturate(190%); backdrop-filter: blur(14px) saturate(190%);
+  box-shadow: inset 0 1px 0 var(--g-hi), inset 0 -1px 0 var(--g-lo), inset 0 0 0 1px var(--g-rim), var(--g-sh);
+}
+.vd-foot { border-radius: 26px; } .vd-quick { border-radius: 20px; } .vd-seg { border-radius: 20px; background: var(--g-lens); } .vd-seg button { border-radius: 18px; }
+
+/* Thanh tab: viên kính nổi, ống kính trượt dưới mục đang mở */
+.tabbar { left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 12px); max-width: 520px; margin: 0 auto; padding: 5px; border-radius: 34px;
+  transition: transform .5s var(--spring-soft), opacity .3s ease, visibility 0s; }
+/* Mép kính bắt sáng */
+.tabbar::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: linear-gradient(135deg, var(--g-hi), transparent 32%, transparent 66%, var(--g-hi));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.tabbar.refract { background: var(--g-fill-lens); -webkit-backdrop-filter: url(#lg-refract) saturate(170%); backdrop-filter: url(#lg-refract) saturate(170%); }
+body:not(.has-tabbar) .tabbar { display: flex; visibility: hidden; opacity: 0; transform: translateY(130%); transition: transform .35s ease-in, opacity .25s ease, visibility 0s .35s; }
+.tabbar-in { position: relative; max-width: none; }
+.tab { z-index: 1; min-height: 56px; color: var(--g-tab); font-weight: 600; border-radius: 28px; }
+.tab.on { color: var(--text); font-weight: 700; }
+.tab .ic { transition: transform .45s var(--spring-pop); }
+.tab.on .ic { transform: translateY(-1px) scale(1.1); }
+.tab-badge { box-shadow: none; }
+/* Chữ cuộn tới đáy mờ dần dưới thanh tab, không bị cắt ngang */
+body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: calc(env(safe-area-inset-bottom) + 96px); z-index: 30; pointer-events: none; opacity: 0; transition: opacity .3s ease;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 90%, transparent) 72%); }
+body.has-tabbar::after { opacity: 1; }
+
+@media (max-width: 359px) { .tabbar { left: 6px; right: 6px; } .tab { font-size: 9.5px; letter-spacing: -.02em; } }
+
+/* Ống kính trượt (js/motion.js đặt --lx --ly --lw --lh) */
+[data-lens] { position: relative; }
+[data-lens]::before { content: ""; position: absolute; left: 0; top: 0; width: var(--lw); height: var(--lh); transform: translate(var(--lx), var(--ly)); border-radius: 11px; pointer-events: none;
+  background: var(--seg-on); box-shadow: inset 0 1px 0 var(--g-hi), 0 2px 8px rgba(0,0,0,.14), 0 0 0 .5px var(--g-rim); }
+[data-lens] > button { position: relative; z-index: 1; }
+[data-lens] > button.on { background: transparent; box-shadow: none; }
+.tabbar-in[data-lens]::before { border-radius: 29px; background: var(--g-lens); box-shadow: inset 0 1px 0 var(--g-hi), inset 0 -1px 0 var(--g-lo), inset 0 0 0 .5px var(--g-rim); }
+.tabs, .timer-pick, .segc { border-radius: 15px; background: color-mix(in srgb, var(--text) 7%, transparent); box-shadow: inset 0 1px 2px rgba(0,0,0,.06); }
+.tabs button, .timer-pick .seg, .segc button { border-radius: 11px; color: var(--g-tab); }
+.tabs button.on, .timer-pick .seg.on, .segc button.on { color: var(--text); }
+html[data-theme="dark"] [data-lens]:not(.tabbar-in)::before { background: rgba(255,255,255,.22); }
+
+/* ---------- Nút, chip, ô tròn ---------- */
+.btn { box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 6px 18px rgba(0,0,0,.14); }
+html[data-theme="dark"] .btn { box-shadow: inset 0 1px 0 #fff, 0 6px 20px rgba(0,0,0,.35); }
+.btn.ghost, .btn.sec, .btn.soft, .pill, .chip:not(.on), .icon-round, .icon-btn, .choice-btn, .opt, .gr-opt, .ls-op, .cm-star {
+  background-color: var(--g-chip); box-shadow: inset 0 1px 0 var(--g-hi), inset 0 -1px 0 var(--g-lo); }
+html[data-theme="dark"] :is(.btn.ghost, .btn.sec, .btn.soft) { box-shadow: inset 0 1px 0 var(--g-hi), inset 0 -1px 0 var(--g-lo); }
+.btn.soft, .icon-round, .icon-btn { border: 1px solid var(--g-rim); }
+.btn:disabled { box-shadow: none; }
+.btn.sm { border-radius: 14px; }
+.tile { border-radius: 12px; }
+.opt, .gr-opt, .ls-op, .choice-btn { border-radius: 16px; }
+.opt.right, .gr-opt.ok, .ls-op.ok { background-color: var(--ok-bg); } .opt.wrong, .gr-opt.bad, .ls-op.bad { background-color: var(--bad-bg); }
+.ls-op.on { background-color: var(--surface2); }
+.choice-btn.on[data-res="dung"] { background-color: var(--ok-bg); } .choice-btn.on[data-res="sai"] { background-color: var(--bad-bg); }
+.nap-areas button.on { background-color: var(--primary); }
+.learn-actions { background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 72%, transparent) 45%); }
+.uml-bar { border-radius: 24px 24px 0 0; } .uml-bar button { border-radius: 14px; background: var(--g-chip); } .uml-bar .uml-shift.on { background: var(--primary); }
+
+/* ---------- Sheet ---------- */
+.modal-card, .sheet { background: var(--g-sheet); -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%);
+  border-radius: 30px 30px 0 0; box-shadow: inset 0 1px 0 var(--g-hi), 0 -14px 44px rgba(0,0,0,.26); animation: sheet-in .5s var(--spring-soft); }
+.search-results .wcard { background-color: var(--g-card); }
+
+/* ---------- Ánh sáng theo ngón tay / con trỏ trên ô Menu ---------- */
+.mtile { transition: transform .35s var(--spring-pop), box-shadow .3s ease; }
+.mtile::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .45s ease;
+  background: radial-gradient(150px circle at var(--mx, 50%) var(--my, 0%), var(--g-glow), transparent 70%); }
+.mtile:active { transform: scale(.96); transition-duration: .1s, .1s; }
+.mtile:active::after { opacity: 1; transition-duration: .05s; }
+@media (hover: hover) {
+  .mtile:hover { transform: translateY(-3px); box-shadow: inset 0 1px 0 var(--g-hi), inset 0 -1px 0 var(--g-lo), var(--g-sh); }
+  .mtile:hover:active { transform: scale(.97); }
+  .mtile:hover::after { opacity: 1; }
+  .tab:hover { color: var(--text); }
+}
+button:not(:disabled), .btn, .li, .opt, .chip, .pill, .icon-round, .icon-btn { transition: transform .35s var(--spring-pop), background-color .2s ease, border-color .2s ease, opacity .2s ease, color .2s ease; }
+button:active:not(:disabled), .btn:active:not(:disabled), .chip:active, .pill:active, .icon-round:active, .icon-btn:active { transform: scale(.955); transition-duration: .08s; }
+.li:active, .brow:active { transform: none; background-color: color-mix(in srgb, var(--text) 6%, transparent); }
+.brow:active { background: var(--surface2); }
+
+/* ---------- Chuyển màn: vào sâu trượt từ phải, quay lại trượt từ trái, đổi tab thì hiện lên ---------- */
+@keyframes nv-fwd { from { opacity: 0; transform: translate3d(34px, 0, 0); } }
+@keyframes nv-back { from { opacity: 0; transform: translate3d(-34px, 0, 0); } }
+@keyframes nv-tab { from { opacity: 0; transform: translate3d(0, 16px, 0) scale(.985); } }
+.view-in[data-dir] { animation: none; }
+.view-in[data-dir] > :not(.modal) { animation: nv-tab .5s var(--spring-soft) backwards; }
+.view-in[data-dir="fwd"] > :not(.modal) { animation-name: nv-fwd; }
+.view-in[data-dir="back"] > :not(.modal) { animation-name: nv-back; }
+.view-in[data-dir] > :nth-child(2) { animation-delay: .03s; } .view-in[data-dir] > :nth-child(3) { animation-delay: .06s; }
+.view-in[data-dir] > :nth-child(4) { animation-delay: .09s; } .view-in[data-dir] > :nth-child(5) { animation-delay: .12s; }
+.view-in[data-dir] > :nth-child(n+6) { animation-delay: .15s; }
+.menu-grid > .mtile { will-change: auto; }
+
+/* ---------- Chuyển động nhỏ ---------- */
+@keyframes mt-in { from { opacity: 0; transform: translateY(10px) scale(.97); } }
+@keyframes pop-ok { 0% { transform: scale(1); } 40% { transform: scale(1.025); } 100% { transform: scale(1); } }
+@keyframes shake-no { 20% { transform: translateX(-7px); } 45% { transform: translateX(5px); } 70% { transform: translateX(-3px); } 100% { transform: none; } }
+@keyframes grow-x { from { transform: scaleX(0); } }
+@keyframes grow-y { from { transform: scaleY(0); } }
+@keyframes ring-in { from { stroke-dasharray: 0 1000; } }
+.msg.ok, .msg.err, .rv-feedback, .gr-fb { animation: mt-in .4s var(--spring-soft); }
+.opt.right, .gr-opt.ok { animation: pop-ok .45s var(--spring-soft); }
+.opt.wrong, .gr-opt.bad { animation: shake-no .4s ease-out; }
+.hs-bar i { transform-origin: left; animation: grow-x .9s var(--spring-soft) backwards; }
+.bars i, .sp-bar i { transform-origin: bottom; animation: grow-y .7s var(--spring-soft) backwards; }
+.bars i:nth-child(2) { animation-delay: .05s; } .bars i:nth-child(3) { animation-delay: .1s; } .bars i:nth-child(4) { animation-delay: .15s; }
+.bars i:nth-child(5) { animation-delay: .2s; } .bars i:nth-child(6) { animation-delay: .25s; } .bars i:nth-child(7) { animation-delay: .3s; }
+.tr-seg { animation: ring-in .9s var(--spring-soft); }
+/* Thông báo nằm đè lên chữ nên nền dày hơn thanh tab */
+.toast { background: var(--g-sheet); transform: translate(-50%, 24px) scale(.9); filter: blur(6px); transition: transform .5s var(--spring-pop), opacity .25s ease, filter .3s ease; padding: 12px 18px; }
+.toast.on { transform: translate(-50%, 0) scale(1); filter: none; }
+.cm-picker { border-radius: 28px; }
+details[open] > summary ~ * { animation: mt-in .35s var(--spring-soft); }
+details.wd-edit[open] > summary ~ *, .prompt-box[open] > summary ~ * { animation: none; }
+
+/* ---------- Máy cũ và trợ năng ---------- */
+@supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
+  .tabbar, .toast, .vd-foot, .uml-bar, .cm-picker, .modal-card, .sheet { background: var(--surface); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root, html[data-theme="dark"] { --g-fill: var(--surface); --g-fill-lens: var(--surface); --g-card: var(--surface); --g-chip: var(--surface); --g-sheet: var(--surface); --amb: none; }
+  .tabbar, .tabbar.refract, .toast, .vd-foot, .uml-bar, .cm-picker, .modal-card, .sheet { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  :root { --g-fill: rgba(255,255,255,.94); --g-fill-lens: rgba(255,255,255,.94); --g-card: #fff; --g-chip: #fff; --g-rim: #6B6B66; --g-tab: #111; --amb: none; --muted: #4A4A46; }
+  html[data-theme="dark"] { --g-fill: rgba(20,20,22,.96); --g-fill-lens: rgba(20,20,22,.96); --g-card: #1C1C1E; --g-chip: #2C2C2E; --g-rim: #8E8E93; --g-tab: #F5F5F7; --amb: none; --muted: #C7C7CC; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-delay: 0s !important; }
+  .view-in[data-dir] > :not(.modal), .msg.ok, .msg.err, .rv-feedback, .gr-fb { animation: fade-in .2s ease !important; }
+  .opt.right, .opt.wrong, .gr-opt.ok, .gr-opt.bad, .hs-bar i, .bars i, .sp-bar i, .tr-seg, details[open] > summary ~ * { animation: none !important; }
+  .mtile, .mtile:hover, .mtile:active, button:active:not(:disabled), .tab.on .ic { transform: none !important; }
+  .toast { filter: none; }
+  [data-lens]::before { transition: none !important; }
+}
