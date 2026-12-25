@@ -37,7 +37,7 @@ assert.strictEqual(boot({ tw_skin: 'auto', tw_theme_light: hh(3), tw_theme_dark:
 // Màu gốc của bộ nhận diện 1.0 và các tệp logo.
 const KIT = { 'rung-thieng': ['#0B1F1C', '#F5EBD3', '#86DDB0', '#9CEAC2', '#F4C75E', '#CBDFD4'], 'cuc-quang': ['#111631', '#F7F5FF', '#C3ACFF', '#D3C1FF', '#FFD986', '#DAD6F3'], 'binh-minh': ['#FAF7EE', '#0B3026', '#0B4935', '#15643F', '#D08B0B', '#315E50'] };
 Object.keys(KIT).forEach(k => {
-  const at = css.indexOf('html[data-skin="' + k + '"], html'), block = css.slice(at, css.indexOf('\n}', at));
+  const at = css.indexOf('html[data-skin="' + k + '"] {'), block = css.slice(at, css.indexOf('\n}', at));
   ['bg', 'text', 'accent', 'leaf', 'amber', 'muted'].forEach((t, i) => assert.ok(block.includes('--' + t + ': ' + KIT[k][i]), k + ' ' + t));
   ['logo-', 'bieu-tuong-'].forEach(f => assert.ok(fs.existsSync(path.join(root, 'img/brand', f + k + '.svg'))));
 });

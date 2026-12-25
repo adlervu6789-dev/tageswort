@@ -15,18 +15,16 @@
   };
   function emo(e) { return FLAG[e] || e; }
   var pr = {}, cr = {}, replyTo = {}; // replyTo[postId] = { id, name }
-  var admin = null, myName = '', more = false, pending = [], busy = false, filter = 'all', tiers = {};
+  var admin = null, myName = '', more = false, pending = [], busy = false, filter = 'all', seen = {};
   var topNotes = [], notesL = null, notesMore = false, savedNote = {}, noteOpen = {}; // ô lọc Ghi chú; ghi chú mình đã lưu; ghi chú đang mở rộng
-  // Ảnh đại diện có khung theo rank (tier = null nếu người đó không bật xếp hạng).
   function avatar(uid, name, size) {
-    if (window.TWProfile) return window.TWProfile.av(uid, name, uid in tiers ? tiers[uid] : null, size);
+    if (window.TWProfile) return window.TWProfile.av(uid, name, size);
     return '<span class="cm-av" style="--h:' + hue(uid) + '">' + initial(name) + '</span>';
   }
   async function people(ids) {
-    ids = ids.filter(function (x, i, a) { return x && a.indexOf(x) === i && !(x in tiers); });
+    ids = ids.filter(function (x, i, a) { return x && a.indexOf(x) === i && !(x in seen); });
     if (!ids.length) return;
-    var r = await db().from('rank_state').select('user_id, tier, enabled').in('user_id', ids);
-    (r.data || []).forEach(function (x) { if (x.enabled) tiers[x.user_id] = x.tier; });
+    ids.forEach(function (x) { seen[x] = 1; });
     if (window.TWProfile) await window.TWProfile.fetch(ids);
   }
 
@@ -399,7 +397,7 @@
       paint();
     }
   });
-  $('cm-name-set').onclick = function () { A.settingsView(); setTimeout(function () { var n = $('rank-nick'); if (n) { n.scrollIntoView({ block: 'center' }); n.focus(); } }, 300); };
+  $('cm-name-set').onclick = function () { A.settingsView(); setTimeout(function () { var n = $('pf-nick'); if (n) { n.scrollIntoView({ block: 'center' }); n.focus(); } }, 300); };
 
   // ---------- Thao tác trên bài ----------
   async function loadComments(id) {

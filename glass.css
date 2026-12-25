@@ -35,9 +35,7 @@ html[data-theme="dark"] {
 body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--amb); }
 
 /* ---------- Thẻ kính ---------- */
-.card, .wcard, .step, .sess, .vbox, .wd-box, .set-box, .vblock, .list, .stats, .set-group, .danger-box, .vb-list,
-.rank-chip, .note-body, .ls-org, .ls-teil, .ls-li, .sp-dash, .sp-node, .sp-task, .sp-help, .sp-hchart, .sp-hrow, .sp-score, .sp-cr, .sp-err, .sp-box,
-.gr-q, .gr-nav, .gr-th, .gr-traps > div, .gr-tr, .nap-areas button, .etable, .wd-grid {
+.card, .wcard, .step, .sess, .vbox, .wd-box, .set-box, .vblock, .list, .stats, .set-group, .danger-box, .vb-list, .note-body, .ls-org, .ls-teil, .ls-li, .sp-dash, .sp-node, .sp-task, .sp-help, .sp-hchart, .sp-hrow, .sp-score, .sp-cr, .sp-err, .sp-box, .gr-q, .gr-nav, .gr-th, .gr-traps > div, .gr-tr, .nap-areas button, .etable, .wd-grid {
   background-color: var(--g-card);
 }
 .card, .wcard, .step, .sess, .vbox, .wd-box, .set-box, .vblock, .list, .stats, .set-group, .danger-box, .vb-list,

@@ -1,30 +1,27 @@
-// Hồ sơ: ảnh đại diện (kho ảnh riêng tư 'avatars', link ký tạm 1 giờ, app tự lấy link mới khi hết hạn) + khung theo màu rank.
-// TWProfile.av(userId, name, tier, size) trả về HTML ảnh đại diện có khung; tier = null nếu người đó không bật xếp hạng.
+// Hồ sơ: ảnh đại diện (kho ảnh riêng tư 'avatars', link ký tạm 1 giờ, app tự lấy link mới khi hết hạn) và tên hiển thị.
+// TWProfile.av(userId, name, size) trả về HTML ảnh đại diện.
 (function () {
   'use strict';
   var A = window.TWApp;
   var $ = function (id) { return document.getElementById(id); };
   var BUCKET = 'avatars';
   var paths = {};   // user_id -> avatar_path ('' = không có)
+  var names = {};   // user_id -> tên hiển thị
   var urls = {};    // avatar_path -> signed url
   var at = {};      // avatar_path -> lúc ký link
   var STALE = 50 * 60 * 1000; // link sống 60 phút, đổi sớm 10 phút
-  var KEYS = ['dong', 'bac', 'vang', 'bach-kim', 'kim-cuong', 'cao-thu', 'thach-dau'];
 
   function db() { return A.db(); }
   function esc(s) { return A.esc(s); }
   function me() { var s = A.session(); return s && s.user.id; }
   function hue(id) { var h = 0; id = String(id || ''); for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 360; return h; }
   function initial(n) { return (String(n || '?').replace(/^Người học\s*/, '').charAt(0) || '?').toUpperCase(); }
-  function rankKey(t) { return KEYS[Math.min(6, Math.floor(Math.min(t, 13) / 2))]; }
 
-  // Ảnh đại diện có khung. Rank càng cao khung càng sáng (CSS .av-<rank>).
-  function av(uid, name, tier, size) {
+  function av(uid, name, size) {
     size = size || 40;
     var p = paths[uid], u = fresh(p) ? urls[p] : null;
     if (p && !u) renew(p);
-    var fr = tier == null ? 'av-none' : 'av-' + rankKey(tier) + (tier > 13 ? ' av-star' : '');
-    return '<span class="av ' + fr + '" style="--s:' + size + 'px;--h:' + hue(uid) + '"' + (p ? ' data-av="' + esc(p) + '"' : '') + ' data-i="' + esc(initial(name)) + '"><span class="av-ring"></span><span class="av-in">' +
+    return '<span class="av" style="--s:' + size + 'px;--h:' + hue(uid) + '"' + (p ? ' data-av="' + esc(p) + '"' : '') + ' data-i="' + esc(initial(name)) + '"><span class="av-in">' +
       (u ? pic(u) : '<b>' + esc(initial(name)) + '</b>') + '</span></span>';
   }
 
@@ -64,10 +61,10 @@
   async function fetch(ids, force) {
     ids = (ids || []).filter(function (x, i, a) { return x && a.indexOf(x) === i && (force || !(x in paths)); });
     if (!ids.length) return;
-    var r = await db().from('profiles').select('user_id, avatar_path').in('user_id', ids);
+    var r = await db().from('profiles').select('*').in('user_id', ids);
     if (r.error) return;
-    ids.forEach(function (x) { paths[x] = ''; });
-    (r.data || []).forEach(function (x) { paths[x.user_id] = x.avatar_path || ''; });
+    ids.forEach(function (x) { paths[x] = names[x] = ''; });
+    (r.data || []).forEach(function (x) { paths[x.user_id] = x.avatar_path || ''; names[x.user_id] = x.nickname || ''; });
     var need = ids.map(function (x) { return paths[x]; }).filter(function (p) { return p && !fresh(p); });
     if (!need.length) return;
     await sign(need);
@@ -89,21 +86,22 @@
     });
   }
 
-  function myTier() { var R = window.TWRank, s = R && R.state(); return s && s.enabled ? s.tier : null; }
-  function myName() { var s = window.TWRank && window.TWRank.state(); return (s && s.nickname) || 'Bạn'; }
+  function myName() { return names[me()] || 'Bạn'; }
+  // Ảnh đại diện ở đầu Trang chủ và trên thanh mục của máy tính.
+  function paintMe() { document.querySelectorAll('[data-me]').forEach(function (b) { b.innerHTML = av(me(), myName(), 38); }); }
   function paintSettings() {
     if (!$('pf-av')) return;
-    $('pf-av').innerHTML = av(me(), myName(), myTier(), 72);
+    $('pf-av').innerHTML = av(me(), myName(), 72);
+    if (document.activeElement !== $('pf-nick')) $('pf-nick').value = names[me()] || '';
     $('pf-remove').hidden = !paths[me()];
   }
   async function loadMine() {
     await fetch([me()], true);
-    paintSettings();
-    if (window.TWRank) window.TWRank.paint();
+    paintSettings(); paintMe();
   }
 
-  async function save(path) {
-    var r = await db().from('profiles').upsert({ user_id: me(), avatar_path: path, updated_at: new Date().toISOString() });
+  async function save(fields) {
+    var r = await db().from('profiles').upsert(Object.assign({ user_id: me(), updated_at: new Date().toISOString() }, fields));
     if (r.error) throw r.error;
   }
 
@@ -119,7 +117,7 @@
       var path = me() + '/' + Date.now().toString(36) + '.jpg';
       var up = await db().storage.from(BUCKET).upload(path, b, { contentType: 'image/jpeg', upsert: true });
       if (up.error) throw up.error;
-      await save(path);
+      await save({ avatar_path: path });
       if (old && old !== path) db().storage.from(BUCKET).remove([old]);
       delete urls[path];
       await loadMine();
@@ -130,11 +128,22 @@
   $('pf-remove').onclick = async function () {
     var old = paths[me()];
     try {
-      await save(null);
+      await save({ avatar_path: null });
       if (old) db().storage.from(BUCKET).remove([old]);
       paths[me()] = '';
-      paintSettings(); if (window.TWRank) window.TWRank.paint();
+      paintSettings(); paintMe();
       A.say('pf-msg', 'Đã xoá ảnh đại diện.', true);
+    } catch (e) { A.say('pf-msg', A.err(e)); }
+  };
+
+  $('pf-nick-save').onclick = async function () {
+    var n = $('pf-nick').value.trim();
+    try {
+      if (n && (n.length < 2 || n.length > 24)) throw new Error('Tên hiển thị dài 2–24 ký tự.');
+      await save({ nickname: n || null });
+      names[me()] = n;
+      paintSettings(); paintMe();
+      A.say('pf-msg', 'Đã lưu tên hiển thị.', true);
     } catch (e) { A.say('pf-msg', A.err(e)); }
   };
 

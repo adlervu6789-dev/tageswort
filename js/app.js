@@ -119,7 +119,7 @@
       fillSettings();
       if (window.TWVerbs) window.TWVerbs.homeInfo();
       if (window.TWCommunity) window.TWCommunity.checkNew();
-      if (window.TWRank) window.TWRank.load().then(function () { if (window.TWProfile) return window.TWProfile.loadMine(); }).catch(function (e) { $('rank-card').innerHTML = '<p class="muted small">Chưa tải được hạng: ' + esc(err(e)) + '</p>'; });
+      if (window.TWProfile) window.TWProfile.loadMine().catch(function () {});
       await loadQueue();
       loadWeek().catch(function () {});
       window.TWTime.load(db, $('time-board')).catch(function (e) { $('time-board').innerHTML = '<p class="muted small" style="margin:0">Chưa tải được thời gian học: ' + esc(err(e)) + '</p>'; });
@@ -515,7 +515,7 @@
   // ---------- Chế độ học (đổi lúc nào cũng được, lưu ngay) ----------
   var HINT_MODE = {
     flex: 'Được tạm dừng, ra menu, bỏ qua từ (từ bỏ qua quay lại hàng chờ). Đồng hồ chỉ chạy khi bạn đang thao tác.',
-    focus: 'Phải đặt câu, chấm và ghi nhận hết các từ đã chuẩn bị mới xong phiên. Không tạm dừng, không thoát; vẫn tra cứu được. Đóng trang thì đồng hồ dừng. Khi bật Đấu xếp hạng: Luyện Rank cộng x2, trừ x1.5.'
+    focus: 'Phải đặt câu, chấm và ghi nhận hết các từ đã chuẩn bị mới xong phiên. Không tạm dừng, không thoát; vẫn tra cứu được. Đóng trang thì đồng hồ dừng.'
   };
   function paintModes() {
     var pr = learnPrefs();
@@ -538,8 +538,7 @@
       return say('mode-msg', 'Chưa lưu lên tài khoản được (' + err(r.error) + '). Lựa chọn vẫn dùng trên trình duyệt này.');
     }
     say('mode-msg', '');
-    if (window.TWRank) window.TWRank.paint();
-    window.TWUi.toast(value === 'focus' && window.TWRank && window.TWRank.on() ? 'Đã bật Siêu tập trung · Luyện Rank x2' : 'Đã lưu. Áp dụng khi bắt đầu hoặc học tiếp phiên');
+    window.TWUi.toast('Đã lưu. Áp dụng khi bắt đầu hoặc học tiếp phiên');
     loadQueue().catch(function () {});
   }
   // Gắn trực tiếp vào nhóm nút Chế độ học (trang Cài đặt có nhiều khung .mode-box).
@@ -597,7 +596,7 @@
     fillSettings();
     paintTheme();
     if (window.TWAdmin) window.TWAdmin.load();
-    if (window.TWRank) window.TWRank.load().then(window.TWRank.paintSettings).then(function () { if (window.TWProfile) return window.TWProfile.loadMine(); }).catch(function (e) { say('rank-set-msg', err(e)); });
+    if (window.TWProfile) window.TWProfile.loadMine().catch(function (e) { say('pf-msg', err(e)); });
   }
   function leaving() {
     if (window.TWVerbs && window.TWVerbs.leave) window.TWVerbs.leave();
@@ -619,7 +618,7 @@
   });
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-me]')) $('tabbar').querySelector('[data-tab="settings"]').click(); });
   // Menu Trang chủ
-  $('farm-start').onclick = function () { window.TWReview.start('tu_do'); };
+  $('farm-start').onclick = $('bank-farm').onclick = function () { window.TWReview.start('tu_do'); };
   $('open-bank').onclick = function () { window.TWBank.open(); };
   $('open-verb-review').onclick = function () { leaving(); window.TWVerbs.open('review'); };
   $('open-feedback').onclick = function () { window.TWFeedback.open(); };
@@ -647,7 +646,7 @@
       var sameUser = session && session.user.id === s.user.id;
       session = s; db = window.twDb;
       // Phiên đăng nhập tự làm mới (mỗi giờ) không được kéo người dùng về trang chủ.
-      var inApp = ['home-view', 'settings-view', 'prep-view', 'learn-view', 'summary-view', 'errors-view', 'review-view', 'rv-summary-view', 'bank-view', 'word-view', 'verbs-view', 'verb-view', 'vrv-view', 'vrv-summary-view', 'rank-view', 'guide-view', 'notes-view', 'note-view', 'feedback-view', 'community-view', 'notif-view', 'lesen-view', 'lesen-do-view', 'sp-view', 'sp-part-view', 'sp-result-view', 'sp-err-view', 'gr-view', 'gr-day-view', 'nap-view', 'nap-done-view', 'hs-view', 'gr-run-view', 'gr-result-view', 'gr-err-view', 'gr-rep-view', 'gr-prac-view', 'gr-prof-view', 'gr-topic-view'].some(function (v) { return !$(v).classList.contains('hidden'); });
+      var inApp = ['home-view', 'settings-view', 'prep-view', 'learn-view', 'summary-view', 'errors-view', 'review-view', 'rv-summary-view', 'bank-view', 'word-view', 'verbs-view', 'verb-view', 'vrv-view', 'vrv-summary-view', 'guide-view', 'notes-view', 'note-view', 'feedback-view', 'community-view', 'notif-view', 'lesen-view', 'lesen-do-view', 'sp-view', 'sp-part-view', 'sp-result-view', 'sp-err-view', 'gr-view', 'gr-day-view', 'nap-view', 'nap-done-view', 'hs-view', 'gr-run-view', 'gr-result-view', 'gr-err-view', 'gr-rep-view', 'gr-prac-view', 'gr-prof-view', 'gr-topic-view'].some(function (v) { return !$(v).classList.contains('hidden'); });
       if (sameUser && inApp) return;
       loadHome();
     }

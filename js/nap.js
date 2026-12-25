@@ -1,6 +1,5 @@
 // Nạp câu hỏi bằng AI: một màn dùng chung cho Ngữ Pháp, Kho từ, Động từ, Sổ lỗi, Luyện nói, Luyện đọc.
 // App soạn prompt theo tuỳ chỉnh → người học copy sang AI → dán kết quả về → app kiểm tra, cất vào kho và cho làm.
-// Không tính điểm xếp hạng.
 (function () {
   'use strict';
   var N = window.TWNap, G = window.TWGrammar, S = window.TWSprechen, V = window.TW_VERBS;
@@ -209,7 +208,7 @@
       else h += '<div class="step"><div class="step-h"><span class="num">1</span> Tuỳ chỉnh bộ câu</div><div class="segc" role="group" aria-label="Cách chọn">' + [['auto', 'App chọn giúp'], ['tu', 'Tự chọn']].map(function (m) { var on = (p.mode === 'auto') === (m[0] === 'auto'); return '<button type="button" data-nap="mode:' + m[0] + '" aria-pressed="' + on + '" class="' + (on ? 'on' : '') + '">' + m[1] + '</button>'; }).join('') + '</div>' +
         (p.mode === 'auto' ? autoText(o, c) : manual(p)) + chips('count', obj(N.COUNTS), p.count, 'Số câu muốn tạo thêm') + sits(p) + '</div>' + step2(2) + step3(3);
     }
-    h += '<p class="muted small nap-foot">Câu hỏi AI không tính điểm xếp hạng, nhưng có tính vào <button type="button" class="linkish" data-nap="hoso">Hồ sơ năng lực</button>.</p>';
+    h += '<p class="muted small nap-foot">Câu hỏi AI có tính vào <button type="button" class="linkish" data-nap="hoso">Hồ sơ năng lực</button>.</p>';
     $('nap-body').innerHTML = h; if ($('nap-prompt')) $('nap-prompt').textContent = build().p; window.scrollTo(0, y);
   }
   function sits(p) {
