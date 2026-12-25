@@ -5,7 +5,7 @@
   var A = window.TWApp;
   var $ = function (id) { return document.getElementById(id); };
   var PAGE = 20, MAX_IMG = 4, BUCKET = 'community';
-  var posts = [], mine = null, mineMore = false, urls = {}, reports = {}, openC = {}, comments = {};
+  var posts = [], mine = null, mineMore = false, urls = {}, signedAt = {}, reports = {}, openC = {}, comments = {};
   // Cảm xúc (chủ dự án chốt 8 biểu tượng). pr[postId] / cr[commentId] = { mine: emoji|null, counts: {emoji: n} }
   var EMOJI = ['😍', '🤣', '😂', '👌', '👍', '🤝', '✈️', '🇩🇪', '🇻🇳'], DEF = '👍';
   // Windows không vẽ được cờ emoji (chỉ hiện chữ DE/VN) → tự vẽ cờ bằng SVG.
@@ -79,10 +79,10 @@
   // ---------- Tải dữ liệu ----------
   async function signUrls(list) {
     var need = [];
-    list.forEach(function (p) { (p.images || []).forEach(function (x) { if (!urls[x]) need.push(x); }); });
+    list.forEach(function (p) { (p.images || []).forEach(function (x) { if (!urls[x] || Date.now() - signedAt[x] > 50 * 60 * 1000) need.push(x); }); }); // link sống 60 phút
     if (!need.length) return;
-    var r = await db().storage.from(BUCKET).createSignedUrls(need, 3600);
-    (r.data || []).forEach(function (o) { if (o.signedUrl) urls[o.path] = o.signedUrl; });
+    var t = Date.now(), r = await db().storage.from(BUCKET).createSignedUrls(need, 3600);
+    (r.data || []).forEach(function (o) { if (o.signedUrl) { urls[o.path] = o.signedUrl; signedAt[o.path] = t; } });
   }
   async function fetchPage(from, own) {
     // Tất cả bài / Ghi chú: xếp "Nổi bật" (càng được yêu thích càng lên trên, bài mới vẫn có chỗ). Bài của tôi: mới nhất trước.
@@ -483,6 +483,7 @@
       delete reports[xid]; paint(); repSync();
     } else if ((t = e.target.closest('[data-cm-view]'))) {
       var vp = findPost(t.getAttribute('data-cm-view'));
+      try { await signUrls([vp]); } catch (e1) { /* dùng link đang có */ }
       var src = urls[vp.images[+t.getAttribute('data-i')]];
       if (src) { $('cm-viewer-img').src = src; $('cm-viewer').hidden = false; }
     }
