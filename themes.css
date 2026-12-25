@@ -172,7 +172,7 @@ html[data-skin="binh-minh"] .hc-b { --hc: #2B628C; } html[data-skin="binh-minh"]
 .cm-title > span:last-child { line-height: 1.4; }
 
 /* ---------- Màu cứng của giao diện cũ, đưa về màu thương hiệu ---------- */
-html[data-skin] { --blue: var(--accent); --fire: linear-gradient(90deg, #FFE08A, #FFC07A); }
+html[data-skin] { --blue: var(--accent); }
 .sp-lv, .w1 .sp-lv, .w2 .sp-lv, .w3 .sp-lv { color: var(--accent); background: var(--accent-bg); }
 .sp-ready { color: var(--text); background: var(--card-from); border-color: var(--card-line); } .sp-ready > .ic { color: var(--rk-gold); } .sp-ready small { color: var(--muted); }
 .sp-rbar i { background: var(--rk-bar); }

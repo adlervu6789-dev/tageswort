@@ -299,8 +299,6 @@ body:not(.has-tabbar) .tabbar { display: none; }
 .learn-top .lt-t b { display: block; font-size: 17px; letter-spacing: -.01em; }
 .learn-top .lt-t small { display: block; color: var(--muted); font-size: 12px; }
 .top-actions { display: flex; gap: 6px; align-items: center; }
-.mode-badge { display: none; }
-.focus-mode .flex-only { display: none !important; }
 .clock-pill { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 16px; padding: 6px 12px; border-radius: 10px;
   background: var(--text); color: var(--bg); min-width: 64px; text-align: center; }
 .clock-pill.low { background: var(--bad); color: #fff; }
@@ -685,18 +683,10 @@ html[data-theme="dark"] {
 .ios-switch input:checked + .sw-track .sw-knob { transform: translateX(20px); }
 .ios-switch input:focus-visible + .sw-track { outline: 2px solid #0a84ff; outline-offset: 2px; }
 
-/* Màu lửa vàng → đỏ, theo màu cờ Đức */
-:root { --fire: linear-gradient(135deg, #FFE680 0%, #FFC98A 55%, #FFA99A 100%); --fire-line: linear-gradient(135deg, #FFD84D, #FFB070, #FF8F80); --fire-soft: linear-gradient(135deg, #FFFBEA, #FFF1E2); --fire-ink: #9A4A10; }
-html[data-theme="dark"] { --fire-soft: linear-gradient(135deg, #2E2508, #2E1A10); --fire-ink: #FFCF85; }
 .rv-end { min-height: 34px; padding: 6px 10px; font-size: 13px; margin-left: 4px; }
 
 /* Ô Luyện nổi bật */
 
-
-/* Cài đặt: lửa cạnh Siêu tập trung */
-.seg-focus { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-.seg-fire { width: 16px; height: 16px; color: var(--muted); }
-.seg-focus.on .seg-fire { color: #FF7A2F; fill: #FFC98A; }
 
 /* Màn đặt câu: thanh 4 bước + làm sáng ô cần bấm tiếp */
 .guide { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 14px; }
