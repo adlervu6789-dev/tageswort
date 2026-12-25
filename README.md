@@ -5,7 +5,7 @@ Kho từ vựng tiếng Đức cá nhân: chuẩn bị từ vào hàng chờ, h�
 - Web: https://tageswort.adlervu.id.vn (Cloudflare Pages, trang tĩnh, không cần bước build; địa chỉ cũ https://tageswort.pages.dev vẫn chạy)
 - Dữ liệu: Supabase (đăng nhập + dữ liệu riêng từng tài khoản)
 - Không gọi AI/API trả phí bên trong app.
-- Sau khi sửa file trong `js/` , `style.css`, `glass.css`, `rank.css` hoặc `themes.css`: chạy `node scripts/stamp.js` để cập nhật mã phiên bản `?v=…` trong `index.html`. Tên miền chính cho trình duyệt giữ file tới 4 giờ, thiếu bước này máy người dùng có thể chạy trang mới với code cũ (kiểm thử: `node tests/stamp.test.js`).
+- Sau khi sửa file trong `js/` , `style.css`, `glass.css` hoặc `themes.css`: chạy `node scripts/stamp.js` để cập nhật mã phiên bản `?v=…` trong `index.html`. Tên miền chính cho trình duyệt giữ file tới 4 giờ, thiếu bước này máy người dùng có thể chạy trang mới với code cũ (kiểm thử: `node tests/stamp.test.js`).
 
 ## 🔤 Động từ (mục riêng, độc lập với Kho từ)
 - Dữ liệu: `data/dong-tu-A1-B2.xlsx` → `python3 scripts/build_verbs.py` → `js/verbs-data.js` (461 động từ, 10 nhóm, A1–B2; đã sửa vài lỗi chia trong file gốc, xem `CORRECTIONS`).
@@ -13,21 +13,19 @@ Kho từ vựng tiếng Đức cá nhân: chuẩn bị từ vào hàng chờ, h�
 - Giao diện: `js/verbs.js` (Tổng quan · Học · Ôn tập/Luyện tự do, ghi thời gian học).
 - DB: migration `0006_verbs.sql` (verb_progress, verb_reviews, verb_time + hàm add_verb_time).
 
-## Xếp hạng "Hạt giống cuối cùng"
-
-- Điểm, bậc, khiên, giới hạn 3 lượt/ngày: chỉ tính ở máy chủ (`rank_score`, `rank_apply`, `rank_apply_verb`). Giao diện không tính điểm.
-- `js/rank.js`: tên 7 hạng (bảng `RANKS`), thẻ Trang chủ, dải hạng trong phiên ôn, bảng xếp hạng. `js/rank-story.js`: 7 chương, cây, lá từ vựng, thẻ Khoe. `rank.css`: giao diện.
-- Không có bảng dữ liệu riêng cho phần truyện: chương và cây suy từ `rank_state.best_tier`, lá và ngày tưới suy từ `rank_events`. Riêng dấu "chương mới" lưu trên từng máy (localStorage).
-- Ảnh ở `img/rank/v1/`, tạo bằng `python3 scripts/rank_images.py <thư mục 22 ảnh gốc>`.
+## Xếp hạng (đang làm lại)
+- Cơ chế rank cũ (điểm, khiên, 7 hạng, bảng xếp hạng, chương truyện, lá từ vựng) đã gỡ ngày 25/12/2026, gồm cả bảng dữ liệu (migration 0028). Cơ chế mới theo từng giới sẽ xây riêng.
+- Tên hiển thị nằm ở `profiles.nickname` (migration 0027), dùng cho Trang chủ, Cộng đồng, danh sách quản trị.
+- Ảnh huy hiệu, chương truyện, cây ở `img/rank/` được giữ lại để dùng cho cơ chế mới; tạo bằng `scripts/rank_images.py`.
 
 ## Chủ đề giao diện
 
-- Màu, chữ, logo theo Bộ nhận diện Tageswort 1.0 (tệp gốc trong `img/brand`, màu trong `themes.css`). Lora cho tiêu đề, từ cần học, tên hạng; Inter cho phần còn lại.
+- Màu, chữ, logo theo Bộ nhận diện Tageswort 1.0 (tệp gốc trong `img/brand`, màu trong `themes.css`). Lora cho tiêu đề, từ cần học; Inter cho phần còn lại.
 - Cài đặt → Giao diện: Rừng thiêng (mặc định), Bình minh, Cực quang, Tự động (ngày Bình minh, tối Rừng thiêng). Lưu trên từng máy (`tw_skin`).
 - `js/theme.js` đặt `html[data-skin]`; màu nằm trong `themes.css`, mỗi chủ đề một khối token.
 - Hình cây của Bình minh và Cực quang ở `img/rank/v2/`, tạo bằng `python3 scripts/rank_images.py --trees <thư mục 8 ảnh gốc>`. Chữ Lora theo giấy phép OFL (`fonts/LICENSE-Lora.txt`).
 
-## Nạp câu hỏi bằng AI và Hồ sơ năng lực (không tính xếp hạng)
+## Nạp câu hỏi bằng AI và Hồ sơ năng lực
 
 - App không gọi AI: soạn prompt theo tuỳ chỉnh, người học copy sang AI, dán câu trả lời về, app kiểm tra rồi cất vào kho.
 - `js/nap-core.js`: prompt, tách kết quả, chọn câu trong kho, cách tính Hồ sơ năng lực (chỉ logic). `js/nap.js`: màn Nạp câu hỏi. `js/hoso.js`: màn Hồ sơ năng lực. Màn làm bài dùng chung với Ngữ Pháp (`js/grammar.js`, `play`).
@@ -35,7 +33,7 @@ Kho từ vựng tiếng Đức cá nhân: chuẩn bị từ vào hàng chờ, h�
 - Hồ sơ: tỉ lệ đúng của 40 câu gần nhất trong 120 ngày, dưới 10 câu ghi "Chưa đủ mẫu". Câu cũ, câu có xem gợi ý không tính.
 - Kiểm thử: `node tests/nap.test.js`.
 
-## Ngữ Pháp (mục riêng, không tính xếp hạng)
+## Ngữ Pháp (mục riêng)
 - Nguồn nội dung và đặc tả: tài liệu "Tageswort 14 ngày Ngữ pháp A1–B1 v3.0".
 - Lý thuyết 14 ngày, 190 câu bài chính, 52 câu tự kiểm, đề ngày 14, 62 mã chủ điểm: `js/grammar-data.js`. Kho câu ôn tập (chỉ thêm vào cuối, mã câu tính theo vị trí): `js/grammar-pool.js`. Lời dặn, nghĩa tiếng Việt và gợi ý hiện cho người học (theo mã câu, không đổi đề và đáp án): `js/grammar-ask.js`.
 - Chấm, lịch ôn 1/3/7/14 ngày, hồ sơ năng lực, prompt AI, tách kết quả, thống kê: `js/grammar-core.js` (kiểm thử: `node tests/grammar.test.js`). Giao diện: `js/grammar.js`.

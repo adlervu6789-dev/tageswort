@@ -19,10 +19,9 @@
   <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/lora-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=acaf8e1c4b">
-  <link rel="stylesheet" href="glass.css?v=5121ada977">
-  <link rel="stylesheet" href="rank.css?v=7ef191deea">
-  <link rel="stylesheet" href="themes.css?v=a487fefdc6">
+  <link rel="stylesheet" href="style.css?v=f889afc854">
+  <link rel="stylesheet" href="glass.css?v=a0edb45916">
+  <link rel="stylesheet" href="themes.css?v=aaff85614e">
 </head>
 <body>
   <script src="js/icons.js?v=74b9acb8b7"></script>
@@ -82,10 +81,6 @@
           </div>
           <div id="home-msg" class="msg"></div>
         </div>
-        <div class="home-r">
-          <div id="rank-card"></div>
-          <div id="home-board" class="home-board"></div>
-        </div>
         <div class="home-b">
           <h2 class="h-sec">Học hôm nay</h2>
           <div class="card hlist">
@@ -118,6 +113,8 @@
         <p class="muted small" id="queue-note" style="margin:8px 6px 0"></p>
       </div>
 
+        </div>
+        <div class="home-r">
       <h2 class="h-sec">Thời gian học</h2>
       <div class="card tb-card" id="time-board"><p class="muted small" style="margin:0">Đang tính thời gian học…</p></div>
 
@@ -155,7 +152,7 @@
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-plus"/></svg></span><div><b>1 · Chuẩn bị từ</b><ul><li>Gõ mỗi từ một dòng (gợi ý khoảng 12 từ).</li><li>Bấm <b>Copy Prompt 1</b>, dán vào AI bất kỳ (Gemini, ChatGPT…).</li><li>Mỗi từ AI sẽ kèm một <b>câu gợi ý tiếng Việt</b> (tình huống đời thường, ngữ pháp A1–B1). Khi học, câu này hiện ngay trên ô Câu của bạn, kèm <b>từ gợi ý</b>: các từ chính trong câu (danh từ có mạo từ và số nhiều, động từ có sẵn dạng chia đúng ngôi và thì của câu). Bạn dựa vào đó dịch sang tiếng Đức, khỏi mất thời gian nghĩ câu và tra từ. Từ đã nạp trước bản này chỉ có câu, không có từ gợi ý.</li><li>Bấm nút <b>Copy</b> ở góc khung code của AI, dán lại vào app, bấm <b>Tách dữ liệu</b> rồi Lưu. Từ vào <b>hàng chờ</b>.</li><li>App tự loại từ trùng, không cần bạn bấm gì: từ đã có trong Kho từ hoặc hàng chờ, hay từ gõ lặp lại, sẽ bị bỏ khỏi danh sách và kết quả AI, kèm thông báo đã loại bao nhiêu từ. Hàng chờ cũng tự dọn từ trùng (giữ bản cũ nhất). "der See" và "die See" được tính là 2 từ khác nhau.</li><li>Hàng chờ ở Trang chủ chia thành từng khối theo ngày nạp (Hôm nay, Hôm qua, Thứ …), mỗi khối ghi số từ đang chờ. Bấm vào khối để xem danh sách từ; muốn bỏ từ nào thì bấm biểu tượng thùng rác, rồi bấm <b>Xoá</b> lần nữa để xác nhận. Khối chờ quá 3 ngày hiện màu đỏ để bạn học từ cũ trước.</li></ul></div></div>
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-book-open"/></svg></span><div><b>2 · Học phiên</b><ul><li>Mỗi từ: đọc nghĩa và ví dụ, nghe phát âm, viết 1 câu của bạn.</li><li>Copy Prompt 2 → dán vào AI → dán kết quả về app → chọn Đúng/Sai → <b>Ghi nhận</b>.</li><li>Từ đã ghi nhận vào Kho từ và được hẹn ôn từ ngày mai.</li></ul></div></div>
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-repeat-2"/></svg></span><div><b>3 · Ôn tập lặp lại ngắt quãng</b><ul><li>Chỉ hỏi những từ đến hạn hôm nay, tối đa 100 lượt/ngày (đổi trong Cài đặt).</li><li>Trả lời đúng → lần ôn sau xa hơn. Sai → gặp lại sớm.</li><li>Từ càng nhớ lâu, câu hỏi càng khó: trắc nghiệm → gõ từ → điền vào câu của bạn.</li></ul></div></div>
-        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-zap"/></svg></span><div><b>4 · Ôn tập Kho từ</b><ul><li>Luyện tự do bất cứ lúc nào, không ảnh hưởng lịch ôn.</li><li>Câu hỏi ngẫu nhiên, dễ · vừa · khó đan xen cho đỡ nhàm.</li><li>Mỗi từ tối đa 3 lần/ngày. Câu sai được hẹn ôn lại ngày mai.</li><li>Khi bật Xếp hạng, nút này thành <b>Luyện Rank</b>: hỏi từ trong Kho từ trước; luyện hết lượt hôm nay thì tự chuyển sang Động từ.</li></ul></div></div>
+        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-zap"/></svg></span><div><b>4 · Ôn tập Kho từ</b><ul><li>Luyện tự do bất cứ lúc nào, không ảnh hưởng lịch ôn.</li><li>Câu hỏi ngẫu nhiên, dễ · vừa · khó đan xen cho đỡ nhàm.</li><li>Mỗi từ tối đa 3 lần/ngày. Câu sai được hẹn ôn lại ngày mai.</li><li>Hỏi từ trong Kho từ trước; luyện hết lượt hôm nay thì tự chuyển sang Động từ.</li></ul></div></div>
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-library-big"/></svg></span><div><b>5 · Kho từ vựng</b><ul><li>Tất cả từ bạn đã đặt câu, lọc theo loại từ, mã lỗi, ngày nhập.</li><li>Mở một từ để xem lịch sử ôn, các câu đã viết, sửa nội dung.</li><li><b>↺ Ôn lại</b>: đưa từ vào lịch ôn hôm nay nếu bạn thấy đã quên.</li></ul></div></div>
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-languages"/></svg></span><div><b>6 · Kho động từ</b><ul><li>461 động từ A1–B2 với bảng chia Präsens, Präteritum, Perfekt.</li><li>Nhãn <b>Kho từ</b>/<b>Hàng chờ</b> cho biết động từ đã có trong kho của bạn chưa.</li><li>Thanh dưới cùng: <b>Học nhanh</b> (bài tập chia ngôi, chia thì) và ‹ › sang động từ khác.</li></ul></div></div>
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-rotate-ccw"/></svg></span><div><b>7 · Ôn tập động từ</b><ul><li>Ôn theo lịch các động từ bạn đã bấm "Đã học xong".</li><li>Hoặc luyện tự do theo trình độ A1–B2.</li></ul></div></div>
@@ -164,21 +161,15 @@
 
       <div class="sec-h">Thanh dưới cùng</div>
       <div class="card gd-list">
-        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-zap"/></svg></span><div><b>Nạp câu hỏi</b><ul><li>Hết câu hỏi có sẵn thì nạp thêm, <b>không giới hạn số bộ</b>, cho Ngữ Pháp, Kho từ, Động từ, Sổ lỗi, Luyện nói và Luyện đọc.</li><li>Ba bước: tuỳ chỉnh bộ câu → <b>Copy prompt</b>, gửi cho AI (Gemini, ChatGPT, Claude…) → copy câu trả lời, bấm <b>Dán và nạp vào kho</b>. App bỏ câu thiếu đáp án, câu sai định dạng và câu trùng.</li><li><b>App chọn giúp</b>: app tìm chỗ bạn còn yếu và chọn độ khó theo kết quả gần đây. <b>Tự chọn</b>: bạn chọn nội dung, dạng bài, độ khó và trình độ. Số câu và tình huống thì cách nào cũng chọn được.</li><li>Câu làm sai được hỏi lại ngày mai; làm đúng thì giãn ra 3, 7, 14, 30 ngày.</li><li>Gặp câu AI soạn sai hoặc khó hiểu: bấm <b>Bỏ khỏi bài</b>, câu đó không tính điểm và không hỏi lại.</li><li>Câu hỏi AI không tính điểm xếp hạng nhưng có tính vào Hồ sơ năng lực.</li></ul></div></div>
+        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-zap"/></svg></span><div><b>Nạp câu hỏi</b><ul><li>Hết câu hỏi có sẵn thì nạp thêm, <b>không giới hạn số bộ</b>, cho Ngữ Pháp, Kho từ, Động từ, Sổ lỗi, Luyện nói và Luyện đọc.</li><li>Ba bước: tuỳ chỉnh bộ câu → <b>Copy prompt</b>, gửi cho AI (Gemini, ChatGPT, Claude…) → copy câu trả lời, bấm <b>Dán và nạp vào kho</b>. App bỏ câu thiếu đáp án, câu sai định dạng và câu trùng.</li><li><b>App chọn giúp</b>: app tìm chỗ bạn còn yếu và chọn độ khó theo kết quả gần đây. <b>Tự chọn</b>: bạn chọn nội dung, dạng bài, độ khó và trình độ. Số câu và tình huống thì cách nào cũng chọn được.</li><li>Câu làm sai được hỏi lại ngày mai; làm đúng thì giãn ra 3, 7, 14, 30 ngày.</li><li>Gặp câu AI soạn sai hoặc khó hiểu: bấm <b>Bỏ khỏi bài</b>, câu đó không tính điểm và không hỏi lại.</li><li>Câu hỏi AI có tính vào Hồ sơ năng lực.</li></ul></div></div>
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-trending-up"/></svg></span><div><b>Hồ sơ năng lực</b><ul><li>Cho biết bạn vững hay yếu ở 6 kỹ năng và 9 nhóm ngữ pháp, tính từ mọi bài bạn đã làm trong app.</li><li><b>Vững</b> từ 80%, <b>Đang tiến bộ</b> từ 50%, <b>Cần luyện</b> dưới 50%. Dưới 10 câu thì ghi <b>Chưa đủ mẫu</b>.</li><li>Chạm một dòng, hoặc bấm <b>Luyện ngay</b>, để luyện đúng mục đó.</li><li>Trình độ A1 đến B2 chỉ là ước tính theo bài trong app, không phải kết quả thi và chưa đo phần nghe.</li></ul></div></div>
-        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-square-pen"/></svg></span><div><b>Ngữ Pháp</b><ul><li><b>14 ngày hệ thống hóa ngữ pháp A1 → B1</b>, mỗi ngày tối đa 120 phút, ngày cuối là bài kiểm định (40 câu, email, nói 2 phút). Không khoá: bạn mở ngày nào trước cũng được.</li><li>Mỗi ngày có 5 bước đánh số, làm lần lượt từ 1 đến 5: <b>Mục tiêu</b> → <b>Lý thuyết</b> (Cốt lõi đọc trước, Củng cố và Nhận biết đọc thêm) → <b>Tự kiểm</b> 4 câu → <b>Bài tập</b> → <b>Vận dụng</b> viết về chính bạn. Trên thanh bước, <b>xanh ✓</b> là đã nộp, <b>vàng</b> là đang làm, <b>nét đứt</b> là đã bỏ qua.</li><li>Mỗi câu hỏi có <b>lời dặn</b>, câu tiếng Đức và <b>nghĩa tiếng Việt</b> trên từng dòng riêng. Câu <b>Sửa lỗi</b> đã điền sẵn câu sai trong ô: bạn chỉ sửa chỗ sai rồi bấm Kiểm tra. Đề kiểm định ngày 14 không hiện nghĩa trước khi nộp.</li><li>Có hai chỉ số tách riêng. <b>Đã học</b>: xác nhận phần Cốt lõi, nộp bài tập và nộp Vận dụng, điểm thấp vẫn tính. <b>Đạt mục tiêu</b>: tự làm đúng 80% câu mới (ngày 14: 34/40), bài viết đủ ý, từ 6 lượt dùng cấu trúc và đúng 80%.</li><li><b>Ôn tập hôm nay</b>: chủ điểm được nhắc lại sau 1, 3, 7 và 14 ngày, câu sai quay lại ngay hôm sau. <b>Luyện tập cá nhân</b>: chọn 15 đến 120 phút, app lấy câu từ chỗ bạn còn yếu.</li><li><b>Hồ sơ năng lực</b>: 62 chủ điểm, từ Chưa kiểm chứng đến Đã thành thạo. Dưới 5 câu mới thì app ghi Chưa đủ mẫu. Mở lý thuyết giữa chừng hoặc gặp lại câu cũ thì không tính là tự làm.</li><li><b>Dùng AI</b>: Copy Prompt Bài tập để có bộ câu mới, Copy Prompt Chấm để chấm bài viết, rồi dán kết quả về. App kiểm tra trích dẫn và tự đếm điểm. AI có thể sai: bấm Đính chính, hoặc "Tính là đúng" khi chắc câu của mình đúng. Không có AI thì dùng phần Tự chấm.</li><li>Câu sai vào <b>Sổ lỗi ngữ pháp</b>, sửa lại không đổi điểm lần đầu. <b>Báo cáo</b> có tỉ lệ đúng, thời gian học, điểm yếu và nút tải file CSV.</li><li>Mục này lưu riêng và <b>không tính điểm Xếp hạng</b>. Điểm trong app không phải kết quả thi Goethe.</li></ul></div></div>
-        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-mic"/></svg></span><div><b>Luyện nói</b><ul><li><b>Lộ trình 21 phần</b> theo thứ tự A1 → A2 → B1 (Start Deutsch 1, Goethe A2, Goethe B1), phần cuối là thi thử Goethe B1. Phần sau mở khi phần trước đã được chấm ít nhất 1 lần; mỗi phần luyện lại bao nhiêu lần cũng được.</li><li>Mỗi phần có đề, thẻ gợi ý, <b>khung câu</b>, <b>Redemittel</b> (chạm 🔊 để nghe, + để thêm vào Chuẩn bị từ) và mẹo. Chọn mức hỗ trợ: <b>Có khung câu</b> → <b>Chỉ từ khóa</b> → <b>Như thi thật</b>. Bắt đầu dễ, lên mức khi đạt ≥ 75%.</li><li>Bước luyện: đếm giờ chuẩn bị, ghi Notizen (chỉ từ khóa) → bấm micro để ghi âm (thanh thời gian xanh là khung mục tiêu). Phần hỏi – đáp và lập kế hoạch có <b>bạn cùng thi</b>: bấm Lượt tiếp, app đọc câu bằng giọng Đức để bạn đáp.</li><li>Chấm điểm: bấm <b>Copy Prompt Giám khảo</b>, rồi <b>Chia sẻ</b> (điện thoại) hoặc <b>Tải bản ghi</b> và đính kèm vào Gemini, dán prompt, gửi. Dán kết quả về app, bấm <b>Chấm điểm và lưu</b>. Không ghi âm được thì gõ lại lời bạn nói.</li><li>Bản ghi tự được chuyển sang <b>MP3</b> ngay trên máy: gửi được cho Gemini, ChatGPT (chỉ gói trả phí), qua Zalo, AirDrop, iPhone mở được. Claude hiện chưa nhận file âm thanh, hãy gõ lại lời nói. Chuyển MP3 dùng thư viện LAME (lame.sourceforge.net).</li><li>Giám khảo AI chấm theo tiêu chí Goethe từng bậc A–E: A1 (Hoàn thành nhiệm vụ, Từ vựng & câu cơ bản, Phát âm), A2 (thêm Tương tác & dùng đúng du/Sie, Từ vựng, Ngữ pháp), B1 (Erfüllung, Interaktion ở Teil 1 và 3, Kohärenz ở Teil 2, Wortschatz, Strukturen, Aussprache). Mức E ở Hoàn thành nhiệm vụ thì phần đó 0 điểm. Mở <b>Giám khảo chấm gì ở phần này</b> để xem trước khi nói.</li><li>App tự tính điểm %, đạt từ 60%, và quy đổi theo thang của kỳ thi: A1 /15 điểm, A2 /25 điểm (cần ≥ 15), B1 /100 điểm (cần ≥ 60). Bài gõ chữ không chấm Phát âm.</li><li><b>Bảng tiến bộ nói</b>: số phần đã đạt, điểm trung bình 7 ngày, chuỗi ngày luyện, biểu đồ 14 ngày, lỗi theo loại. Mỗi phần có <b>Lịch sử chấm</b> với biểu đồ điểm qua các lần.</li><li><b>Sổ lỗi nói</b> tách riêng với Sổ lỗi viết câu; đánh dấu "Đã sửa" khi bạn đã nói đúng.</li><li><b>Đề mới bằng AI</b>: ở mỗi phần, bấm nút này để nạp đề khác cùng dạng thi và cùng tiêu chí chấm. Đề đã nạp nằm cạnh Đề gốc.</li><li>Điểm, lịch sử và lỗi lưu theo tài khoản. Bản ghi âm chỉ lưu trên máy đang dùng (40 bản gần nhất), không tải lên tài khoản. Luyện nói không cộng vào Xếp hạng hay Thời gian học.</li></ul></div></div>
-        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-newspaper"/></svg></span><div><b>Luyện đọc</b><ul><li><b>Luyện đề thi</b>: chọn kỳ thi Goethe, ÖSD hoặc telc, trình độ A1–B2, rồi chọn một phần (Teil/Aufgabe) hoặc cả bài đọc. Mỗi kỳ thi có prompt riêng để AI soạn đề đúng dạng đề thật: Đúng/Sai, Ja/Nein, trắc nghiệm a/b/c, ghép nối (có “x = không có”), điền từ. ÖSD B1 dùng chung dạng đề với Goethe B1; telc A1 là Start Deutsch 1, chung với Goethe A1.</li><li><b>Luyện đọc tự do</b>: không cần chọn dạng đề. Dán bài đọc của bạn, hoặc để trống để AI tự viết bài theo chủ đề và độ dài bạn chọn. AI soạn 6, 10 hoặc 15 câu đọc hiểu và chọn ra từ vựng quan trọng.</li><li>Bấm <b>Copy Prompt Đọc</b>, dán vào AI, bấm nút Copy ở góc khung code của AI, dán lại vào app rồi bấm <b>Tách đề và bắt đầu</b>.</li><li><b>Luyện</b>: biết đúng/sai và giải thích ngay sau mỗi câu. <b>Thi thử</b>: đồng hồ chạy theo thời gian chuẩn của phần thi, nộp bài mới chấm.</li><li>Bấm <b>Xem câu bằng chứng trong bài</b> để app tô xanh câu chứa đáp án. Câu nào AI trích câu bằng chứng không có trong bài thì có dấu ⚠ và không tính điểm.</li><li>Chạm vào từ lạ trong bài (tô vàng), hoặc tick từ trong danh sách từ vựng, rồi bấm <b>+ Chuẩn bị</b>: các từ vào danh sách ở màn Chuẩn bị từ, học tiếp như thường (Prompt 1 → đặt câu → Kho từ).</li><li>Bài đã làm và điểm cao nhất lưu theo tài khoản: mở được trên mọi thiết bị (điện thoại, máy tính), làm lại bất cứ lúc nào. Bài đã làm trước đây trên máy sẽ tự chuyển lên tài khoản khi bạn mở Luyện đọc. Luyện đọc chưa tính điểm Xếp hạng và chưa cộng vào Thời gian học.</li></ul></div></div>
+        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-square-pen"/></svg></span><div><b>Ngữ Pháp</b><ul><li><b>14 ngày hệ thống hóa ngữ pháp A1 → B1</b>, mỗi ngày tối đa 120 phút, ngày cuối là bài kiểm định (40 câu, email, nói 2 phút). Không khoá: bạn mở ngày nào trước cũng được.</li><li>Mỗi ngày có 5 bước đánh số, làm lần lượt từ 1 đến 5: <b>Mục tiêu</b> → <b>Lý thuyết</b> (Cốt lõi đọc trước, Củng cố và Nhận biết đọc thêm) → <b>Tự kiểm</b> 4 câu → <b>Bài tập</b> → <b>Vận dụng</b> viết về chính bạn. Trên thanh bước, <b>xanh ✓</b> là đã nộp, <b>vàng</b> là đang làm, <b>nét đứt</b> là đã bỏ qua.</li><li>Mỗi câu hỏi có <b>lời dặn</b>, câu tiếng Đức và <b>nghĩa tiếng Việt</b> trên từng dòng riêng. Câu <b>Sửa lỗi</b> đã điền sẵn câu sai trong ô: bạn chỉ sửa chỗ sai rồi bấm Kiểm tra. Đề kiểm định ngày 14 không hiện nghĩa trước khi nộp.</li><li>Có hai chỉ số tách riêng. <b>Đã học</b>: xác nhận phần Cốt lõi, nộp bài tập và nộp Vận dụng, điểm thấp vẫn tính. <b>Đạt mục tiêu</b>: tự làm đúng 80% câu mới (ngày 14: 34/40), bài viết đủ ý, từ 6 lượt dùng cấu trúc và đúng 80%.</li><li><b>Ôn tập hôm nay</b>: chủ điểm được nhắc lại sau 1, 3, 7 và 14 ngày, câu sai quay lại ngay hôm sau. <b>Luyện tập cá nhân</b>: chọn 15 đến 120 phút, app lấy câu từ chỗ bạn còn yếu.</li><li><b>Hồ sơ năng lực</b>: 62 chủ điểm, từ Chưa kiểm chứng đến Đã thành thạo. Dưới 5 câu mới thì app ghi Chưa đủ mẫu. Mở lý thuyết giữa chừng hoặc gặp lại câu cũ thì không tính là tự làm.</li><li><b>Dùng AI</b>: Copy Prompt Bài tập để có bộ câu mới, Copy Prompt Chấm để chấm bài viết, rồi dán kết quả về. App kiểm tra trích dẫn và tự đếm điểm. AI có thể sai: bấm Đính chính, hoặc "Tính là đúng" khi chắc câu của mình đúng. Không có AI thì dùng phần Tự chấm.</li><li>Câu sai vào <b>Sổ lỗi ngữ pháp</b>, sửa lại không đổi điểm lần đầu. <b>Báo cáo</b> có tỉ lệ đúng, thời gian học, điểm yếu và nút tải file CSV.</li><li>Mục này lưu riêng. Điểm trong app không phải kết quả thi Goethe.</li></ul></div></div>
+        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-mic"/></svg></span><div><b>Luyện nói</b><ul><li><b>Lộ trình 21 phần</b> theo thứ tự A1 → A2 → B1 (Start Deutsch 1, Goethe A2, Goethe B1), phần cuối là thi thử Goethe B1. Phần sau mở khi phần trước đã được chấm ít nhất 1 lần; mỗi phần luyện lại bao nhiêu lần cũng được.</li><li>Mỗi phần có đề, thẻ gợi ý, <b>khung câu</b>, <b>Redemittel</b> (chạm 🔊 để nghe, + để thêm vào Chuẩn bị từ) và mẹo. Chọn mức hỗ trợ: <b>Có khung câu</b> → <b>Chỉ từ khóa</b> → <b>Như thi thật</b>. Bắt đầu dễ, lên mức khi đạt ≥ 75%.</li><li>Bước luyện: đếm giờ chuẩn bị, ghi Notizen (chỉ từ khóa) → bấm micro để ghi âm (thanh thời gian xanh là khung mục tiêu). Phần hỏi – đáp và lập kế hoạch có <b>bạn cùng thi</b>: bấm Lượt tiếp, app đọc câu bằng giọng Đức để bạn đáp.</li><li>Chấm điểm: bấm <b>Copy Prompt Giám khảo</b>, rồi <b>Chia sẻ</b> (điện thoại) hoặc <b>Tải bản ghi</b> và đính kèm vào Gemini, dán prompt, gửi. Dán kết quả về app, bấm <b>Chấm điểm và lưu</b>. Không ghi âm được thì gõ lại lời bạn nói.</li><li>Bản ghi tự được chuyển sang <b>MP3</b> ngay trên máy: gửi được cho Gemini, ChatGPT (chỉ gói trả phí), qua Zalo, AirDrop, iPhone mở được. Claude hiện chưa nhận file âm thanh, hãy gõ lại lời nói. Chuyển MP3 dùng thư viện LAME (lame.sourceforge.net).</li><li>Giám khảo AI chấm theo tiêu chí Goethe từng bậc A–E: A1 (Hoàn thành nhiệm vụ, Từ vựng & câu cơ bản, Phát âm), A2 (thêm Tương tác & dùng đúng du/Sie, Từ vựng, Ngữ pháp), B1 (Erfüllung, Interaktion ở Teil 1 và 3, Kohärenz ở Teil 2, Wortschatz, Strukturen, Aussprache). Mức E ở Hoàn thành nhiệm vụ thì phần đó 0 điểm. Mở <b>Giám khảo chấm gì ở phần này</b> để xem trước khi nói.</li><li>App tự tính điểm %, đạt từ 60%, và quy đổi theo thang của kỳ thi: A1 /15 điểm, A2 /25 điểm (cần ≥ 15), B1 /100 điểm (cần ≥ 60). Bài gõ chữ không chấm Phát âm.</li><li><b>Bảng tiến bộ nói</b>: số phần đã đạt, điểm trung bình 7 ngày, chuỗi ngày luyện, biểu đồ 14 ngày, lỗi theo loại. Mỗi phần có <b>Lịch sử chấm</b> với biểu đồ điểm qua các lần.</li><li><b>Sổ lỗi nói</b> tách riêng với Sổ lỗi viết câu; đánh dấu "Đã sửa" khi bạn đã nói đúng.</li><li><b>Đề mới bằng AI</b>: ở mỗi phần, bấm nút này để nạp đề khác cùng dạng thi và cùng tiêu chí chấm. Đề đã nạp nằm cạnh Đề gốc.</li><li>Điểm, lịch sử và lỗi lưu theo tài khoản. Bản ghi âm chỉ lưu trên máy đang dùng (40 bản gần nhất), không tải lên tài khoản. Luyện nói chưa cộng vào Thời gian học.</li></ul></div></div>
+        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-newspaper"/></svg></span><div><b>Luyện đọc</b><ul><li><b>Luyện đề thi</b>: chọn kỳ thi Goethe, ÖSD hoặc telc, trình độ A1–B2, rồi chọn một phần (Teil/Aufgabe) hoặc cả bài đọc. Mỗi kỳ thi có prompt riêng để AI soạn đề đúng dạng đề thật: Đúng/Sai, Ja/Nein, trắc nghiệm a/b/c, ghép nối (có “x = không có”), điền từ. ÖSD B1 dùng chung dạng đề với Goethe B1; telc A1 là Start Deutsch 1, chung với Goethe A1.</li><li><b>Luyện đọc tự do</b>: không cần chọn dạng đề. Dán bài đọc của bạn, hoặc để trống để AI tự viết bài theo chủ đề và độ dài bạn chọn. AI soạn 6, 10 hoặc 15 câu đọc hiểu và chọn ra từ vựng quan trọng.</li><li>Bấm <b>Copy Prompt Đọc</b>, dán vào AI, bấm nút Copy ở góc khung code của AI, dán lại vào app rồi bấm <b>Tách đề và bắt đầu</b>.</li><li><b>Luyện</b>: biết đúng/sai và giải thích ngay sau mỗi câu. <b>Thi thử</b>: đồng hồ chạy theo thời gian chuẩn của phần thi, nộp bài mới chấm.</li><li>Bấm <b>Xem câu bằng chứng trong bài</b> để app tô xanh câu chứa đáp án. Câu nào AI trích câu bằng chứng không có trong bài thì có dấu ⚠ và không tính điểm.</li><li>Chạm vào từ lạ trong bài (tô vàng), hoặc tick từ trong danh sách từ vựng, rồi bấm <b>+ Chuẩn bị</b>: các từ vào danh sách ở màn Chuẩn bị từ, học tiếp như thường (Prompt 1 → đặt câu → Kho từ).</li><li>Bài đã làm và điểm cao nhất lưu theo tài khoản: mở được trên mọi thiết bị (điện thoại, máy tính), làm lại bất cứ lúc nào. Bài đã làm trước đây trên máy sẽ tự chuyển lên tài khoản khi bạn mở Luyện đọc. Luyện đọc chưa cộng vào Thời gian học.</li></ul></div></div>
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-sticky-note"/></svg></span><div><b>Sổ tay</b><ul><li>Ghi chú tự do: ngữ pháp, mẫu câu, việc cần nhớ. Chỉ bạn xem được.</li><li>Tự lưu khi gõ. <b>Ghim</b> ghi chú quan trọng để nó luôn nằm trên cùng.</li><li>Có ô tìm kiếm khi bạn có từ 4 ghi chú trở lên.</li></ul></div></div>
-        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-users"/></svg></span><div><b>Cộng đồng</b><ul><li>Bảng tin cho người học Tageswort: chia sẻ câu hay, mẹo nhớ từ, hỏi đáp tiếng Đức.</li><li>Đăng chữ (tối đa 2000 ký tự) và tối đa 4 ảnh. Ảnh được nén nhỏ trước khi tải lên.</li><li>Chạm <b>Thích</b> để thả 👍; nhấn giữ (máy tính: rê chuột) để chọn 😍 🤣 😂 👌 👍 🤝 ✈️ <svg class="emflag" viewBox="0 0 5 3" role="img" aria-label="Cờ Đức"><rect width="5" height="1" fill="#000"/><rect y="1" width="5" height="1" fill="#DD0000"/><rect y="2" width="5" height="1" fill="#FFCE00"/></svg> <svg class="emflag" viewBox="0 0 30 20" role="img" aria-label="Cờ Việt Nam"><rect width="30" height="20" fill="#DA251D"/><polygon fill="#FFFF00" points="15,4 16.76,9.57 22.6,9.53 17.85,12.93 19.7,18.47 15,15 10.3,18.47 12.15,12.93 7.4,9.53 13.24,9.57"/></svg>. Dùng được ở cả bài viết và bình luận.</li><li>Bấm <b>Trả lời</b> dưới bình luận để trả lời đúng người đó. Xoá được bài và bình luận của bạn. Bài không phù hợp thì bấm biểu tượng cờ ở góc bài để báo cáo; chỉ quản trị viên nhận được báo cáo.</li><li>Ô <b>Bài viết của tôi</b> gom tất cả bài bạn đã đăng.</li><li><b>Ghi chú Công khai / Riêng tư</b>: trong mỗi ghi chú ở Sổ tay có nút chọn <b>Riêng tư</b> (mặc định, chỉ bạn xem) hoặc <b>Công khai</b>. Ghi chú công khai hiện trên Cộng đồng, tự cập nhật khi bạn sửa; mọi người thả cảm xúc, bình luận và bấm <b>⭐ Lưu</b> để có bản sao trong Sổ tay của họ (ghi kèm nguồn, sửa thoải mái). Chuyển lại Riêng tư thì bài ẩn đi, giữ nguyên lượt lưu và bình luận. Ô <b>Ghi chú</b> ở Cộng đồng gom các ghi chú công khai; mục <b>Ghi chú được yêu thích nhất</b> xếp theo lượt lưu, rồi cảm xúc, bình luận. Chuông báo khi có người lưu ghi chú của bạn.</li><li>Báo cáo chỉ gửi tới quản trị viên (chủ app và người được chủ app cấp quyền trong Cài đặt → Phân quyền quản trị). Quản trị viên nhận báo cáo qua chuông, mở bài để Xoá hoặc Bỏ qua.</li><li>Có bài mới, ô Cộng đồng ở thanh dưới sáng lên kèm số bài. Chuông trong tab Cộng đồng báo ai đã thả cảm xúc, bình luận, trả lời bạn.</li><li>Tên hiển thị là tên bạn đặt trong Cài đặt → Đấu xếp hạng. Không ai thấy email của bạn.</li></ul></div></div>
-        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-settings"/></svg></span><div><b>Giao diện và chủ đề</b><ul><li>Chọn Rừng thiêng, Bình minh hoặc Cực quang trong Cài đặt → Giao diện. <b>Tự động</b> dùng Bình minh ban ngày, Rừng thiêng buổi tối, theo giờ bạn đặt. Lựa chọn lưu trên từng máy.</li><li>Trên máy tính, thanh mục nằm phía trên; Trang chủ có thêm bảng xếp hạng thu gọn.</li><li>Mở một mục thì màn hình trượt từ phải, quay lại thì trượt từ trái và Trang chủ đứng đúng chỗ cũ.</li><li>Thấy chóng mặt hoặc khó đọc? Bật Giảm chuyển động hoặc Giảm độ trong suốt trong cài đặt của điện thoại hay máy tính, app sẽ tự làm theo.</li></ul></div></div>
+        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-users"/></svg></span><div><b>Cộng đồng</b><ul><li>Bảng tin cho người học Tageswort: chia sẻ câu hay, mẹo nhớ từ, hỏi đáp tiếng Đức.</li><li>Đăng chữ (tối đa 2000 ký tự) và tối đa 4 ảnh. Ảnh được nén nhỏ trước khi tải lên.</li><li>Chạm <b>Thích</b> để thả 👍; nhấn giữ (máy tính: rê chuột) để chọn 😍 🤣 😂 👌 👍 🤝 ✈️ <svg class="emflag" viewBox="0 0 5 3" role="img" aria-label="Cờ Đức"><rect width="5" height="1" fill="#000"/><rect y="1" width="5" height="1" fill="#DD0000"/><rect y="2" width="5" height="1" fill="#FFCE00"/></svg> <svg class="emflag" viewBox="0 0 30 20" role="img" aria-label="Cờ Việt Nam"><rect width="30" height="20" fill="#DA251D"/><polygon fill="#FFFF00" points="15,4 16.76,9.57 22.6,9.53 17.85,12.93 19.7,18.47 15,15 10.3,18.47 12.15,12.93 7.4,9.53 13.24,9.57"/></svg>. Dùng được ở cả bài viết và bình luận.</li><li>Bấm <b>Trả lời</b> dưới bình luận để trả lời đúng người đó. Xoá được bài và bình luận của bạn. Bài không phù hợp thì bấm biểu tượng cờ ở góc bài để báo cáo; chỉ quản trị viên nhận được báo cáo.</li><li>Ô <b>Bài viết của tôi</b> gom tất cả bài bạn đã đăng.</li><li><b>Ghi chú Công khai / Riêng tư</b>: trong mỗi ghi chú ở Sổ tay có nút chọn <b>Riêng tư</b> (mặc định, chỉ bạn xem) hoặc <b>Công khai</b>. Ghi chú công khai hiện trên Cộng đồng, tự cập nhật khi bạn sửa; mọi người thả cảm xúc, bình luận và bấm <b>⭐ Lưu</b> để có bản sao trong Sổ tay của họ (ghi kèm nguồn, sửa thoải mái). Chuyển lại Riêng tư thì bài ẩn đi, giữ nguyên lượt lưu và bình luận. Ô <b>Ghi chú</b> ở Cộng đồng gom các ghi chú công khai; mục <b>Ghi chú được yêu thích nhất</b> xếp theo lượt lưu, rồi cảm xúc, bình luận. Chuông báo khi có người lưu ghi chú của bạn.</li><li>Báo cáo chỉ gửi tới quản trị viên (chủ app và người được chủ app cấp quyền trong Cài đặt → Phân quyền quản trị). Quản trị viên nhận báo cáo qua chuông, mở bài để Xoá hoặc Bỏ qua.</li><li>Có bài mới, ô Cộng đồng ở thanh dưới sáng lên kèm số bài. Chuông trong tab Cộng đồng báo ai đã thả cảm xúc, bình luận, trả lời bạn.</li><li>Tên hiển thị là tên bạn đặt trong Cài đặt → Hồ sơ. Không ai thấy email của bạn.</li></ul></div></div>
+        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-settings"/></svg></span><div><b>Giao diện và chủ đề</b><ul><li>Chọn Rừng thiêng, Bình minh hoặc Cực quang trong Cài đặt → Giao diện. <b>Tự động</b> dùng Bình minh ban ngày, Rừng thiêng buổi tối, theo giờ bạn đặt. Lựa chọn lưu trên từng máy.</li><li>Trên máy tính, thanh mục nằm phía trên; thời gian học nằm ở cột bên phải Trang chủ.</li><li>Mở một mục thì màn hình trượt từ phải, quay lại thì trượt từ trái và Trang chủ đứng đúng chỗ cũ.</li><li>Thấy chóng mặt hoặc khó đọc? Bật Giảm chuyển động hoặc Giảm độ trong suốt trong cài đặt của điện thoại hay máy tính, app sẽ tự làm theo.</li></ul></div></div>
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-message"/></svg></span><div><b>Góp ý (trong Cài đặt)</b><ul><li>Chọn Báo lỗi, Ý tưởng hoặc Khác, viết vài dòng rồi bấm Gửi.</li><li>Chỉ chủ app đọc được. Bạn xem lại góp ý đã gửi và trạng thái: Đã gửi → Đã xem → Đã xử lý.</li></ul></div></div>
-      </div>
-
-      <div class="sec-h">Xếp hạng</div>
-      <div class="card gd-list">
-        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-swords"/></svg></span><div><b>Đấu xếp hạng (tuỳ chọn)</b><ul><li>Bật trong Cài đặt hoặc thẻ Xếp hạng ở Trang chủ. Tắt rồi bật lại vẫn giữ hạng.</li><li>Mọi phần ôn tập đều tính điểm: Ôn tập lặp lại ngắt quãng, Luyện Rank, Ôn tập động từ. Đúng +4, sai −3 (Siêu tập trung: +8, −5).</li><li>Mỗi từ/động từ tính tối đa 3 lượt mỗi ngày. Đặt câu, Sổ lỗi, Học nhanh, Ngữ Pháp, câu hỏi AI không tính điểm.</li><li>Luyện Rank hỏi Kho từ trước, hết lượt thì chuyển sang Động từ. Đủ 100 điểm là lên bậc.</li><li>Ảnh đại diện có khung theo màu hạng: hạng càng cao, khung càng sáng.</li></ul></div></div>
-        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-sprout"/></svg></span><div><b>Hạt giống cuối cùng</b><ul><li>Bảy hạng là bảy chặng đường tới Asgard: Lữ Khách → Người Chăm Cây → Học Giả → Sứ Giả → Kỵ Sĩ → Người Giữ Cầu → Huyền Thoại. Mỗi hạng có bậc II rồi bậc I; sau Huyền Thoại I là 1★, 2★… không giới hạn.</li><li><b>Hành trình</b>: cây Yggdrasil lớn theo hạng cao nhất bạn từng đạt. Lần đầu lên hạng mới sẽ mở một chương truyện kèm một câu tiếng Đức; đọc lại lúc nào cũng được.</li><li><b>Lá từ vựng</b>: mỗi từ, mỗi động từ trả lời đúng có tính điểm mọc một chiếc lá. Ở hạng Huyền Thoại, cứ mỗi 5★ mới, lá của từ đưa bạn tới mốc hoá vàng. Chạm lá để xem từ hoặc bấm <b>Ôn lại</b>.</li><li>Tụt hạng hay nghỉ học: lá, chương và cây vẫn giữ nguyên. Đọc truyện, xem lá không cộng điểm.</li><li><b>Khoe</b>: xem trước ảnh, tự chọn có hiện tên và vị trí hay không, rồi mới chia sẻ.</li></ul></div></div>
       </div>
 
       <div class="sec-h">Mẹo nhỏ</div>
@@ -286,9 +277,9 @@
             <div class="pf-acts"><button type="button" class="btn sec sm" id="pf-pick"><svg class="ic"><use href="#i-image"/></svg>Đổi ảnh đại diện</button>
               <button type="button" class="link small" id="pf-remove" hidden>Xoá ảnh</button>
               <input type="file" id="pf-file" accept="image/*" hidden></div></div>
-          <p class="timer-hint">Ảnh hiện ở thẻ Xếp hạng, Bảng xếp hạng và Cộng đồng. Khung ảnh đổi màu theo rank của bạn.</p>
+          <p class="timer-hint">Ảnh và tên hiện ở Trang chủ và Cộng đồng.</p>
           <div class="mode-h">Tên hiển thị</div>
-          <div class="row" style="gap:8px"><input id="rank-nick" maxlength="24" placeholder="VD: Adler" autocomplete="nickname" style="flex:1"><button type="button" class="btn sec" id="rank-nick-save" style="width:auto">Lưu</button></div>
+          <div class="row" style="gap:8px"><input id="pf-nick" maxlength="24" placeholder="VD: Adler" autocomplete="nickname" style="flex:1"><button type="button" class="btn sec" id="pf-nick-save" style="width:auto">Lưu</button></div>
           <div id="pf-msg" class="msg"></div>
         </div>
         <div class="sec-h">Giao diện</div>
@@ -328,13 +319,6 @@
           <div id="mode-msg" class="msg"></div>
         </div>
 
-        <div class="sec-h">Đấu xếp hạng</div>
-        <div class="set-group mode-box" id="rank-toggle">
-          <div class="set-row" style="padding:0"><span class="lbl" style="margin:0;color:var(--text);flex:1">Bật Đấu xếp hạng</span>
-            <label class="ios-switch"><input type="checkbox" data-rank-switch aria-label="Đấu xếp hạng"><span class="sw-track"><span class="sw-knob"></span></span></label></div>
-          <p class="timer-hint">Bật: mọi phần ôn tập được tính điểm hạng (đúng +4, sai −3); bật thêm Siêu tập trung thì +8, −5. Mỗi từ tính tối đa 3 lượt/ngày. Đặt câu, Sổ lỗi, Học nhanh không tính. Tắt rồi bật lại vẫn giữ hạng.</p>
-          <div id="rank-set-msg" class="msg"></div>
-        </div>
 
         <div class="sec-h">Ôn tập &amp; Sổ lỗi</div>
         <div class="set-group">
@@ -749,12 +733,10 @@
       <div class="learn-top">
         <button type="button" class="icon-round" id="rv-quit" aria-label="Thoát ôn tập" style="background:none"><svg class="ic"><use href="#i-x"/></svg></button>
         <div class="lt-t"><b id="rv-pos">Câu 1/20</b><small><span id="rv-clock">0s</span></small></div>
-        <span class="rv-x2" id="rv-x2" hidden>x2</span>
         <span class="row small" style="gap:4px;font-weight:600;padding-right:4px"><svg class="ic bad"><use href="#i-flame"/></svg><span id="rv-streak">0</span></span>
         <button type="button" class="btn sm sec rv-end" id="rv-end">Kết thúc</button>
       </div>
       <div class="bar"><div id="rv-bar"></div></div>
-      <div class="rk-mini" data-rank-mini hidden></div>
       <div class="card rv-card" id="rv-card">
         <div class="rv-kind" id="rv-kind"></div>
         <div class="rv-q" id="rv-q"></div>
@@ -773,7 +755,6 @@
         <div><b id="rs-bad" class="bad">0</b><span>sai</span></div>
         <div><b id="rs-fast">0</b><span>trả lời nhanh</span></div>
       </div>
-      <div id="rs-rank"></div>
       <div class="sec-h">Từng từ</div>
       <div class="list" id="rs-list"></div>
       <div id="rs-msg" class="msg"></div>
@@ -816,36 +797,10 @@
       </div>
     </section>
 
-    <!-- Xếp hạng: "Hạt giống cuối cùng" (js/rank.js, js/rank-story.js, rank.css) -->
-    <section id="rank-view" class="hidden">
-      <div class="rk-top"><button type="button" class="link back" id="rank-back"><svg class="ic"><use href="#i-chevron-left"/></svg>Trang chủ</button><button type="button" class="link rk-rules-b" data-rk-rules>Luật chơi</button></div>
-      <h1 class="lt">Hạt giống cuối cùng</h1>
-      <div class="segc" id="rk-tabs" role="tablist" aria-label="Xếp hạng">
-        <button type="button" role="tab" class="on" data-rk-tab="hanh-trinh" aria-controls="rk-journey" aria-selected="true">Hành trình</button>
-        <button type="button" role="tab" data-rk-tab="la" aria-controls="rk-leaves" aria-selected="false" tabindex="-1">Lá từ vựng</button>
-        <button type="button" role="tab" data-rk-tab="bang" aria-controls="rk-board" aria-selected="false" tabindex="-1">Bảng xếp hạng</button>
-      </div>
-      <div id="rank-msg" class="msg"></div>
-      <div id="rk-journey" role="tabpanel" aria-label="Hành trình"></div>
-      <div id="rk-leaves" role="tabpanel" aria-label="Lá từ vựng" hidden></div>
-      <div id="rk-board" role="tabpanel" aria-label="Bảng xếp hạng" hidden></div>
-      <template id="rk-rules-tpl">
-        <h2>Luật chơi</h2>
-        <div class="rk-rl"><svg class="ic"><use href="#i-zap"/></svg><p><b>Điểm.</b> Mọi phần ôn tập đều được tính: Ôn tập lặp lại ngắt quãng, Luyện Rank, Ôn tập động từ. Đúng +4, sai −3. Bật Siêu tập trung: đúng +8, sai −5. Đặt câu, Sổ lỗi và Học nhanh không tính điểm.</p></div>
-        <div class="rk-rl"><svg class="ic"><use href="#i-trending-up"/></svg><p><b>Thăng hạng.</b> Đủ 100 điểm là lên bậc ngay, điểm dư được giữ lại. Sai chỉ trừ vài điểm, không mất công sức đã tích.</p></div>
-        <div class="rk-rl"><svg class="ic"><use href="#i-shield"/></svg><p><b>Khiên.</b> Ở 0 điểm mà sai thì mất 1 khiên; hết khiên thì rớt 1 bậc (70 điểm). <i>Mỗi bậc mới hồi đủ 2 khiên.</i></p></div>
-        <div class="rk-rl"><svg class="ic"><use href="#i-lock"/></svg><p><b>Công bằng.</b> Mỗi từ, mỗi động từ chỉ được tính điểm tối đa 3 lượt mỗi ngày; câu làm lại không tính. Bảng chỉ hiện tên, ảnh đại diện và hạng, không hiện email.</p></div>
-        <div class="rk-rl"><svg class="ic"><use href="#i-sprout"/></svg><p><b>Lá từ vựng.</b> Mỗi từ, mỗi động từ trả lời đúng có tính điểm mọc một chiếc lá. Ở hạng Huyền Thoại, mỗi lần đầu đạt 5★, 10★, 15★… lá của từ đưa bạn tới mốc hoá vàng. Tụt hạng hay nghỉ học không mất lá, không mất chương, cây không nhỏ lại.</p></div>
-        <h3>Tên hạng mới</h3>
-        <table class="rk-map"><thead><tr><th>Trước đây</th><th>Bây giờ</th></tr></thead><tbody><tr><td>Đồng</td><td>Lữ Khách</td></tr><tr><td>Bạc</td><td>Người Chăm Cây</td></tr><tr><td>Vàng</td><td>Học Giả</td></tr><tr><td>Bạch Kim</td><td>Sứ Giả</td></tr><tr><td>Kim Cương</td><td>Kỵ Sĩ</td></tr><tr><td>Cao Thủ</td><td>Người Giữ Cầu</td></tr><tr><td>Thách Đấu</td><td>Huyền Thoại</td></tr></tbody></table>
-        <p class="s">Chỉ đổi tên và hình. Bậc, sao, điểm và khiên của bạn giữ nguyên.</p>
-      </template>
-    </section>
-
     <!-- Kho từ -->
     <section id="bank-view" class="hidden">
       <button type="button" class="link back" id="bank-back"><svg class="ic"><use href="#i-chevron-left"/></svg>Trang chủ</button>
-      <div class="page-h"><h1 class="lt">Kho từ</h1><span class="muted" id="bank-count"></span><span class="sp"></span><button type="button" class="btn sm" data-farm style="width:auto"><svg class="ic"><use href="#i-swords"/></svg><span data-farm-label>Luyện</span></button></div>
+      <div class="page-h"><h1 class="lt">Kho từ</h1><span class="muted" id="bank-count"></span><span class="sp"></span><button type="button" class="btn sm" id="bank-farm" style="width:auto"><svg class="ic"><use href="#i-play"/></svg>Luyện</button></div>
       <div class="search-field"><svg class="ic"><use href="#i-search"/></svg><input id="bank-q" type="search" placeholder="Tìm từ Đức hoặc nghĩa Việt" autocomplete="off"></div>
       <div class="chips scroll" id="bank-quick" style="margin-top:10px">
         <button type="button" class="chip on" data-quick="">Tất cả</button>
@@ -977,7 +932,6 @@
         <div class="lt-t"><b id="vrv-pos">Câu 1/20</b><small><span id="vrv-mode"></span> · <span id="vrv-clock">0s</span></small></div>
       </div>
       <div class="bar"><div id="vrv-bar"></div></div>
-      <div class="rk-mini" data-rank-mini hidden></div>
       <div class="card rv-card" id="vrv-card">
         <div class="rv-kind" id="vrv-kind"></div>
         <div class="rv-q" id="vrv-q"></div>
@@ -995,7 +949,6 @@
         <div><b id="vs-bad" class="bad">0</b><span>sai</span></div>
         <div><b id="vs-time">0</b><span>thời gian</span></div>
       </div>
-      <div id="vs-rank"></div>
       <div id="vs-errors" class="muted small" style="margin-top:12px"></div>
       <ul id="vs-list" class="sum-list"></ul>
       <div class="learn-actions" style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px">
@@ -1030,13 +983,13 @@
       <button type="button" class="tab" data-tab="guide"><svg class="ic"><use href="#i-circle-help"/></svg>Hướng dẫn</button>
       <button type="button" class="tab" data-tab="settings"><svg class="ic"><use href="#i-settings"/></svg>Cài đặt</button>
     </div>
-    <div class="tb-me"><button type="button" class="rank-chip" id="rank-chip" hidden aria-label="Xem hạng của bạn"></button><button type="button" class="me-av" data-me aria-label="Hồ sơ và cài đặt"></button></div>
+    <div class="tb-me"><button type="button" class="me-av" data-me aria-label="Hồ sơ và cài đặt"></button></div>
   </nav>
   <div class="toast" id="toast" role="status" aria-live="polite"><svg class="ic"><use href="#i-circle-check"/></svg><span id="toast-text"></span></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script src="js/config.js?v=503a201883"></script>
-  <script src="js/ui.js?v=ad80856f33"></script>
+  <script src="js/ui.js?v=ccfba55277"></script>
   <script src="js/motion.js?v=744e8549f4"></script>
   <script src="js/umlaut.js?v=71177a787e"></script>
   <script src="js/prompts.js?v=7fcdd32d9c"></script>
@@ -1051,29 +1004,27 @@
   <script src="js/speech.js?v=245186e21b"></script>
   <script src="js/active.js?v=9c4d1042d1"></script>
   <script src="js/timeboard.js?v=1c3f7a9233"></script>
-  <script src="js/app.js?v=8155e4b3e6"></script>
+  <script src="js/app.js?v=1f7ff994f5"></script>
   <script src="js/srs.js?v=d959ca10c6"></script>
   <script src="js/learn.js?v=2384a55dbc"></script>
-  <script src="js/review.js?v=a748046dd1"></script>
-  <script src="js/rank.js?v=5e932d12de"></script>
-  <script src="js/rank-story.js?v=ee3fdfca8b"></script>
+  <script src="js/review.js?v=7471cbe6a9"></script>
   <script src="js/search.js?v=fabd567b61"></script>
   <script src="js/bank.js?v=bda4e3fa61"></script>
   <script src="js/export.js?v=83152e6f35"></script>
   <script src="js/errors.js?v=b6c190e6f2"></script>
   <script src="js/verbs-data.js?v=552d7fa4de"></script>
   <script src="js/verbcore.js?v=0f3c104ef2"></script>
-  <script src="js/verbs.js?v=888afb5d2c"></script>
+  <script src="js/verbs.js?v=f32f5a6477"></script>
   <script src="js/notes.js?v=3e561e7b49"></script>
   <script src="js/feedback.js?v=d6f2354d4e"></script>
-  <script src="js/community.js?v=ceace52e40"></script>
-  <script src="js/profile.js?v=aa19a2eae1"></script>
+  <script src="js/community.js?v=e8003a19af"></script>
+  <script src="js/profile.js?v=f6a6ec648d"></script>
   <script src="js/admin.js?v=5879e6121b"></script>
   <script src="js/lesen.js?v=9119d7b25a"></script>
   <script src="js/mp3.js?v=6302b4635e"></script>
   <script src="js/sprechen.js?v=bb0dc73aef"></script>
-  <script src="js/grammar.js?v=20dc2bdd64"></script>
-  <script src="js/nap.js?v=2779d22650"></script>
+  <script src="js/grammar.js?v=3907a208ee"></script>
+  <script src="js/nap.js?v=ecad1bde13"></script>
   <script src="js/hoso.js?v=2014ffe1d3"></script>
   <script src="js/auth.js?v=077183c02d"></script>
 </body>

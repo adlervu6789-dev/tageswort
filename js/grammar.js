@@ -1,5 +1,5 @@
 // Ngữ Pháp 3.0: 14 ngày A1–B1. Mục tiêu → lý thuyết → tự kiểm → bài tập → vận dụng → ôn ngắt quãng → hồ sơ năng lực.
-// Dữ liệu riêng: grammar_attempts, grammar_errors, grammar_time, grammar_progress. Không gọi TWRank, không tính điểm xếp hạng.
+// Dữ liệu riêng: grammar_attempts, grammar_errors, grammar_time, grammar_progress.
 (function () {
   'use strict';
   var G = window.TWGrammar;
@@ -183,7 +183,7 @@
       for (var n = w.from; n <= w.to; n++) rows += node(G.day(n), st, tp);
       return '<div class="sp-week w' + w.w + '"><div class="sp-week-h"><span class="sp-lv">' + w.lv + '</span><div><b>' + esc(w.title) + '</b><small>' + esc(w.sub) + '</small></div></div>' + rows + '</div>';
     }).join('') + (st.next ? btn('prac', ic('zap') + 'Luyện tập cá nhân', 'btn sec') : '') +
-      '<p class="muted small" style="margin:14px 6px 24px">14 ngày giúp bạn hệ thống lại ngữ pháp A1–B1 và tìm ra chỗ hổng. Điểm ở đây là điểm nội bộ của app, không phải kết quả thi Goethe, và không tính vào Xếp hạng.</p>';
+      '<p class="muted small" style="margin:14px 6px 24px">14 ngày giúp bạn hệ thống lại ngữ pháp A1–B1 và tìm ra chỗ hổng. Điểm ở đây là điểm nội bộ của app, không phải kết quả thi Goethe.</p>';
   }
   function node(d, st, tp) {
     var s = st.days[d.n], next = st.next === d.n;
