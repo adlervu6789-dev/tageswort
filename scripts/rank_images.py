@@ -2,8 +2,9 @@
 """Tạo ảnh nhẹ (WebP) cho phần Xếp hạng từ bộ 22 ảnh PNG gốc.
 
 Cách chạy: python3 scripts/rank_images.py <thư mục chứa 01-Canh-truyen, 02-Huy-hieu, 03-La-tu-vung, 04-Cay-Yggdrasil>
-Ảnh gốc (khoảng 54,6 MB) không nằm trong repo. Kết quả: img/rank/<mã>-<chiều rộng>.webp.
-Đổi ảnh thì đổi cả VERSION ở đây và trong js/rank.js để trình duyệt không dùng ảnh cũ.
+           python3 scripts/rank_images.py --trees <thư mục 8 ảnh CAY-<1–4>-<binh-minh|cuc-quang>.png>
+Ảnh gốc (khoảng 75 MB) không nằm trong repo. Kết quả: img/rank/<phiên bản>/<mã>-<chiều rộng>.webp.
+Đổi ảnh thì đổi cả VERSION hoặc TREES ở đây và trong js/rank.js để trình duyệt không dùng ảnh cũ.
 """
 import sys
 from pathlib import Path
@@ -11,6 +12,8 @@ from pathlib import Path
 from PIL import Image
 
 VERSION = "v1"
+TREES = "v2"  # cây của chủ đề Bình minh và Cực quang
+TREE_FILES = {f"CAY-{n}-{skin}": f"CAY-{n}-{skin}.png" for n in range(1, 5) for skin in ("binh-minh", "cuc-quang")}
 FILES = {
     "LU-KHACH": "01-Canh-truyen/LU-KHACH.png",
     "C1": "01-Canh-truyen/C1-Lu-Khach.png",
@@ -47,19 +50,22 @@ def widths(key):
     return (480, 768, 1254)
 
 
-def main(source):
-    out = Path(__file__).resolve().parent.parent / "img" / "rank" / VERSION
+def main(source, files=FILES, version=VERSION):
+    out = Path(__file__).resolve().parent.parent / "img" / "rank" / version
     out.mkdir(parents=True, exist_ok=True)
     total = 0
-    for key, name in FILES.items():
+    for key, name in files.items():
         image = Image.open(Path(source) / name)
         for width in widths(key):
             height = round(image.height * width / image.width)
             target = out / f"{key}-{width}.webp"
             image.resize((width, height), Image.LANCZOS).save(target, "WEBP", quality=82, method=6)
             total += target.stat().st_size
-    print(f"{len(FILES)} ảnh gốc, tổng {total / 1e6:.1f} MB trong {out}")
+    print(f"{len(files)} ảnh gốc, tổng {total / 1e6:.1f} MB trong {out}")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    if sys.argv[1] == "--trees":
+        main(sys.argv[2], TREE_FILES, TREES)
+    else:
+        main(sys.argv[1])

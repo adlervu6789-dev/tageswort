@@ -25,7 +25,7 @@ Kho từ vựng tiếng Đức cá nhân: chuẩn bị từ vào hàng chờ, h�
 - Màu, chữ, logo theo Bộ nhận diện Tageswort 1.0 (tệp gốc trong `img/brand`, màu trong `themes.css`). Lora cho tiêu đề, từ cần học, tên hạng; Inter cho phần còn lại.
 - Cài đặt → Giao diện: Rừng thiêng (mặc định), Bình minh, Cực quang, Tự động (ngày Bình minh, tối Rừng thiêng). Lưu trên từng máy (`tw_skin`).
 - `js/theme.js` đặt `html[data-skin]`; màu nằm trong `themes.css`, mỗi chủ đề một khối token.
-- Hình cây của Bình minh và Cực quang tạo từ 4 ảnh cây gốc bằng `python3 scripts/rank_theme_trees.py <thư mục 04-Cay-Yggdrasil>`, riêng dáng Tán vàng (`CAY-4`) cắt từ `07-Minh-hoa/<chủ đề>/Yggdrasil.png` của bộ nhận diện. Chữ Lora theo giấy phép OFL (`fonts/LICENSE-Lora.txt`).
+- Hình cây của Bình minh và Cực quang ở `img/rank/v2/`, tạo bằng `python3 scripts/rank_images.py --trees <thư mục 8 ảnh gốc>`. Chữ Lora theo giấy phép OFL (`fonts/LICENSE-Lora.txt`).
 
 ## Nạp câu hỏi bằng AI và Hồ sơ năng lực (không tính xếp hạng)
 
