@@ -5,7 +5,7 @@ Kho từ vựng tiếng Đức cá nhân: chuẩn bị từ vào hàng chờ, h�
 - Web: https://tageswort.adlervu.id.vn (Cloudflare Pages, trang tĩnh, không cần bước build; địa chỉ cũ https://tageswort.pages.dev vẫn chạy)
 - Dữ liệu: Supabase (đăng nhập + dữ liệu riêng từng tài khoản)
 - Không gọi AI/API trả phí bên trong app.
-- Sau khi sửa file trong `js/` , `style.css`, `glass.css` hoặc `rank.css`: chạy `node scripts/stamp.js` để cập nhật mã phiên bản `?v=…` trong `index.html`. Tên miền chính cho trình duyệt giữ file tới 4 giờ, thiếu bước này máy người dùng có thể chạy trang mới với code cũ (kiểm thử: `node tests/stamp.test.js`).
+- Sau khi sửa file trong `js/` , `style.css`, `glass.css`, `rank.css` hoặc `themes.css`: chạy `node scripts/stamp.js` để cập nhật mã phiên bản `?v=…` trong `index.html`. Tên miền chính cho trình duyệt giữ file tới 4 giờ, thiếu bước này máy người dùng có thể chạy trang mới với code cũ (kiểm thử: `node tests/stamp.test.js`).
 
 ## 🔤 Động từ (mục riêng, độc lập với Kho từ)
 - Dữ liệu: `data/dong-tu-A1-B2.xlsx` → `python3 scripts/build_verbs.py` → `js/verbs-data.js` (461 động từ, 10 nhóm, A1–B2; đã sửa vài lỗi chia trong file gốc, xem `CORRECTIONS`).
@@ -19,6 +19,12 @@ Kho từ vựng tiếng Đức cá nhân: chuẩn bị từ vào hàng chờ, h�
 - `js/rank.js`: tên 7 hạng (bảng `RANKS`), thẻ Trang chủ, dải hạng trong phiên ôn, bảng xếp hạng. `js/rank-story.js`: 7 chương, cây, lá từ vựng, thẻ Khoe. `rank.css`: giao diện.
 - Không có bảng dữ liệu riêng cho phần truyện: chương và cây suy từ `rank_state.best_tier`, lá và ngày tưới suy từ `rank_events`. Riêng dấu "chương mới" lưu trên từng máy (localStorage).
 - Ảnh ở `img/rank/v1/`, tạo bằng `python3 scripts/rank_images.py <thư mục 22 ảnh gốc>`.
+
+## Chủ đề giao diện
+
+- Cài đặt → Giao diện: Rừng thiêng, Bình minh, Cực quang, hoặc Cổ điển (Sáng/Tối/Tự động). Chưa chọn thì dùng Cổ điển. Lưu trên từng máy (`tw_skin`).
+- `js/theme.js` đặt `html[data-skin]`; màu nằm trong `themes.css`, mỗi chủ đề một khối token.
+- Hình cây của Bình minh và Cực quang tạo từ 4 ảnh cây gốc bằng `python3 scripts/rank_theme_trees.py <thư mục 04-Cay-Yggdrasil>`. Chữ Lora theo giấy phép OFL (`fonts/LICENSE-Lora.txt`).
 
 ## Nạp câu hỏi bằng AI và Hồ sơ năng lực (không tính xếp hạng)
 

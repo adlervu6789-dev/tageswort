@@ -571,7 +571,9 @@
 
   // ---------- Giao diện: Sáng / Tối / Tự động theo giờ ----------
   function paintTheme() {
-    var t = window.TWTheme.prefs();
+    var t = window.TWTheme.prefs(), k = window.TWTheme.skin();
+    document.querySelectorAll('[data-skin-pick]').forEach(function (b) { b.setAttribute('aria-checked', String(b.getAttribute('data-skin-pick') === k)); });
+    $('theme-classic').hidden = !!k;
     document.querySelectorAll('[data-theme-mode]').forEach(function (b) {
       var on = b.getAttribute('data-theme-mode') === t.mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
     });
@@ -580,6 +582,12 @@
     $('theme-note').textContent = t.mode === 'auto' ? 'Tự động: đổi theo giờ trên điện thoại của bạn. Lưu trên thiết bị này.' :
       'Lựa chọn này lưu trên thiết bị này.';
   }
+  document.querySelector('.skin-pick').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-skin-pick]');
+    if (!b) return;
+    window.TWTheme.setSkin(b.getAttribute('data-skin-pick'));
+    paintTheme();
+  });
   document.querySelector('.theme-pick').addEventListener('click', function (e) {
     var b = e.target.closest('[data-theme-mode]');
     if (!b) return;

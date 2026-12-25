@@ -170,6 +170,7 @@
     if (held !== null) { var back = box.querySelector('[data-ch="' + held + '"]'); if (back) back.focus({ preventScroll: true }); }
   }
   // Cây đổi dáng: hiện dáng cũ rồi hoà mờ sang dáng mới sau khi ảnh tải xong.
+  function repaintTree() { document.querySelectorAll('.rk-tree').forEach(function (el) { el.removeAttribute('data-t'); }); }
   function paintTree(el, t, r) {
     if (el.getAttribute('data-t') === String(t)) return;
     var old = el.hasAttribute('data-t') ? +el.getAttribute('data-t') : r ? r.tree : t;
@@ -413,6 +414,7 @@
   }
 
   root.TWStory = Object.assign(pure, {
+    repaintTree: repaintTree,
     sync: sync, unread: unread, intro: intro, journey: function () { journey(); if (state() && state().enabled) loadCare(); }, paintNow: paintNow, leaves: leaves,
     startSession: startSession, observe: observe, sessionHtml: sessionHtml, share: share, reset: reset
   });

@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#FAFAF7">
   <title>Tageswort</title>
-  <script src="js/theme.js?v=7770c5c96e"></script>
+  <script src="js/theme.js?v=3466a1674c"></script>
   <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css?v=3a6b5d184f">
   <link rel="stylesheet" href="glass.css?v=d1f66be97b">
-  <link rel="stylesheet" href="rank.css?v=02e38c6f08">
+  <link rel="stylesheet" href="rank.css?v=1cdeac2df8">
+  <link rel="stylesheet" href="themes.css?v=69d348961e">
 </head>
 <body>
   <script src="js/icons.js?v=4a296de6a4"></script>
@@ -20,7 +21,7 @@
     <!-- Đăng nhập / đăng ký -->
     <section id="auth-view" class="hidden">
       <div class="auth-head">
-        <div class="brand"><span class="flag"><i></i><i></i><i></i></span>Tageswort</div>
+        <div class="brand"><span class="flag"><i></i><i></i><i></i></span><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path class="l1" d="M16 13C15.500 8 18 4 25 2.500C25.500 8.500 22 12.500 16 13Z"/><path class="l2" d="M3 11.500L14.500 17.500V29L3 23.500Z"/><path class="l3" d="M29 11.500L17.500 17.500V29L29 23.500Z"/></svg>Tageswort</div>
         <h1 class="lt">Hallo!</h1>
         <p>Tageswort là ứng dụng học tiếng Đức theo cách riêng của bạn.</p>
       </div>
@@ -45,7 +46,7 @@
     <!-- Đặt mật khẩu mới (sau khi bấm link trong email) -->
     <section id="reset-view" class="hidden">
       <div class="auth-head">
-        <div class="brand"><span class="flag"><i></i><i></i><i></i></span>Tageswort</div>
+        <div class="brand"><span class="flag"><i></i><i></i><i></i></span><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path class="l1" d="M16 13C15.500 8 18 4 25 2.500C25.500 8.500 22 12.500 16 13Z"/><path class="l2" d="M3 11.500L14.500 17.500V29L3 23.500Z"/><path class="l3" d="M29 11.500L17.500 17.500V29L29 23.500Z"/></svg>Tageswort</div>
         <h1 class="lt">Mật khẩu mới</h1>
       </div>
       <form id="reset-form" novalidate>
@@ -58,7 +59,7 @@
 
     <!-- Hôm nay (dashboard) -->
     <section id="home-view" class="hidden">
-      <div class="brand-wrap"><div class="brand" style="min-height:40px"><span class="flag"><i></i><i></i><i></i></span>Tageswort</div>
+      <div class="brand-wrap"><div class="brand" style="min-height:40px"><span class="flag"><i></i><i></i><i></i></span><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path class="l1" d="M16 13C15.500 8 18 4 25 2.500C25.500 8.500 22 12.500 16 13Z"/><path class="l2" d="M3 11.500L14.500 17.500V29L3 23.500Z"/><path class="l3" d="M29 11.500L17.500 17.500V29L29 23.500Z"/></svg>Tageswort</div>
         <button type="button" class="rank-chip" id="rank-chip" hidden aria-label="Xem hạng của bạn"></button></div>
       <div class="page-h" style="margin-top:2px"><h1 class="lt">Trang chủ</h1><span class="sp"></span><span class="home-date" id="home-date"></span></div>
       <div class="stat3 card">
@@ -186,7 +187,7 @@
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-newspaper"/></svg></span><div><b>Luyện đọc</b><ul><li><b>Luyện đề thi</b>: chọn kỳ thi Goethe, ÖSD hoặc telc, trình độ A1–B2, rồi chọn một phần (Teil/Aufgabe) hoặc cả bài đọc. Mỗi kỳ thi có prompt riêng để AI soạn đề đúng dạng đề thật: Đúng/Sai, Ja/Nein, trắc nghiệm a/b/c, ghép nối (có “x = không có”), điền từ. ÖSD B1 dùng chung dạng đề với Goethe B1; telc A1 là Start Deutsch 1, chung với Goethe A1.</li><li><b>Luyện đọc tự do</b>: không cần chọn dạng đề. Dán bài đọc của bạn, hoặc để trống để AI tự viết bài theo chủ đề và độ dài bạn chọn. AI soạn 6, 10 hoặc 15 câu đọc hiểu và chọn ra từ vựng quan trọng.</li><li>Bấm <b>Copy Prompt Đọc</b>, dán vào AI, bấm nút Copy ở góc khung code của AI, dán lại vào app rồi bấm <b>Tách đề và bắt đầu</b>.</li><li><b>Luyện</b>: biết đúng/sai và giải thích ngay sau mỗi câu. <b>Thi thử</b>: đồng hồ chạy theo thời gian chuẩn của phần thi, nộp bài mới chấm.</li><li>Bấm <b>Xem câu bằng chứng trong bài</b> để app tô xanh câu chứa đáp án. Câu nào AI trích câu bằng chứng không có trong bài thì có dấu ⚠ và không tính điểm.</li><li>Chạm vào từ lạ trong bài (tô vàng), hoặc tick từ trong danh sách từ vựng, rồi bấm <b>+ Chuẩn bị</b>: các từ vào danh sách ở màn Chuẩn bị từ, học tiếp như thường (Prompt 1 → đặt câu → Kho từ).</li><li>Bài đã làm và điểm cao nhất lưu theo tài khoản: mở được trên mọi thiết bị (điện thoại, máy tính), làm lại bất cứ lúc nào. Bài đã làm trước đây trên máy sẽ tự chuyển lên tài khoản khi bạn mở Luyện đọc. Luyện đọc chưa tính điểm Xếp hạng và chưa cộng vào Thời gian học.</li></ul></div></div>
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-sticky-note"/></svg></span><div><b>Sổ tay</b><ul><li>Ghi chú tự do: ngữ pháp, mẫu câu, việc cần nhớ. Chỉ bạn xem được.</li><li>Tự lưu khi gõ. <b>Ghim</b> ghi chú quan trọng để nó luôn nằm trên cùng.</li><li>Có ô tìm kiếm khi bạn có từ 4 ghi chú trở lên.</li></ul></div></div>
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-users"/></svg></span><div><b>Cộng đồng</b><ul><li>Bảng tin cho người học Tageswort: chia sẻ câu hay, mẹo nhớ từ, hỏi đáp tiếng Đức.</li><li>Đăng chữ (tối đa 2000 ký tự) và tối đa 4 ảnh. Ảnh được nén nhỏ trước khi tải lên.</li><li>Chạm <b>Thích</b> để thả 👍; nhấn giữ (máy tính: rê chuột) để chọn 😍 🤣 😂 👌 👍 🤝 ✈️ <svg class="emflag" viewBox="0 0 5 3" role="img" aria-label="Cờ Đức"><rect width="5" height="1" fill="#000"/><rect y="1" width="5" height="1" fill="#DD0000"/><rect y="2" width="5" height="1" fill="#FFCE00"/></svg> <svg class="emflag" viewBox="0 0 30 20" role="img" aria-label="Cờ Việt Nam"><rect width="30" height="20" fill="#DA251D"/><polygon fill="#FFFF00" points="15,4 16.76,9.57 22.6,9.53 17.85,12.93 19.7,18.47 15,15 10.3,18.47 12.15,12.93 7.4,9.53 13.24,9.57"/></svg>. Dùng được ở cả bài viết và bình luận.</li><li>Bấm <b>Trả lời</b> dưới bình luận để trả lời đúng người đó. Xoá được bài và bình luận của bạn. Bài không phù hợp thì bấm biểu tượng cờ ở góc bài để báo cáo; chỉ quản trị viên nhận được báo cáo.</li><li>Ô <b>Bài viết của tôi</b> gom tất cả bài bạn đã đăng.</li><li><b>Ghi chú Công khai / Riêng tư</b>: trong mỗi ghi chú ở Sổ tay có nút chọn <b>Riêng tư</b> (mặc định, chỉ bạn xem) hoặc <b>Công khai</b>. Ghi chú công khai hiện trên Cộng đồng, tự cập nhật khi bạn sửa; mọi người thả cảm xúc, bình luận và bấm <b>⭐ Lưu</b> để có bản sao trong Sổ tay của họ (ghi kèm nguồn, sửa thoải mái). Chuyển lại Riêng tư thì bài ẩn đi, giữ nguyên lượt lưu và bình luận. Ô <b>Ghi chú</b> ở Cộng đồng gom các ghi chú công khai; mục <b>Ghi chú được yêu thích nhất</b> xếp theo lượt lưu, rồi cảm xúc, bình luận. Chuông báo khi có người lưu ghi chú của bạn.</li><li>Báo cáo chỉ gửi tới quản trị viên (chủ app và người được chủ app cấp quyền trong Cài đặt → Phân quyền quản trị). Quản trị viên nhận báo cáo qua chuông, mở bài để Xoá hoặc Bỏ qua.</li><li>Có bài mới, ô Cộng đồng ở thanh dưới sáng lên kèm số bài. Chuông trong tab Cộng đồng báo ai đã thả cảm xúc, bình luận, trả lời bạn.</li><li>Tên hiển thị là tên bạn đặt trong Cài đặt → Đấu xếp hạng. Không ai thấy email của bạn.</li></ul></div></div>
-        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-settings"/></svg></span><div><b>Giao diện kính (Liquid Glass)</b><ul><li>Chọn Sáng, Tối hoặc Tự động trong Cài đặt → Giao diện.</li><li>Mở một mục thì màn hình trượt từ phải, quay lại thì trượt từ trái và Trang chủ đứng đúng chỗ cũ.</li><li>Thấy chóng mặt hoặc khó đọc? Bật Giảm chuyển động hoặc Giảm độ trong suốt trong cài đặt của điện thoại hay máy tính, app sẽ tự làm theo.</li></ul></div></div>
+        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-settings"/></svg></span><div><b>Giao diện kính (Liquid Glass)</b><ul><li>Chọn chủ đề Rừng thiêng, Bình minh, Cực quang hoặc Cổ điển trong Cài đặt → Giao diện. Cổ điển có thêm Sáng, Tối, Tự động. Lựa chọn lưu trên từng máy.</li><li>Mở một mục thì màn hình trượt từ phải, quay lại thì trượt từ trái và Trang chủ đứng đúng chỗ cũ.</li><li>Thấy chóng mặt hoặc khó đọc? Bật Giảm chuyển động hoặc Giảm độ trong suốt trong cài đặt của điện thoại hay máy tính, app sẽ tự làm theo.</li></ul></div></div>
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-message"/></svg></span><div><b>Góp ý (trong Cài đặt)</b><ul><li>Chọn Báo lỗi, Ý tưởng hoặc Khác, viết vài dòng rồi bấm Gửi.</li><li>Chỉ chủ app đọc được. Bạn xem lại góp ý đã gửi và trạng thái: Đã gửi → Đã xem → Đã xử lý.</li></ul></div></div>
       </div>
 
@@ -307,6 +308,26 @@
           <div id="pf-msg" class="msg"></div>
         </div>
         <div class="sec-h">Giao diện</div>
+        <p class="set-note skin-note">Chọn chủ đề. Mỗi chủ đề có màu sắc và hình cây riêng.</p>
+        <div class="skin-pick" role="radiogroup" aria-label="Chọn chủ đề">
+          <button type="button" class="skin-c" role="radio" aria-checked="false" data-skin-pick="rung-thieng" data-look="rung-thieng">
+            <span class="skin-art"><img src="img/rank/v1/CAY-4-768.webp" alt="" loading="lazy" decoding="async" width="3" height="2"><span class="skin-dots"><i></i><i></i><i></i></span></span>
+            <span class="skin-n"><b>Rừng thiêng</b><small>Xanh rừng · Vàng kim</small><span class="skin-ck"><svg class="ic"><use href="#i-check"/></svg></span></span>
+          </button>
+          <button type="button" class="skin-c" role="radio" aria-checked="false" data-skin-pick="binh-minh" data-look="binh-minh">
+            <span class="skin-art"><img src="img/rank/v1/CAY-4-binh-minh-768.webp" alt="" loading="lazy" decoding="async" width="3" height="2"><span class="skin-dots"><i></i><i></i><i></i></span></span>
+            <span class="skin-n"><b>Bình minh</b><small>Ngà ấm · Xanh thông</small><span class="skin-ck"><svg class="ic"><use href="#i-check"/></svg></span></span>
+          </button>
+          <button type="button" class="skin-c" role="radio" aria-checked="false" data-skin-pick="cuc-quang" data-look="cuc-quang">
+            <span class="skin-art"><img src="img/rank/v1/CAY-4-cuc-quang-768.webp" alt="" loading="lazy" decoding="async" width="3" height="2"><span class="skin-dots"><i></i><i></i><i></i></span></span>
+            <span class="skin-n"><b>Cực quang</b><small>Chàm đêm · Tím sương</small><span class="skin-ck"><svg class="ic"><use href="#i-check"/></svg></span></span>
+          </button>
+          <button type="button" class="skin-c" role="radio" aria-checked="false" data-skin-pick="" data-look="co-dien">
+            <span class="skin-art"><span class="skin-dots"><i></i><i></i><i></i></span></span>
+            <span class="skin-n"><b>Cổ điển</b><small>Sáng · Tối · Tự động</small><span class="skin-ck"><svg class="ic"><use href="#i-check"/></svg></span></span>
+          </button>
+        </div>
+        <div id="theme-classic">
         <div class="set-group">
           <div class="set-row col">
             <div class="theme-pick" role="radiogroup" aria-label="Giao diện">
@@ -319,6 +340,7 @@
           <div class="set-row" data-auto-row><svg class="ic muted"><use href="#i-moon"/></svg><label class="lbl" for="theme-dark" style="margin:0;color:var(--text)">Nền tối từ</label><input id="theme-dark" type="time" step="300"></div>
         </div>
         <p class="set-note" id="theme-note">Tự động: đổi theo giờ trên điện thoại của bạn.</p>
+        </div>
 
         <div class="sec-h">Khi học từ mới</div>
         <div class="set-group mode-box">
@@ -1052,12 +1074,12 @@
   <script src="js/speech.js?v=245186e21b"></script>
   <script src="js/active.js?v=9c4d1042d1"></script>
   <script src="js/timeboard.js?v=1c3f7a9233"></script>
-  <script src="js/app.js?v=f6b529d625"></script>
+  <script src="js/app.js?v=506808317f"></script>
   <script src="js/srs.js?v=d959ca10c6"></script>
   <script src="js/learn.js?v=2384a55dbc"></script>
   <script src="js/review.js?v=f0a3ba53cd"></script>
-  <script src="js/rank.js?v=da9a378acf"></script>
-  <script src="js/rank-story.js?v=4117816ee9"></script>
+  <script src="js/rank.js?v=2fe53114d7"></script>
+  <script src="js/rank-story.js?v=0213789392"></script>
   <script src="js/search.js?v=fabd567b61"></script>
   <script src="js/bank.js?v=bda4e3fa61"></script>
   <script src="js/export.js?v=83152e6f35"></script>

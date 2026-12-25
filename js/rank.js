@@ -41,8 +41,11 @@
   var IMG = 'img/rank/v1/';
   function widths(id) { return id === 'KHUNG' || /^H/.test(id) ? [96, 192, 384] : /^LA-/.test(id) ? [192, 384] : /^CAY/.test(id) ? [480, 768, 1536] : [480, 768, 1254]; }
   function src(id, w) { return IMG + id + '-' + w + '.webp'; }
+  // Hình cây đổi nền theo chủ đề đang chọn (js/theme.js); Rừng thiêng dùng ảnh gốc.
+  function skin() { return (typeof document !== 'undefined' && document.documentElement.getAttribute('data-skin')) || ''; }
   function img(id, sizes, cls, alt) {
-    var ws = widths(id), wide = /^CAY/.test(id);
+    var ws = widths(id), wide = /^CAY/.test(id), k = skin();
+    if (wide && (k === 'binh-minh' || k === 'cuc-quang')) id += '-' + k;
     return '<img data-rk-img class="' + (cls || '') + '" src="' + src(id, ws[ws.length > 2 ? 1 : 0]) + '" srcset="' +
       ws.map(function (w) { return src(id, w) + ' ' + w + 'w'; }).join(', ') + '" sizes="' + sizes + '" width="' + (wide ? 3 : 1) + '" height="' + (wide ? 2 : 1) + '" alt="' + (alt || '') + '" decoding="async">';
   }
@@ -142,6 +145,7 @@
     if (on()) chip.innerHTML = badge(S.tier, 24) + '<span>' + esc(label(S.tier)) + '</span>' +
       '<small>' + S.points + ' điểm</small>' + (x2 ? '<em>x2</em>' : '');
     card.innerHTML = '<div class="rk-card' + (on() ? '' : ' off') + '" style="--ac:' + RANKS[rankIndex(S.tier)].accent + '">' +
+      (skin() ? '<div class="rk-card-t" aria-hidden="true">' + img(window.TWStory.TREES[window.TWStory.treeOf(S)].id, '320px') + '</div>' : '') +
       '<div class="rk-head"><span class="rk-cap">Đấu xếp hạng</span>' + switchHtml() + '</div>' +
       '<div class="rk-main">' + (on() || had ? badge(S.tier, 68) : '<span class="rk-badge" style="--b:68px">' + img('KHUNG', '68px') + '</span>') +
       '<div class="rk-who">' + (on() ? nameHtml(S.tier) + '<div class="rk-sub">' + shieldsHtml(S) + posHtml() + '</div>'
@@ -152,6 +156,7 @@
       (on() || had ? '<button type="button" class="btn sec" data-rank-open="hanh-trinh">Xem hành trình' + (window.TWStory.unread(S) ? '<i class="rk-dot" role="img" aria-label="có chương mới"></i>' : '') + '</button>'
         : '<button type="button" class="btn sec" data-rk-intro>Xem giới thiệu</button>') + '</div></div>';
   }
+  document.addEventListener('tw-skin', function () { if (window.TWStory) { window.TWStory.repaintTree(); paint(); } });
   // Dải nhỏ trong phiên ôn: hạng, khiên, điểm. Không che câu hỏi.
   function paintMini() {
     document.querySelectorAll('[data-rank-mini]').forEach(function (el) {

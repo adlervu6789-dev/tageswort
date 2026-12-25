@@ -1,5 +1,6 @@
 /* Đấu xếp hạng "Hạt giống cuối cùng". Đi cùng js/rank.js và js/rank-story.js, nạp sau style.css và glass.css.
    Khu vực này luôn nền xanh rừng ở cả giao diện Sáng và Tối: chỉ cần đổi token màu cho phần bên trong. */
+:root { --rk-bg: #0B1F1C; --rk-panel: #17443A; --rk-mint: #9FD8CB; --rk-bar: #E9B949; --rk-btn: linear-gradient(180deg, #F6D483, #E9B949); --rk-btn-t: #20180A; --rk-m1: #F0CB6A; --rk-m2: #DDE6EC; --rk-m3: #E2A277; }
 #rank-view, .rk-card, .rk-dlg {
   color-scheme: dark;
   --bg: #0B1F1C; --surface: #12302A; --surface2: #1A3D35; --input-bg: #12302A;
@@ -24,9 +25,9 @@
 .rk-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 10px; font-size: 13.5px; color: var(--muted); }
 .rk-row b { font-size: 19px; color: var(--text); font-variant-numeric: tabular-nums; }
 .rk-bar { height: 8px; margin-top: 6px; border-radius: 99px; background: rgba(127,150,140,.32); overflow: hidden; }
-.rk-bar > div { height: 100%; border-radius: 99px; background: #E9B949; transition: width .22s ease-out; }
+.rk-bar > div { height: 100%; border-radius: 99px; background: var(--rk-bar); transition: width .22s ease-out; }
 #rank-view .rk-x2, .rk-card .rk-x2 { margin: 12px 0 0; background: rgba(255,170,90,.12); color: #FFD49A; }
-#rank-view .btn.gold, .rk-card .btn.gold, .rk-dlg .btn.gold, .rk-open .btn.gold { background: linear-gradient(180deg, #F6D483, #E9B949); color: #20180A; box-shadow: none; }
+#rank-view .btn.gold, .rk-card .btn.gold, .rk-dlg .btn.gold, .rk-open .btn.gold { background: var(--rk-btn); color: var(--rk-btn-t); box-shadow: none; }
 .rk-actions .btn { min-width: 0; }
 
 /* ---------- Trang chủ ---------- */
@@ -62,13 +63,13 @@
 /* ---------- Màn Xếp hạng ---------- */
 /* Nền xanh phủ hết chiều ngang màn hình, cột nội dung giữ nguyên. */
 #rank-view { position: relative; min-height: calc(100dvh - 12px); padding-bottom: 8px; }
-body:has(#rank-view:not(.hidden)) { background: #0B1F1C; }
-body:has(#rank-view:not(.hidden))::before { background: radial-gradient(90vmax 50vmax at 50% -20%, rgba(40,120,98,.35), transparent 70%); }
-body:has(#rank-view:not(.hidden)) .hdr-search { background: #1A3D35; color: #F5EBD3; box-shadow: none; }
+body:has(#rank-view:not(.hidden)) { background: var(--rk-bg); }
+html:not([data-skin]) body:has(#rank-view:not(.hidden))::before { background: radial-gradient(90vmax 50vmax at 50% -20%, rgba(40,120,98,.35), transparent 70%); }
+html:not([data-skin]) body:has(#rank-view:not(.hidden)) .hdr-search { background: #1A3D35; color: #F5EBD3; box-shadow: none; }
 /* Thanh tab đi theo nền tối của màn này, kể cả ở giao diện Sáng. */
-body:has(#rank-view:not(.hidden)) .tabbar { --g-fill: rgba(24,58,50,.72); --g-fill-lens: rgba(24,58,50,.60); --g-hi: rgba(255,255,255,.16); --g-lo: transparent; --g-rim: rgba(245,235,211,.12);
+html:not([data-skin]) body:has(#rank-view:not(.hidden)) .tabbar { --g-fill: rgba(24,58,50,.72); --g-fill-lens: rgba(24,58,50,.60); --g-hi: rgba(255,255,255,.16); --g-lo: transparent; --g-rim: rgba(245,235,211,.12);
   --g-tab: #C9D6CF; --g-lens: rgba(245,235,211,.16); --text: #F5EBD3; --primary: #F5EBD3; }
-body:has(#rank-view:not(.hidden))::after { background: linear-gradient(to top, #0B1F1C 30%, transparent); }
+body:has(#rank-view:not(.hidden))::after { background: linear-gradient(to top, var(--rk-bg) 30%, transparent); }
 .rk-top { display: flex; justify-content: space-between; align-items: center; padding-right: 50px; }
 .rk-rules-b { min-height: 44px; margin: 0 0 4px; padding: 0 8px; color: var(--rk-gold); }
 #rank-view .lt { font-size: 28px; margin-bottom: 14px; }
@@ -84,9 +85,9 @@ body:has(#rank-view:not(.hidden))::after { background: linear-gradient(to top, #
 .rk-now .rk-row, .rk-now .rk-x2 { text-align: left; }
 .rk-now .rk-actions .rk-small { flex: 0 0 34%; }
 .rk-care { margin-top: 10px; }
-.rk-care-ok { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; font-size: 14px; color: #9FD8CB; }
+.rk-care-ok { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; font-size: 14px; color: var(--rk-mint); }
 .rk-care-b { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 6px 2px; border: 0; border-top: 1px solid var(--line); background: none; color: var(--text); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
-.rk-care-b span { flex: 1; } .rk-care-b .ic:first-child { color: #9FD8CB; } .rk-care-b .ic { width: 18px; height: 18px; }
+.rk-care-b span { flex: 1; } .rk-care-b .ic:first-child { color: var(--rk-mint); } .rk-care-b .ic { width: 18px; height: 18px; }
 
 .rk-steps, .rk-list { list-style: none; margin: 0; padding: 0; }
 .rk-step { display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 8px 0; border-bottom: 1px solid var(--line); }
@@ -94,15 +95,15 @@ body:has(#rank-view:not(.hidden))::after { background: linear-gradient(to top, #
 .rk-step .t { flex: 1; min-width: 0; } .rk-step .t b { display: block; font-size: 16px; }
 .rk-step .t small { display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--muted); }
 .rk-step em { font-style: normal; font-weight: 600; color: var(--rk-gold); }
-.rk-step.cur { margin: 0 -12px; padding: 8px 12px; border-radius: 16px; border-color: transparent; background: #17443A; }
+.rk-step.cur { margin: 0 -12px; padding: 8px 12px; border-radius: 16px; border-color: transparent; background: var(--rk-panel); }
 .rk-step .btn.sm { min-height: 44px; gap: 6px; flex: none; }
-.rk-seed { display: grid; place-items: center; border-radius: 50%; background: #17443A; color: #9FD8CB; }
+.rk-seed { display: grid; place-items: center; border-radius: 50%; background: var(--rk-panel); color: var(--rk-mint); }
 .rk-seed .ic { width: 24px; height: 24px; }
 
 .rk-li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
-.rk-li.me { margin: 0 -12px; padding: 10px 12px; border-radius: 16px; border-color: transparent; background: #17443A; }
+.rk-li.me { margin: 0 -12px; padding: 10px 12px; border-radius: 16px; border-color: transparent; background: var(--rk-panel); }
 .rk-li .n { width: 24px; flex: none; text-align: center; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
-.rk-li .m1 { color: #F0CB6A; } .rk-li .m2 { color: #DDE6EC; } .rk-li .m3 { color: #E2A277; }
+.rk-li .m1 { color: var(--rk-m1); } .rk-li .m2 { color: var(--rk-m2); } .rk-li .m3 { color: var(--rk-m3); }
 .rk-li .t { flex: 1; min-width: 0; } .rk-li .t b { display: block; overflow-wrap: anywhere; } .rk-li .t small { color: var(--muted); font-size: 13px; }
 .rk-li em { font-style: normal; font-size: 12px; font-weight: 600; color: var(--rk-gold); }
 .rk-li .p { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; } .rk-li .p small { display: block; font-size: 11.5px; font-weight: 400; color: var(--muted); }
@@ -112,7 +113,7 @@ body:has(#rank-view:not(.hidden))::after { background: linear-gradient(to top, #
 .rk-leaf-h p { font-size: 15px; } .rk-leaf-h p > b { font-size: 24px; } .rk-leaf-h span { display: block; font-size: 13px; color: var(--muted); }
 .rk-filter { display: flex; gap: 6px; }
 .rk-filter button { min-height: 44px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--line-strong); background: none; color: var(--text); font: inherit; font-size: 14px; cursor: pointer; }
-.rk-filter button[aria-pressed="true"] { background: #F5EBD3; color: #0B1F1C; border-color: #F5EBD3; font-weight: 600; }
+.rk-filter button[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); border-color: var(--primary); font-weight: 600; }
 .rk-leaves { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; }
 .rk-leaves li { display: flex; }
 .rk-leaf { width: 100%; padding: 4px 4px 8px; border: 0; border-radius: 16px; background: none; color: var(--text); font: inherit; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
@@ -124,7 +125,7 @@ body:has(#rank-view:not(.hidden))::after { background: linear-gradient(to top, #
 .rk-foot { margin-top: 16px; font-size: 13px; color: var(--muted); }
 
 /* ---------- Hộp thoại ---------- */
-.rk-dlg { width: 100%; max-width: 520px; max-height: 100dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 22px 22px 0 0; background: #0B1F1C; overflow: hidden; }
+.rk-dlg { width: 100%; max-width: 520px; max-height: 100dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 22px 22px 0 0; background: var(--rk-bg); overflow: hidden; }
 .rk-dlg::backdrop { background: rgba(4,12,10,.72); }
 .rk-dlg-in { max-height: 100dvh; overflow-y: auto; overscroll-behavior: contain; position: relative; padding-bottom: env(safe-area-inset-bottom); }
 .rk-dlg[open] { animation: rk-up .3s var(--spring-soft, ease-out); }
