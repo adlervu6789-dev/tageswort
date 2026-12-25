@@ -9,7 +9,7 @@
   --g-hi: rgba(255,255,255,.95); --g-lo: rgba(255,255,255,.55); --g-rim: rgba(40,34,10,.10);
   --g-sh: 0 14px 34px rgba(40,34,10,.18), 0 2px 8px rgba(40,34,10,.08);
   --g-card-sh: 0 1px 2px rgba(40,34,10,.04), 0 8px 24px rgba(40,34,10,.06);
-  --g-lens: rgba(17,17,17,.09); --g-glow: rgba(255,255,255,.75);
+  --g-lens: rgba(17,17,17,.09);
   --g-tab: #4A4A46; --muted: #5C5C57;
   --amb: radial-gradient(62vmax 52vmax at 4% -8%, rgba(255,204,0,.30), transparent 70%),
     radial-gradient(56vmax 50vmax at 106% 14%, rgba(70,130,255,.22), transparent 70%),
@@ -23,7 +23,7 @@ html[data-theme="dark"] {
   --g-hi: rgba(255,255,255,.24); --g-lo: rgba(255,255,255,.07); --g-rim: rgba(255,255,255,.10);
   --g-sh: 0 14px 36px rgba(0,0,0,.55), 0 2px 8px rgba(0,0,0,.35);
   --g-card-sh: 0 8px 24px rgba(0,0,0,.22);
-  --g-lens: rgba(255,255,255,.16); --g-glow: rgba(255,255,255,.13);
+  --g-lens: rgba(255,255,255,.16);
   --g-tab: #C2C2C8; --muted: #A3A3AB;
   --amb: radial-gradient(62vmax 52vmax at 4% -8%, rgba(255,190,0,.20), transparent 70%),
     radial-gradient(56vmax 50vmax at 106% 14%, rgba(60,110,255,.26), transparent 70%),
@@ -35,13 +35,13 @@ html[data-theme="dark"] {
 body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--amb); }
 
 /* ---------- Thẻ kính ---------- */
-.card, .wcard, .step, .sess, .vbox, .wd-box, .set-box, .vblock, .list, .stats, .set-group, .danger-box, .vb-list, .vb-ladder,
-.mtile, .rank-chip, .note-body, .ls-org, .ls-teil, .ls-li, .sp-dash, .sp-node, .sp-task, .sp-help, .sp-hchart, .sp-hrow, .sp-score, .sp-cr, .sp-err, .sp-box,
+.card, .wcard, .step, .sess, .vbox, .wd-box, .set-box, .vblock, .list, .stats, .set-group, .danger-box, .vb-list,
+.rank-chip, .note-body, .ls-org, .ls-teil, .ls-li, .sp-dash, .sp-node, .sp-task, .sp-help, .sp-hchart, .sp-hrow, .sp-score, .sp-cr, .sp-err, .sp-box,
 .gr-q, .gr-nav, .gr-th, .gr-traps > div, .gr-tr, .nap-areas button, .etable, .wd-grid {
   background-color: var(--g-card);
 }
-.card, .wcard, .step, .sess, .vbox, .wd-box, .set-box, .vblock, .list, .stats, .set-group, .danger-box, .vb-list, .vb-ladder,
-.mtile, .sp-dash, .sp-node, .sp-task, .sp-help, .sp-hchart, .sp-score, .sp-box, .gr-q, .gr-nav, .gr-th, .etable-wrap {
+.card, .wcard, .step, .sess, .vbox, .wd-box, .set-box, .vblock, .list, .stats, .set-group, .danger-box, .vb-list,
+.sp-dash, .sp-node, .sp-task, .sp-help, .sp-hchart, .sp-score, .sp-box, .gr-q, .gr-nav, .gr-th, .etable-wrap {
   border: 1px solid var(--g-rim);
   box-shadow: inset 0 1px 0 var(--g-hi), inset 0 -1px 0 var(--g-lo), var(--g-card-sh);
 }
@@ -50,8 +50,6 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .list .set-group, .set-group .card, .card .card, .step .card, .card .list { box-shadow: none; }
 .rv-card, .learn-card { box-shadow: inset 0 1px 0 var(--g-hi), inset 0 -1px 0 var(--g-lo), var(--g-sh); }
 .sp-node { border-radius: 18px; }
-/* Thẻ Xếp hạng luôn nền tối, nên viền kính bên trong dùng màu của nền tối ở cả hai giao diện */
-.vb-card { --g-chip: rgba(70,70,80,.45); --g-hi: rgba(255,255,255,.22); --g-lo: rgba(255,255,255,.06); --g-rim: rgba(255,255,255,.12); }
 /* Hàng vuốt phải đặc để che nút thao tác nằm bên dưới */
 .brow { background: var(--surface); }
 
@@ -70,7 +68,6 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .tabbar::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
   background: linear-gradient(135deg, var(--g-hi), transparent 32%, transparent 66%, var(--g-hi));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-.tabbar.refract { background: var(--g-fill-lens); -webkit-backdrop-filter: url(#lg-refract) saturate(170%); backdrop-filter: url(#lg-refract) saturate(170%); }
 body:not(.has-tabbar) .tabbar { display: flex; visibility: hidden; opacity: 0; transform: translateY(130%); transition: transform .35s ease-in, opacity .25s ease, visibility 0s .35s; }
 .tabbar-in { position: relative; max-width: none; }
 .tab { z-index: 1; min-height: 56px; color: var(--g-tab); font-weight: 600; border-radius: 28px; }
@@ -120,18 +117,7 @@ html[data-theme="dark"] :is(.btn.ghost, .btn.sec, .btn.soft) { box-shadow: inset
   border-radius: 30px 30px 0 0; box-shadow: inset 0 1px 0 var(--g-hi), 0 -14px 44px rgba(0,0,0,.26); animation: sheet-in .5s var(--spring-soft); }
 .search-results .wcard { background-color: var(--g-card); }
 
-/* ---------- Ánh sáng theo ngón tay / con trỏ trên ô Menu ---------- */
-.mtile { transition: transform .35s var(--spring-pop), box-shadow .3s ease; }
-.mtile::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .45s ease;
-  background: radial-gradient(150px circle at var(--mx, 50%) var(--my, 0%), var(--g-glow), transparent 70%); }
-.mtile:active { transform: scale(.96); transition-duration: .1s, .1s; }
-.mtile:active::after { opacity: 1; transition-duration: .05s; }
-@media (hover: hover) {
-  .mtile:hover { transform: translateY(-3px); box-shadow: inset 0 1px 0 var(--g-hi), inset 0 -1px 0 var(--g-lo), var(--g-sh); }
-  .mtile:hover:active { transform: scale(.97); }
-  .mtile:hover::after { opacity: 1; }
-  .tab:hover { color: var(--text); }
-}
+/* ---------- Phản hồi khi chạm ---------- */
 button:not(:disabled), .btn, .li, .opt, .chip, .pill, .icon-round, .icon-btn { transition: transform .35s var(--spring-pop), background-color .2s ease, border-color .2s ease, opacity .2s ease, color .2s ease; }
 button:active:not(:disabled), .btn:active:not(:disabled), .chip:active, .pill:active, .icon-round:active, .icon-btn:active { transform: scale(.955); transition-duration: .08s; }
 .li:active, .brow:active { transform: none; background-color: color-mix(in srgb, var(--text) 6%, transparent); }
@@ -148,7 +134,6 @@ button:active:not(:disabled), .btn:active:not(:disabled), .chip:active, .pill:ac
 .view-in[data-dir] > :nth-child(2) { animation-delay: .03s; } .view-in[data-dir] > :nth-child(3) { animation-delay: .06s; }
 .view-in[data-dir] > :nth-child(4) { animation-delay: .09s; } .view-in[data-dir] > :nth-child(5) { animation-delay: .12s; }
 .view-in[data-dir] > :nth-child(n+6) { animation-delay: .15s; }
-.menu-grid > .mtile { will-change: auto; }
 
 /* ---------- Chuyển động nhỏ ---------- */
 @keyframes mt-in { from { opacity: 0; transform: translateY(10px) scale(.97); } }
@@ -178,7 +163,7 @@ details.wd-edit[open] > summary ~ *, .prompt-box[open] > summary ~ * { animation
 }
 @media (prefers-reduced-transparency: reduce) {
   :root, html[data-theme="dark"] { --g-fill: var(--surface); --g-fill-lens: var(--surface); --g-card: var(--surface); --g-chip: var(--surface); --g-sheet: var(--surface); --amb: none; }
-  .tabbar, .tabbar.refract, .toast, .vd-foot, .uml-bar, .cm-picker, .modal-card, .sheet { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .tabbar, .toast, .vd-foot, .uml-bar, .cm-picker, .modal-card, .sheet { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (prefers-contrast: more) {
   :root { --g-fill: rgba(255,255,255,.94); --g-fill-lens: rgba(255,255,255,.94); --g-card: #fff; --g-chip: #fff; --g-rim: #6B6B66; --g-tab: #111; --amb: none; --muted: #4A4A46; }
@@ -188,7 +173,7 @@ details.wd-edit[open] > summary ~ *, .prompt-box[open] > summary ~ * { animation
   *, *::before, *::after { animation-delay: 0s !important; }
   .view-in[data-dir] > :not(.modal), .msg.ok, .msg.err, .rv-feedback, .gr-fb { animation: fade-in .2s ease !important; }
   .opt.right, .opt.wrong, .gr-opt.ok, .gr-opt.bad, .hs-bar i, .bars i, .sp-bar i, .tr-seg, details[open] > summary ~ * { animation: none !important; }
-  .mtile, .mtile:hover, .mtile:active, button:active:not(:disabled), .tab.on .ic { transform: none !important; }
+  button:active:not(:disabled), .tab.on .ic { transform: none !important; }
   .toast { filter: none; }
   [data-lens]::before { transition: none !important; }
 }

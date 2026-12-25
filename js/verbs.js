@@ -453,7 +453,7 @@
     var body;
     if (q.type === 'ngoi_tn' || q.type === 'thi_tro') {
       body = '<div class="opts' + (q.type === 'thi_tro' ? ' two' : '') + '">' + q.options.map(function (o, i) {
-        return '<button type="button" class="opt" data-qopt="' + esc(o) + '"><span class="k">' + (i + 1) + '</span>' + esc(o) + '</button>';
+        return '<button type="button" class="opt" data-qopt="' + esc(o) + '"><span class="k">' + 'ABCD'[i] + '</span>' + esc(o) + '</button>';
       }).join('') + '</div>';
     } else {
       body = '<input id="qz-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Nói to, rồi gõ…">' +
@@ -535,8 +535,8 @@
       if (Q.answered) return quickNext();
       var inp = $('qz-input'); if (inp && inp.value.trim()) return quickJudge(inp.value.trim());
     }
-    if (!Q.answered && /^[1-4]$/.test(e.key) && !$('qz-input')) {
-      var b = document.querySelectorAll('#vd-body .opt')[+e.key - 1]; if (b) b.click();
+    if (!Q.answered && /^[1-4a-d]$/i.test(e.key) && !$('qz-input')) {
+      var b = document.querySelectorAll('#vd-body .opt')['1234abcd'.indexOf(e.key.toLowerCase()) % 4]; if (b) b.click();
     }
   });
 
@@ -573,7 +573,7 @@
   function begin(mode, pool, rank) {
     var RK = window.TWRank, rkOn = RK && RK.on() && RK.counts('dong_tu');
     R = { mode: mode, rank: rank, queue: [], i: 0, log: [], retried: {}, t0: 0, start: Date.now(), timer: null, answered: false,
-          rk0: rkOn ? Object.assign({}, RK.state()) : null, gain: 0, loss: 0, events: [], x2: !!(rkOn && RK.focus()) };
+          rk0: rkOn ? RK.startSession() : null, gain: 0, loss: 0, events: [], x2: !!(rkOn && RK.focus()) };
     var last = '';
     pool.forEach(function (v) {
       var p = st.prog[v.id];
@@ -588,12 +588,14 @@
 
   // Luyện Rank sau khi hết Kho từ: động từ đã học trước, rồi theo trình độ A1 → B2.
   // Bỏ qua động từ đã được hỏi đủ 3 lần hôm nay (máy chủ cũng chỉ tính điểm tối đa 3 lượt/ngày).
-  async function rankPractice() {
+  // firstId: động từ cần hỏi đầu tiên (bấm "Ôn lại" ở một chiếc lá).
+  async function rankPractice(firstId) {
     try { await load(); }
-    catch (e) { return A.say('home-msg', A.err(e)); }
+    catch (e) { window.TWUi.toast(A.err(e)); return A.say('home-msg', A.err(e)); }
     var d0 = new Date(); d0.setHours(0, 0, 0, 0);
     var seen = {};
     st.reviews.forEach(function (r) { if (r.mode !== 'lam_lai' && new Date(r.reviewed_at) >= d0) seen[r.verb_id] = (seen[r.verb_id] || 0) + 1; });
+    if (firstId && (seen[firstId] || 0) >= 3) return window.TWUi.toast('Động từ này đã luyện đủ 3 lượt hôm nay. Mai ôn tiếp nhé.');
     var LV = { A1: 0, A2: 1, B1: 2, B2: 3 };
     var pool = VERBS.filter(function (v) { return (seen[v.id] || 0) < 3; }).map(function (v, i) { return { v: v, i: i }; });
     pool.sort(function (a, b) {
@@ -601,8 +603,11 @@
       return pa - pb || (seen[a.v.id] || 0) - (seen[b.v.id] || 0) || (LV[a.v.lv] || 0) - (LV[b.v.lv] || 0) || a.i - b.i;
     });
     pool = pool.slice(0, ROUND).map(function (x) { return x.v; });
+    if (!pool.length && $('home-view').classList.contains('hidden')) window.TWUi.toast('Hôm nay bạn đã luyện hết cả Kho từ và Động từ.');
     if (!pool.length) { A.say('home-msg', 'Hôm nay bạn đã luyện hết cả Kho từ và Động từ. Tuyệt vời!', true); if (window.TWNapUi) window.TWNapUi.offer('home-msg', 'verb'); return; }
-    begin('tu_do', S.shuffle(pool), true);
+    pool = S.shuffle(pool);
+    if (firstId && BY_ID[firstId]) pool = [BY_ID[firstId]].concat(pool.filter(function (v) { return v.id !== firstId; })).slice(0, ROUND);
+    begin('tu_do', pool, true);
   }
 
   function inputBox(ph) {
@@ -625,12 +630,12 @@
     if (q.type === 'ngoi_tn') {
       qh = '<span class="hint">Präsens · chọn dạng đúng</span><span class="big">' + esc(pr) + ' <span class="gap">?</span></span><span class="hint">' + infTxt + '</span>';
       ah = '<div class="opts">' + q.options.map(function (o, i) {
-        return '<button type="button" class="opt" data-opt="' + esc(o) + '"><span class="k">' + (i + 1) + '</span>' + esc(o) + '</button>';
+        return '<button type="button" class="opt" data-opt="' + esc(o) + '"><span class="k">' + 'ABCD'[i] + '</span>' + esc(o) + '</button>';
       }).join('') + '</div>';
     } else if (q.type === 'thi_tro') {
       qh = '<span class="hint">Perfekt · haben hay sein?</span><span class="big">' + esc(pr) + ' <span class="gap">?</span> ' + esc(q.rest) + '</span><span class="hint">' + infTxt + '</span>';
       ah = '<div class="opts two">' + q.options.map(function (o, i) {
-        return '<button type="button" class="opt" data-opt="' + esc(o) + '"><span class="k">' + (i + 1) + '</span>' + esc(o) + '</button>';
+        return '<button type="button" class="opt" data-opt="' + esc(o) + '"><span class="k">' + 'ABCD'[i] + '</span>' + esc(o) + '</button>';
       }).join('') + '</div>';
     } else if (q.type === 'dien_cau') {
       var c = q.cloze;
@@ -719,10 +724,10 @@
       if (ins.error) throw ins.error;
       if (p && upd) Object.assign(p, upd);
       if (!it.retry && R.rk0) {
-        var rk = await window.TWRank.apply('dong_tu', res.ok, null, v.id);
+        var rk = await window.TWRank.apply('dong_tu', res.ok, null, v.id, v.v.replace(/\|/g, ''));
         if (rk) { if (rk.d > 0) R.gain += rk.d; else if (rk.d < 0) R.loss -= rk.d; if (rk.ev) R.events.push(rk.ev); }
-        if (rk && rk.text) $('vrv-feedback').innerHTML += '<span class="rk-note ' + rk.cls + '">' + window.TWIcon('trophy') + ' ' + esc(rk.text) + '</span>';
-      }
+        window.TWRank.note($('vrv-feedback'), rk);
+      } else if (R.rk0) window.TWRank.retryNote($('vrv-feedback'));
       st.reviews.unshift({ verb_id: v.id, mode: R.mode, question_type: q.type, tense: q.tense, person: q.person, correct: res.ok,
         error_code: res.code, answer: given, expected: expected, reviewed_at: new Date().toISOString() });
     } catch (e) {
@@ -745,8 +750,8 @@
       if (R.answered) return nextQ();
       var inp = $('vrv-input'); if (inp && inp.value.trim()) return judge(inp.value.trim());
     }
-    if (!R.answered && /^[1-4]$/.test(e.key) && !$('vrv-input')) {
-      var b = document.querySelectorAll('#vrv-answer .opt')[+e.key - 1]; if (b) b.click();
+    if (!R.answered && /^[1-4a-d]$/i.test(e.key) && !$('vrv-input')) {
+      var b = document.querySelectorAll('#vrv-answer .opt')['1234abcd'.indexOf(e.key.toLowerCase()) % 4]; if (b) b.click();
     }
   });
   $('vrv-feedback').addEventListener('click', function (e) {
@@ -781,7 +786,7 @@
     try {
       var r = await db().from('verb_progress').select('verb_id', { count: 'exact', head: true }).lte('due_date', today());
       if (r.error) return;
-      $('verb-entry-info').textContent = r.count ? r.count + ' động từ cần ôn hôm nay' : 'chia ngôi · dùng thì · A1–B2';
+      $('verb-entry-info').textContent = r.count ? r.count + ' động từ cần ôn' : 'Chia ngôi, dùng thì';
     } catch (e) {}
   }
 

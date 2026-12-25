@@ -67,7 +67,7 @@
     var onSum = !$('rv-summary-view').classList.contains('hidden');
     A.say(onSum ? 'rs-msg' : 'home-msg', t, ok);
     if (window.TWNapUi) window.TWNapUi.offer(onSum ? 'rs-msg' : 'home-msg', 'vocab');
-    if (onSum) window.TWUi.toast(t);
+    if (onSum || $('home-view').classList.contains('hidden')) window.TWUi.toast(t); // đang ở màn Xếp hạng thì dòng báo ở Trang chủ bị che
   }
   function toVerbs(why) {
     if (window.TWVerbs && window.TWVerbs.rankPractice) {
@@ -76,7 +76,8 @@
     }
     note(why + '. Nạp thêm từ mới để luyện tiếp!', true);
   }
-  async function start(mode) {
+  // firstId: từ cần hỏi đầu tiên (bấm "Ôn lại" ở một chiếc lá). Vẫn theo giới hạn lượt trong ngày như bình thường.
+  async function start(mode, firstId) {
     mode = mode === 'tu_do' ? 'tu_do' : 'lich';
     lastMode = mode;
     try {
@@ -103,7 +104,11 @@
         if (seen.error) throw seen.error;
         var cnt = {};
         seen.data.forEach(function (x) { cnt[x.word_id] = (cnt[x.word_id] || 0) + 1; });
+        var first = firstId && all.data.find(function (w) { return w.id === firstId; });
+        if (firstId && !first) return note('Từ này không còn trong Kho từ.');
+        if (first && (cnt[first.id] || 0) >= FARM_MAX) return note('Từ này đã luyện đủ ' + FARM_MAX + ' lượt hôm nay. Mai ôn tiếp nhé.');
         due = { data: farmPick(all.data, cnt, ROUND) };
+        if (first) due.data = [first].concat(due.data.filter(function (w) { return w.id !== first.id; })).slice(0, ROUND);
         if (!due.data.length) return toVerbs('Bạn đã luyện hết Kho từ hôm nay (mỗi từ tối đa ' + FARM_MAX + ' lần)');
       }
       if (!due.data.length) {
@@ -132,7 +137,7 @@
 
       var RK = window.TWRank, rkOn = RK && RK.on() && RK.counts(mode);
       $('rv-x2').hidden = !(rkOn && RK.focus());
-      R = { rk0: rkOn ? Object.assign({}, RK.state()) : null, gain: 0, loss: 0, events: [], secs: 0, x2: !!(rkOn && RK.focus()),
+      R = { rk0: rkOn ? RK.startSession() : null, gain: 0, loss: 0, events: [], secs: 0, x2: !!(rkOn && RK.focus()),
             mode: mode, cap: cap, left: left, bank: bank.data, sent: sent, queue: [], i: 0, streak: 0,
             log: [], retried: {}, t0: 0, timer: null, answered: false, lastType: '', act: 0 };
       var last = '';
@@ -182,7 +187,7 @@
       qh = '<span class="big">___ ' + esc(rest(w)) + '</span><span class="hint">' + esc(w.meaning) + '</span>';
       opts = ['der', 'die', 'das']; answerText = baseWord(w).split(' ')[0].toLowerCase();
       ah = '<div class="opts three">' + opts.map(function (o, i) {
-        return '<button type="button" class="opt" data-opt="' + o + '"><span class="k">' + (i + 1) + '</span>' + o + '</button>';
+        return '<button type="button" class="opt" data-opt="' + o + '"><span class="k">' + 'ABCD'[i] + '</span>' + o + '</button>';
       }).join('') + '</div>';
     } else if (q.type === 'nghe_nghia') {
       qh = '<button type="button" class="icon-btn big-speak" id="rv-say" aria-label="Nghe lại">' + window.TWIcon('volume-2') + '</button><span class="hint">Nghe từ tiếng Đức, chọn nghĩa đúng (chạm loa để nghe lại)</span>';
@@ -219,7 +224,7 @@
     }
     if (opts && !ah) {
       ah = '<div class="opts">' + opts.map(function (o, i) {
-        return '<button type="button" class="opt" data-opt="' + esc(o) + '"><span class="k">' + (i + 1) + '</span>' + esc(o) + '</button>';
+        return '<button type="button" class="opt" data-opt="' + esc(o) + '"><span class="k">' + 'ABCD'[i] + '</span>' + esc(o) + '</button>';
       }).join('') + '</div>';
     }
     q.answerText = answerText;
@@ -327,10 +332,10 @@
       if (ins.error) throw ins.error;
       if (upd) Object.assign(w, upd);
       if (!q.retry && R.rk0) {
-        var rk = await window.TWRank.apply(R.mode, ok, w.id);
+        var rk = await window.TWRank.apply(R.mode, ok, w.id, null, baseWord(w));
         if (rk) { if (rk.d > 0) R.gain += rk.d; else if (rk.d < 0) R.loss -= rk.d; if (rk.ev) R.events.push(rk.ev); }
-        if (rk && rk.text) $('rv-feedback').innerHTML += '<span class="rk-note ' + rk.cls + '">' + window.TWIcon('trophy') + ' ' + esc(rk.text) + '</span>';
-      }
+        window.TWRank.note($('rv-feedback'), rk);
+      } else if (R.rk0) window.TWRank.retryNote($('rv-feedback'));
     } catch (e) {
       $('rv-feedback').innerHTML += '<br><span class="up">Lỗi lưu: ' + esc(A.err(e)) + '</span>';
     }
@@ -354,8 +359,8 @@
       if (R.answered) return next();
       if ($('rv-input')) return judgeTyped(false);
     }
-    if (!R.answered && /^[1-4]$/.test(e.key) && !$('rv-input')) {
-      var b = document.querySelectorAll('#rv-answer .opt')[+e.key - 1];
+    if (!R.answered && /^[1-4a-d]$/i.test(e.key) && !$('rv-input')) {
+      var b = document.querySelectorAll('#rv-answer .opt')['1234abcd'.indexOf(e.key.toLowerCase()) % 4];
       if (b) b.click();
     }
   });
