@@ -495,6 +495,8 @@
       r = await db.from('reviews').delete().eq('user_id', uid); if (r.error) throw r.error;
       r = await db.from('sentences').delete().eq('user_id', uid); if (r.error) throw r.error;
       if (kind === 'all') {
+        r = await db.from('ai_answers').delete().eq('user_id', uid).eq('area', 'vocab'); if (r.error) throw r.error;
+        r = await db.from('ai_questions').delete().eq('user_id', uid).eq('area', 'vocab'); if (r.error) throw r.error;
         r = await db.from('words').delete().eq('user_id', uid); if (r.error) throw r.error;
         r = await db.from('learn_sessions').delete().eq('user_id', uid); if (r.error) throw r.error;
       } else {
@@ -504,9 +506,14 @@
         r = await db.from('learn_sessions').delete().eq('user_id', uid); if (r.error) throw r.error;
       }
       try { localStorage.removeItem('tw_live_session'); } catch (x) {}
-      $('reset-confirm').value = '';
+      if (kind === 'all') {
+        clearDraft(); parsed = []; $('word-list').value = ''; $('ai-result').value = '';
+        await window.TWNapUi.load();
+      }
+      knownWords = null;
+      $('reset-confirm').value = ''; say('reset-data-msg', '');
       await loadHome();
-      window.TWUi.toast(kind === 'all' ? 'Đã xoá toàn bộ dữ liệu' : 'Đã xoá lịch sử học, kho từ vẫn giữ nguyên');
+      window.TWUi.toast(kind === 'all' ? 'Đã xoá toàn bộ từ vựng. Bạn bắt đầu lại từ đầu.' : 'Đã xoá lịch sử học từ. Mọi từ đã về Hàng chờ.');
     } catch (e) {
       say('reset-data-msg', err(e));
     } finally { btn.disabled = false; }
