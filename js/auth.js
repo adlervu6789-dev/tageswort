@@ -14,7 +14,7 @@
     ['auth-view', 'reset-view'].forEach(function (v) { if (ids.indexOf(v) < 0) ids.push(v); });
     ids.forEach(function (v) { var el = $(v); if (el) el.classList.toggle('hidden', v !== id); });
   }
-  // Tra cứu mở được ở mọi màn hình sau khi đăng nhập (kể cả lúc học Siêu tập trung, đang ôn tập).
+  // Tra cứu mở được ở mọi màn hình sau khi đăng nhập (kể cả lúc đang học, đang ôn tập).
   var NO_SEARCH = ['auth-view', 'reset-view', 'loading'];
   window.twShow = function (id) {
     var was = document.querySelector('#main > section:not(.hidden)');

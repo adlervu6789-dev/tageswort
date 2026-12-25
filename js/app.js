@@ -154,13 +154,13 @@
     if (res.error) throw res.error;
     var going = await db.from('learn_sessions').select('id', { count: 'exact', head: true }).eq('status', 'dang_hoc');
     if (going.error) throw going.error;
-    var q = res.data, n = q.length, live = liveState(), pr = learnPrefs();
+    var q = res.data, n = q.length, live = liveState();
     var resume = !!going.count && n > 0 && !!live;
     $('stat-ready').textContent = n ? '· ' + n : '';
     $('go-learn').setAttribute('data-has-queue', n ? '1' : '');
     if (n) {
       $('learn-title').textContent = resume ? 'Học tiếp phiên' : 'Học hàng chờ';
-      $('learn-info').textContent = n + ' từ chờ đặt câu · ' + MODE_NAME[pr.mode];
+      $('learn-info').textContent = n + ' từ chờ đặt câu';
     } else {
       $('learn-title').textContent = 'Học hàng chờ';
       $('learn-info').textContent = 'Hàng chờ trống';
@@ -202,21 +202,14 @@
             '<svg class="ic"><use href="#i-trash-2"/></svg><span>Xoá</span></button></div>';
         }).join('') + '</div></div></div>';
     }).join('');
-    $('queue-note').textContent = n ? 'Từ cũ nhất chờ từ ngày ' + oldest.getDate() + '/' + (oldest.getMonth() + 1) + ' · Chế độ học: ' + MODE_NAME[pr.mode] + ' (đổi trong Cài đặt)' : '';
+    $('queue-note').textContent = n ? 'Từ cũ nhất chờ từ ngày ' + oldest.getDate() + '/' + (oldest.getMonth() + 1) : '';
   }
   $('go-learn').onclick = function () {
     if (!this.getAttribute('data-has-queue')) return openPrep();
-    window.TWLearn.start(learnPrefs().mode);
+    window.TWLearn.start();
   };
 
   function liveState() { try { return JSON.parse(localStorage.getItem('tw_live_session') || 'null'); } catch (e) { return null; } }
-  var MODE_NAME = { flex: 'Linh hoạt', focus: 'Siêu tập trung' };
-  // Chế độ học: lấy từ Cài đặt (tài khoản); nếu chưa có thì từ trình duyệt; mặc định Linh hoạt.
-  function localPref(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-  function learnPrefs() {
-    var m = settings.learn_mode || localPref('tw_mode_pref');
-    return { mode: m === 'focus' ? 'focus' : 'flex' };
-  }
 
   // Bấm tiêu đề khối: mở/thu danh sách. Xoá 2 chạm: chạm 1 hiện nút đỏ "Xoá", chạm 2 mới xoá.
   function disarm(except) {
@@ -519,44 +512,8 @@
     } finally { btn.disabled = false; }
   };
 
-  // ---------- Chế độ học (đổi lúc nào cũng được, lưu ngay) ----------
-  var HINT_MODE = {
-    flex: 'Được tạm dừng, ra menu, bỏ qua từ (từ bỏ qua quay lại hàng chờ). Đồng hồ chỉ chạy khi bạn đang thao tác.',
-    focus: 'Phải đặt câu, chấm và ghi nhận hết các từ đã chuẩn bị mới xong phiên. Không tạm dừng, không thoát; vẫn tra cứu được. Đóng trang thì đồng hồ dừng.'
-  };
-  function paintModes() {
-    var pr = learnPrefs();
-    document.querySelectorAll('[data-set-mode]').forEach(function (b) {
-      var on = b.getAttribute('data-set-mode') === pr.mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
-    });
-    $('hint-mode').textContent = HINT_MODE[pr.mode];
-  }
-  async function saveMode(field, value) {
-    var old = settings[field];
-    settings[field] = value;
-    try { localStorage.setItem('tw_mode_pref', value); } catch (x) {}
-    paintModes();
-    var upd = {}; upd[field] = value;
-    var r = await db.from('settings').update(upd).eq('user_id', session.user.id);
-    if (r.error) {
-      // Chưa lưu được lên tài khoản: vẫn dùng trên trình duyệt này.
-      if (old === undefined) delete settings[field]; else settings[field] = old;
-      paintModes();
-      return say('mode-msg', 'Chưa lưu lên tài khoản được (' + err(r.error) + '). Lựa chọn vẫn dùng trên trình duyệt này.');
-    }
-    say('mode-msg', '');
-    window.TWUi.toast('Đã lưu. Áp dụng khi bắt đầu hoặc học tiếp phiên');
-    loadQueue().catch(function () {});
-  }
-  // Gắn trực tiếp vào nhóm nút Chế độ học (trang Cài đặt có nhiều khung .mode-box).
-  document.querySelector('[data-set-mode]').parentNode.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('[data-set-mode]');
-    if (b) saveMode('learn_mode', b.getAttribute('data-set-mode'));
-  });
-
   // ---------- Cài đặt học ----------
   function fillSettings() {
-    paintModes();
     $('set-max').value = settings.max_reviews_per_day || 100;
     $('set-wps').value = settings.words_per_session || 12;
     $('set-trend').value = Math.round((settings.trend_threshold || 0.2) * 100);

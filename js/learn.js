@@ -2,7 +2,7 @@
 //  - Hàng chờ = các từ đã chuẩn bị nhưng chưa được ghi nhận câu (words.status = 'moi').
 //  - Bắt đầu học: gom toàn bộ hàng chờ (từ cũ trước) vào phiên đang học (hoặc phiên mới).
 //  - Một từ chỉ vào Kho từ (status 'dang_hoc', ôn từ ngày mai) khi câu của bạn đã được chấm Đúng/Sai và Ghi nhận.
-//  - Linh hoạt: được bỏ qua từ, từ đó quay lại hàng chờ. Siêu tập trung: phải ghi nhận hết mới sang từ sau.
+//  - Được bỏ qua từ, từ đó quay lại hàng chờ.
 //  - Đồng hồ đếm lên, chỉ chạy khi trang mở và có thao tác trong 2 phút (TWActive).
 //    Ghi: words.learn_seconds (cộng dồn) và learn_sessions.total_seconds (cả phiên).
 (function () {
@@ -12,7 +12,7 @@
   var LIVE_KEY = 'tw_live_session';
   var RING = 339.3; // chu vi vòng tròn r=54
 
-  // S = { sessionId, mode, words[], index, elapsed, paused, doneSec, skipped{} }
+  // S = { sessionId, words[], index, elapsed, paused, doneSec, skipped{} }
   var S = null;
   var form = null; // trạng thái ô nhập của từ hiện tại
   var tick = null, busy = false, nextArmed = false;
@@ -32,13 +32,12 @@
     return x + ' giây';
   }
   function cur() { return S.words[S.index]; }
-  function isFocus() { return S && S.mode === 'focus'; }
 
   function persist() {
     if (!S) return;
     try {
       localStorage.setItem(LIVE_KEY, JSON.stringify({
-        sessionId: S.sessionId, mode: S.mode, wordId: cur() ? cur().id : null, elapsed: S.elapsed,
+        sessionId: S.sessionId, wordId: cur() ? cur().id : null, elapsed: S.elapsed,
         skipped: Object.keys(S.skipped), form: form
       }));
     } catch (e) {}
@@ -81,7 +80,7 @@
   }
 
   // ---------- Bắt đầu / tiếp tục ----------
-  async function start(mode) {
+  async function start() {
     if (busy) return;
     busy = true;
     try {
@@ -112,7 +111,7 @@
         skipped = {}; // đã bỏ qua hết: học lại các từ đã bỏ qua
         queue = res.data.filter(function (w) { return w.status === 'moi'; });
       }
-      S = { sessionId: sid, mode: mode === 'focus' ? 'focus' : 'flex', words: queue, index: 0, elapsed: 0,
+      S = { sessionId: sid, words: queue, index: 0, elapsed: 0,
             paused: false, skipped: skipped,
             doneSec: sess.data.total_seconds == null ? learnedSec : sess.data.total_seconds };
       form = emptyForm();
@@ -126,12 +125,7 @@
       }
 
       A.show('learn-view');
-      var focus = isFocus();
-      $('learn-view').classList.toggle('focus-mode', focus);
-      $('learn-mode').textContent = '';
-      $('learn-mode-txt').textContent = focus ? 'Siêu tập trung' : 'Linh hoạt';
       $('next-btn').hidden = false;
-      $('learn-mode').className = 'mode-badge ' + (focus ? 'focus' : 'flex');
       busy = false;
       renderWord();
       run();
@@ -170,7 +164,7 @@
   }
 
   function pause() {
-    if (!S || S.paused || isFocus()) return;
+    if (!S || S.paused) return;
     stop();
     S.paused = true;
     persist();
@@ -334,9 +328,9 @@
     $('result-peek').className = form.saved && form.result ? (form.result === 'dung' ? 'ok' : 'bad') : '';
   }
   $('pause-btn').onclick = pause;
-  // Linh hoạt: ra menu = tạm dừng, trang chủ có nút "Học tiếp".
+  // Ra menu = tạm dừng, trang chủ có nút "Học tiếp".
   $('menu-btn').onclick = function () {
-    if (!S || S.mode === 'focus') return;
+    if (!S) return;
     stop(); S.paused = true; persist();
     A.home();
   };
@@ -390,11 +384,10 @@
     finally { btn.disabled = false; }
   };
 
-  // Sang từ sau. Chưa ghi nhận: Linh hoạt hỏi lại rồi để từ ở hàng chờ; Siêu tập trung không cho đi tiếp.
+  // Sang từ sau. Chưa ghi nhận: hỏi lại một lần rồi để từ ở hàng chờ.
   $('next-btn').onclick = function () {
     if (!S || busy) return;
     if (!recorded()) {
-      if (isFocus()) return A.say('next-msg', 'Siêu tập trung: phải chấm câu (Đúng/Sai) và Ghi nhận thì mới sang từ sau.');
       if (!nextArmed) {
         nextArmed = true;
         return A.say('next-msg', 'Từ này chưa được ghi nhận câu nên sẽ quay lại hàng chờ, chưa vào Kho từ. Bấm lần nữa để vẫn sang từ sau.');
@@ -489,14 +482,10 @@
 
   $('sum-home').onclick = function () { A.home(); };
 
-  // Rời trang khi đang học: đồng hồ dừng (cả hai chế độ), mở lại thì học tiếp đúng từ đó.
+  // Rời trang khi đang học: đồng hồ dừng mở lại thì học tiếp đúng từ đó.
   window.addEventListener('pagehide', function () {
     if (!S || !tick) return;
     stop(); S.paused = true; persist();
-  });
-
-  window.addEventListener('beforeunload', function (e) {
-    if (S && tick && isFocus()) { e.preventDefault(); e.returnValue = ''; }
   });
 
   window.TWLearn = { start: start, pause: pause };
