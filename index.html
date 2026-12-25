@@ -8,11 +8,12 @@
   <script src="js/theme.js?v=7770c5c96e"></script>
   <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=1b58a0e26d">
-  <link rel="stylesheet" href="glass.css?v=e9e4ffd775">
+  <link rel="stylesheet" href="style.css?v=3a6b5d184f">
+  <link rel="stylesheet" href="glass.css?v=d1f66be97b">
+  <link rel="stylesheet" href="rank.css?v=02e38c6f08">
 </head>
 <body>
-  <script src="js/icons.js?v=8f5c4d2e8a"></script>
+  <script src="js/icons.js?v=4a296de6a4"></script>
   <main id="main">
     <button type="button" class="icon-round hdr-search" id="hdr-search" data-open-search aria-label="Tra cứu từ đã nạp" hidden><svg class="ic"><use href="#i-search"/></svg></button>
 
@@ -191,7 +192,8 @@
 
       <div class="sec-h">Xếp hạng</div>
       <div class="card gd-list">
-        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-swords"/></svg></span><div><b>Đấu xếp hạng (tuỳ chọn)</b><ul><li>Bật trong Cài đặt hoặc thẻ Xếp hạng ở Trang chủ.</li><li>Mọi phần ôn tập đều tính điểm: Ôn tập lặp lại ngắt quãng, Luyện Rank, Ôn tập động từ. Đúng +4, sai −3 (Siêu tập trung: +8, −5).</li><li>Mỗi từ/động từ tính tối đa 3 lượt mỗi ngày. Đặt câu, Sổ lỗi, Học nhanh, Ngữ Pháp, câu hỏi AI không tính điểm.</li><li>Luyện Rank hỏi Kho từ trước, hết lượt thì chuyển sang Động từ. Đủ 100 điểm là lên bậc.</li><li>Ảnh đại diện có khung theo màu rank: rank càng cao, khung càng sáng.</li></ul></div></div>
+        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-swords"/></svg></span><div><b>Đấu xếp hạng (tuỳ chọn)</b><ul><li>Bật trong Cài đặt hoặc thẻ Xếp hạng ở Trang chủ. Tắt rồi bật lại vẫn giữ hạng.</li><li>Mọi phần ôn tập đều tính điểm: Ôn tập lặp lại ngắt quãng, Luyện Rank, Ôn tập động từ. Đúng +4, sai −3 (Siêu tập trung: +8, −5).</li><li>Mỗi từ/động từ tính tối đa 3 lượt mỗi ngày. Đặt câu, Sổ lỗi, Học nhanh, Ngữ Pháp, câu hỏi AI không tính điểm.</li><li>Luyện Rank hỏi Kho từ trước, hết lượt thì chuyển sang Động từ. Đủ 100 điểm là lên bậc.</li><li>Ảnh đại diện có khung theo màu hạng: hạng càng cao, khung càng sáng.</li></ul></div></div>
+        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-sprout"/></svg></span><div><b>Hạt giống cuối cùng</b><ul><li>Bảy hạng là bảy chặng đường tới Asgard: Lữ Khách → Người Chăm Cây → Học Giả → Sứ Giả → Kỵ Sĩ → Người Giữ Cầu → Huyền Thoại. Mỗi hạng có bậc II rồi bậc I; sau Huyền Thoại I là 1★, 2★… không giới hạn.</li><li><b>Hành trình</b>: cây Yggdrasil lớn theo hạng cao nhất bạn từng đạt. Lần đầu lên hạng mới sẽ mở một chương truyện kèm một câu tiếng Đức; đọc lại lúc nào cũng được.</li><li><b>Lá từ vựng</b>: mỗi từ, mỗi động từ trả lời đúng có tính điểm mọc một chiếc lá. Ở hạng Huyền Thoại, cứ mỗi 5★ mới, lá của từ đưa bạn tới mốc hoá vàng. Chạm lá để xem từ hoặc bấm <b>Ôn lại</b>.</li><li>Tụt hạng hay nghỉ học: lá, chương và cây vẫn giữ nguyên. Đọc truyện, xem lá không cộng điểm.</li><li><b>Khoe</b>: xem trước ảnh, tự chọn có hiện tên và vị trí hay không, rồi mới chia sẻ.</li></ul></div></div>
       </div>
 
       <div class="sec-h">Mẹo nhỏ</div>
@@ -755,6 +757,7 @@
         <button type="button" class="btn sm sec rv-end" id="rv-end">Kết thúc</button>
       </div>
       <div class="bar"><div id="rv-bar"></div></div>
+      <div class="rk-mini" data-rank-mini hidden></div>
       <div class="card rv-card" id="rv-card">
         <div class="rv-kind" id="rv-kind"></div>
         <div class="rv-q" id="rv-q"></div>
@@ -816,25 +819,33 @@
       </div>
     </section>
 
-    <!-- Kho từ -->
-    <!-- Xếp hạng -->
+    <!-- Xếp hạng: "Hạt giống cuối cùng" (js/rank.js, js/rank-story.js, rank.css) -->
     <section id="rank-view" class="hidden">
-      <button type="button" class="link back" id="rank-back"><svg class="ic"><use href="#i-chevron-left"/></svg>Trang chủ</button>
-      <div class="page-h"><h1 class="lt">Đấu trường</h1><span class="muted" id="rk-pos"></span></div>
-      <div id="rank-msg" class="msg"></div>
-      <div id="rk-me"></div>
-      <div class="sec-h">Bảng xếp hạng</div>
-      <div id="rk-board"></div>
-      <div class="sec-h">Thang hạng &amp; luật chơi</div>
-      <div class="vb-ladder" id="rk-ladder"></div>
-      <div class="card vb-rules">
-        <div class="vb-rl"><svg class="ic" style="color:var(--ok)"><use href="#i-zap"/></svg><p><b>Điểm.</b> Mọi phần ôn tập đều được tính: Ôn tập lặp lại ngắt quãng, Luyện Rank, Ôn tập động từ. Đúng +4, sai −3. Bật Siêu tập trung: đúng +8, sai −5. Đặt câu, Sổ lỗi và Học nhanh không tính điểm.</p></div>
-        <div class="vb-rl"><svg class="ic" style="color:#C08400"><use href="#i-trending-up"/></svg><p><b>Thăng hạng.</b> Đủ 100 điểm là lên bậc ngay, điểm dư được giữ lại. Sai chỉ trừ vài điểm, không mất công sức đã tích.</p></div>
-        <div class="vb-rl"><svg class="ic" style="color:#2F6FD6"><use href="#i-shield"/></svg><p><b>Khiên.</b> Ở 0 điểm mà sai thì mất 1 khiên; hết khiên thì rớt 1 bậc (70 điểm). <i>Khiên bảo vệ hạng. Hồi lại sau khi lên rank.</i></p></div>
-        <div class="vb-rl"><svg class="ic" style="color:var(--muted)"><use href="#i-lock"/></svg><p><b>Công bằng.</b> Mỗi từ, mỗi động từ chỉ được tính điểm tối đa 3 lượt mỗi ngày; câu làm lại không tính. Bảng chỉ hiện tên, ảnh đại diện và hạng, không hiện email.</p></div>
+      <div class="rk-top"><button type="button" class="link back" id="rank-back"><svg class="ic"><use href="#i-chevron-left"/></svg>Trang chủ</button><button type="button" class="link rk-rules-b" data-rk-rules>Luật chơi</button></div>
+      <h1 class="lt">Hạt giống cuối cùng</h1>
+      <div class="segc" id="rk-tabs" role="tablist" aria-label="Xếp hạng">
+        <button type="button" role="tab" class="on" data-rk-tab="hanh-trinh" aria-controls="rk-journey" aria-selected="true">Hành trình</button>
+        <button type="button" role="tab" data-rk-tab="la" aria-controls="rk-leaves" aria-selected="false" tabindex="-1">Lá từ vựng</button>
+        <button type="button" role="tab" data-rk-tab="bang" aria-controls="rk-board" aria-selected="false" tabindex="-1">Bảng xếp hạng</button>
       </div>
+      <div id="rank-msg" class="msg"></div>
+      <div id="rk-journey" role="tabpanel" aria-label="Hành trình"></div>
+      <div id="rk-leaves" role="tabpanel" aria-label="Lá từ vựng" hidden></div>
+      <div id="rk-board" role="tabpanel" aria-label="Bảng xếp hạng" hidden></div>
+      <template id="rk-rules-tpl">
+        <h2>Luật chơi</h2>
+        <div class="rk-rl"><svg class="ic"><use href="#i-zap"/></svg><p><b>Điểm.</b> Mọi phần ôn tập đều được tính: Ôn tập lặp lại ngắt quãng, Luyện Rank, Ôn tập động từ. Đúng +4, sai −3. Bật Siêu tập trung: đúng +8, sai −5. Đặt câu, Sổ lỗi và Học nhanh không tính điểm.</p></div>
+        <div class="rk-rl"><svg class="ic"><use href="#i-trending-up"/></svg><p><b>Thăng hạng.</b> Đủ 100 điểm là lên bậc ngay, điểm dư được giữ lại. Sai chỉ trừ vài điểm, không mất công sức đã tích.</p></div>
+        <div class="rk-rl"><svg class="ic"><use href="#i-shield"/></svg><p><b>Khiên.</b> Ở 0 điểm mà sai thì mất 1 khiên; hết khiên thì rớt 1 bậc (70 điểm). <i>Mỗi bậc mới hồi đủ 2 khiên.</i></p></div>
+        <div class="rk-rl"><svg class="ic"><use href="#i-lock"/></svg><p><b>Công bằng.</b> Mỗi từ, mỗi động từ chỉ được tính điểm tối đa 3 lượt mỗi ngày; câu làm lại không tính. Bảng chỉ hiện tên, ảnh đại diện và hạng, không hiện email.</p></div>
+        <div class="rk-rl"><svg class="ic"><use href="#i-sprout"/></svg><p><b>Lá từ vựng.</b> Mỗi từ, mỗi động từ trả lời đúng có tính điểm mọc một chiếc lá. Ở hạng Huyền Thoại, mỗi lần đầu đạt 5★, 10★, 15★… lá của từ đưa bạn tới mốc hoá vàng. Tụt hạng hay nghỉ học không mất lá, không mất chương, cây không nhỏ lại.</p></div>
+        <h3>Tên hạng mới</h3>
+        <table class="rk-map"><thead><tr><th>Trước đây</th><th>Bây giờ</th></tr></thead><tbody><tr><td>Đồng</td><td>Lữ Khách</td></tr><tr><td>Bạc</td><td>Người Chăm Cây</td></tr><tr><td>Vàng</td><td>Học Giả</td></tr><tr><td>Bạch Kim</td><td>Sứ Giả</td></tr><tr><td>Kim Cương</td><td>Kỵ Sĩ</td></tr><tr><td>Cao Thủ</td><td>Người Giữ Cầu</td></tr><tr><td>Thách Đấu</td><td>Huyền Thoại</td></tr></tbody></table>
+        <p class="s">Chỉ đổi tên và hình. Bậc, sao, điểm và khiên của bạn giữ nguyên.</p>
+      </template>
     </section>
 
+    <!-- Kho từ -->
     <section id="bank-view" class="hidden">
       <button type="button" class="link back" id="bank-back"><svg class="ic"><use href="#i-chevron-left"/></svg>Trang chủ</button>
       <div class="page-h"><h1 class="lt">Kho từ</h1><span class="muted" id="bank-count"></span><span class="sp"></span><button type="button" class="btn sm" data-farm style="width:auto"><svg class="ic"><use href="#i-swords"/></svg><span data-farm-label>Luyện</span></button></div>
@@ -969,6 +980,7 @@
         <div class="lt-t"><b id="vrv-pos">Câu 1/20</b><small><span id="vrv-mode"></span> · <span id="vrv-clock">0s</span></small></div>
       </div>
       <div class="bar"><div id="vrv-bar"></div></div>
+      <div class="rk-mini" data-rank-mini hidden></div>
       <div class="card rv-card" id="vrv-card">
         <div class="rv-kind" id="vrv-kind"></div>
         <div class="rv-q" id="vrv-q"></div>
@@ -1043,15 +1055,16 @@
   <script src="js/app.js?v=f6b529d625"></script>
   <script src="js/srs.js?v=d959ca10c6"></script>
   <script src="js/learn.js?v=2384a55dbc"></script>
-  <script src="js/review.js?v=d7c20ceec1"></script>
-  <script src="js/rank.js?v=f6202299f1"></script>
+  <script src="js/review.js?v=f0a3ba53cd"></script>
+  <script src="js/rank.js?v=da9a378acf"></script>
+  <script src="js/rank-story.js?v=4117816ee9"></script>
   <script src="js/search.js?v=fabd567b61"></script>
   <script src="js/bank.js?v=bda4e3fa61"></script>
   <script src="js/export.js?v=83152e6f35"></script>
   <script src="js/errors.js?v=b6c190e6f2"></script>
   <script src="js/verbs-data.js?v=552d7fa4de"></script>
   <script src="js/verbcore.js?v=0f3c104ef2"></script>
-  <script src="js/verbs.js?v=3dcf08ebe1"></script>
+  <script src="js/verbs.js?v=c21a9e86d2"></script>
   <script src="js/notes.js?v=3e561e7b49"></script>
   <script src="js/feedback.js?v=d6f2354d4e"></script>
   <script src="js/community.js?v=6cafaf6f9b"></script>

@@ -35,12 +35,12 @@ html[data-theme="dark"] {
 body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--amb); }
 
 /* ---------- Thẻ kính ---------- */
-.card, .wcard, .step, .sess, .vbox, .wd-box, .set-box, .vblock, .list, .stats, .set-group, .danger-box, .vb-list, .vb-ladder,
+.card, .wcard, .step, .sess, .vbox, .wd-box, .set-box, .vblock, .list, .stats, .set-group, .danger-box, .vb-list,
 .mtile, .rank-chip, .note-body, .ls-org, .ls-teil, .ls-li, .sp-dash, .sp-node, .sp-task, .sp-help, .sp-hchart, .sp-hrow, .sp-score, .sp-cr, .sp-err, .sp-box,
 .gr-q, .gr-nav, .gr-th, .gr-traps > div, .gr-tr, .nap-areas button, .etable, .wd-grid {
   background-color: var(--g-card);
 }
-.card, .wcard, .step, .sess, .vbox, .wd-box, .set-box, .vblock, .list, .stats, .set-group, .danger-box, .vb-list, .vb-ladder,
+.card, .wcard, .step, .sess, .vbox, .wd-box, .set-box, .vblock, .list, .stats, .set-group, .danger-box, .vb-list,
 .mtile, .sp-dash, .sp-node, .sp-task, .sp-help, .sp-hchart, .sp-score, .sp-box, .gr-q, .gr-nav, .gr-th, .etable-wrap {
   border: 1px solid var(--g-rim);
   box-shadow: inset 0 1px 0 var(--g-hi), inset 0 -1px 0 var(--g-lo), var(--g-card-sh);
@@ -50,8 +50,6 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .list .set-group, .set-group .card, .card .card, .step .card, .card .list { box-shadow: none; }
 .rv-card, .learn-card { box-shadow: inset 0 1px 0 var(--g-hi), inset 0 -1px 0 var(--g-lo), var(--g-sh); }
 .sp-node { border-radius: 18px; }
-/* Thẻ Xếp hạng luôn nền tối, nên viền kính bên trong dùng màu của nền tối ở cả hai giao diện */
-.vb-card { --g-chip: rgba(70,70,80,.45); --g-hi: rgba(255,255,255,.22); --g-lo: rgba(255,255,255,.06); --g-rim: rgba(255,255,255,.12); }
 /* Hàng vuốt phải đặc để che nút thao tác nằm bên dưới */
 .brow { background: var(--surface); }
 

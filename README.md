@@ -5,13 +5,20 @@ Kho từ vựng tiếng Đức cá nhân: chuẩn bị từ vào hàng chờ, h�
 - Web: https://tageswort.adlervu.id.vn (Cloudflare Pages, trang tĩnh, không cần bước build; địa chỉ cũ https://tageswort.pages.dev vẫn chạy)
 - Dữ liệu: Supabase (đăng nhập + dữ liệu riêng từng tài khoản)
 - Không gọi AI/API trả phí bên trong app.
-- Sau khi sửa file trong `js/` , `style.css` hoặc `glass.css`: chạy `node scripts/stamp.js` để cập nhật mã phiên bản `?v=…` trong `index.html`. Tên miền chính cho trình duyệt giữ file tới 4 giờ, thiếu bước này máy người dùng có thể chạy trang mới với code cũ (kiểm thử: `node tests/stamp.test.js`).
+- Sau khi sửa file trong `js/` , `style.css`, `glass.css` hoặc `rank.css`: chạy `node scripts/stamp.js` để cập nhật mã phiên bản `?v=…` trong `index.html`. Tên miền chính cho trình duyệt giữ file tới 4 giờ, thiếu bước này máy người dùng có thể chạy trang mới với code cũ (kiểm thử: `node tests/stamp.test.js`).
 
 ## 🔤 Động từ (mục riêng, độc lập với Kho từ)
 - Dữ liệu: `data/dong-tu-A1-B2.xlsx` → `python3 scripts/build_verbs.py` → `js/verbs-data.js` (461 động từ, 10 nhóm, A1–B2; đã sửa vài lỗi chia trong file gốc, xem `CORRECTIONS`).
 - Lõi chia 6 ngôi Präsens/Präteritum/Perfekt, câu hỏi, chấm + phân loại lỗi: `js/verbcore.js` (kiểm thử: `node tests/verbcore.test.js`).
 - Giao diện: `js/verbs.js` (Tổng quan · Học · Ôn tập/Luyện tự do, ghi thời gian học).
 - DB: migration `0006_verbs.sql` (verb_progress, verb_reviews, verb_time + hàm add_verb_time).
+
+## Xếp hạng "Hạt giống cuối cùng"
+
+- Điểm, bậc, khiên, giới hạn 3 lượt/ngày: chỉ tính ở máy chủ (`rank_score`, `rank_apply`, `rank_apply_verb`). Giao diện không tính điểm.
+- `js/rank.js`: tên 7 hạng (bảng `RANKS`), thẻ Trang chủ, dải hạng trong phiên ôn, bảng xếp hạng. `js/rank-story.js`: 7 chương, cây, lá từ vựng, thẻ Khoe. `rank.css`: giao diện.
+- Không có bảng dữ liệu riêng cho phần truyện: chương và cây suy từ `rank_state.best_tier`, lá và ngày tưới suy từ `rank_events`. Riêng dấu "chương mới" lưu trên từng máy (localStorage).
+- Ảnh ở `img/rank/v1/`, tạo bằng `python3 scripts/rank_images.py <thư mục 22 ảnh gốc>`.
 
 ## Nạp câu hỏi bằng AI và Hồ sơ năng lực (không tính xếp hạng)
 
