@@ -1,4 +1,4 @@
-// Hồ sơ: ảnh đại diện (kho ảnh riêng tư 'avatars', link ký tạm 1 giờ) + khung theo màu rank.
+// Hồ sơ: ảnh đại diện (kho ảnh riêng tư 'avatars', link ký tạm 1 giờ, app tự lấy link mới khi hết hạn) + khung theo màu rank.
 // TWProfile.av(userId, name, tier, size) trả về HTML ảnh đại diện có khung; tier = null nếu người đó không bật xếp hạng.
 (function () {
   'use strict';
@@ -7,6 +7,8 @@
   var BUCKET = 'avatars';
   var paths = {};   // user_id -> avatar_path ('' = không có)
   var urls = {};    // avatar_path -> signed url
+  var at = {};      // avatar_path -> lúc ký link
+  var STALE = 50 * 60 * 1000; // link sống 60 phút, đổi sớm 10 phút
   var KEYS = ['dong', 'bac', 'vang', 'bach-kim', 'kim-cuong', 'cao-thu', 'thach-dau'];
 
   function db() { return A.db(); }
@@ -19,11 +21,44 @@
   // Ảnh đại diện có khung. Rank càng cao khung càng sáng (CSS .av-<rank>).
   function av(uid, name, tier, size) {
     size = size || 40;
-    var p = paths[uid], u = p ? urls[p] : null;
+    var p = paths[uid], u = fresh(p) ? urls[p] : null;
+    if (p && !u) renew(p);
     var fr = tier == null ? 'av-none' : 'av-' + rankKey(tier) + (tier > 13 ? ' av-star' : '');
-    return '<span class="av ' + fr + '" style="--s:' + size + 'px;--h:' + hue(uid) + '"><span class="av-ring"></span><span class="av-in">' +
-      (u ? '<img src="' + esc(u) + '" alt="" loading="lazy">' : '<b>' + esc(initial(name)) + '</b>') + '</span></span>';
+    return '<span class="av ' + fr + '" style="--s:' + size + 'px;--h:' + hue(uid) + '"' + (p ? ' data-av="' + esc(p) + '"' : '') + ' data-i="' + esc(initial(name)) + '"><span class="av-ring"></span><span class="av-in">' +
+      (u ? pic(u) : '<b>' + esc(initial(name)) + '</b>') + '</span></span>';
   }
+
+  function pic(u) { return '<img src="' + esc(u) + '" alt="" loading="lazy">'; }
+  function fresh(p) { return !!(p && urls[p] && Date.now() - at[p] < STALE); }
+  async function sign(list) {
+    var t = Date.now(), s = await db().storage.from(BUCKET).createSignedUrls(list, 3600);
+    (s.data || []).forEach(function (o) { if (o.signedUrl) { urls[o.path] = o.signedUrl; at[o.path] = t; } });
+  }
+  // Mở app quá lâu thì link cũ hết hạn: gom các ảnh cần, ký lại một lần rồi thay ngay trên màn hình.
+  var queue = {}, timer = null, tried = {};
+  function renew(p) {
+    if (queue[p] || Date.now() - (tried[p] || 0) < 60000) return; // lỗi thật (mất mạng, ảnh đã xoá) thì chờ 1 phút mới thử lại
+    queue[p] = true;
+    if (!timer) timer = setTimeout(async function () {
+      var list = Object.keys(queue); timer = null;
+      list.forEach(function (x) { tried[x] = Date.now(); });
+      try { await sign(list); } catch (e) { /* giữ chữ cái đầu */ }
+      list.forEach(function (x) { delete queue[x]; });
+      document.querySelectorAll('.av[data-av]').forEach(function (el) {
+        var x = el.getAttribute('data-av'), box = el.querySelector('.av-in');
+        if (list.indexOf(x) >= 0 && fresh(x) && !box.querySelector('img')) box.innerHTML = pic(urls[x]);
+      });
+    }, 0);
+  }
+  // Ảnh không tải được: hiện chữ cái đầu thay cho biểu tượng ảnh vỡ, rồi thử lấy link mới.
+  document.addEventListener('error', function (e) {
+    var el = e.target && e.target.tagName === 'IMG' && e.target.closest('.av[data-av]');
+    if (!el) return;
+    var p = el.getAttribute('data-av');
+    if (urls[p] === e.target.getAttribute('src')) delete urls[p];
+    e.target.parentNode.innerHTML = '<b>' + esc(el.getAttribute('data-i')) + '</b>';
+    renew(p);
+  }, true);
 
   // Tải ảnh của nhiều người một lúc (bỏ qua người đã có trong bộ nhớ).
   async function fetch(ids, force) {
@@ -33,10 +68,9 @@
     if (r.error) return;
     ids.forEach(function (x) { paths[x] = ''; });
     (r.data || []).forEach(function (x) { paths[x.user_id] = x.avatar_path || ''; });
-    var need = ids.map(function (x) { return paths[x]; }).filter(function (p) { return p && !urls[p]; });
+    var need = ids.map(function (x) { return paths[x]; }).filter(function (p) { return p && !fresh(p); });
     if (!need.length) return;
-    var s = await db().storage.from(BUCKET).createSignedUrls(need, 3600);
-    (s.data || []).forEach(function (o) { if (o.signedUrl) urls[o.path] = o.signedUrl; });
+    await sign(need);
   }
 
   // Cắt vuông ở giữa, thu về 320×320, JPEG.
