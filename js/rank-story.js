@@ -333,25 +333,32 @@
   }
 
   // ---------- Khoe: xem trước, chọn thông tin, rồi mới chia sẻ ----------
-  function loadImg(id, w) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = R.src(id, w); }); }
+  function loadImg(src) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = src; }); }
+  // Màu của ảnh khoe theo chủ đề đang dùng (bộ nhận diện 1.0).
+  var CARD = {
+    'rung-thieng': { bg: '#0B1F1C', text: '#F5EBD3', sub: '#CBDFD4', label: '#F4C75E' },
+    'cuc-quang': { bg: '#111631', text: '#F7F5FF', sub: '#DAD6F3', label: '#FFD986' },
+    'binh-minh': { bg: '#FAF7EE', text: '#0B3026', sub: '#315E50', label: '#8C551B' }
+  };
   async function card(s, pos, showName, showPos) {
     var W = 1080, H = 1350, c = document.createElement('canvas'), x = c.getContext('2d');
     c.width = W; c.height = H;
-    if (document.fonts) await Promise.all([document.fonts.load('700 84px Inter', 'Huyền Thoại'), document.fonts.load('500 36px Inter', 'Hạt giống')]).catch(function () {});
-    var im = await Promise.all([loadImg(TREES[treeOf(s)].id, 1536), loadImg('H' + (rankIdx(s.tier) + 1), 384)]);
-    x.fillStyle = '#0B1F1C'; x.fillRect(0, 0, W, H);
+    var skin = document.documentElement.getAttribute('data-skin') || 'rung-thieng', C = CARD[skin] || CARD['rung-thieng'];
+    if (document.fonts) await Promise.all([document.fonts.load('700 88px Lora', 'Huyền Thoại'), document.fonts.load('700 30px Inter', 'Hạt giống'), document.fonts.load('400 36px Inter', 'Hạng')]).catch(function () {});
+    var im = await Promise.all([loadImg(R.src(R.themed(TREES[treeOf(s)].id), 1536)), loadImg(R.src('H' + (rankIdx(s.tier) + 1), 384)), loadImg('img/brand/logo-' + skin + '.svg')]);
+    x.fillStyle = C.bg; x.fillRect(0, 0, W, H);
     x.drawImage(im[0], 0, 0, W, 720);
-    var g = x.createLinearGradient(0, 480, 0, 720); g.addColorStop(0, 'rgba(11,31,28,0)'); g.addColorStop(1, '#0B1F1C');
+    var g = x.createLinearGradient(0, 480, 0, 720); g.addColorStop(0, C.bg + '00'); g.addColorStop(1, C.bg);
     x.fillStyle = g; x.fillRect(0, 480, W, 241);
     x.drawImage(im[1], W / 2 - 160, 560, 320, 320);
     x.textAlign = 'center';
-    x.fillStyle = '#E9B949'; x.font = '600 34px Inter, sans-serif'; x.fillText('Hạt giống cuối cùng', W / 2, 950);
-    x.fillStyle = '#F5EBD3'; x.font = '700 84px Inter, sans-serif'; x.fillText(R.label(s.tier), W / 2, 1050, W - 100);
-    x.font = '500 36px Inter, sans-serif'; x.fillStyle = '#B9CCC4';
+    x.fillStyle = C.label; x.font = '700 30px Inter, sans-serif'; if ('letterSpacing' in x) x.letterSpacing = '4px'; x.fillText('HẠT GIỐNG CUỐI CÙNG', W / 2, 948); if ('letterSpacing' in x) x.letterSpacing = '0px';
+    x.fillStyle = C.text; x.font = '700 88px Lora, serif'; x.fillText(R.label(s.tier), W / 2, 1050, W - 100);
+    x.font = '400 36px Inter, sans-serif'; x.fillStyle = C.sub;
     var line = [showName && s.nickname, showPos && pos && 'Hạng #' + pos.pos + ' cộng đồng'].filter(Boolean).join(' · ');
-    if (line) x.fillText(line, W / 2, 1122, W - 100);
-    x.fillStyle = '#F5EBD3'; x.font = '600 36px Inter, sans-serif'; x.fillText('Tageswort', W / 2, 1236);
-    x.fillStyle = '#B9CCC4'; x.font = '500 30px Inter, sans-serif'; x.fillText('tageswort.adlervu.id.vn', W / 2, 1282);
+    if (line) x.fillText(line, W / 2, 1118, W - 100);
+    x.drawImage(im[2], W / 2 - 170, 1170, 340, 80); // logo gốc, đúng tỉ lệ 2040 x 480
+    x.font = '400 28px Inter, sans-serif'; x.fillText('tageswort.adlervu.id.vn', W / 2, 1304);
     return new Promise(function (ok) { c.toBlob(ok, 'image/png'); });
   }
   function share(s, pos) {

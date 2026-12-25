@@ -107,7 +107,7 @@
       var due = await db.from('words').select('id', { count: 'exact', head: true }).neq('status', 'moi').lte('due_date', today);
       if (due.error) throw due.error;
       $('stat-words').textContent = all.count || 0;
-      $('bank-entry-info').textContent = Math.min(all.count || 0, 99999) + ' từ bạn đã nạp vào kho';
+      $('bank-entry-info').textContent = Math.min(all.count || 0, 99999) + ' từ';
       $('stat-due').textContent = due.count || 0;
       var cap = settings.max_reviews_per_day || 100, done = doneToday.count || 0, left = Math.max(0, cap - done);
       var n = due.count || 0;
@@ -569,18 +569,12 @@
     window.TWUi.toast('Đã lưu cài đặt');
   };
 
-  // ---------- Giao diện: Sáng / Tối / Tự động theo giờ ----------
+  // ---------- Giao diện: chủ đề ----------
   function paintTheme() {
-    var t = window.TWTheme.prefs(), k = window.TWTheme.skin();
+    var t = window.TWTheme.prefs(), k = window.TWTheme.choice();
     document.querySelectorAll('[data-skin-pick]').forEach(function (b) { b.setAttribute('aria-checked', String(b.getAttribute('data-skin-pick') === k)); });
-    $('theme-classic').hidden = !!k;
-    document.querySelectorAll('[data-theme-mode]').forEach(function (b) {
-      var on = b.getAttribute('data-theme-mode') === t.mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
-    });
-    document.querySelectorAll('[data-auto-row]').forEach(function (r) { r.hidden = t.mode !== 'auto'; });
+    $('theme-times').hidden = k !== 'auto';
     $('theme-light').value = t.light; $('theme-dark').value = t.dark;
-    $('theme-note').textContent = t.mode === 'auto' ? 'Tự động: đổi theo giờ trên điện thoại của bạn. Lưu trên thiết bị này.' :
-      'Lựa chọn này lưu trên thiết bị này.';
   }
   document.querySelector('.skin-pick').addEventListener('click', function (e) {
     var b = e.target.closest('[data-skin-pick]');
@@ -588,17 +582,11 @@
     window.TWTheme.setSkin(b.getAttribute('data-skin-pick'));
     paintTheme();
   });
-  document.querySelector('.theme-pick').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-theme-mode]');
-    if (!b) return;
-    window.TWTheme.setMode(b.getAttribute('data-theme-mode'));
-    paintTheme();
-  });
   ['theme-light', 'theme-dark'].forEach(function (id) {
     $(id).addEventListener('change', function () {
       window.TWTheme.setTimes($('theme-light').value, $('theme-dark').value);
       paintTheme();
-      window.TWUi.toast('Đã lưu giờ đổi nền');
+      window.TWUi.toast('Đã lưu giờ đổi chủ đề');
     });
   });
 
@@ -629,6 +617,7 @@
     if (t === 'community') return window.TWCommunity.open();
     if (t === 'settings') return openSettings();
   });
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-me]')) $('tabbar').querySelector('[data-tab="settings"]').click(); });
   // Menu Trang chủ
   $('farm-start').onclick = function () { window.TWReview.start('tu_do'); };
   $('open-bank').onclick = function () { window.TWBank.open(); };

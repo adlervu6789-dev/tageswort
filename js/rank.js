@@ -42,10 +42,13 @@
   function widths(id) { return id === 'KHUNG' || /^H/.test(id) ? [96, 192, 384] : /^LA-/.test(id) ? [192, 384] : /^CAY/.test(id) ? [480, 768, 1536] : [480, 768, 1254]; }
   function src(id, w) { return IMG + id + '-' + w + '.webp'; }
   // Hình cây đổi nền theo chủ đề đang chọn (js/theme.js); Rừng thiêng dùng ảnh gốc.
-  function skin() { return (typeof document !== 'undefined' && document.documentElement.getAttribute('data-skin')) || ''; }
+  function themed(id) {
+    var k = (typeof document !== 'undefined' && document.documentElement.getAttribute('data-skin')) || '';
+    return /^CAY/.test(id) && (k === 'binh-minh' || k === 'cuc-quang') ? id + '-' + k : id;
+  }
   function img(id, sizes, cls, alt) {
-    var ws = widths(id), wide = /^CAY/.test(id), k = skin();
-    if (wide && (k === 'binh-minh' || k === 'cuc-quang')) id += '-' + k;
+    var ws = widths(id), wide = /^CAY/.test(id);
+    id = themed(id);
     return '<img data-rk-img class="' + (cls || '') + '" src="' + src(id, ws[ws.length > 2 ? 1 : 0]) + '" srcset="' +
       ws.map(function (w) { return src(id, w) + ' ' + w + 'w'; }).join(', ') + '" sizes="' + sizes + '" width="' + (wide ? 3 : 1) + '" height="' + (wide ? 2 : 1) + '" alt="' + (alt || '') + '" decoding="async">';
   }
@@ -55,7 +58,7 @@
     return '<span class="rk-badge" style="--b:' + size + 'px">' + img('H' + (rankIndex(t || 0) + 1), size + 'px') + '</span>';
   }
 
-  var api = { label: label, nextLabel: nextLabel, rankIndex: rankIndex, stars: stars, key: key, badge: badge, img: img, src: src, score: score, RANKS: RANKS, NAMES: NAMES, TOP: TOP };
+  var api = { label: label, nextLabel: nextLabel, rankIndex: rankIndex, stars: stars, key: key, badge: badge, img: img, src: src, themed: themed, score: score, RANKS: RANKS, NAMES: NAMES, TOP: TOP };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
 
   // ---------------- Trình duyệt ----------------
@@ -76,7 +79,7 @@
 
   var owner = null; // tài khoản mà S đang giữ
   async function load() {
-    if (owner !== me()) { S = null; POS = null; owner = me(); window.TWStory.reset(); paint(); }
+    if (owner !== me()) { S = null; POS = null; LIST = []; owner = me(); window.TWStory.reset(); paint(); }
     var id = owner;
     var r = await db().from('rank_state').select('*').eq('user_id', id).maybeSingle();
     if (r.error) throw r.error;
@@ -100,7 +103,8 @@
       .eq('enabled', true).order('tier', { ascending: false }).limit(300);
     if (r.error) throw r.error;
     POS = posOf(r.data);
-    return r.data.slice().sort(function (x, y) { return score(y) - score(x); });
+    LIST = r.data.slice().sort(function (x, y) { return score(y) - score(x); });
+    return LIST.slice();
   }
 
   // Thanh tiến độ: điểm 0–100; đủ 100 là lên bậc.
@@ -135,7 +139,7 @@
   // Thẻ hạng trên trang chủ, huy hiệu dưới logo và dải hạng trong phiên ôn.
   function paint() {
     var chip = $('rank-chip'), card = $('rank-card');
-    paintFarm(); paintMini();
+    paintFarm(); paintMini(); paintMe(); paintHomeBoard();
     if (window.TWStory) window.TWStory.paintNow();
     if (!chip || !card) return;
     if (!S) { chip.hidden = true; card.innerHTML = '<div class="rk-card"><p class="rk-sub">Đang tải hạng của bạn…</p></div>'; return; }
@@ -145,24 +149,43 @@
     if (on()) chip.innerHTML = badge(S.tier, 24) + '<span>' + esc(label(S.tier)) + '</span>' +
       '<small>' + S.points + ' điểm</small>' + (x2 ? '<em>x2</em>' : '');
     card.innerHTML = '<div class="rk-card' + (on() ? '' : ' off') + '" style="--ac:' + RANKS[rankIndex(S.tier)].accent + '">' +
-      (skin() ? '<div class="rk-card-t" aria-hidden="true">' + img(window.TWStory.TREES[window.TWStory.treeOf(S)].id, '320px') + '</div>' : '') +
+      '<div class="rk-card-t" aria-hidden="true">' + img(window.TWStory.TREES[window.TWStory.treeOf(S)].id, '(min-width: 1000px) 400px, 320px') + '</div>' +
       '<div class="rk-head"><span class="rk-cap">Đấu xếp hạng</span>' + switchHtml() + '</div>' +
       '<div class="rk-main">' + (on() || had ? badge(S.tier, 68) : '<span class="rk-badge" style="--b:68px">' + img('KHUNG', '68px') + '</span>') +
       '<div class="rk-who">' + (on() ? nameHtml(S.tier) + '<div class="rk-sub">' + shieldsHtml(S) + posHtml() + '</div>'
-        : '<b class="rk-name">Đang tắt</b><div class="rk-sub">' + (had ? 'Vẫn giữ ' + esc(label(S.tier)) + ' · ' + S.points + ' điểm' : 'Bật xếp hạng để bắt đầu hành trình') + '</div>') + '</div>' +
-      (window.TWProfile ? window.TWProfile.av(me(), S.nickname || 'Bạn', on() ? S.tier : null, 52) : '') + '</div>' +
+        : '<b class="rk-name">Đang tắt</b><div class="rk-sub">' + (had ? 'Vẫn giữ ' + esc(label(S.tier)) + ' · ' + S.points + ' điểm' : 'Bật xếp hạng để bắt đầu hành trình') + '</div>') + '</div></div>' +
       (on() ? x2Html() + progHtml(S) : had ? '<p class="rk-sub">Bật xếp hạng để tiếp tục hành trình.</p>' : '') +
       '<div class="rk-actions">' + farmBtn() +
       (on() || had ? '<button type="button" class="btn sec" data-rank-open="hanh-trinh">Xem hành trình' + (window.TWStory.unread(S) ? '<i class="rk-dot" role="img" aria-label="có chương mới"></i>' : '') + '</button>'
         : '<button type="button" class="btn sec" data-rk-intro>Xem giới thiệu</button>') + '</div></div>';
   }
   document.addEventListener('tw-skin', function () { if (window.TWStory) { window.TWStory.repaintTree(); paint(); } });
+  // Ảnh đại diện ở đầu Trang chủ và trên thanh mục của máy tính.
+  function paintMe() {
+    document.querySelectorAll('[data-me]').forEach(function (b) {
+      b.innerHTML = S && window.TWProfile ? window.TWProfile.av(me(), S.nickname || 'Bạn', on() ? S.tier : null, 38) : '';
+    });
+  }
+  // Bảng xếp hạng thu gọn cạnh Trang chủ, chỉ trên màn rộng: 3 người đầu và bạn.
+  var LIST = [], wide = window.matchMedia('(min-width: 1000px)');
+  function paintHomeBoard() {
+    var box = $('home-board'); if (!box) return;
+    if (!wide.matches || !on() || !LIST.length) { box.innerHTML = ''; return; }
+    var mine = me(), rows = LIST.map(function (x, i) { return [x, i]; }).filter(function (p) { return p[1] < 3 || p[0].user_id === mine; });
+    box.innerHTML = '<h2 class="h-sec">Bảng xếp hạng</h2><div class="card hb-list">' + rows.map(function (p) {
+      var x = p[0], self = x.user_id === mine;
+      return '<button type="button" class="hb-li' + (self ? ' me' : '') + '" data-rank-open="bang"><span class="n">' + (p[1] + 1) + '</span>' +
+        (window.TWProfile ? window.TWProfile.av(x.user_id, shortName(x), x.tier, 38) : '') + '<span class="t"><b>' + (self ? 'Bạn' : esc(shortName(x))) + '</b><small>' + esc(label(x.tier)) + '</small></span>' +
+        badge(x.tier, 34) + '<span class="p">' + x.points + ' điểm</span></button>';
+    }).join('') + '</div>';
+  }
+  if (wide.addEventListener) wide.addEventListener('change', paintHomeBoard);
   // Dải nhỏ trong phiên ôn: hạng, khiên, điểm. Không che câu hỏi.
   function paintMini() {
     document.querySelectorAll('[data-rank-mini]').forEach(function (el) {
       el.hidden = !on();
       if (!on()) { el.innerHTML = ''; return; }
-      el.innerHTML = badge(S.tier, 34) + '<div class="rk-mini-t"><div class="rk-mini-r"><b>' + esc(label(S.tier)) + '</b>' + shieldsHtml(S) + '<span>' + S.points + '/100</span></div>' +
+      el.innerHTML = badge(S.tier, 40) + '<div class="rk-mini-t"><div class="rk-mini-r">' + nameHtml(S.tier) + shieldsHtml(S) + '<span>' + S.points + '/100</span></div>' +
         '<div class="rk-bar"><div style="width:' + S.points + '%"></div></div></div>';
     });
   }

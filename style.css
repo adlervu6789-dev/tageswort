@@ -95,10 +95,6 @@ b, strong { font-weight: 600; }
 .page-h { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 6px 0 14px; padding-right: 52px; }
 .page-h .lt { flex: none; }
 .page-h .muted { font-size: 13px; }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; letter-spacing: -.02em; }
-.flag { display: inline-flex; flex-direction: column; width: 18px; height: 18px; border-radius: 4px; overflow: hidden; flex: none; }
-.flag i { flex: 1; } .flag i:nth-child(1) { background: var(--flag-black); } .flag i:nth-child(2) { background: var(--flag-red); } .flag i:nth-child(3) { background: var(--flag-gold); }
-html[data-theme="dark"] .flag { box-shadow: 0 0 0 1px #ffffff26; }
 .top-bar { display: flex; align-items: center; gap: 6px; margin: 0 -8px 10px; min-height: 48px; }
 .top-bar .title { font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
 .top-bar .sub { display: block; font-size: 12px; color: var(--muted); font-weight: 400; }
@@ -423,16 +419,6 @@ body:not(.has-tabbar) .tabbar { display: none; }
 .set-row .lbl small { display: block; color: var(--muted); font-size: 12.5px; }
 .set-row input[type="time"], .set-row input[type="number"] { width: 110px; min-height: 40px; padding: 6px 10px; text-align: right; font-variant-numeric: tabular-nums; }
 .set-note { color: var(--muted); font-size: 12.5px; margin: 6px 4px 0; }
-.theme-pick { display: flex; gap: 10px; }
-.theme-opt { flex: 1; border: 0; background: none; padding: 0; color: var(--text); font-family: inherit; font-weight: 500; font-size: 14px; cursor: pointer; text-align: center; }
-.theme-opt .pv { height: 64px; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; gap: 6px; padding: 10px; margin-bottom: 6px;
-  box-shadow: 0 0 0 1px var(--line-strong); transition: box-shadow .2s ease; }
-.theme-opt .pv i { display: block; height: 7px; border-radius: 3px; }
-.theme-opt .pv.light { background: #FAFAF7; } .theme-opt .pv.light i:first-child { width: 60%; background: #111; } .theme-opt .pv.light i:last-child { width: 85%; background: #DCD9D1; }
-.theme-opt .pv.dark { background: #0B0B0C; } .theme-opt .pv.dark i:first-child { width: 60%; background: #F5F5F7; } .theme-opt .pv.dark i:last-child { width: 85%; background: #3A3A3C; }
-.theme-opt .pv.auto { padding: 0; flex-direction: row; gap: 0; background: linear-gradient(90deg, #FAFAF7 50%, #0B0B0C 50%); }
-.theme-opt.on { font-weight: 700; }
-.theme-opt.on .pv { box-shadow: 0 0 0 2.5px var(--text); }
 .mode-box, .set-box { padding: 4px 14px 12px; margin: 0; }
 .set-box { margin-top: 10px; }
 .mode-h { font-weight: 600; font-size: 14px; margin-top: 12px; }
@@ -687,19 +673,8 @@ html[data-theme="dark"] {
 .warn-note { color: var(--bad); font-weight: 500; margin: 0 4px 8px; }
 
 /* Menu chức năng (trang chủ) */
-.menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.mtile { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; padding: 14px; min-height: 118px;
-  background: var(--surface); border: var(--card-bd); border-radius: var(--r-card); color: var(--text); font: inherit; cursor: pointer;
-  transition: transform .15s ease; }
-.mtile:active { transform: scale(.97); }
-.mtile .tile { margin-bottom: 6px; }
-.mtile b { font-size: 15px; line-height: 1.25; }
-.mtile small { color: var(--muted); font-size: 12px; line-height: 1.35; }
-.mtile.main .tile { background: var(--primary); color: var(--on-primary); }
-@media (min-width: 720px) { .menu-grid { grid-template-columns: repeat(4, 1fr); } }
 
 /* Xếp hạng */
-.brand-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .rank-chip { display: inline-flex; align-items: center; gap: 6px; border: var(--card-bd); background: var(--surface); color: var(--text);
   border-radius: 999px; padding: 3px 10px 3px 4px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .rank-chip small { color: var(--muted); font-weight: 500; font-size: 12px; }
@@ -736,16 +711,6 @@ html[data-theme="dark"] { --fire-soft: linear-gradient(135deg, #2E2508, #2E1A10)
 .rv-end { min-height: 34px; padding: 6px 10px; font-size: 13px; margin-left: 4px; }
 
 /* Ô Luyện nổi bật */
-.mtile.farm { background: linear-gradient(135deg, #fff7e0, #ffe7c2); border-color: #f0c070; }
-.mtile.farm .tile { background: #FFCE00; color: #1a1300; }
-.mtile.farm.rank { background: linear-gradient(135deg, #ffe9a8, #ffc66b); border-color: #e09a00; box-shadow: 0 6px 18px rgba(224,154,0,.25); }
-.mtile.farm.rank b { color: #3a2400; }
-.mtile.farm.rank small { color: #6b4a00; }
-.mtile.farm.hot { background: var(--fire); border-color: #FFC98A; box-shadow: 0 6px 18px rgba(255,170,90,.18); }
-.mtile.farm.hot b { color: #4A2400; }
-.mtile.farm.hot small { color: #7A4310; }
-.mtile.farm.hot .tile { background: rgba(255,255,255,.8); color: #E0603A; }
-html[data-theme="dark"] .mtile.farm:not(.rank):not(.hot) { background: linear-gradient(135deg, #3a2e10, #2a2108); border-color: #6b5200; }
 
 /* Tổng kết hạng của phiên */
 .rk-sum { padding: 14px; margin-top: 12px; }
@@ -788,7 +753,6 @@ html[data-theme="dark"] .mtile.farm:not(.rank):not(.hot) { background: linear-gr
 @media (pointer: coarse) { input, textarea, select { font-size: 16px !important; } }
 
 /* ---------- Menu đánh số + Hướng dẫn ---------- */
-.mtile { position: relative; }
 .mt-n { position: absolute; top: 12px; right: 14px; font-size: 12px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
 .gd-flow { padding: 16px; }
 .gd-flow > b { font-size: 17px; }
@@ -997,7 +961,6 @@ html[data-theme="dark"] .av-in { background: hsl(var(--h) 35% 24%); color: hsl(v
 .cm-page-h { flex-wrap: nowrap; align-items: center; }
 .page-h .cm-title { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; font-size: clamp(16px, 5.2vw, 28px); white-space: nowrap; }
 .cm-title > span:last-child { overflow: hidden; text-overflow: ellipsis; }
-.cm-title .flag { width: 1em; height: 1em; border-radius: 5px; }
 .cm-page-h .sp { display: none; }
 @media (max-width: 380px) { .page-h .cm-title { font-size: clamp(16px, 4.8vw, 20px); } }
 
@@ -1060,10 +1023,6 @@ html[data-theme="dark"] .av-in { background: hsl(var(--h) 35% 24%); color: hsl(v
 .cm-top-s .ic { width: 15px; height: 15px; color: #E3A008; fill: #E3A008; }
 
 /* ---- Luyện đọc ---- */
-.mtile.ls-tile { grid-column: 1 / -1; min-height: 0; flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 12px; }
-.mtile.ls-tile .tile { margin: 0; background: var(--c-blue-bg); color: var(--c-blue); }
-.mtile.ls-tile b { flex: 1; display: flex; align-items: center; gap: 8px; }
-.mtile.ls-tile small { flex-basis: 100%; }
 .ls-orgs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
 .ls-org { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px; border-radius: 14px; border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--text); text-align: left; }
 .ls-org b { font-size: 17px; }
@@ -1147,10 +1106,6 @@ html[data-theme="dark"] .ls-basket { background: #2C2C2E; }
 .clock-pill.over { background: var(--bad); color: #fff; }
 
 /* ---------- Luyện nói (Sprechen) ---------- */
-.mtile.sp-tile { grid-column: 1 / -1; min-height: 0; flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: 12px; }
-.mtile.sp-tile .tile { margin: 0; background: var(--gold-bg); color: var(--gold-fg); }
-.mtile.sp-tile b { flex: 1; display: flex; align-items: center; gap: 8px; }
-.mtile.sp-tile small { flex-basis: 100%; }
 .top-bar .btn.sm { width: auto; margin: 0; flex: none; }
 .linkish { background: none; border: 0; padding: 0; color: var(--c-blue); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; }
 .sp-dash { background: var(--surface); border: var(--card-bd); border-radius: var(--r-card); padding: 14px; margin-top: 6px; }
@@ -1308,7 +1263,6 @@ a.btn { text-decoration: none; }
 .sp-chk li span { display: block; color: var(--muted); font-size: 13px; line-height: 1.45; margin-top: 2px; }
 
 /* ---------- Ngữ Pháp ---------- */
-.mtile.gr-tile .tile { background: var(--c-green-bg); color: var(--c-green); }
 .gr-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 .gr-links .btn { width: auto; margin: 0; flex: 1 1 160px; }
 .gr-ph, .gr-eb { display: grid; grid-template-columns: 64px 1fr 34px; align-items: center; gap: 8px; font-size: 12.5px; margin: 6px 0; }

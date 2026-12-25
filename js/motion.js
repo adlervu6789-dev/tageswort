@@ -4,7 +4,6 @@
 (function () {
   'use strict';
   var calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var clear = window.matchMedia('(prefers-reduced-transparency: reduce)');
   var EASE = 'cubic-bezier(.22, 1, .36, 1)';
   var $ = function (id) { return document.getElementById(id); };
 
@@ -81,60 +80,6 @@
   var sized = window.ResizeObserver ? new ResizeObserver(function (list) { list.forEach(function (r) { lens(r.target, false); }); }) : null;
   function adopt(box) { lens(box, true); if (sized) sized.observe(box); }
 
-  // ---------- Khúc xạ ở mép thanh tab (chỉ trình duyệt nhân Chromium vẽ được, máy khác dùng kính mờ) ----------
-  var NS = 'http://www.w3.org/2000/svg', size = '';
-  function canRefract() {
-    return !!window.chrome && /Chrome\//.test(navigator.userAgent) && window.CSS && CSS.supports('backdrop-filter', 'url(#a)') &&
-      !clear.matches && !(navigator.deviceMemory && navigator.deviceMemory < 4);
-  }
-  function bendMap(w, h, r, edge) {
-    var c = document.createElement('canvas'); c.width = w; c.height = h;
-    var g = c.getContext('2d'), im = g.createImageData(w, h), d = im.data;
-    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
-      var px = x + .5 - w / 2, py = y + .5 - h / 2, qx = Math.abs(px) - (w / 2 - r), qy = Math.abs(py) - (h / 2 - r), nx = 0, ny = 0, inside;
-      if (qx > 0 && qy > 0) { var l = Math.sqrt(qx * qx + qy * qy) || 1; inside = r - l; nx = qx / l; ny = qy / l; }
-      else if (qx > qy) { inside = r - qx; nx = 1; }
-      else { inside = r - qy; ny = 1; }
-      var t = Math.max(0, Math.min(1, 1 - inside / edge)), m = inside < 0 ? 0 : 1 - Math.sqrt(1 - t * t), i = (y * w + x) * 4;
-      d[i] = 128 - 127 * nx * (px < 0 ? -1 : 1) * m; d[i + 1] = 128 - 127 * ny * (py < 0 ? -1 : 1) * m; d[i + 2] = 128; d[i + 3] = 255;
-    }
-    g.putImageData(im, 0, 0);
-    return c.toDataURL();
-  }
-  function refract() {
-    var bar = $('tabbar'), w = bar.offsetWidth, h = bar.offsetHeight;
-    if (!w || !h || size === w + 'x' + h) return;
-    if (!canRefract()) { bar.classList.remove('refract'); return; }
-    size = w + 'x' + h;
-    var svg = $('lg-svg');
-    if (!svg) {
-      svg = document.createElementNS(NS, 'svg'); svg.id = 'lg-svg'; svg.setAttribute('width', 0); svg.setAttribute('height', 0);
-      svg.setAttribute('aria-hidden', 'true'); svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden'; document.body.appendChild(svg);
-    }
-    svg.innerHTML = '<filter id="lg-refract" x="0" y="0" width="' + w + '" height="' + h + '" filterUnits="userSpaceOnUse" primitiveUnits="userSpaceOnUse" color-interpolation-filters="sRGB">' +
-      '<feImage href="' + bendMap(w, h, Math.min(34, h / 2), 26) + '" x="0" y="0" width="' + w + '" height="' + h + '" preserveAspectRatio="none" result="m"/>' +
-      '<feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b"/>' +
-      '<feDisplacementMap in="b" in2="m" scale="70" xChannelSelector="R" yChannelSelector="G"/></filter>';
-    bar.classList.add('refract');
-  }
-
-  // ---------- Ánh sáng theo ngón tay ----------
-  var spot = null, queued = false;
-  function light(e) {
-    var t = e.target.closest && e.target.closest('.mtile');
-    if (!t) return;
-    spot = { t: t, x: e.clientX, y: e.clientY };
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(function () {
-      queued = false;
-      var r = spot.t.getBoundingClientRect();
-      spot.t.style.setProperty('--mx', (spot.x - r.left) + 'px'); spot.t.style.setProperty('--my', (spot.y - r.top) + 'px');
-    });
-  }
-  document.addEventListener('pointermove', light, { passive: true });
-  document.addEventListener('pointerdown', light, { passive: true });
-
   // ---------- Số ở đầu Trang chủ đếm lên (chỉ lần đầu mở app) ----------
   function countUp(el) {
     new MutationObserver(function (m, ob) {
@@ -170,7 +115,6 @@
       });
       boxes.forEach(adopt); fills.forEach(reveal);
     }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
-    if (window.ResizeObserver) new ResizeObserver(refract).observe($('tabbar'));
     ['stat-words', 'stat-due', 'stat-rate'].forEach(function (id) { if ($(id)) countUp($(id)); });
   }
 

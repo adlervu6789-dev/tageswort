@@ -187,7 +187,7 @@
       qh = '<span class="big">___ ' + esc(rest(w)) + '</span><span class="hint">' + esc(w.meaning) + '</span>';
       opts = ['der', 'die', 'das']; answerText = baseWord(w).split(' ')[0].toLowerCase();
       ah = '<div class="opts three">' + opts.map(function (o, i) {
-        return '<button type="button" class="opt" data-opt="' + o + '"><span class="k">' + (i + 1) + '</span>' + o + '</button>';
+        return '<button type="button" class="opt" data-opt="' + o + '"><span class="k">' + 'ABCD'[i] + '</span>' + o + '</button>';
       }).join('') + '</div>';
     } else if (q.type === 'nghe_nghia') {
       qh = '<button type="button" class="icon-btn big-speak" id="rv-say" aria-label="Nghe lại">' + window.TWIcon('volume-2') + '</button><span class="hint">Nghe từ tiếng Đức, chọn nghĩa đúng (chạm loa để nghe lại)</span>';
@@ -224,7 +224,7 @@
     }
     if (opts && !ah) {
       ah = '<div class="opts">' + opts.map(function (o, i) {
-        return '<button type="button" class="opt" data-opt="' + esc(o) + '"><span class="k">' + (i + 1) + '</span>' + esc(o) + '</button>';
+        return '<button type="button" class="opt" data-opt="' + esc(o) + '"><span class="k">' + 'ABCD'[i] + '</span>' + esc(o) + '</button>';
       }).join('') + '</div>';
     }
     q.answerText = answerText;
@@ -359,8 +359,8 @@
       if (R.answered) return next();
       if ($('rv-input')) return judgeTyped(false);
     }
-    if (!R.answered && /^[1-4]$/.test(e.key) && !$('rv-input')) {
-      var b = document.querySelectorAll('#rv-answer .opt')[+e.key - 1];
+    if (!R.answered && /^[1-4a-d]$/i.test(e.key) && !$('rv-input')) {
+      var b = document.querySelectorAll('#rv-answer .opt')['1234abcd'.indexOf(e.key.toLowerCase()) % 4];
       if (b) b.click();
     }
   });

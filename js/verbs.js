@@ -453,7 +453,7 @@
     var body;
     if (q.type === 'ngoi_tn' || q.type === 'thi_tro') {
       body = '<div class="opts' + (q.type === 'thi_tro' ? ' two' : '') + '">' + q.options.map(function (o, i) {
-        return '<button type="button" class="opt" data-qopt="' + esc(o) + '"><span class="k">' + (i + 1) + '</span>' + esc(o) + '</button>';
+        return '<button type="button" class="opt" data-qopt="' + esc(o) + '"><span class="k">' + 'ABCD'[i] + '</span>' + esc(o) + '</button>';
       }).join('') + '</div>';
     } else {
       body = '<input id="qz-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Nói to, rồi gõ…">' +
@@ -535,8 +535,8 @@
       if (Q.answered) return quickNext();
       var inp = $('qz-input'); if (inp && inp.value.trim()) return quickJudge(inp.value.trim());
     }
-    if (!Q.answered && /^[1-4]$/.test(e.key) && !$('qz-input')) {
-      var b = document.querySelectorAll('#vd-body .opt')[+e.key - 1]; if (b) b.click();
+    if (!Q.answered && /^[1-4a-d]$/i.test(e.key) && !$('qz-input')) {
+      var b = document.querySelectorAll('#vd-body .opt')['1234abcd'.indexOf(e.key.toLowerCase()) % 4]; if (b) b.click();
     }
   });
 
@@ -630,12 +630,12 @@
     if (q.type === 'ngoi_tn') {
       qh = '<span class="hint">Präsens · chọn dạng đúng</span><span class="big">' + esc(pr) + ' <span class="gap">?</span></span><span class="hint">' + infTxt + '</span>';
       ah = '<div class="opts">' + q.options.map(function (o, i) {
-        return '<button type="button" class="opt" data-opt="' + esc(o) + '"><span class="k">' + (i + 1) + '</span>' + esc(o) + '</button>';
+        return '<button type="button" class="opt" data-opt="' + esc(o) + '"><span class="k">' + 'ABCD'[i] + '</span>' + esc(o) + '</button>';
       }).join('') + '</div>';
     } else if (q.type === 'thi_tro') {
       qh = '<span class="hint">Perfekt · haben hay sein?</span><span class="big">' + esc(pr) + ' <span class="gap">?</span> ' + esc(q.rest) + '</span><span class="hint">' + infTxt + '</span>';
       ah = '<div class="opts two">' + q.options.map(function (o, i) {
-        return '<button type="button" class="opt" data-opt="' + esc(o) + '"><span class="k">' + (i + 1) + '</span>' + esc(o) + '</button>';
+        return '<button type="button" class="opt" data-opt="' + esc(o) + '"><span class="k">' + 'ABCD'[i] + '</span>' + esc(o) + '</button>';
       }).join('') + '</div>';
     } else if (q.type === 'dien_cau') {
       var c = q.cloze;
@@ -750,8 +750,8 @@
       if (R.answered) return nextQ();
       var inp = $('vrv-input'); if (inp && inp.value.trim()) return judge(inp.value.trim());
     }
-    if (!R.answered && /^[1-4]$/.test(e.key) && !$('vrv-input')) {
-      var b = document.querySelectorAll('#vrv-answer .opt')[+e.key - 1]; if (b) b.click();
+    if (!R.answered && /^[1-4a-d]$/i.test(e.key) && !$('vrv-input')) {
+      var b = document.querySelectorAll('#vrv-answer .opt')['1234abcd'.indexOf(e.key.toLowerCase()) % 4]; if (b) b.click();
     }
   });
   $('vrv-feedback').addEventListener('click', function (e) {
@@ -786,7 +786,7 @@
     try {
       var r = await db().from('verb_progress').select('verb_id', { count: 'exact', head: true }).lte('due_date', today());
       if (r.error) return;
-      $('verb-entry-info').textContent = r.count ? r.count + ' động từ cần ôn hôm nay' : 'chia ngôi · dùng thì · A1–B2';
+      $('verb-entry-info').textContent = r.count ? r.count + ' động từ cần ôn' : 'Chia ngôi, dùng thì';
     } catch (e) {}
   }
 

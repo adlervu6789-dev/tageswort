@@ -3,25 +3,37 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#FAFAF7">
+  <meta name="theme-color" content="#0B1F1C">
   <title>Tageswort</title>
-  <script src="js/theme.js?v=3466a1674c"></script>
+  <meta name="description" content="Mỗi từ học được là một chiếc lá. Ứng dụng học tiếng Đức theo cách riêng của bạn.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Tageswort">
+  <meta property="og:description" content="Mỗi từ học được là một chiếc lá.">
+  <meta property="og:url" content="https://tageswort.adlervu.id.vn/">
+  <meta property="og:image" content="https://tageswort.adlervu.id.vn/img/brand/link-1200x630.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="img/brand/app-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="img/brand/app-180.png">
+  <script src="js/theme.js?v=8a8086a869"></script>
   <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/lora-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=3a6b5d184f">
-  <link rel="stylesheet" href="glass.css?v=d1f66be97b">
-  <link rel="stylesheet" href="rank.css?v=1cdeac2df8">
-  <link rel="stylesheet" href="themes.css?v=69d348961e">
+  <link rel="stylesheet" href="style.css?v=acaf8e1c4b">
+  <link rel="stylesheet" href="glass.css?v=5121ada977">
+  <link rel="stylesheet" href="rank.css?v=7ef191deea">
+  <link rel="stylesheet" href="themes.css?v=f89b8cea79">
 </head>
 <body>
-  <script src="js/icons.js?v=4a296de6a4"></script>
+  <script src="js/icons.js?v=74b9acb8b7"></script>
   <main id="main">
     <button type="button" class="icon-round hdr-search" id="hdr-search" data-open-search aria-label="Tra cứu từ đã nạp" hidden><svg class="ic"><use href="#i-search"/></svg></button>
 
     <!-- Đăng nhập / đăng ký -->
     <section id="auth-view" class="hidden">
       <div class="auth-head">
-        <div class="brand"><span class="flag"><i></i><i></i><i></i></span><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path class="l1" d="M16 13C15.500 8 18 4 25 2.500C25.500 8.500 22 12.500 16 13Z"/><path class="l2" d="M3 11.500L14.500 17.500V29L3 23.500Z"/><path class="l3" d="M29 11.500L17.500 17.500V29L29 23.500Z"/></svg>Tageswort</div>
+        <div class="auth-art" aria-hidden="true"></div>
+        <span class="logo-h" role="img" aria-label="Tageswort"></span>
         <h1 class="lt">Hallo!</h1>
         <p>Tageswort là ứng dụng học tiếng Đức theo cách riêng của bạn.</p>
       </div>
@@ -46,7 +58,7 @@
     <!-- Đặt mật khẩu mới (sau khi bấm link trong email) -->
     <section id="reset-view" class="hidden">
       <div class="auth-head">
-        <div class="brand"><span class="flag"><i></i><i></i><i></i></span><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path class="l1" d="M16 13C15.500 8 18 4 25 2.500C25.500 8.500 22 12.500 16 13Z"/><path class="l2" d="M3 11.500L14.500 17.500V29L3 23.500Z"/><path class="l3" d="M29 11.500L17.500 17.500V29L29 23.500Z"/></svg>Tageswort</div>
+        <span class="logo-h" role="img" aria-label="Tageswort"></span>
         <h1 class="lt">Mật khẩu mới</h1>
       </div>
       <form id="reset-form" novalidate>
@@ -59,87 +71,57 @@
 
     <!-- Hôm nay (dashboard) -->
     <section id="home-view" class="hidden">
-      <div class="brand-wrap"><div class="brand" style="min-height:40px"><span class="flag"><i></i><i></i><i></i></span><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><path class="l1" d="M16 13C15.500 8 18 4 25 2.500C25.500 8.500 22 12.500 16 13Z"/><path class="l2" d="M3 11.500L14.500 17.500V29L3 23.500Z"/><path class="l3" d="M29 11.500L17.500 17.500V29L29 23.500Z"/></svg>Tageswort</div>
-        <button type="button" class="rank-chip" id="rank-chip" hidden aria-label="Xem hạng của bạn"></button></div>
-      <div class="page-h" style="margin-top:2px"><h1 class="lt">Trang chủ</h1><span class="sp"></span><span class="home-date" id="home-date"></span></div>
-      <div class="stat3 card">
-        <div><b id="stat-words">–</b><span>từ trong kho</span></div>
-        <div><b id="stat-due">–</b><span>cần ôn</span></div>
-        <div><b id="stat-rate" class="ok">–</b><span>tỉ lệ nhớ (30 ngày)</span></div>
-      </div>
-      <div id="home-msg" class="msg"></div>
-
-      <div class="sec-h">Xếp hạng</div>
-      <div id="rank-card"></div>
-
-      <div class="sec-h">Menu</div>
-      <div class="menu-grid">
-        <button type="button" class="mtile" data-nav="prep">
-          <span class="tile"><svg class="ic"><use href="#i-plus"/></svg></span>
-          <b>Chuẩn bị từ</b><small>cho phiên học của bạn · AI → hàng chờ</small>
-        </button>
-        <button type="button" class="mtile" id="go-learn">
-          <span class="tile"><svg class="ic"><use href="#i-book-open"/></svg></span>
-          <b id="learn-title">Học phiên</b><small id="learn-info">Đang tải…</small>
-        </button>
-        <button type="button" class="mtile main" id="review-start">
-          <span class="tile"><svg class="ic"><use href="#i-repeat-2"/></svg></span>
-          <b>Ôn tập lặp lại ngắt quãng</b><small id="review-info">Đang tải…</small>
-        </button>
-        <button type="button" class="mtile" id="farm-start">
-          <span class="tile"><svg class="ic"><use href="#i-zap"/></svg></span>
-          <b>Ôn tập Kho từ</b><small>câu hỏi ngẫu nhiên dễ · vừa · khó đan xen</small>
-        </button>
-        <button type="button" class="mtile" id="open-bank">
-          <span class="tile"><svg class="ic"><use href="#i-library-big"/></svg></span>
-          <b>Kho từ vựng</b><small id="bank-entry-info">từ bạn đã nạp vào kho</small>
-        </button>
-        <button type="button" class="mtile" id="open-verbs">
-          <span class="tile"><svg class="ic"><use href="#i-languages"/></svg></span>
-          <b>Kho động từ</b><small>461 động từ A1–B2 · bảng chia</small>
-        </button>
-        <button type="button" class="mtile" id="open-verb-review">
-          <span class="tile"><svg class="ic"><use href="#i-rotate-ccw"/></svg></span>
-          <b>Ôn tập động từ</b><small id="verb-entry-info">chia ngôi · dùng thì · A1–B2</small>
-        </button>
-        <button type="button" class="mtile" id="open-errors">
-          <span class="tile"><svg class="ic"><use href="#i-notebook-pen"/></svg></span>
-          <b>Sổ lỗi của bạn</b><small>lỗi hay gặp · luyện sửa</small>
-        </button>
-        <button type="button" class="mtile" id="open-nap">
-          <span class="tile"><svg class="ic"><use href="#i-zap"/></svg></span>
-          <b>Nạp câu hỏi <span class="tag c-blue">Mới</span></b><small>bài tập mới không giới hạn, do AI soạn theo ý bạn</small>
-        </button>
-        <button type="button" class="mtile" id="open-hoso">
-          <span class="tile"><svg class="ic"><use href="#i-trending-up"/></svg></span>
-          <b>Hồ sơ năng lực <span class="tag c-blue">Mới</span></b><small>bạn vững phần nào, nên luyện gì trước</small>
-        </button>
-        <button type="button" class="mtile sp-tile gr-tile" id="open-grammar">
-          <span class="tile"><svg class="ic"><use href="#i-square-pen"/></svg></span>
-          <b>Ngữ Pháp <span class="tag c-blue">Mới</span></b><small>14 ngày hệ thống hóa A1 → B1 · lý thuyết đầy đủ, bài tập, ôn theo lịch, hồ sơ 62 chủ điểm, AI soạn đề và chấm bài</small>
-        </button>
-        <button type="button" class="mtile sp-tile" id="open-sprechen">
-          <span class="tile"><svg class="ic"><use href="#i-mic"/></svg></span>
-          <b>Luyện nói <span class="tag c-blue">Mới</span></b><small>Lộ trình 21 phần A1 → B1 · ghi âm, AI chấm theo tiêu chí Goethe · thấy mình tiến bộ từng ngày</small>
-        </button>
-        <button type="button" class="mtile ls-tile" id="open-lesen">
-          <span class="tile"><svg class="ic"><use href="#i-newspaper"/></svg></span>
-          <b>Luyện đọc <span class="tag c-blue">Mới</span></b><small>Luyện đề thi Goethe · ÖSD · telc (A1–B2) hoặc đọc tự do · chạm từ lạ để học</small>
-        </button>
-      </div>
+      <div class="home-top"><span class="logo-h" role="img" aria-label="Tageswort"></span><button type="button" class="me-av" data-me aria-label="Hồ sơ và cài đặt"></button></div>
+      <div class="page-h home-h"><h1 class="lt">Trang chủ</h1><span class="sp"></span><span class="home-date"><svg class="ic"><use href="#i-calendar"/></svg><span id="home-date"></span></span></div>
+      <div class="home-grid">
+        <div class="home-a">
+          <div class="stat3 card">
+            <div><span class="h-i hc-g"><svg class="ic"><use href="#i-library-big"/></svg></span><b id="stat-words">–</b><span>Từ trong kho</span></div>
+            <div><span class="h-i hc-b"><svg class="ic"><use href="#i-history"/></svg></span><b id="stat-due">–</b><span>Cần ôn</span></div>
+            <div><span class="h-i hc-o"><svg class="ic"><use href="#i-brain"/></svg></span><b id="stat-rate">–</b><span>Tỉ lệ nhớ 30 ngày</span></div>
+          </div>
+          <div id="home-msg" class="msg"></div>
+        </div>
+        <div class="home-r">
+          <div id="rank-card"></div>
+          <div id="home-board" class="home-board"></div>
+        </div>
+        <div class="home-b">
+          <h2 class="h-sec">Học hôm nay</h2>
+          <div class="card hlist">
+            <button type="button" class="hrow" id="go-learn"><span class="tile hc-g"><svg class="ic"><use href="#i-book-open"/></svg></span><span class="h-t"><b id="learn-title">Học phiên</b><small id="learn-info">Đang tải…</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+            <button type="button" class="hrow" id="review-start"><span class="tile hc-b"><svg class="ic"><use href="#i-rotate-ccw"/></svg></span><span class="h-t"><b>Ôn tập lặp lại ngắt quãng</b><small id="review-info">Đang tải…</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+            <button type="button" class="hrow" data-nav="prep"><span class="tile hc-o"><svg class="ic"><use href="#i-feather"/></svg></span><span class="h-t"><b>Chuẩn bị từ</b><small>Thêm từ vào hàng chờ</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+          </div>
+          <h2 class="h-sec">Kho từ và ôn tập</h2>
+          <div class="card hgrid">
+            <button type="button" class="htile" id="open-bank"><span class="h-i hc-g"><svg class="ic"><use href="#i-library-big"/></svg></span><span class="h-t"><b>Kho từ vựng</b><small id="bank-entry-info">Từ đã nạp</small></span></button>
+            <button type="button" class="htile" id="open-verbs"><span class="h-i hc-b"><svg class="ic"><use href="#i-book-a"/></svg></span><span class="h-t"><b>Kho động từ</b><small>461 động từ</small></span></button>
+            <button type="button" class="htile" id="open-verb-review"><span class="h-i hc-o"><svg class="ic"><use href="#i-history"/></svg></span><span class="h-t"><b>Ôn tập động từ</b><small id="verb-entry-info">Chia ngôi, dùng thì</small></span></button>
+            <button type="button" class="htile" id="farm-start"><span class="h-i hc-g"><svg class="ic"><use href="#i-layers"/></svg></span><span class="h-t"><b>Ôn tập Kho từ</b><small>Câu hỏi ngẫu nhiên</small></span></button>
+            <button type="button" class="htile" id="open-errors"><span class="h-i hc-b"><svg class="ic"><use href="#i-notebook-pen"/></svg></span><span class="h-t"><b>Sổ lỗi</b><small>Lỗi hay gặp</small></span></button>
+            <button type="button" class="htile" id="open-nap"><span class="h-i hc-o"><svg class="ic"><use href="#i-clipboard-list"/></svg></span><span class="h-t"><b>Nạp câu hỏi</b><small>Bài tập do AI soạn</small></span></button>
+          </div>
+          <h2 class="h-sec">Kỹ năng và hồ sơ</h2>
+          <div class="card hgrid four">
+            <button type="button" class="htile" id="open-grammar"><span class="h-i hc-g"><svg class="ic"><use href="#i-book-open-text"/></svg></span><span class="h-t"><b>Ngữ pháp</b><small>Lộ trình 14 ngày</small></span></button>
+            <button type="button" class="htile" id="open-sprechen"><span class="h-i hc-b"><svg class="ic"><use href="#i-mic"/></svg></span><span class="h-t"><b>Luyện nói</b><small>21 phần A1 → B1</small></span></button>
+            <button type="button" class="htile" id="open-lesen"><span class="h-i hc-o"><svg class="ic"><use href="#i-text-search"/></svg></span><span class="h-t"><b>Luyện đọc</b><small>Goethe, ÖSD, telc</small></span></button>
+            <button type="button" class="htile" id="open-hoso"><span class="h-i hc-p"><svg class="ic"><use href="#i-chart-column"/></svg></span><span class="h-t"><b>Hồ sơ năng lực</b><small>Nên luyện gì trước</small></span></button>
+          </div>
       <p class="set-note" id="review-backlog" hidden></p>
 
       <div id="panel-learn" hidden>
-        <div class="sec-h">Hàng chờ <span id="stat-ready" class="mono"></span></div>
+        <h2 class="h-sec">Hàng chờ <span id="stat-ready" class="mono"></span></h2>
         <p class="set-note warn-note" id="queue-warn" hidden></p>
         <div class="card q-card qd-card"><div id="queue-list"></div></div>
         <p class="muted small" id="queue-note" style="margin:8px 6px 0"></p>
       </div>
 
-      <div class="sec-h">Thời gian học</div>
+      <h2 class="h-sec">Thời gian học</h2>
       <div class="card tb-card" id="time-board"><p class="muted small" style="margin:0">Đang tính thời gian học…</p></div>
 
-      <div class="sec-h">7 ngày qua</div>
+      <h2 class="h-sec">7 ngày qua</h2>
       <div class="card" style="padding:14px">
         <div class="bars" id="week-bars"></div>
         <div class="bar-days" id="week-days"></div>
@@ -150,11 +132,13 @@
         <span class="tag red" id="top-error-tag"></span>
         <svg class="ic chev"><use href="#i-chevron-right"/></svg>
       </button>
+        </div>
+      </div>
     </section>
 
     <!-- Cài đặt -->
     <section id="guide-view" class="hidden">
-      <div class="page-h"><h1 class="lt">Hướng dẫn</h1><span class="muted">cập nhật 24/12/2026</span></div>
+      <div class="page-h"><h1 class="lt">Hướng dẫn</h1><span class="muted">cập nhật 25/12/2026</span></div>
 
       <div class="card gd-flow">
         <b>Một ngày học với Tageswort</b>
@@ -166,7 +150,7 @@
         <p class="muted small">Từ chỉ vào Kho từ khi bạn đã tự đặt câu với nó. Học đến đâu, dùng ngay đến đó.</p>
       </div>
 
-      <div class="sec-h">Các chức năng trong Menu</div>
+      <div class="sec-h">Các chức năng ở Trang chủ</div>
       <div class="card gd-list">
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-plus"/></svg></span><div><b>1 · Chuẩn bị từ</b><ul><li>Gõ mỗi từ một dòng (gợi ý khoảng 12 từ).</li><li>Bấm <b>Copy Prompt 1</b>, dán vào AI bất kỳ (Gemini, ChatGPT…).</li><li>Mỗi từ AI sẽ kèm một <b>câu gợi ý tiếng Việt</b> (tình huống đời thường, ngữ pháp A1–B1). Khi học, câu này hiện ngay trên ô Câu của bạn, kèm <b>từ gợi ý</b>: các từ chính trong câu (danh từ có mạo từ và số nhiều, động từ có sẵn dạng chia đúng ngôi và thì của câu). Bạn dựa vào đó dịch sang tiếng Đức, khỏi mất thời gian nghĩ câu và tra từ. Từ đã nạp trước bản này chỉ có câu, không có từ gợi ý.</li><li>Bấm nút <b>Copy</b> ở góc khung code của AI, dán lại vào app, bấm <b>Tách dữ liệu</b> rồi Lưu. Từ vào <b>hàng chờ</b>.</li><li>App tự loại từ trùng, không cần bạn bấm gì: từ đã có trong Kho từ hoặc hàng chờ, hay từ gõ lặp lại, sẽ bị bỏ khỏi danh sách và kết quả AI, kèm thông báo đã loại bao nhiêu từ. Hàng chờ cũng tự dọn từ trùng (giữ bản cũ nhất). "der See" và "die See" được tính là 2 từ khác nhau.</li><li>Hàng chờ ở Trang chủ chia thành từng khối theo ngày nạp (Hôm nay, Hôm qua, Thứ …), mỗi khối ghi số từ đang chờ. Bấm vào khối để xem danh sách từ; muốn bỏ từ nào thì bấm biểu tượng thùng rác, rồi bấm <b>Xoá</b> lần nữa để xác nhận. Khối chờ quá 3 ngày hiện màu đỏ để bạn học từ cũ trước.</li></ul></div></div>
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-book-open"/></svg></span><div><b>2 · Học phiên</b><ul><li>Mỗi từ: đọc nghĩa và ví dụ, nghe phát âm, viết 1 câu của bạn.</li><li>Copy Prompt 2 → dán vào AI → dán kết quả về app → chọn Đúng/Sai → <b>Ghi nhận</b>.</li><li>Từ đã ghi nhận vào Kho từ và được hẹn ôn từ ngày mai.</li></ul></div></div>
@@ -187,7 +171,7 @@
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-newspaper"/></svg></span><div><b>Luyện đọc</b><ul><li><b>Luyện đề thi</b>: chọn kỳ thi Goethe, ÖSD hoặc telc, trình độ A1–B2, rồi chọn một phần (Teil/Aufgabe) hoặc cả bài đọc. Mỗi kỳ thi có prompt riêng để AI soạn đề đúng dạng đề thật: Đúng/Sai, Ja/Nein, trắc nghiệm a/b/c, ghép nối (có “x = không có”), điền từ. ÖSD B1 dùng chung dạng đề với Goethe B1; telc A1 là Start Deutsch 1, chung với Goethe A1.</li><li><b>Luyện đọc tự do</b>: không cần chọn dạng đề. Dán bài đọc của bạn, hoặc để trống để AI tự viết bài theo chủ đề và độ dài bạn chọn. AI soạn 6, 10 hoặc 15 câu đọc hiểu và chọn ra từ vựng quan trọng.</li><li>Bấm <b>Copy Prompt Đọc</b>, dán vào AI, bấm nút Copy ở góc khung code của AI, dán lại vào app rồi bấm <b>Tách đề và bắt đầu</b>.</li><li><b>Luyện</b>: biết đúng/sai và giải thích ngay sau mỗi câu. <b>Thi thử</b>: đồng hồ chạy theo thời gian chuẩn của phần thi, nộp bài mới chấm.</li><li>Bấm <b>Xem câu bằng chứng trong bài</b> để app tô xanh câu chứa đáp án. Câu nào AI trích câu bằng chứng không có trong bài thì có dấu ⚠ và không tính điểm.</li><li>Chạm vào từ lạ trong bài (tô vàng), hoặc tick từ trong danh sách từ vựng, rồi bấm <b>+ Chuẩn bị</b>: các từ vào danh sách ở màn Chuẩn bị từ, học tiếp như thường (Prompt 1 → đặt câu → Kho từ).</li><li>Bài đã làm và điểm cao nhất lưu theo tài khoản: mở được trên mọi thiết bị (điện thoại, máy tính), làm lại bất cứ lúc nào. Bài đã làm trước đây trên máy sẽ tự chuyển lên tài khoản khi bạn mở Luyện đọc. Luyện đọc chưa tính điểm Xếp hạng và chưa cộng vào Thời gian học.</li></ul></div></div>
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-sticky-note"/></svg></span><div><b>Sổ tay</b><ul><li>Ghi chú tự do: ngữ pháp, mẫu câu, việc cần nhớ. Chỉ bạn xem được.</li><li>Tự lưu khi gõ. <b>Ghim</b> ghi chú quan trọng để nó luôn nằm trên cùng.</li><li>Có ô tìm kiếm khi bạn có từ 4 ghi chú trở lên.</li></ul></div></div>
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-users"/></svg></span><div><b>Cộng đồng</b><ul><li>Bảng tin cho người học Tageswort: chia sẻ câu hay, mẹo nhớ từ, hỏi đáp tiếng Đức.</li><li>Đăng chữ (tối đa 2000 ký tự) và tối đa 4 ảnh. Ảnh được nén nhỏ trước khi tải lên.</li><li>Chạm <b>Thích</b> để thả 👍; nhấn giữ (máy tính: rê chuột) để chọn 😍 🤣 😂 👌 👍 🤝 ✈️ <svg class="emflag" viewBox="0 0 5 3" role="img" aria-label="Cờ Đức"><rect width="5" height="1" fill="#000"/><rect y="1" width="5" height="1" fill="#DD0000"/><rect y="2" width="5" height="1" fill="#FFCE00"/></svg> <svg class="emflag" viewBox="0 0 30 20" role="img" aria-label="Cờ Việt Nam"><rect width="30" height="20" fill="#DA251D"/><polygon fill="#FFFF00" points="15,4 16.76,9.57 22.6,9.53 17.85,12.93 19.7,18.47 15,15 10.3,18.47 12.15,12.93 7.4,9.53 13.24,9.57"/></svg>. Dùng được ở cả bài viết và bình luận.</li><li>Bấm <b>Trả lời</b> dưới bình luận để trả lời đúng người đó. Xoá được bài và bình luận của bạn. Bài không phù hợp thì bấm biểu tượng cờ ở góc bài để báo cáo; chỉ quản trị viên nhận được báo cáo.</li><li>Ô <b>Bài viết của tôi</b> gom tất cả bài bạn đã đăng.</li><li><b>Ghi chú Công khai / Riêng tư</b>: trong mỗi ghi chú ở Sổ tay có nút chọn <b>Riêng tư</b> (mặc định, chỉ bạn xem) hoặc <b>Công khai</b>. Ghi chú công khai hiện trên Cộng đồng, tự cập nhật khi bạn sửa; mọi người thả cảm xúc, bình luận và bấm <b>⭐ Lưu</b> để có bản sao trong Sổ tay của họ (ghi kèm nguồn, sửa thoải mái). Chuyển lại Riêng tư thì bài ẩn đi, giữ nguyên lượt lưu và bình luận. Ô <b>Ghi chú</b> ở Cộng đồng gom các ghi chú công khai; mục <b>Ghi chú được yêu thích nhất</b> xếp theo lượt lưu, rồi cảm xúc, bình luận. Chuông báo khi có người lưu ghi chú của bạn.</li><li>Báo cáo chỉ gửi tới quản trị viên (chủ app và người được chủ app cấp quyền trong Cài đặt → Phân quyền quản trị). Quản trị viên nhận báo cáo qua chuông, mở bài để Xoá hoặc Bỏ qua.</li><li>Có bài mới, ô Cộng đồng ở thanh dưới sáng lên kèm số bài. Chuông trong tab Cộng đồng báo ai đã thả cảm xúc, bình luận, trả lời bạn.</li><li>Tên hiển thị là tên bạn đặt trong Cài đặt → Đấu xếp hạng. Không ai thấy email của bạn.</li></ul></div></div>
-        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-settings"/></svg></span><div><b>Giao diện kính (Liquid Glass)</b><ul><li>Chọn chủ đề Rừng thiêng, Bình minh, Cực quang hoặc Cổ điển trong Cài đặt → Giao diện. Cổ điển có thêm Sáng, Tối, Tự động. Lựa chọn lưu trên từng máy.</li><li>Mở một mục thì màn hình trượt từ phải, quay lại thì trượt từ trái và Trang chủ đứng đúng chỗ cũ.</li><li>Thấy chóng mặt hoặc khó đọc? Bật Giảm chuyển động hoặc Giảm độ trong suốt trong cài đặt của điện thoại hay máy tính, app sẽ tự làm theo.</li></ul></div></div>
+        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-settings"/></svg></span><div><b>Giao diện và chủ đề</b><ul><li>Chọn Rừng thiêng, Bình minh hoặc Cực quang trong Cài đặt → Giao diện. <b>Tự động</b> dùng Bình minh ban ngày, Rừng thiêng buổi tối, theo giờ bạn đặt. Lựa chọn lưu trên từng máy.</li><li>Trên máy tính, thanh mục nằm phía trên; Trang chủ có thêm bảng xếp hạng thu gọn.</li><li>Mở một mục thì màn hình trượt từ phải, quay lại thì trượt từ trái và Trang chủ đứng đúng chỗ cũ.</li><li>Thấy chóng mặt hoặc khó đọc? Bật Giảm chuyển động hoặc Giảm độ trong suốt trong cài đặt của điện thoại hay máy tính, app sẽ tự làm theo.</li></ul></div></div>
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-message"/></svg></span><div><b>Góp ý (trong Cài đặt)</b><ul><li>Chọn Báo lỗi, Ý tưởng hoặc Khác, viết vài dòng rồi bấm Gửi.</li><li>Chỉ chủ app đọc được. Bạn xem lại góp ý đã gửi và trạng thái: Đã gửi → Đã xem → Đã xử lý.</li></ul></div></div>
       </div>
 
@@ -257,7 +241,7 @@
 
     <!-- Cộng đồng -->
     <section id="community-view" class="hidden">
-      <div class="page-h cm-page-h"><h1 class="lt cm-title"><span class="flag"><i></i><i></i><i></i></span><span>Cộng Đồng Tageswort</span></h1><span class="sp"></span>
+      <div class="page-h cm-page-h"><h1 class="lt cm-title"><span class="logo-s" aria-hidden="true"></span><span>Cộng Đồng Tageswort</span></h1><span class="sp"></span>
         <button type="button" class="icon-round cm-bell" id="cm-bell" aria-label="Thông báo"><svg class="ic"><use href="#i-bell"/></svg><span class="cm-bell-n" id="cm-bell-n" hidden></span></button></div>
       <div class="card cm-compose">
         <div class="cm-h"><span class="cm-av" id="cm-me-av">?</span>
@@ -311,36 +295,27 @@
         <p class="set-note skin-note">Chọn chủ đề. Mỗi chủ đề có màu sắc và hình cây riêng.</p>
         <div class="skin-pick" role="radiogroup" aria-label="Chọn chủ đề">
           <button type="button" class="skin-c" role="radio" aria-checked="false" data-skin-pick="rung-thieng" data-look="rung-thieng">
-            <span class="skin-art"><img src="img/rank/v1/CAY-4-768.webp" alt="" loading="lazy" decoding="async" width="3" height="2"><span class="skin-dots"><i></i><i></i><i></i></span></span>
-            <span class="skin-n"><b>Rừng thiêng</b><small>Xanh rừng · Vàng kim</small><span class="skin-ck"><svg class="ic"><use href="#i-check"/></svg></span></span>
+            <span class="skin-art"><img src="img/brand/yggdrasil-rung-thieng.webp" alt="" loading="lazy" decoding="async" width="1024" height="508"><span class="skin-dots"><i></i><i></i><i></i></span></span>
+            <span class="skin-n"><b>Rừng thiêng</b><small>Xanh rừng · Lá vàng</small><span class="skin-ck"><svg class="ic"><use href="#i-check"/></svg></span></span>
           </button>
           <button type="button" class="skin-c" role="radio" aria-checked="false" data-skin-pick="binh-minh" data-look="binh-minh">
-            <span class="skin-art"><img src="img/rank/v1/CAY-4-binh-minh-768.webp" alt="" loading="lazy" decoding="async" width="3" height="2"><span class="skin-dots"><i></i><i></i><i></i></span></span>
+            <span class="skin-art"><img src="img/brand/yggdrasil-binh-minh.webp" alt="" loading="lazy" decoding="async" width="1024" height="508"><span class="skin-dots"><i></i><i></i><i></i></span></span>
             <span class="skin-n"><b>Bình minh</b><small>Ngà ấm · Xanh thông</small><span class="skin-ck"><svg class="ic"><use href="#i-check"/></svg></span></span>
           </button>
           <button type="button" class="skin-c" role="radio" aria-checked="false" data-skin-pick="cuc-quang" data-look="cuc-quang">
-            <span class="skin-art"><img src="img/rank/v1/CAY-4-cuc-quang-768.webp" alt="" loading="lazy" decoding="async" width="3" height="2"><span class="skin-dots"><i></i><i></i><i></i></span></span>
-            <span class="skin-n"><b>Cực quang</b><small>Chàm đêm · Tím sương</small><span class="skin-ck"><svg class="ic"><use href="#i-check"/></svg></span></span>
+            <span class="skin-art"><img src="img/brand/yggdrasil-cuc-quang.webp" alt="" loading="lazy" decoding="async" width="1024" height="508"><span class="skin-dots"><i></i><i></i><i></i></span></span>
+            <span class="skin-n"><b>Cực quang</b><small>Chàm đêm · Tím nhạt</small><span class="skin-ck"><svg class="ic"><use href="#i-check"/></svg></span></span>
           </button>
-          <button type="button" class="skin-c" role="radio" aria-checked="false" data-skin-pick="" data-look="co-dien">
-            <span class="skin-art"><span class="skin-dots"><i></i><i></i><i></i></span></span>
-            <span class="skin-n"><b>Cổ điển</b><small>Sáng · Tối · Tự động</small><span class="skin-ck"><svg class="ic"><use href="#i-check"/></svg></span></span>
+          <button type="button" class="skin-c" role="radio" aria-checked="false" data-skin-pick="auto" data-look="auto">
+            <span class="skin-art"><img src="img/brand/yggdrasil-binh-minh.webp" alt="" loading="lazy" decoding="async" width="1024" height="508"><img src="img/brand/yggdrasil-rung-thieng.webp" alt="" loading="lazy" decoding="async" width="1024" height="508"><span class="skin-dots"><i></i><i></i><i></i></span></span>
+            <span class="skin-n"><b>Tự động</b><small>Ngày Bình minh, tối Rừng thiêng</small><span class="skin-ck"><svg class="ic"><use href="#i-check"/></svg></span></span>
           </button>
         </div>
-        <div id="theme-classic">
-        <div class="set-group">
-          <div class="set-row col">
-            <div class="theme-pick" role="radiogroup" aria-label="Giao diện">
-              <button type="button" class="theme-opt" data-theme-mode="light"><span class="pv light"><i></i><i></i></span>Sáng</button>
-              <button type="button" class="theme-opt" data-theme-mode="dark"><span class="pv dark"><i></i><i></i></span>Tối</button>
-              <button type="button" class="theme-opt" data-theme-mode="auto"><span class="pv auto"></span>Tự động</button>
-            </div>
-          </div>
-          <div class="set-row" data-auto-row><svg class="ic muted"><use href="#i-sun"/></svg><label class="lbl" for="theme-light" style="margin:0;color:var(--text)">Nền sáng từ</label><input id="theme-light" type="time" step="300"></div>
-          <div class="set-row" data-auto-row><svg class="ic muted"><use href="#i-moon"/></svg><label class="lbl" for="theme-dark" style="margin:0;color:var(--text)">Nền tối từ</label><input id="theme-dark" type="time" step="300"></div>
+        <div class="set-group" id="theme-times">
+          <div class="set-row"><svg class="ic muted"><use href="#i-sun"/></svg><label class="lbl" for="theme-light" style="margin:0;color:var(--text)">Bình minh từ</label><input id="theme-light" type="time" step="300"></div>
+          <div class="set-row"><svg class="ic muted"><use href="#i-moon"/></svg><label class="lbl" for="theme-dark" style="margin:0;color:var(--text)">Rừng thiêng từ</label><input id="theme-dark" type="time" step="300"></div>
         </div>
-        <p class="set-note" id="theme-note">Tự động: đổi theo giờ trên điện thoại của bạn.</p>
-        </div>
+        <p class="set-note" id="theme-note">Lựa chọn này lưu trên thiết bị này.</p>
 
         <div class="sec-h">Khi học từ mới</div>
         <div class="set-group mode-box">
@@ -1047,20 +1022,22 @@
 
   <!-- Thanh tab dưới -->
   <nav class="tabbar" id="tabbar" aria-label="Mục chính">
+    <span class="logo-h tb-logo" role="img" aria-label="Tageswort"></span>
     <div class="tabbar-in">
       <button type="button" class="tab" data-tab="home"><svg class="ic"><use href="#i-house"/></svg>Trang chủ</button>
       <button type="button" class="tab" data-tab="notes"><svg class="ic"><use href="#i-sticky-note"/></svg>Sổ tay</button>
       <button type="button" class="tab" data-tab="community"><svg class="ic"><use href="#i-users"/></svg>Cộng đồng</button>
-      <button type="button" class="tab" data-tab="guide"><svg class="ic"><use href="#i-info"/></svg>Hướng dẫn</button>
+      <button type="button" class="tab" data-tab="guide"><svg class="ic"><use href="#i-circle-help"/></svg>Hướng dẫn</button>
       <button type="button" class="tab" data-tab="settings"><svg class="ic"><use href="#i-settings"/></svg>Cài đặt</button>
     </div>
+    <div class="tb-me"><button type="button" class="rank-chip" id="rank-chip" hidden aria-label="Xem hạng của bạn"></button><button type="button" class="me-av" data-me aria-label="Hồ sơ và cài đặt"></button></div>
   </nav>
   <div class="toast" id="toast" role="status" aria-live="polite"><svg class="ic"><use href="#i-circle-check"/></svg><span id="toast-text"></span></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script src="js/config.js?v=503a201883"></script>
   <script src="js/ui.js?v=ad80856f33"></script>
-  <script src="js/motion.js?v=d7c249ac8a"></script>
+  <script src="js/motion.js?v=744e8549f4"></script>
   <script src="js/umlaut.js?v=71177a787e"></script>
   <script src="js/prompts.js?v=7fcdd32d9c"></script>
   <script src="js/lesen-core.js?v=9ae6437ce0"></script>
@@ -1074,19 +1051,19 @@
   <script src="js/speech.js?v=245186e21b"></script>
   <script src="js/active.js?v=9c4d1042d1"></script>
   <script src="js/timeboard.js?v=1c3f7a9233"></script>
-  <script src="js/app.js?v=506808317f"></script>
+  <script src="js/app.js?v=8155e4b3e6"></script>
   <script src="js/srs.js?v=d959ca10c6"></script>
   <script src="js/learn.js?v=2384a55dbc"></script>
-  <script src="js/review.js?v=f0a3ba53cd"></script>
-  <script src="js/rank.js?v=2fe53114d7"></script>
-  <script src="js/rank-story.js?v=0213789392"></script>
+  <script src="js/review.js?v=a748046dd1"></script>
+  <script src="js/rank.js?v=ee2929f2af"></script>
+  <script src="js/rank-story.js?v=ee3fdfca8b"></script>
   <script src="js/search.js?v=fabd567b61"></script>
   <script src="js/bank.js?v=bda4e3fa61"></script>
   <script src="js/export.js?v=83152e6f35"></script>
   <script src="js/errors.js?v=b6c190e6f2"></script>
   <script src="js/verbs-data.js?v=552d7fa4de"></script>
   <script src="js/verbcore.js?v=0f3c104ef2"></script>
-  <script src="js/verbs.js?v=c21a9e86d2"></script>
+  <script src="js/verbs.js?v=888afb5d2c"></script>
   <script src="js/notes.js?v=3e561e7b49"></script>
   <script src="js/feedback.js?v=d6f2354d4e"></script>
   <script src="js/community.js?v=6cafaf6f9b"></script>

@@ -119,7 +119,7 @@ def main(source):
     out = Path(__file__).resolve().parent.parent / "img" / "rank" / "v1"
     images = [np.asarray(Image.open(Path(source) / (n + ".png")).convert("RGB").resize(SIZE, Image.LANCZOS), np.float32) / 255 for n in NAMES]
     total = 0
-    for index in range(4):
+    for index in range(3):  # CAY-4 lấy từ tranh của bộ nhận diện
         for theme in ("binh-minh", "cuc-quang"):
             image = as_image(recolour(images, index, theme))
             for width in WIDTHS:

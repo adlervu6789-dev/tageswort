@@ -1,12 +1,12 @@
 /* Đấu xếp hạng "Hạt giống cuối cùng". Đi cùng js/rank.js và js/rank-story.js, nạp sau style.css và glass.css.
-   Khu vực này luôn nền xanh rừng ở cả giao diện Sáng và Tối: chỉ cần đổi token màu cho phần bên trong. */
-:root { --rk-bg: #0B1F1C; --rk-panel: #17443A; --rk-mint: #9FD8CB; --rk-bar: #E9B949; --rk-btn: linear-gradient(180deg, #F6D483, #E9B949); --rk-btn-t: #20180A; --rk-m1: #F0CB6A; --rk-m2: #DDE6EC; --rk-m3: #E2A277; }
+   Màu lấy từ token trong themes.css. */
+:root { --rk-bg: #0B1F1C; --rk-panel: #17443A; --rk-mint: #9FD8CB; --rk-bar: #F4C75E; --rk-btn: linear-gradient(180deg, #F6D483, #F4C75E); --rk-btn-t: #20180A; --rk-m1: #F4C75E; --rk-m2: #DDE6EC; --rk-m3: #E2A277; }
 #rank-view, .rk-card, .rk-dlg {
   color-scheme: dark;
   --bg: #0B1F1C; --surface: #12302A; --surface2: #1A3D35; --input-bg: #12302A;
   --text: #F5EBD3; --muted: #B5C7BF; --line: rgba(245,235,211,.12); --line-strong: rgba(245,235,211,.26);
-  --primary: #F5EBD3; --on-primary: #0B1F1C; --ok: #7FD6A4; --bad: #FF9C96; --der: #F0CB6A;
-  --rk-gold: #E9B949; --seg-on: #28574B; --seg-sh: none; --card-bd: 1px solid var(--line);
+  --primary: #F5EBD3; --on-primary: #0B1F1C; --ok: #7FD6A4; --bad: #FF9C96; --der: #F4C75E;
+  --rk-gold: #F4C75E; --seg-on: #28574B; --seg-sh: none; --card-bd: 1px solid var(--line);
   --g-card: #12302A; --g-chip: rgba(245,235,211,.08); --g-hi: rgba(255,255,255,.10); --g-lo: transparent; --g-rim: rgba(245,235,211,.12); --g-tab: #B5C7BF; --g-lens: rgba(245,235,211,.16);
   color: var(--text);
 }
@@ -15,7 +15,7 @@
 .rk-badge { --b: 40px; flex: none; display: inline-block; width: var(--b); height: var(--b); }
 .rk-badge [data-rk-img] { height: 100%; }
 .rk-cap { display: block; font-size: 13px; font-weight: 600; color: var(--rk-gold, var(--muted)); }
-.rk-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #E9B949; flex: none; }
+.rk-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--rk-gold); flex: none; }
 .rk-name { display: block; font-size: 20px; font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
 .rk-stars { color: var(--rk-gold); white-space: nowrap; }
 .rk-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; margin-top: 4px; font-size: 13.5px; color: var(--muted); }
@@ -144,7 +144,7 @@ html:has(.rk-dlg[open]) { overflow: hidden; }
 .rk-leaf-d .rk-leaf-a { margin: 12px auto -6px; max-width: 230px; } .rk-leaf-d .rk-leaf-a b { font-size: 21px; }
 .rk-ex { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
 .rk-prev { margin: 12px auto; max-width: 260px; min-height: 200px; display: grid; place-items: center; } .rk-prev img { width: 100%; border-radius: 12px; display: block; }
-.rk-chk { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; font-size: 15px; color: var(--text); } .rk-chk input { width: 20px; height: 20px; flex: none; accent-color: #E9B949; }
+.rk-chk { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; font-size: 15px; color: var(--text); } .rk-chk input { width: 20px; height: 20px; flex: none; accent-color: #F4C75E; }
 .rk-dlg .link { min-height: 44px; }
 .rk-rl { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); } .rk-rl .ic { width: 20px; height: 20px; flex: none; margin-top: 2px; color: var(--rk-gold); }
 .rk-rl p { font-size: 14px; line-height: 1.5; color: var(--muted); } .rk-rl p b { color: var(--text); }
