@@ -81,17 +81,11 @@
     mode = mode === 'tu_do' ? 'tu_do' : 'lich';
     lastMode = mode;
     try {
-      var settings = A.settings() || {};
-      var cap = settings.max_reviews_per_day || 100;
       var today = S.localDate(0);
       var dayStart = new Date(); dayStart.setHours(0, 0, 0, 0);
-      var due, left = Infinity, pick;
+      var due, pick;
 
       if (mode === 'lich') {
-        var done = await db().from('reviews').select('id', { count: 'exact', head: true }).neq('question_type', 'tra_cuu').eq('mode', 'lich').gte('reviewed_at', dayStart.toISOString());
-        if (done.error) throw done.error;
-        left = cap - (done.count || 0);
-        if (left <= 0) return note('Hôm nay đã đủ ' + cap + ' lượt ôn theo lịch. Bạn vẫn có thể Luyện Kho từ.', true);
         due = await db().from('words').select('*').in('status', ['dang_hoc', 'da_thuoc'])
           .lte('due_date', today).order('due_date', { ascending: true }).limit(200);
         if (due.error) throw due.error;
@@ -122,7 +116,7 @@
       var bank = await db().from('words').select('id, word, meaning, word_type, prep_kasus').limit(500);
       if (bank.error) throw bank.error;
 
-      var size = Math.min(ROUND, left, due.data.length);
+      var size = Math.min(ROUND, due.data.length);
       pick = mode === 'tu_do' ? due.data.slice()
         : S.shuffle(due.data.slice(0, Math.max(size, Math.min(due.data.length, size * 2)))).slice(0, size);
       var ids = pick.map(function (w) { return w.id; });
@@ -135,7 +129,7 @@
         if (t) sent[r.word_id] = t;
       });
 
-      R = { secs: 0, mode: mode, cap: cap, left: left, bank: bank.data, sent: sent, queue: [], i: 0, streak: 0,
+      R = { secs: 0, mode: mode, bank: bank.data, sent: sent, queue: [], i: 0, streak: 0,
             log: [], retried: {}, t0: 0, timer: null, answered: false, lastType: '', act: 0 };
       var last = '';
       pick.forEach(function (w) { var t = chooseType(w, last, mode); last = t; R.queue.push({ w: w, type: t, retry: false }); });
@@ -372,7 +366,7 @@
     $('rs-title').textContent = R.mode === 'tu_do' ? 'Xong phiên luyện tự do!' : 'Gut gemacht!';
     var mins = Math.round(R.secs / 60);
     $('rs-detail').textContent = 'Bạn đã xong ' + first.length + ' câu' + (R.secs ? ' trong ' + (mins ? mins + ' phút' : Math.round(R.secs) + ' giây') : '') + '. ' + (R.mode === 'tu_do' ? 'Luyện tự do không làm thay đổi lịch ôn (câu sai được hẹn ôn lại ngày mai).' :
-      (learned ? learned + ' từ đạt "đã thuộc" (khoảng ôn > 30 ngày). ' : '') + 'Lượt ôn theo lịch còn lại hôm nay: ' + Math.max(0, R.left - R.log.length) + '.');
+      (learned ? learned + ' từ đạt "đã thuộc" (khoảng ôn > 30 ngày).' : ''));
     var sorted = first.slice().sort(function (a, b) { return a.ok - b.ok; });
     $('rs-list').innerHTML = sorted.map(function (l) {
       var col = l.ok ? 'var(--ok)' : 'var(--bad)';
@@ -382,7 +376,7 @@
     A.say('rs-msg', '');
     setMore(R.mode);
     A.show('rv-summary-view');
-    if (R.mode === 'lich') checkMore(Math.max(0, R.left - R.log.length));
+    if (R.mode === 'lich') checkMore();
   }
   // Nút cuối màn tổng kết: còn từ đến hạn thì "Ôn tiếp", hết thì chuyển sang luyện Kho từ.
   var moreMode = 'lich';
@@ -390,17 +384,11 @@
     moreMode = m;
     $('rs-more').innerHTML = '<svg class="ic"><use href="#i-play"/></svg>' + (m === 'lich' || m === lastMode ? 'Ôn tiếp' : 'Luyện Kho từ');
   }
-  async function checkMore(left) {
+  async function checkMore() {
     try {
-      var n = 0;
-      if (left > 0) {
-        var r = await db().from('words').select('id', { count: 'exact', head: true }).in('status', ['dang_hoc', 'da_thuoc']).lte('due_date', S.localDate(0));
-        if (r.error) return;
-        n = r.count || 0;
-      }
-      if (n > 0) return;
-      A.say('rs-msg', left > 0 ? 'Bạn đã ôn hết các từ đến hạn hôm nay. Muốn ôn thêm thì luyện Kho từ (không đổi lịch ôn).'
-                               : 'Hôm nay đã đủ lượt ôn theo lịch. Muốn ôn thêm thì luyện Kho từ (không đổi lịch ôn).', true);
+      var r = await db().from('words').select('id', { count: 'exact', head: true }).in('status', ['dang_hoc', 'da_thuoc']).lte('due_date', S.localDate(0));
+      if (r.error || r.count) return;
+      A.say('rs-msg', 'Bạn đã ôn hết các từ đến hạn hôm nay. Muốn ôn thêm thì luyện Kho từ (không đổi lịch ôn).', true);
       setMore('tu_do');
     } catch (e) {}
   }

@@ -19,7 +19,7 @@
   <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/lora-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=681d24bae6">
+  <link rel="stylesheet" href="style.css?v=dd13dc7d69">
   <link rel="stylesheet" href="glass.css?v=a0edb45916">
   <link rel="stylesheet" href="themes.css?v=86d8cd3aab">
 </head>
@@ -104,7 +104,6 @@
             <button type="button" class="htile" id="open-lesen"><span class="h-i hc-o"><svg class="ic"><use href="#i-text-search"/></svg></span><span class="h-t"><b>Luyện đọc</b><small>Goethe, ÖSD, telc</small></span></button>
             <button type="button" class="htile" id="open-hoso"><span class="h-i hc-p"><svg class="ic"><use href="#i-chart-column"/></svg></span><span class="h-t"><b>Hồ sơ năng lực</b><small>Nên luyện gì trước</small></span></button>
           </div>
-      <p class="set-note" id="review-backlog" hidden></p>
 
       <div id="panel-learn" hidden>
         <h2 class="h-sec">Hàng chờ <span id="stat-ready" class="mono"></span></h2>
@@ -151,7 +150,7 @@
       <div class="card gd-list">
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-plus"/></svg></span><div><b>1 · Chuẩn bị từ</b><ul><li>Gõ mỗi từ một dòng (gợi ý khoảng 12 từ).</li><li>Bấm <b>Copy Prompt 1</b>, dán vào AI bất kỳ (Gemini, ChatGPT…).</li><li>Mỗi từ AI sẽ kèm một <b>câu gợi ý tiếng Việt</b> (tình huống đời thường, ngữ pháp A1–B1). Khi học, câu này hiện ngay trên ô Câu của bạn, kèm <b>từ gợi ý</b>: các từ chính trong câu (danh từ có mạo từ và số nhiều, động từ có sẵn dạng chia đúng ngôi và thì của câu). Bạn dựa vào đó dịch sang tiếng Đức, khỏi mất thời gian nghĩ câu và tra từ. Từ đã nạp trước bản này chỉ có câu, không có từ gợi ý.</li><li>Bấm nút <b>Copy</b> ở góc khung code của AI, dán lại vào app, bấm <b>Tách dữ liệu</b> rồi Lưu. Từ vào <b>hàng chờ</b>.</li><li>App tự loại từ trùng, không cần bạn bấm gì: từ đã có trong Kho từ hoặc hàng chờ, hay từ gõ lặp lại, sẽ bị bỏ khỏi danh sách và kết quả AI, kèm thông báo đã loại bao nhiêu từ. Hàng chờ cũng tự dọn từ trùng (giữ bản cũ nhất). "der See" và "die See" được tính là 2 từ khác nhau.</li><li>Hàng chờ ở Trang chủ chia thành từng khối theo ngày nạp (Hôm nay, Hôm qua, Thứ …), mỗi khối ghi số từ đang chờ. Bấm vào khối để xem danh sách từ; muốn bỏ từ nào thì bấm biểu tượng thùng rác, rồi bấm <b>Xoá</b> lần nữa để xác nhận. Khối chờ quá 3 ngày hiện màu đỏ để bạn học từ cũ trước.</li></ul></div></div>
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-book-open"/></svg></span><div><b>2 · Học phiên</b><ul><li>Mỗi từ: đọc nghĩa và ví dụ, nghe phát âm, viết 1 câu của bạn.</li><li>Copy Prompt 2 → dán vào AI → dán kết quả về app → chọn Đúng/Sai → <b>Ghi nhận</b>.</li><li>Từ đã ghi nhận vào Kho từ và được hẹn ôn từ ngày mai.</li></ul></div></div>
-        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-repeat-2"/></svg></span><div><b>3 · Ôn tập lặp lại ngắt quãng</b><ul><li>Chỉ hỏi những từ đến hạn hôm nay, tối đa 100 lượt/ngày (đổi trong Cài đặt).</li><li>Trả lời đúng → lần ôn sau xa hơn. Sai → gặp lại sớm.</li><li>Từ càng nhớ lâu, câu hỏi càng khó: trắc nghiệm → gõ từ → điền vào câu của bạn.</li></ul></div></div>
+        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-repeat-2"/></svg></span><div><b>3 · Ôn tập lặp lại ngắt quãng</b><ul><li>Chỉ hỏi những từ đến hạn hôm nay. Mỗi lượt 20 câu, muốn ôn bao nhiêu lượt cũng được.</li><li>Trả lời đúng → lần ôn sau xa hơn. Sai → gặp lại sớm.</li><li>Từ càng nhớ lâu, câu hỏi càng khó: trắc nghiệm → gõ từ → điền vào câu của bạn.</li></ul></div></div>
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-zap"/></svg></span><div><b>4 · Ôn tập Kho từ</b><ul><li>Luyện tự do bất cứ lúc nào, không ảnh hưởng lịch ôn.</li><li>Câu hỏi ngẫu nhiên, dễ · vừa · khó đan xen cho đỡ nhàm.</li><li>Mỗi từ tối đa 3 lần/ngày. Câu sai được hẹn ôn lại ngày mai.</li><li>Hỏi từ trong Kho từ trước; luyện hết lượt hôm nay thì tự chuyển sang Động từ.</li></ul></div></div>
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-library-big"/></svg></span><div><b>5 · Kho từ vựng</b><ul><li>Tất cả từ bạn đã đặt câu, lọc theo loại từ, mã lỗi, ngày nhập.</li><li>Mở một từ để xem lịch sử ôn, các câu đã viết, sửa nội dung.</li><li><b>↺ Ôn lại</b>: đưa từ vào lịch ôn hôm nay nếu bạn thấy đã quên.</li></ul></div></div>
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-languages"/></svg></span><div><b>6 · Kho động từ</b><ul><li>461 động từ A1–B2 với bảng chia Präsens, Präteritum, Perfekt.</li><li>Nhãn <b>Kho từ</b>/<b>Hàng chờ</b> cho biết động từ đã có trong kho của bạn chưa.</li><li>Thanh dưới cùng: <b>Học nhanh</b> (bài tập chia ngôi, chia thì) và ‹ › sang động từ khác.</li></ul></div></div>
@@ -309,15 +308,6 @@
         </div>
         <p class="set-note" id="theme-note">Lựa chọn này lưu trên thiết bị này.</p>
 
-        <div class="sec-h">Ôn tập &amp; Sổ lỗi</div>
-        <div class="set-group">
-          <div class="set-row"><label class="lbl" for="set-max" style="margin:0;color:var(--text)">Tối đa lượt ôn mỗi ngày</label><input id="set-max" type="number" inputmode="numeric" min="1" max="1000"></div>
-          <div class="set-row"><label class="lbl" for="set-wps" style="margin:0;color:var(--text)">Số từ gợi ý mỗi phiên<small>Không giới hạn cứng, chỉ để gợi ý</small></label><input id="set-wps" type="number" inputmode="numeric" min="1" max="50"></div>
-          <div class="set-row"><label class="lbl" for="set-trend" style="margin:0;color:var(--text)">Ngưỡng báo xu hướng lỗi (%)<small>Tăng/giảm từ mức này mới báo</small></label><input id="set-trend" type="number" inputmode="numeric" min="5" max="100"></div>
-        </div>
-        <button class="btn" id="set-save" type="button">Lưu cài đặt</button>
-        <div id="set-msg" class="msg"></div>
-
         <div class="sec-h">Dữ liệu của bạn</div>
         <div class="set-group">
           <div class="set-row col">
@@ -376,7 +366,7 @@
       <p class="muted small" style="margin-top:4px">Mỗi từ một dòng. Không giới hạn số từ; gợi ý khoảng 12 từ mỗi lần.</p>
 
       <div class="step">
-        <div class="step-h"><span class="num">1</span> Nhập danh sách từ <span class="count" id="list-count">0/12</span></div>
+        <div class="step-h"><span class="num">1</span> Nhập danh sách từ <span class="count" id="list-count">0 từ</span></div>
         <textarea id="word-list" rows="7" placeholder="Mỗi từ một dòng, ví dụ:&#10;Antrag&#10;anrufen&#10;sich bewerben"></textarea>
       </div>
 
@@ -994,14 +984,14 @@
   <script src="js/speech.js?v=245186e21b"></script>
   <script src="js/active.js?v=9c4d1042d1"></script>
   <script src="js/timeboard.js?v=1c3f7a9233"></script>
-  <script src="js/app.js?v=611dfa8a6a"></script>
+  <script src="js/app.js?v=0faebdbbea"></script>
   <script src="js/srs.js?v=d959ca10c6"></script>
   <script src="js/learn.js?v=b449a4f471"></script>
-  <script src="js/review.js?v=7471cbe6a9"></script>
+  <script src="js/review.js?v=d12b7a553b"></script>
   <script src="js/search.js?v=fabd567b61"></script>
   <script src="js/bank.js?v=bda4e3fa61"></script>
   <script src="js/export.js?v=83152e6f35"></script>
-  <script src="js/errors.js?v=b6c190e6f2"></script>
+  <script src="js/errors.js?v=3dedfdf7db"></script>
   <script src="js/verbs-data.js?v=552d7fa4de"></script>
   <script src="js/verbcore.js?v=0f3c104ef2"></script>
   <script src="js/verbs.js?v=f32f5a6477"></script>

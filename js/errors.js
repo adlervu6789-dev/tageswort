@@ -78,7 +78,7 @@
       var w = await A.db().from('words').select('id, word').order('created_at', { ascending: false }).limit(500);
       if (w.error) throw w.error;
       words = w.data;
-      stats = compute(rows, (A.settings() || {}).trend_threshold || 0.2);
+      stats = compute(rows, 0.2);
       renderTable();
       if (current) renderPractice();
     } catch (e) { A.say('errors-msg', A.err(e)); }

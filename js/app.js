@@ -3,7 +3,7 @@
   'use strict';
   var P = window.TWPrompts;
   var $ = function (id) { return document.getElementById(id); };
-  var db, session, settings = { words_per_session: 12 };
+  var db, session;
   var parsed = [];          // từ đã tách, đang xem trước
   var knownWords = null;    // mọi từ đã có (Kho từ + hàng chờ) → để tự loại từ trùng khi chuẩn bị
   var DRAFT_KEY = 'tw_prep_draft';
@@ -91,12 +91,6 @@
     $('home-date').textContent = DAYS_LONG[now.getDay()] + ', ' + now.getDate() + '/' + (now.getMonth() + 1);
     $('who-email').textContent = session.user.email;
     try {
-      var up = await db.from('settings').upsert({ user_id: session.user.id }, { onConflict: 'user_id', ignoreDuplicates: true });
-      if (up.error) throw up.error;
-      var st = await db.from('settings').select('*').maybeSingle();
-      if (st.error) throw st.error;
-      if (st.data) settings = st.data;
-
       var today = window.TWSrs.localDate(0);
       var dayStart = new Date(); dayStart.setHours(0, 0, 0, 0);
       var doneToday = await db.from('reviews').select('id', { count: 'exact', head: true })
@@ -109,14 +103,10 @@
       $('stat-words').textContent = all.count || 0;
       $('bank-entry-info').textContent = Math.min(all.count || 0, 99999) + ' từ';
       $('stat-due').textContent = due.count || 0;
-      var cap = settings.max_reviews_per_day || 100, done = doneToday.count || 0, left = Math.max(0, cap - done);
-      var n = due.count || 0;
-      $('review-info').textContent = n ? n + ' từ đến hạn · ~' + Math.max(1, Math.round(Math.min(n, left) * 20 / 60)) + ' phút' +
-        (done ? ' · đã ôn ' + done + '/' + cap + ' lượt' : '') : 'chưa có từ đến hạn';
-      $('review-backlog').hidden = !(n > left);
-      $('review-backlog').textContent = n > left ? 'Tồn đọng: ' + (n - left) + ' từ không kịp ôn hôm nay (tối đa ' + cap + ' lượt/ngày), sẽ dồn sang mai.' : '';
+      var done = doneToday.count || 0, n = due.count || 0;
+      $('review-info').textContent = n ? n + ' từ đến hạn · ~' + Math.max(1, Math.round(n * 20 / 60)) + ' phút' +
+        (done ? ' · hôm nay đã ôn ' + done + ' lượt' : '') : 'chưa có từ đến hạn';
       $('review-start').disabled = false; // Ôn tập luôn mở; chỉ có từ đến hạn theo lịch ôn mới xuất hiện
-      fillSettings();
       if (window.TWVerbs) window.TWVerbs.homeInfo();
       if (window.TWCommunity) window.TWCommunity.checkNew();
       if (window.TWProfile) window.TWProfile.loadMine().catch(function () {});
@@ -244,9 +234,8 @@
     return $('word-list').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
   }
   function updateCount() {
-    var n = listWords().length, need = settings.words_per_session;
-    $('list-count').textContent = n + '/' + need;
-    $('list-count').classList.toggle('full', n === need);
+    var n = listWords().length;
+    $('list-count').textContent = n + ' từ';
     $('p1-text').textContent = P.prompt1(listWords());
   }
 
@@ -406,9 +395,7 @@
   function renderPreview() {
     $('preview-step').hidden = !parsed.length;
     if (!parsed.length) return;
-    var need = settings.words_per_session;
-    $('preview-count').textContent = parsed.length + '/' + need + ' từ';
-    $('preview-count').classList.toggle('full', parsed.length === need);
+    $('preview-count').textContent = parsed.length + ' từ';
     $('preview').innerHTML = parsed.map(function (w, i) {
       w.problems = P.checkWord(w);
       var typeOpts = P.WORD_TYPES.map(function (t) {
@@ -512,26 +499,6 @@
     } finally { btn.disabled = false; }
   };
 
-  // ---------- Cài đặt học ----------
-  function fillSettings() {
-    $('set-max').value = settings.max_reviews_per_day || 100;
-    $('set-wps').value = settings.words_per_session || 12;
-    $('set-trend').value = Math.round((settings.trend_threshold || 0.2) * 100);
-  }
-  $('set-save').onclick = async function () {
-    var max = parseInt($('set-max').value, 10), wps = parseInt($('set-wps').value, 10), tr = parseInt($('set-trend').value, 10);
-    if (!(max >= 1 && max <= 1000) || !(wps >= 1 && wps <= 50) || !(tr >= 5 && tr <= 100))
-      return say('set-msg', 'Giá trị chưa hợp lệ: lượt ôn 1–1000, số từ gợi ý 1–50, ngưỡng 5–100%.');
-    this.disabled = true;
-    var r = await db.from('settings').update({ max_reviews_per_day: max, words_per_session: wps, trend_threshold: tr / 100 })
-      .eq('user_id', session.user.id).select().maybeSingle();
-    this.disabled = false;
-    if (r.error) return say('set-msg', err(r.error));
-    if (r.data) settings = r.data;
-    say('set-msg', '');
-    window.TWUi.toast('Đã lưu cài đặt');
-  };
-
   // ---------- Giao diện: chủ đề ----------
   function paintTheme() {
     var t = window.TWTheme.prefs(), k = window.TWTheme.choice();
@@ -557,7 +524,6 @@
   function openSettings() {
     show('settings-view');
     $('who-email').textContent = session.user.email;
-    fillSettings();
     paintTheme();
     if (window.TWAdmin) window.TWAdmin.load();
     if (window.TWProfile) window.TWProfile.loadMine().catch(function (e) { say('pf-msg', err(e)); });
@@ -605,7 +571,6 @@
     settingsView: openSettings,
     db: function () { return db; },
     session: function () { return session; },
-    settings: function () { return settings; },
     start: function (s) {
       var sameUser = session && session.user.id === s.user.id;
       session = s; db = window.twDb;
