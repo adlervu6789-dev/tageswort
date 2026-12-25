@@ -60,9 +60,9 @@ html[data-skin="binh-minh"] :is(#rank-view, .rk-card) .rk-x2 { background: #F9E7
 /* Thẻ Xếp hạng ở Trang chủ: cây của người học nằm sau, chữ luôn trên nền đặc. */
 html[data-skin] .rk-card { position: relative; overflow: hidden; border-color: var(--card-line); background: var(--card-from); }
 html[data-skin] .rk-card > * { position: relative; }
-html[data-skin] .rk-card-t { position: absolute; top: 0; right: 0; width: min(78%, 320px); pointer-events: none; }
+html[data-skin] .rk-card-t { position: absolute; top: 0; right: 0; width: min(66%, 250px); pointer-events: none; }
 html[data-skin]:not([data-skin="binh-minh"]) .btn.danger { color: #2B0B0A; }
-.rk-card-t::after { content: ""; position: absolute; inset: -2px 0 -2px -2px; background: linear-gradient(90deg, var(--card-from) 26%, var(--card-to) 84%), linear-gradient(0deg, var(--card-from) 8%, var(--card-to) 46%); }
+.rk-card-t::after { content: ""; position: absolute; inset: -2px 0 -2px -2px; background: linear-gradient(90deg, var(--card-from) 6%, var(--card-to) 50%), linear-gradient(0deg, var(--card-from) 44%, var(--card-to) 72%); }
 
 /* Cây ở màn Hành trình tan dần vào nền chủ đề */
 html[data-skin] .rk-tree { background: var(--rk-bg); }
