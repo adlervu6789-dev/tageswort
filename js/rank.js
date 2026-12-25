@@ -38,9 +38,10 @@
   function nextLabel(t) { return t >= TOP ? stars(t + 1) + '★' : label(t + 1); }
 
   // Ảnh trong img/rank (tạo bởi scripts/rank_images.py). Trình duyệt tự chọn cỡ theo sizes.
-  var IMG = 'img/rank/v1/';
+  // v1 = 22 ảnh gốc; v2 = 8 ảnh cây của chủ đề Bình minh và Cực quang.
+  var IMG = 'img/rank/';
   function widths(id) { return id === 'KHUNG' || /^H/.test(id) ? [96, 192, 384] : /^LA-/.test(id) ? [192, 384] : /^CAY/.test(id) ? [480, 768, 1536] : [480, 768, 1254]; }
-  function src(id, w) { return IMG + id + '-' + w + '.webp'; }
+  function src(id, w) { return IMG + (/-(binh-minh|cuc-quang)$/.test(id) ? 'v2/' : 'v1/') + id + '-' + w + '.webp'; }
   // Hình cây đổi nền theo chủ đề đang chọn (js/theme.js); Rừng thiêng dùng ảnh gốc.
   function themed(id) {
     var k = (typeof document !== 'undefined' && document.documentElement.getAttribute('data-skin')) || '';
@@ -149,7 +150,7 @@
     if (on()) chip.innerHTML = badge(S.tier, 24) + '<span>' + esc(label(S.tier)) + '</span>' +
       '<small>' + S.points + ' điểm</small>' + (x2 ? '<em>x2</em>' : '');
     card.innerHTML = '<div class="rk-card' + (on() ? '' : ' off') + '" style="--ac:' + RANKS[rankIndex(S.tier)].accent + '">' +
-      '<div class="rk-card-t" aria-hidden="true">' + img(window.TWStory.TREES[window.TWStory.treeOf(S)].id, '(min-width: 1000px) 400px, 320px') + '</div>' +
+      '<div class="rk-card-t" data-t="' + window.TWStory.treeOf(S) + '" aria-hidden="true">' + img(window.TWStory.TREES[window.TWStory.treeOf(S)].id, '(min-width: 1000px) 400px, 320px') + '</div>' +
       '<div class="rk-head"><span class="rk-cap">Đấu xếp hạng</span>' + switchHtml() + '</div>' +
       '<div class="rk-main">' + (on() || had ? badge(S.tier, 68) : '<span class="rk-badge" style="--b:68px">' + img('KHUNG', '68px') + '</span>') +
       '<div class="rk-who">' + (on() ? nameHtml(S.tier) + '<div class="rk-sub">' + shieldsHtml(S) + posHtml() + '</div>'

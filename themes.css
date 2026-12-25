@@ -64,6 +64,9 @@ html[data-skin] .rk-card-t { position: absolute; top: 0; right: 0; width: min(66
 html[data-skin]:not([data-skin="binh-minh"]) .btn.danger { color: #2B0B0A; }
 .rk-card-t::after { content: ""; position: absolute; inset: -2px 0 -2px -2px; background: linear-gradient(90deg, var(--card-from) 6%, var(--card-to) 50%), linear-gradient(0deg, var(--card-from) 44%, var(--card-to) 72%); }
 
+/* Mầm non và Cây non thấp hơn tán cây lớn: kéo ảnh lên để không bị phần chữ che (điện thoại). */
+@media (max-width: 999.98px) { .rk-card-t[data-t="0"] img { transform: translateY(-36%); } .rk-card-t[data-t="1"] img { transform: translateY(-25%); } }
+
 /* Cây ở màn Hành trình tan dần vào nền chủ đề */
 html[data-skin] .rk-tree { background: var(--rk-bg); }
 html[data-skin] .rk-tree::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 34%; background: linear-gradient(transparent, var(--rk-bg)); pointer-events: none; }

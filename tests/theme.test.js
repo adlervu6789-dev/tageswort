@@ -48,5 +48,5 @@ Object.keys(KIT).forEach(k => {
   assert.ok(html.includes('data-skin-pick="' + k + '"'), k);
 });
 [1, 2, 3, 4].forEach(n => ['binh-minh', 'cuc-quang'].forEach(k => [480, 768, 1536].forEach(w =>
-  assert.ok(fs.existsSync(path.join(root, 'img/rank/v1/CAY-' + n + '-' + k + '-' + w + '.webp'))))));
+  assert.ok(fs.existsSync(path.join(root, 'img/rank/v2/CAY-' + n + '-' + k + '-' + w + '.webp'))))));
 console.log('theme ok');
