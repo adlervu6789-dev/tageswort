@@ -278,7 +278,6 @@ body:not(.has-tabbar) .tabbar { display: none; }
 .step .btn { margin-top: 10px; }
 .num { display: inline-grid; place-items: center; min-width: 24px; height: 24px; border-radius: 7px; background: var(--primary); color: var(--on-primary); font-size: 12px; font-weight: 700; flex: none; }
 .count { margin-left: auto; color: var(--muted); font-weight: 500; font-size: 13px; font-variant-numeric: tabular-nums; }
-.count.full { color: var(--ok); }
 .prompt-box { margin-top: 10px; color: var(--muted); font-size: 13px; }
 .prompt-box summary { cursor: pointer; min-height: 32px; }
 .prompt-box pre { white-space: pre-wrap; word-break: break-word; background: var(--surface2); padding: 12px; border-radius: 10px; color: var(--text);
