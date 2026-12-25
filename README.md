@@ -6,6 +6,7 @@ Kho từ vựng tiếng Đức cá nhân: chuẩn bị từ vào hàng chờ, h�
 - Dữ liệu: Supabase (đăng nhập + dữ liệu riêng từng tài khoản)
 - Không gọi AI/API trả phí bên trong app.
 - Sau khi sửa file trong `js/` , `style.css`, `glass.css` hoặc `themes.css`: chạy `node scripts/stamp.js` để cập nhật mã phiên bản `?v=…` trong `index.html`. Tên miền chính cho trình duyệt giữ file tới 4 giờ, thiếu bước này máy người dùng có thể chạy trang mới với code cũ (kiểm thử: `node tests/stamp.test.js`).
+- **Bảo vệ dữ liệu:** người dùng chỉ xoá được dữ liệu do chính họ tạo. Động từ, ngữ pháp, đề nói có sẵn nằm trong file `js/`, không nằm trong database nên không ai xoá được từ app. Bảng nội dung chung sau này (bài đọc, bài nghe, đề thi) phải bật RLS và chỉ cho `is_admin()` thêm, sửa, xoá. Mỗi khi thêm migration: chạy `node tests/protect.test.js`.
 
 ## 🔤 Động từ (mục riêng, độc lập với Kho từ)
 - Dữ liệu: `data/dong-tu-A1-B2.xlsx` → `python3 scripts/build_verbs.py` → `js/verbs-data.js` (461 động từ, 10 nhóm, A1–B2; đã sửa vài lỗi chia trong file gốc, xem `CORRECTIONS`).
