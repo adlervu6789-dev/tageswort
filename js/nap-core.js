@@ -257,7 +257,7 @@
     ['tu', 'Từ vựng', 'vocab', 'câu ôn từ và câu AI ở Kho từ'],
     ['verb', 'Động từ', 'verb', 'câu ôn động từ và câu AI ở Động từ'],
     ['gram', 'Ngữ pháp', 'gram', 'câu mới, tự làm, không xem gợi ý'],
-    ['doc', 'Đọc hiểu', 'lesen', 'lần làm gần nhất của mỗi bài đọc'],
+    ['doc', 'Đọc hiểu', 'lesen', 'lần làm đầu tiên của mỗi bài đọc'],
     ['viet', 'Viết câu', 'loi', 'câu bạn tự viết đã được AI chấm'],
     ['noi', 'Nói', 'noi', '5 lượt gần nhất được AI chấm']
   ];
@@ -288,7 +288,8 @@
         else if (!(t[3] & (G.HELP | G.SEEN))) add('gram', groupOf(t[1]), G.level(t[1]), t[2], 1, a.created_at, t[1]);
       });
     });
-    (d.reading || []).forEach(function (r) { if (r.last && r.last.total) add('doc', '', (r.meta || {}).level, r.last.right || 0, r.last.total, r.last.at || r.created_at); });
+    // Làm lại bài đọc đã biết đáp án thì không tính; bài cũ chưa ghi lần đầu thì dùng lần gần nhất.
+    (d.reading || []).forEach(function (r) { var x = (r.last || {}).first || r.last; if (x && x.total) add('doc', '', (r.meta || {}).level, x.right || 0, x.total, x.at || r.created_at); });
     (d.speaking || []).forEach(function (r) { add('noi', '', d.partLv ? d.partLv(r.part) : '', (r.score || 0) / 100, 1, r.created_at); });
     (d.sentences || []).forEach(function (r) { if (r.result === 'dung' || r.result === 'sai') add('viet', '', '', r.result === 'dung' ? 1 : 0, 1, r.created_at); });
     // Câu AI của Ngữ Pháp đã nằm trong attempts nên không tính lại ở đây.
@@ -309,21 +310,66 @@
   function tone(p) { return p == null ? 'none' : p >= 80 ? 'ok' : p >= 50 ? 'mid' : 'low'; }
   var TONES = { ok: 'Vững', mid: 'Đang tiến bộ', low: 'Cần luyện', none: 'Chưa đủ mẫu' };
 
+  // ---------- Trình độ của từng kỹ năng ----------
+  // top: mức cao nhất app có đủ bài để đo. need: số câu, span: số ngày khác nhau, win: số câu mới nhất được xét.
+  // sure: cộng thêm 4 câu "đúng một nửa" trước khi xét 80%, nên làm càng ít câu thì càng phải đúng nhiều mới được công nhận.
+  var RULE = { need: 20, span: 3, win: 60, sure: 4 }, RULES = {
+    tu: { top: 'B2' }, verb: { top: 'B2' }, gram: { top: 'B1' }, doc: { top: 'B2' }, viet: { top: 'B1' },
+    noi: { top: 'B1', need: 3, span: 2, win: 8, sure: 0 }
+  };
+  var ENOUGH = 3; // cần đo được ít nhất 3 kỹ năng mới ước tính trình độ chung
+  function dayOf(at) { var t = new Date(at); return t.getFullYear() + '-' + t.getMonth() + '-' + t.getDate(); }
+  function atLevel(list, lv, r, now) {
+    var from = now - DAYS * 864e5, n = 0, ok = 0, days = {};
+    list.filter(function (e) { return e.lv === lv && +new Date(e.at) >= from; }).sort(function (a, b) { return new Date(b.at) - new Date(a.at); })
+      .forEach(function (e) { if (n < r.win) { n += e.n; ok += e.ok; days[dayOf(e.at)] = 1; } });
+    var d = Object.keys(days).length, full = n >= r.need && d >= r.span, pct = full ? Math.round(ok / n * 100) : null;
+    return { k: lv, n: n, need: r.need, days: d, span: r.span, pct: pct, tone: !full ? 'none' : (ok + r.sure / 2) / (n + r.sure) >= 0.8 ? 'ok' : pct >= 50 ? 'mid' : 'low' };
+  }
+  // level: mức cao nhất đang vững mà không có mức nào thấp hơn đã đo và chưa vững. cap: mức đó theo số thứ tự (-1 = dưới A1, null = chưa đo được).
+  function skillLevel(list, k, now) {
+    var r = Object.assign({}, RULE, RULES[k]), ls = LEVELS.slice(0, LEVELS.indexOf(r.top) + 1).map(function (lv) { return atLevel(list, lv, r, now); }), cap = null, under = '';
+    for (var i = 0; i < ls.length; i++) {
+      if (ls[i].tone === 'ok') cap = i;
+      else if (ls[i].tone !== 'none') { if (cap === null) { cap = i - 1; under = ls[i].k; } break; }
+    }
+    return { levels: ls, cap: cap, level: cap !== null && cap >= 0 && !under ? LEVELS[cap] : '', under: under, top: r.top };
+  }
+  // Việc nên làm để kỹ năng lên mức kế tiếp. base: mức chung hiện tại, dùng cho kỹ năng chưa có câu nào.
+  function nextStep(s, base) {
+    var from = s.cap === null ? 0 : s.cap + 1, up = s.levels.slice(from); if (!up.length) return null;
+    var x = s.under ? s.levels.filter(function (l) { return l.k === s.under; })[0] : up.filter(function (l) { return l.n; })[0] || (s.cap === null && s.levels[base]) || up[0];
+    var unit = s.k === 'noi' ? ' lượt' : ' câu', why = x.pct != null ? (x.pct >= 80 ? 'Đúng ' + x.pct + '%, thêm ít câu nữa cho chắc' : 'Đang đúng ' + x.pct + '%, vững từ 80%')
+      : x.n < x.need ? 'Cần thêm ' + (x.need - x.n) + unit + ' để đo' : 'Luyện thêm ' + (x.span - x.days) + ' ngày khác để đo';
+    return { k: s.k, vi: s.vi, lv: x.k, why: why, pct: x.pct };
+  }
+
   function profile(d, now) {
     now = now || Date.now();
     var ev = evidence(d), pickBy = function (k, v) { return ev.filter(function (e) { return e[k] === v; }); };
-    var skills = SKILLS.map(function (s) { return Object.assign({ k: s[0], vi: s[1], area: s[2], src: s[3] }, measure(pickBy('sk', s[0]), { now: now, min: s[0] === 'noi' ? 2 : MIN, win: s[0] === 'noi' ? 5 : WIN })); });
-    var groups = GROUPS.map(function (g) {
-      var l = pickBy('g', g[0]), by = {};
-      l.forEach(function (e) { if (e.c) { var x = by[e.c] = by[e.c] || { ok: 0, n: 0 }; x.ok += e.ok; x.n += e.n; } });
-      var weak = g[2].filter(function (c) { return G.TOPICS[c]; }).sort(function (a, b) { var r = function (c) { return by[c] ? by[c].ok / by[c].n : 0.5; }; return r(a) - r(b); });
-      return Object.assign({ k: g[0], vi: g[1], area: 'gram', codes: weak.slice(0, 5) }, measure(l, { now: now }));
+    var skills = SKILLS.map(function (s) {
+      var l = pickBy('sk', s[0]);
+      return Object.assign({ k: s[0], vi: s[1], area: s[2], src: s[3] }, measure(l, { now: now, min: s[0] === 'noi' ? 2 : MIN, win: s[0] === 'noi' ? 5 : WIN }), skillLevel(l, s[0], now));
     });
-    var levels = LEVELS.map(function (lv) { return Object.assign({ k: lv, vi: lv }, measure(pickBy('lv', lv), { now: now, min: 20, win: 80 })); });
-    // Trình độ ước tính: mức cao nhất đạt từ 80%, không bỏ qua mức nào ở dưới đang yếu.
-    var firm = ''; for (var i = 0; i < levels.length; i++) { if (levels[i].tone === 'ok') firm = levels[i].k; else if (levels[i].pct != null) break; }
-    var ranked = skills.filter(function (s) { return s.k !== 'gram'; }).concat(groups).filter(function (x) { return x.pct != null && x.pct < 80; }).sort(function (a, b) { return a.pct - b.pct || b.n - a.n; });
-    return { skills: skills, groups: groups, levels: levels, firm: firm, weak: ranked.slice(0, 3), total: ev.reduce(function (a, e) { return a + e.n; }, 0), missing: skills.concat(groups).filter(function (x) { return x.pct == null; }) };
+    var groups = GROUPS.map(function (g) {
+      var l = pickBy('g', g[0]);
+      return Object.assign({ k: g[0], vi: g[1], area: 'gram', codes: weakest(l, g[2]).slice(0, 5) }, measure(l, { now: now }));
+    });
+    // Trình độ chung: theo kỹ năng thấp nhất trong các kỹ năng đã đo được.
+    var known = skills.filter(function (s) { return s.cap !== null; }), low = known.slice().sort(function (a, b) { return a.cap - b.cap; })[0], enough = known.length >= ENOUGH;
+    var level = enough && low.cap >= 0 ? LEVELS[low.cap] : '', base = enough ? Math.max(0, low.cap) : 0;
+    var steps = skills.map(function (s) {
+      var x = nextStep(s, base);
+      if (x && s.k === 'gram') x.codes = weakest(pickBy('sk', 'gram'), Object.keys(G.TOPICS).filter(function (c) { return G.level(c) === x.lv; })).slice(0, 5);
+      return x;
+    }).filter(Boolean).sort(function (a, b) { return LEVELS.indexOf(a.lv) - LEVELS.indexOf(b.lv) || (a.pct == null) - (b.pct == null) || (a.pct || 0) - (b.pct || 0); });
+    return { skills: skills, groups: groups, level: level, lows: enough ? known.filter(function (s) { return s.cap === low.cap; }).map(function (s) { return s.vi; }) : [], known: known.length, steps: steps.slice(0, 3), total: ev.reduce(function (a, e) { return a + e.n; }, 0) };
+  }
+  // Mã chủ điểm ngữ pháp, yếu nhất trước; chủ điểm chưa làm xếp ở giữa.
+  function weakest(list, codes) {
+    var by = {}; list.forEach(function (e) { if (e.c) { var x = by[e.c] = by[e.c] || { ok: 0, n: 0 }; x.ok += e.ok; x.n += e.n; } });
+    var r = function (c) { return by[c] ? by[c].ok / by[c].n : 0.5; };
+    return codes.filter(function (c) { return G.TOPICS[c]; }).sort(function (a, b) { return r(a) - r(b); });
   }
   // Mã nội dung yếu của một phần, yếu nhất trước (từ 3 câu trở lên và dưới 80%).
   function weakCodes(answers, area) {
@@ -331,7 +377,7 @@
     return Object.keys(by).filter(function (c) { return by[c].n >= 3 && by[c].ok / by[c].n < 0.8; }).sort(function (a, b) { return by[a].ok / by[a].n - by[b].ok / by[b].n; });
   }
 
-  var api = { AREAS: AREAS, TOPICS: TOPICS, LEVELS: LEVELS, COUNTS: COUNTS, LOW: LOW, SITS: SITS, KINDS: KINDS, DIFFS: G.DIFFS, SKILLS: SKILLS, GROUPS: GROUPS, TONES: TONES, MIN: MIN, WIN: WIN, DAYS: DAYS,
+  var api = { AREAS: AREAS, TOPICS: TOPICS, LEVELS: LEVELS, COUNTS: COUNTS, LOW: LOW, SITS: SITS, KINDS: KINDS, DIFFS: G.DIFFS, SKILLS: SKILLS, GROUPS: GROUPS, TONES: TONES, MIN: MIN, WIN: WIN, DAYS: DAYS, RULE: RULE, ENOUGH: ENOUGH,
     topicCodes: topicCodes, topicName: topicName, prompt: prompt, detect: detect, parse: parse, promptSpeak: promptSpeak, parseSpeak: parseSpeak, toRow: toRow, fromRow: fromRow, bank: bank, choose: choose,
     pickWords: pickWords, pickVerbs: pickVerbs, auto: auto, groupOf: groupOf, evidence: evidence, measure: measure, tone: tone, profile: profile, weakCodes: weakCodes };
   if (node) module.exports = api;

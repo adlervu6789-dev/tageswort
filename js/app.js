@@ -89,11 +89,11 @@
     $('realm-name').textContent = backName();
     $('realm-func').textContent = realmTile().querySelector('em').textContent;
     document.querySelectorAll('[data-realm-panel]').forEach(function (el) { el.hidden = el.getAttribute('data-realm-panel') !== String(n); });
+    window.TWJourney.paintRealm();
     show('realm-view');
   }
-  $('open-walhalla').onclick = function () { show('walhalla-view'); };
   $('open-about').onclick = function () { show('about-view'); };
-  $('wh-back').onclick = $('about-back').onclick = loadHome;
+  $('about-back').onclick = loadHome;
   document.querySelectorAll('[data-open-tab]').forEach(function (b) {
     b.onclick = function () { $('tabbar').querySelector('[data-tab="' + b.getAttribute('data-open-tab') + '"]').click(); };
   });
@@ -133,6 +133,7 @@
       if (window.TWProfile) window.TWProfile.loadMine().catch(function () {});
       await loadQueue();
       loadMonth().catch(function () {});
+      window.TWJourney.load().catch(function () {});
       window.TWTime.load(db, $('time-board')).catch(function (e) { $('time-board').innerHTML = '<p class="muted small" style="margin:0">Chưa tải được thời gian học: ' + esc(err(e)) + '</p>'; });
     } catch (e) {
       say('home-msg', err(e));
@@ -593,7 +594,7 @@
 
   window.TWApp = {
     esc: esc, say: say, show: show, copyText: copyText, err: err, addBox: addBox, cleanQuery: cleanQuery, addToPrep: addToPrep, openPrep: function () { return openPrep(); },
-    home: function () { return goBack(); }, backName: backName,
+    home: function () { return goBack(); }, realm: function () { return realm; }, openRealm: openRealm, backName: backName,
     // Ô báo của màn đang mở: trong một giới, ở Trang chủ, hoặc '' nếu đang ở màn khác.
     msgId: function () { return !$('realm-view').classList.contains('hidden') ? 'realm-msg' : !$('home-view').classList.contains('hidden') ? 'home-msg' : ''; },
     settingsView: openSettings,

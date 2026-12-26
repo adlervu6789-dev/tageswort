@@ -19,9 +19,9 @@
   <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/lora-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=835e6a35e5">
-  <link rel="stylesheet" href="glass.css?v=486d3a0f4d">
-  <link rel="stylesheet" href="themes.css?v=a24982119c">
+  <link rel="stylesheet" href="style.css?v=81e031514e">
+  <link rel="stylesheet" href="glass.css?v=20dda0b68f">
+  <link rel="stylesheet" href="themes.css?v=cb9856f496">
 </head>
 <body>
   <script src="js/icons.js?v=74b9acb8b7"></script>
@@ -101,7 +101,7 @@
           <h2 class="h-sec">Thành tích</h2>
           <div class="card hlist">
             <button type="button" class="hrow" id="open-walhalla"><span class="tile hc-o"><svg class="ic"><use href="#i-trophy"/></svg></span><span class="h-t"><b>Walhalla</b><small>Bảng xếp hạng những người đi xa nhất</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
-            <button type="button" class="hrow" id="open-hoso"><span class="tile hc-p"><svg class="ic"><use href="#i-chart-column"/></svg></span><span class="h-t"><b>Hồ sơ năng lực</b><small>Bạn vững gì, nên luyện gì trước</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+            <button type="button" class="hrow" id="open-hoso"><span class="tile hc-p"><svg class="ic"><use href="#i-chart-column"/></svg></span><span class="h-t"><b>Hồ sơ năng lực</b><small id="hoso-info">Bạn vững gì, nên luyện gì trước</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
           </div>
           <h2 class="h-sec">Ứng dụng</h2>
           <div class="card hlist">
@@ -113,11 +113,12 @@
       </div>
     </section>
 
-    <!-- Bảng xếp hạng Walhalla: mở khi hệ thống huy hiệu chạy. -->
+    <!-- Bảng xếp hạng: Walhalla hoặc bảng của một giới (js/journey.js) -->
     <section id="walhalla-view" class="hidden">
-      <button type="button" class="link back" id="wh-back"><svg class="ic"><use href="#i-chevron-left"/></svg>Trang chủ</button>
-      <div class="page-h"><h1 class="lt">Walhalla</h1><span class="muted">Bảng xếp hạng</span></div>
-      <div class="card rl-soon"><b>Bảng xếp hạng sắp mở</b><p class="muted small">20 người đi xa nhất sẽ có tên ở đây, xếp theo danh hiệu, số Ấn rồi số huy hiệu. Bảng mở cùng lúc với huy hiệu.</p></div>
+      <button type="button" class="link back" id="wh-back"><svg class="ic"><use href="#i-chevron-left"/></svg><span></span></button>
+      <div class="page-h"><h1 class="lt" id="wh-title">Walhalla</h1><span class="muted">Bảng xếp hạng</span></div>
+      <p class="muted small" id="wh-note"></p>
+      <div class="card" id="wh-body"></div>
     </section>
 
     <section id="about-view" class="hidden">
@@ -227,6 +228,7 @@
           <button type="button" class="hrow" id="open-sim"><span class="tile hc-p"><svg class="ic"><use href="#i-mic"/></svg></span><span class="h-t"><b>Thi thử nói</b><small>Goethe B1, mở sau khi luyện xong 20 phần nói</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
         </div>
       </div>
+      <div id="realm-badges" hidden></div>
     </section>
 
     <!-- Cài đặt -->
@@ -246,6 +248,7 @@
       <div class="sec-h">Chín giới ở Trang chủ</div>
       <div class="card gd-list">
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-crown"/></svg></span><div><b>Mỗi giới là một phần học</b><ul><li>Trang chủ cho thấy toàn cảnh: tổng thời gian học, việc cần làm hôm nay và lối vào chín giới.</li><li><b>Tổng thời gian</b> cộng giờ học ở cả chín giới. Nghỉ tay quá 30 phút thì khoảng đó không được tính.</li><li>Bấm vào một giới để mở menu của giới đó. Bấm quay lại từ một bài học thì về đúng giới bạn vừa mở.</li><li><b>Nền tảng:</b> Midgard (từ vựng), Svartalfheim (ngữ pháp), Jötunheim (động từ), Hel (sổ lỗi).</li><li><b>Bốn kỹ năng:</b> Alfheim (đọc), Niflheim (nghe), Vanaheim (viết), Muspelheim (nói).</li><li><b>Luyện thi:</b> Asgard, có đề đọc Goethe, ÖSD, telc và thi thử nói Goethe B1.</li><li>Luyện nghe và Luyện viết đang được xây dựng.</li></ul></div></div>
+        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-trophy"/></svg></span><div><b>Huy hiệu, Ấn và danh hiệu</b><ul><li>Mỗi giới có 5 huy hiệu. Học và luyện trong giới nào thì mở dần huy hiệu của giới đó. App không nói trước cần bao lâu.</li><li>Đủ 5 huy hiệu thì nhận <b>Ấn</b> của giới. Tổng cộng có 9 Ấn.</li><li>Có 7 danh hiệu, từ Lữ Khách đến Huyền Thoại. <b>Hồ sơ năng lực</b> ghi rõ bạn còn thiếu gì để lên danh hiệu tiếp theo.</li><li>Từ Kỵ Sĩ có thêm thử thách đều đặn: học đủ 5 ngày trong một tuần. Một ngày được tính khi bạn học từ 10 phút.</li><li><b>Walhalla</b> xếp 20 người đi xa nhất. Mỗi giới cũng có bảng xếp hạng riêng. Người khác thấy tên hiển thị, ảnh đại diện, danh hiệu, số huy hiệu và số Ấn của bạn.</li><li>Danh hiệu cho thấy bạn chăm chỉ đến đâu. Trình độ tiếng Đức được đo riêng ở Hồ sơ năng lực.</li></ul></div></div>
       </div>
 
       <div class="sec-h">Trong Midgard, Jötunheim và Hel</div>
@@ -263,7 +266,7 @@
       <div class="sec-h">Các phần khác</div>
       <div class="card gd-list">
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-zap"/></svg></span><div><b>Nạp câu hỏi</b><ul><li>Có trong menu của từng giới. Hết câu hỏi có sẵn thì nạp thêm, <b>không giới hạn số bộ</b>, cho Ngữ Pháp, Kho từ, Động từ, Sổ lỗi, Luyện nói và Luyện đọc.</li><li>Ba bước: tuỳ chỉnh bộ câu → <b>Copy prompt</b>, gửi cho AI (Gemini, ChatGPT, Claude…) → copy câu trả lời, bấm <b>Dán và nạp vào kho</b>. App bỏ câu thiếu đáp án, câu sai định dạng và câu trùng.</li><li><b>App chọn giúp</b>: app tìm chỗ bạn còn yếu và chọn độ khó theo kết quả gần đây. <b>Tự chọn</b>: bạn chọn nội dung, dạng bài, độ khó và trình độ. Số câu và tình huống thì cách nào cũng chọn được.</li><li>Câu làm sai được hỏi lại ngày mai; làm đúng thì giãn ra 3, 7, 14, 30 ngày.</li><li>Gặp câu AI soạn sai hoặc khó hiểu: bấm <b>Bỏ khỏi bài</b>, câu đó không tính điểm và không hỏi lại.</li><li>Câu hỏi AI có tính vào Hồ sơ năng lực.</li></ul></div></div>
-        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-trending-up"/></svg></span><div><b>Hồ sơ năng lực</b><ul><li>Cho biết bạn vững hay yếu ở 6 kỹ năng và 9 nhóm ngữ pháp, tính từ mọi bài bạn đã làm trong app.</li><li><b>Vững</b> từ 80%, <b>Đang tiến bộ</b> từ 50%, <b>Cần luyện</b> dưới 50%. Dưới 10 câu thì ghi <b>Chưa đủ mẫu</b>.</li><li>Chạm một dòng, hoặc bấm <b>Luyện ngay</b>, để luyện đúng mục đó.</li><li>Trình độ A1 đến B2 chỉ là ước tính theo bài trong app, không phải kết quả thi và chưa đo phần nghe.</li></ul></div></div>
+        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-trending-up"/></svg></span><div><b>Hồ sơ năng lực</b><ul><li><b>Năng lực</b> cho biết bạn đang vững ở mức nào, và ba việc nên luyện tiếp. Mỗi kỹ năng được đo riêng ở từng mức A1, A2, B1, B2.</li><li>Một mức được tính là <b>Vững</b> khi bạn đúng từ 80%, với ít nhất 20 câu làm trong 3 ngày khác nhau. Trình độ chung lấy theo kỹ năng thấp nhất.</li><li><b>Huy hiệu</b> cho biết danh hiệu, 9 Ấn và huy hiệu của từng giới. Huy hiệu là sự chăm chỉ, không làm tăng trình độ.</li><li>Trình độ chỉ là ước tính theo bài trong app, không phải kết quả thi và chưa đo phần nghe.</li></ul></div></div>
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-square-pen"/></svg></span><div><b>Ngữ Pháp</b><ul><li><b>14 ngày hệ thống hóa ngữ pháp A1 → B1</b>, mỗi ngày tối đa 120 phút, ngày cuối là bài kiểm định (40 câu, email, nói 2 phút). Không khoá: bạn mở ngày nào trước cũng được.</li><li>Mỗi ngày có 5 bước đánh số, làm lần lượt từ 1 đến 5: <b>Mục tiêu</b> → <b>Lý thuyết</b> (Cốt lõi đọc trước, Củng cố và Nhận biết đọc thêm) → <b>Tự kiểm</b> 4 câu → <b>Bài tập</b> → <b>Vận dụng</b> viết về chính bạn. Trên thanh bước, <b>xanh ✓</b> là đã nộp, <b>vàng</b> là đang làm, <b>nét đứt</b> là đã bỏ qua.</li><li>Mỗi câu hỏi có <b>lời dặn</b>, câu tiếng Đức và <b>nghĩa tiếng Việt</b> trên từng dòng riêng. Câu <b>Sửa lỗi</b> đã điền sẵn câu sai trong ô: bạn chỉ sửa chỗ sai rồi bấm Kiểm tra. Đề kiểm định ngày 14 không hiện nghĩa trước khi nộp.</li><li>Có hai chỉ số tách riêng. <b>Đã học</b>: xác nhận phần Cốt lõi, nộp bài tập và nộp Vận dụng, điểm thấp vẫn tính. <b>Đạt mục tiêu</b>: tự làm đúng 80% câu mới (ngày 14: 34/40), bài viết đủ ý, từ 6 lượt dùng cấu trúc và đúng 80%.</li><li><b>Ôn tập hôm nay</b>: chủ điểm được nhắc lại sau 1, 3, 7 và 14 ngày, câu sai quay lại ngay hôm sau. <b>Luyện tập cá nhân</b>: chọn 15 đến 120 phút, app lấy câu từ chỗ bạn còn yếu.</li><li><b>Hồ sơ năng lực</b>: 62 chủ điểm, từ Chưa kiểm chứng đến Đã thành thạo. Dưới 5 câu mới thì app ghi Chưa đủ mẫu. Mở lý thuyết giữa chừng hoặc gặp lại câu cũ thì không tính là tự làm.</li><li><b>Dùng AI</b>: Copy Prompt Bài tập để có bộ câu mới, Copy Prompt Chấm để chấm bài viết, rồi dán kết quả về. App kiểm tra trích dẫn và tự đếm điểm. AI có thể sai: bấm Đính chính, hoặc "Tính là đúng" khi chắc câu của mình đúng. Không có AI thì dùng phần Tự chấm.</li><li>Câu sai vào <b>Sổ lỗi ngữ pháp</b>, sửa lại không đổi điểm lần đầu. <b>Báo cáo</b> có tỉ lệ đúng, thời gian học, điểm yếu và nút tải file CSV.</li><li>Mục này lưu riêng. Điểm trong app không phải kết quả thi Goethe.</li></ul></div></div>
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-mic"/></svg></span><div><b>Luyện nói</b><ul><li><b>Lộ trình 21 phần</b> theo thứ tự A1 → A2 → B1 (Start Deutsch 1, Goethe A2, Goethe B1), phần cuối là thi thử Goethe B1. Phần sau mở khi phần trước đã được chấm ít nhất 1 lần; mỗi phần luyện lại bao nhiêu lần cũng được.</li><li>Mỗi phần có đề, thẻ gợi ý, <b>khung câu</b>, <b>Redemittel</b> (chạm 🔊 để nghe, + để thêm vào Chuẩn bị từ) và mẹo. Chọn mức hỗ trợ: <b>Có khung câu</b> → <b>Chỉ từ khóa</b> → <b>Như thi thật</b>. Bắt đầu dễ, lên mức khi đạt ≥ 75%.</li><li>Bước luyện: đếm giờ chuẩn bị, ghi Notizen (chỉ từ khóa) → bấm micro để ghi âm (thanh thời gian xanh là khung mục tiêu). Phần hỏi – đáp và lập kế hoạch có <b>bạn cùng thi</b>: bấm Lượt tiếp, app đọc câu bằng giọng Đức để bạn đáp.</li><li>Chấm điểm: bấm <b>Copy Prompt Giám khảo</b>, rồi <b>Chia sẻ</b> (điện thoại) hoặc <b>Tải bản ghi</b> và đính kèm vào Gemini, dán prompt, gửi. Dán kết quả về app, bấm <b>Chấm điểm và lưu</b>. Không ghi âm được thì gõ lại lời bạn nói.</li><li>Bản ghi tự được chuyển sang <b>MP3</b> ngay trên máy: gửi được cho Gemini, ChatGPT (chỉ gói trả phí), qua Zalo, AirDrop, iPhone mở được. Claude hiện chưa nhận file âm thanh, hãy gõ lại lời nói. Chuyển MP3 dùng thư viện LAME (lame.sourceforge.net).</li><li>Giám khảo AI chấm theo tiêu chí Goethe từng bậc A–E: A1 (Hoàn thành nhiệm vụ, Từ vựng & câu cơ bản, Phát âm), A2 (thêm Tương tác & dùng đúng du/Sie, Từ vựng, Ngữ pháp), B1 (Erfüllung, Interaktion ở Teil 1 và 3, Kohärenz ở Teil 2, Wortschatz, Strukturen, Aussprache). Mức E ở Hoàn thành nhiệm vụ thì phần đó 0 điểm. Mở <b>Giám khảo chấm gì ở phần này</b> để xem trước khi nói.</li><li>App tự tính điểm %, đạt từ 60%, và quy đổi theo thang của kỳ thi: A1 /15 điểm, A2 /25 điểm (cần ≥ 15), B1 /100 điểm (cần ≥ 60). Bài gõ chữ không chấm Phát âm.</li><li><b>Bảng tiến bộ nói</b>: số phần đã đạt, điểm trung bình 7 ngày, chuỗi ngày luyện, biểu đồ 14 ngày, lỗi theo loại. Mỗi phần có <b>Lịch sử chấm</b> với biểu đồ điểm qua các lần.</li><li><b>Sổ lỗi nói</b> tách riêng với Sổ lỗi viết câu; đánh dấu "Đã sửa" khi bạn đã nói đúng.</li><li><b>Đề mới bằng AI</b>: ở mỗi phần, bấm nút này để nạp đề khác cùng dạng thi và cùng tiêu chí chấm. Đề đã nạp nằm cạnh Đề gốc.</li><li>Điểm, lịch sử và lỗi lưu theo tài khoản. Bản ghi âm chỉ lưu trên máy đang dùng (40 bản gần nhất), không tải lên tài khoản. Luyện nói chưa cộng vào Thời gian học.</li></ul></div></div>
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-newspaper"/></svg></span><div><b>Luyện đọc</b><ul><li><b>Luyện đề thi</b>: chọn kỳ thi Goethe, ÖSD hoặc telc, trình độ A1–B2, rồi chọn một phần (Teil/Aufgabe) hoặc cả bài đọc. Mỗi kỳ thi có prompt riêng để AI soạn đề đúng dạng đề thật: Đúng/Sai, Ja/Nein, trắc nghiệm a/b/c, ghép nối (có “x = không có”), điền từ. ÖSD B1 dùng chung dạng đề với Goethe B1; telc A1 là Start Deutsch 1, chung với Goethe A1.</li><li><b>Luyện đọc tự do</b>: không cần chọn dạng đề. Dán bài đọc của bạn, hoặc để trống để AI tự viết bài theo chủ đề và độ dài bạn chọn. AI soạn 6, 10 hoặc 15 câu đọc hiểu và chọn ra từ vựng quan trọng.</li><li>Bấm <b>Copy Prompt Đọc</b>, dán vào AI, bấm nút Copy ở góc khung code của AI, dán lại vào app rồi bấm <b>Tách đề và bắt đầu</b>.</li><li><b>Luyện</b>: biết đúng/sai và giải thích ngay sau mỗi câu. <b>Thi thử</b>: đồng hồ chạy theo thời gian chuẩn của phần thi, nộp bài mới chấm.</li><li>Bấm <b>Xem câu bằng chứng trong bài</b> để app tô xanh câu chứa đáp án. Câu nào AI trích câu bằng chứng không có trong bài thì có dấu ⚠ và không tính điểm.</li><li>Chạm vào từ lạ trong bài (tô vàng), hoặc tick từ trong danh sách từ vựng, rồi bấm <b>+ Chuẩn bị</b>: các từ vào danh sách ở màn Chuẩn bị từ, học tiếp như thường (Prompt 1 → đặt câu → Kho từ).</li><li>Bài đã làm và điểm cao nhất lưu theo tài khoản: mở được trên mọi thiết bị (điện thoại, máy tính), làm lại bất cứ lúc nào. Bài đã làm trước đây trên máy sẽ tự chuyển lên tài khoản khi bạn mở Luyện đọc. Luyện đọc chưa cộng vào Thời gian học.</li></ul></div></div>
@@ -633,9 +636,14 @@
     <section id="hs-view" class="hidden">
       <div class="top-bar">
         <button type="button" class="icon-round" data-hs="home" data-back-label aria-label="Về Trang chủ" style="background:none"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
-        <div class="sp"><span class="title">Hồ sơ năng lực</span><span class="sub">Tính từ mọi bài bạn đã làm trong app</span></div>
+        <div class="sp"><span class="title">Hồ sơ năng lực</span><span class="sub">Bạn đang ở đâu và nên luyện gì tiếp</span></div>
+      </div>
+      <div class="segc" role="tablist" aria-label="Phần của hồ sơ">
+        <button type="button" role="tab" id="hs-tab-nl" class="on" data-hs="tab:nl">Năng lực</button>
+        <button type="button" role="tab" id="hs-tab-hh" data-hs="tab:hh">Huy hiệu</button>
       </div>
       <div id="hs-body"></div>
+      <div id="hs-journey" hidden></div>
     </section>
 
     <section id="lesen-view" class="hidden">
@@ -1082,12 +1090,13 @@
   <script src="js/grammar-pool.js?v=58c796e2e2"></script>
   <script src="js/grammar-ask.js?v=e7770f4777"></script>
   <script src="js/grammar-core.js?v=4068d92120"></script>
-  <script src="js/nap-core.js?v=474ea06976"></script>
+  <script src="js/nap-core.js?v=44b5876a64"></script>
   <script src="js/speech.js?v=245186e21b"></script>
   <script src="js/active.js?v=9c4d1042d1"></script>
-  <script src="js/realm-time.js?v=fb41ca0f4b"></script>
+  <script src="js/realm-time.js?v=58d11f237f"></script>
   <script src="js/timeboard.js?v=09889c3afd"></script>
-  <script src="js/app.js?v=ee2682a1f0"></script>
+  <script src="js/journey.js?v=f4d7e8f374"></script>
+  <script src="js/app.js?v=53971a5e32"></script>
   <script src="js/srs.js?v=d959ca10c6"></script>
   <script src="js/learn.js?v=b449a4f471"></script>
   <script src="js/review.js?v=59a2f9498e"></script>
@@ -1103,12 +1112,12 @@
   <script src="js/community.js?v=e8003a19af"></script>
   <script src="js/profile.js?v=f6a6ec648d"></script>
   <script src="js/admin.js?v=5879e6121b"></script>
-  <script src="js/lesen.js?v=54fec2c9c7"></script>
+  <script src="js/lesen.js?v=b68eeca84a"></script>
   <script src="js/mp3.js?v=6302b4635e"></script>
   <script src="js/sprechen.js?v=bb0dc73aef"></script>
   <script src="js/grammar.js?v=3907a208ee"></script>
-  <script src="js/nap.js?v=ecad1bde13"></script>
-  <script src="js/hoso.js?v=2014ffe1d3"></script>
+  <script src="js/nap.js?v=ad89e6baa0"></script>
+  <script src="js/hoso.js?v=26ffd59c5d"></script>
   <script src="js/auth.js?v=20df7c88de"></script>
 </body>
 </html>

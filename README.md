@@ -18,6 +18,7 @@ Kho từ vựng tiếng Đức cá nhân: chuẩn bị từ vào hàng chờ, h�
 - Cơ chế rank cũ (điểm, khiên, 7 hạng, bảng xếp hạng, chương truyện, lá từ vựng) đã gỡ ngày 25/12/2026, gồm cả bảng dữ liệu (migration 0028). Cơ chế mới theo từng giới sẽ xây riêng.
 - **Trang chủ** chỉ có bức tranh tổng thể (tổng thời gian, việc cần làm hôm nay) và lối vào chín giới, Walhalla, Hồ sơ năng lực. Số liệu và chức năng riêng của một phần học nằm trong menu con của giới đó (`realm-view`).
 - **Thời gian theo giới:** `js/realm-time.js` đếm, gửi qua `add_realm_time` vào bảng `realm_time` (migration 0030). Nghỉ tay quá 30 phút thì bỏ cả khoảng. `js/timeboard.js` cộng với các nguồn cũ (kiểm thử: `node tests/timeboard.test.js`).
+- **Huy hiệu, Ấn, danh hiệu, Walhalla:** migration 0031, `js/journey.js`. Máy chủ tự trao sau mỗi lần cộng giờ (`journey_refresh`). Điều kiện giờ của huy hiệu là bí mật: chỉ nằm trong bảng `realm_rules`, không ghi vào repo và không hiện trong app (kiểm thử: `node tests/journey.test.js`).
 - Tên hiển thị nằm ở `profiles.nickname` (migration 0027), dùng cho Trang chủ, Cộng đồng, danh sách quản trị.
 - Ảnh huy hiệu, chương truyện, cây ở `img/rank/` được giữ lại để dùng cho cơ chế mới; tạo bằng `scripts/rank_images.py`.
 
@@ -33,7 +34,8 @@ Kho từ vựng tiếng Đức cá nhân: chuẩn bị từ vào hàng chờ, h�
 - App không gọi AI: soạn prompt theo tuỳ chỉnh, người học copy sang AI, dán câu trả lời về, app kiểm tra rồi cất vào kho.
 - `js/nap-core.js`: prompt, tách kết quả, chọn câu trong kho, cách tính Hồ sơ năng lực (chỉ logic). `js/nap.js`: màn Nạp câu hỏi. `js/hoso.js`: màn Hồ sơ năng lực. Màn làm bài dùng chung với Ngữ Pháp (`js/grammar.js`, `play`).
 - DB: migration `0026_ai_questions.sql` (ai_questions: câu đã nạp và lịch ôn; ai_answers: từng câu trả lời; hàm ai_save_run ghi cả lượt, gọi lại không ghi trùng).
-- Hồ sơ: tỉ lệ đúng của 40 câu gần nhất trong 120 ngày, dưới 10 câu ghi "Chưa đủ mẫu". Câu cũ, câu có xem gợi ý không tính.
+- Hồ sơ, trình độ (`skillLevel`, `profile`): mỗi kỹ năng đo riêng ở từng mức bằng 60 câu mới nhất trong 120 ngày, cần 20 câu trong 3 ngày (Nói: 3 lượt chấm trong 2 ngày), vững từ 80%. Trình độ chung = kỹ năng thấp nhất trong các kỹ năng đã đo, cần ít nhất 3 kỹ năng. `RULES.top` là mức cao nhất app có đủ bài để đo; thêm bài ở mức mới thì sửa ở đây. Thời gian và huy hiệu không ảnh hưởng trình độ. Bài đọc chỉ tính lần làm đầu (`last.first`), câu có xem gợi ý không tính.
+- Hồ sơ, nhóm ngữ pháp (`measure`): tỉ lệ đúng của 40 câu gần nhất, dưới 10 câu ghi "Chưa đủ mẫu".
 - Kiểm thử: `node tests/nap.test.js`.
 
 ## Ngữ Pháp (mục riêng)

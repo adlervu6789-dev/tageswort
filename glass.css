@@ -81,7 +81,7 @@ body.has-tabbar::after { opacity: 1; }
 @media (max-width: 359px) { .tabbar { left: 6px; right: 6px; } .tab { font-size: 9.5px; letter-spacing: -.02em; } }
 
 /* Ống kính trượt (js/motion.js đặt --lx --ly --lw --lh) */
-[data-lens] { position: relative; }
+.segc, .tabs, .timer-pick, [data-lens] { position: relative; }
 [data-lens]::before { content: ""; position: absolute; left: 0; top: 0; width: var(--lw); height: var(--lh); transform: translate(var(--lx), var(--ly)); border-radius: 11px; pointer-events: none;
   background: var(--seg-on); box-shadow: inset 0 1px 0 var(--g-hi), 0 2px 8px rgba(0,0,0,.14), 0 0 0 .5px var(--g-rim); }
 [data-lens] > button { position: relative; z-index: 1; }

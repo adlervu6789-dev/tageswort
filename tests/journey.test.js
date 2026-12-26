@@ -1,0 +1,25 @@
+// Huy hiệu, Ấn, danh hiệu: lời nhắc còn thiếu gì và thông báo vừa nhận gì.
+const assert = require('assert'), fs = require('fs'), path = require('path');
+const J = require('../js/journey.js');
+assert.strictEqual(J.REALMS.length, 9); assert.strictEqual(J.TITLES.length, 7);
+J.REALMS.forEach(function (r) { assert.strictEqual(r.b.length, 5); assert(r.seal); });
+assert.strictEqual(new Set([].concat.apply([], J.REALMS.map(function (r) { return r.b; }))).size, 45);
+
+const next = function (o) { return Object.assign({ title: 3, f: 0, s: 0, e: 0, weeks: 0, weeks_done: 0, final: false }, o); };
+assert.strictEqual(J.missing(null), '');
+assert.strictEqual(J.missing(next({ title: 2, f: 4 })), 'Để lên Người Chăm Cây, bạn còn cần 4 huy hiệu nền tảng.');
+assert.strictEqual(J.missing(next({ f: 2, s: 1 })), 'Để lên Học Giả, bạn còn cần 2 huy hiệu nền tảng và 1 huy hiệu kỹ năng.');
+assert.strictEqual(J.missing(next({ title: 5, f: 1, e: 2, weeks: 1 })), 'Để lên Kỵ Sĩ, bạn còn cần 1 huy hiệu nền tảng, 2 huy hiệu luyện thi và một tuần học đủ 5 ngày.');
+assert.strictEqual(J.missing(next({ title: 6, weeks: 4, weeks_done: 2 })), 'Để lên Người Giữ Cầu, bạn còn cần 4 tuần liền học đủ 5 ngày (đang có 2).');
+assert.strictEqual(J.missing(next({ title: 7, weeks: 4, weeks_done: 4, final: true })), 'Để lên Huyền Thoại, bạn còn cần trận cuối Ragnarök (sắp mở).');
+
+const have = function (list, title) { return { title: title, badges: list.map(function (k) { return { realm: +k[0], n: +k[2] }; }) }; };
+assert.deepStrictEqual(J.news(null, have(['1-1'], 1)), []);
+assert.deepStrictEqual(J.news({ b: ['1-1'], t: 1 }, have(['1-1'], 1)), []);
+assert.deepStrictEqual(J.news({ b: ['2-1', '2-2', '2-3', '2-4'], t: 1 }, have(['2-1', '2-2', '2-3', '2-4', '2-5'], 2)),
+  ['Huy hiệu mới: Sindri', 'Nhận Ấn của Svartalfheim: Búa Mjölnir', 'Danh hiệu mới: Người Chăm Cây']);
+
+// Điều kiện giờ là bí mật: migration không được ghi giá trị nào vào realm_rules.
+const dir = path.join(__dirname, '..', 'supabase', 'migrations');
+fs.readdirSync(dir).forEach(function (f) { assert(!/insert into public\.realm_rules|update public\.realm_rules/i.test(fs.readFileSync(path.join(dir, f), 'utf8')), f + ' làm lộ điều kiện huy hiệu'); });
+console.log('journey: OK');

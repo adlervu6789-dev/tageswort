@@ -1,4 +1,4 @@
-// Hồ sơ năng lực cho cả app: 6 kỹ năng, 9 nhóm ngữ pháp, trình độ ước tính, tiến độ, chỗ nên luyện trước.
+// Hồ sơ năng lực: trình độ ước tính, việc nên luyện tiếp, từng kỹ năng theo từng mức; mục Huy hiệu do js/journey.js vẽ.
 // Chỉ đọc dữ liệu đã có (ôn từ, động từ, Ngữ Pháp, Luyện đọc, Luyện nói, câu tự viết, câu AI). Cách tính: TWNap.profile.
 (function () {
   'use strict';
@@ -8,6 +8,7 @@
   function esc(s) { return A().esc(s == null ? '' : String(s)); }
   function ic(n) { return '<svg class="ic" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; }
   function btn(act, html, cls) { return '<button type="button" class="' + (cls == null ? 'btn' : cls) + '" data-hs="' + act + '">' + html + '</button>'; }
+  var ALL = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var P = null, prog = null, owner = '';
 
   // Tối đa `max` dòng mới nhất trong khoảng ngày được tính.
@@ -44,45 +45,76 @@
 
   async function open() {
     if (owner !== A().session().user.id) { P = null; owner = A().session().user.id; }
-    A().show('hs-view'); window.scrollTo(0, 0);
+    setTab('nl'); A().show('hs-view'); window.scrollTo(0, 0);
+    window.TWJourney.paintHoso();
     if (!P) $('hs-body').innerHTML = '<p class="muted small" style="margin:14px 6px">Đang tính từ các bài bạn đã làm…</p>';
     try { await fetchAll(); }
     catch (e) { P = null; $('hs-body').innerHTML = '<div class="msg err" style="display:block">Chưa tải được dữ liệu: ' + esc(A().err(e)) + '</div>' + btn('retry', ic('rotate-ccw') + 'Thử lại', 'btn sec'); return; }
     if (!$('hs-view').classList.contains('hidden')) render();
   }
 
-  function row(x, act) {
-    var none = x.pct == null, d = x.delta;
-    return '<button type="button" class="hs-row" data-hs="' + act + '"><span class="hs-l"><span>' + esc(x.vi) + '</span><b>' + (none ? x.n + '/' + x.min + ' ' + (x.k === 'noi' ? 'lượt' : 'câu') : x.pct + '%') + '</b></span>' +
-      '<span class="hs-bar" aria-hidden="true"><i class="' + x.tone + '" style="width:' + (none ? 0 : Math.max(3, x.pct)) + '%"></i></span>' +
-      '<small><em class="' + x.tone + '">' + N.TONES[x.tone] + '</em>' + (x.src ? ' · ' + x.src : '') + (d ? ' · ' + (d > 0 ? 'tăng ' : 'giảm ') + Math.abs(d) + '% so với đợt trước' : '') + '</small></button>';
+  // Một mức của một kỹ năng: thanh đầy theo tỉ lệ đúng; chưa đủ câu thì ghi còn thiếu gì.
+  function lvCell(l, unit) {
+    var none = l.pct == null, p = none ? Math.min(100, l.n / l.need * 100) : l.pct;
+    var txt = !l.n ? 'Chưa làm' : none ? (l.n < l.need ? l.n + '/' + l.need + ' ' + unit : l.days + '/' + l.span + ' ngày') : l.pct + '%';
+    return '<span class="hv-l ' + l.tone + '"><span class="hs-bar" aria-hidden="true"><i class="' + l.tone + '" style="width:' + (l.n ? Math.max(4, p) : 0) + '%"></i></span><b>' + l.k + (l.tone === 'ok' ? ic('check') : '') + '</b><small>' + txt + '</small></span>';
+  }
+  function skillRow(s) {
+    var word = s.cap === null ? 'Chưa đủ mẫu' : s.under ? 'Dưới ' + s.under : 'Vững ' + s.level;
+    return '<button type="button" class="hv-row" data-hs="go:' + s.k + '"><span class="hv-h"><b>' + esc(s.vi) + '</b><em class="' + (s.level ? 'ok' : '') + '">' + word + '</em>' + ic('chevron-right') + '</span>' +
+      '<span class="hv-ls n' + s.levels.length + '">' + s.levels.map(function (l) { return lvCell(l, s.k === 'noi' ? 'lượt' : 'câu'); }).join('') + '</span></button>';
+  }
+  function groupRow(x) {
+    var none = x.pct == null;
+    return '<button type="button" class="hs-row" data-hs="go:' + x.k + '"><span class="hs-l"><span>' + esc(x.vi) + '</span><b>' + (none ? x.n + '/' + x.min + ' câu' : x.pct + '%') + '</b></span>' +
+      '<span class="hs-bar" aria-hidden="true"><i class="' + x.tone + '" style="width:' + (none ? 0 : Math.max(3, x.pct)) + '%"></i></span><small><em class="' + x.tone + '">' + N.TONES[x.tone] + '</em></small></button>';
+  }
+  function levelCard() {
+    var at = P.level ? ALL.indexOf(P.level) : -1, open = ALL.indexOf('B1'), next = at < open ? ALL[at + 1] : '';
+    var few = !P.lows.length, head = few ? 'Chưa đủ dữ liệu' : P.level ? 'Vững ' + P.level : 'Đang xây ' + next;
+    var text = few ? 'Cần đo được ít nhất ' + N.ENOUGH + ' kỹ năng. Bạn đã có ' + P.known + '.' :
+      'Đo được ' + P.known + '/7 kỹ năng. ' + (next ? 'Để lên ' + next + ', hãy luyện ' + P.lows.join(', ') + '.' : 'Đây là mức cao nhất app đo được lúc này.');
+    return '<div class="card hv-lv"><small class="muted">Trình độ ước tính</small><h2>' + head + '</h2><p>' + text + '</p><div class="hv-track" role="img" aria-label="' + (P.level ? 'Đang vững ' + P.level : 'Chưa vững mức nào') + '">' +
+      ALL.map(function (k, i) { return '<span class="' + (i <= at ? 'on' : i > open ? 'soon' : k === next && !few ? 'next' : '') + '"><i></i><b>' + k + '</b></span>'; }).join('') +
+      '</div><p class="muted small">Không phải kết quả thi. B2 đến C2 mở khi app có thêm bài ở các mức này.</p></div>';
+  }
+  function stepsCard() {
+    if (!P.steps.length) return '<h2 class="h-sec">Luyện gì tiếp</h2><div class="card gr-card"><p>Bạn đã vững mọi mức app đo được. Hãy giữ nhịp ôn mỗi ngày.</p></div>';
+    return '<h2 class="h-sec">Luyện gì tiếp</h2><div class="card hv-next">' + P.steps.map(function (x, i) {
+      return '<div><span class="t"><b>' + esc(x.vi) + ' ' + x.lv + '</b><small>' + x.why + '</small></span>' + btn('step:' + i, 'Luyện', 'btn sm' + (i ? ' soft' : '')) + '</div>';
+    }).join('') + '</div>';
   }
   function render() {
-    var h = '', have = P.skills.concat(P.groups).filter(function (x) { return x.pct != null; }).length;
-    if (!P.total) h += '<div class="card gr-card"><h3>Chưa có dữ liệu</h3><p>Hồ sơ tự điền khi bạn ôn từ, làm bài Ngữ Pháp, đọc, nói hoặc làm câu hỏi AI. Mỗi mục cần ít nhất ' + N.MIN + ' câu (Nói cần 2 lượt chấm).</p>' + btn('nap', 'Làm câu hỏi đầu tiên') + '</div>';
-    else {
-      h += '<div class="card gr-card hs-lv"><small class="muted">Ước tính theo bài làm trong app</small><h3>' + (P.firm ? 'Bạn đang vững ở mức ' + P.firm : P.levels.some(function (l) { return l.pct != null; }) ? 'Chưa vững mức nào' : 'Chưa đủ mẫu để ước tính trình độ') + '</h3><div class="hs-lvs">' +
-        P.levels.map(function (l) { return '<div class="' + l.tone + '"><b>' + l.k + '</b><span>' + (l.pct == null ? l.n + '/' + l.min + ' câu' : l.pct + '%') + '</span><small>' + N.TONES[l.tone] + '</small></div>'; }).join('') +
-        '</div><p class="muted small">Đây không phải kết quả thi và chưa đo phần nghe, vì app chưa có bài luyện nghe.</p></div>';
-      if (P.weak.length) h += '<div class="sec-h">Nên luyện trước</div><div class="card hs-weak">' + P.weak.map(function (x, i) { return '<div><span class="num">' + (i + 1) + '</span><span class="t"><b>' + esc(x.vi) + '</b><small>đúng ' + x.pct + '%</small></span>' + btn('go:' + x.k, 'Luyện ngay', 'btn soft sm') + '</div>'; }).join('') + '</div>';
-      else if (have) h += '<div class="card gr-card"><p><b>Các mục đủ dữ liệu đều từ 80% trở lên.</b> Hãy tăng độ khó hoặc làm các mục còn ghi "Chưa đủ mẫu".</p></div>';
-    }
-    h += '<div class="sec-h">Kỹ năng</div><div class="card hs-list">' + P.skills.map(function (x) { return row(x, 'go:' + x.k); }).join('') + '</div>';
-    h += '<div class="sec-h">Ngữ pháp theo nhóm</div><div class="card hs-list">' + P.groups.map(function (x) { return row(x, 'go:' + x.k); }).join('') + '</div>' + btn('topics', 'Xem chi tiết 62 chủ điểm ngữ pháp', 'btn sec');
-    h += '<div class="sec-h">Tiến độ</div><div class="card hs-list">' + prog.map(function (x) { var p = x[2] ? Math.min(100, Math.round(x[1] / x[2] * 100)) : 0; return '<div class="hs-row"><span class="hs-l"><span>' + x[0] + '</span><b>' + x[1] + '/' + x[2] + '</b></span><span class="hs-bar" aria-hidden="true"><i class="prog" style="width:' + p + '%"></i></span><small>' + p + '% · ' + x[3] + '</small></div>'; }).join('') + '</div>';
-    h += '<details class="card gr-card hs-how"><summary>Hồ sơ này được tính thế nào?</summary><ul><li>Mỗi thanh là tỉ lệ đúng của ' + N.WIN + ' câu gần nhất trong ' + N.DAYS + ' ngày. Dưới ' + N.MIN + ' câu thì ghi "Chưa đủ mẫu". Phần Nói lấy trung bình 5 lượt chấm gần nhất.</li><li><b>Vững</b>: từ 80%. <b>Đang tiến bộ</b>: 50 đến 79%. <b>Cần luyện</b>: dưới 50%.</li><li>Với bài Ngữ Pháp và câu hỏi AI, chỉ tính lần làm đầu tiên và câu bạn tự làm, không xem gợi ý.</li><li>Câu do AI soạn có thể dễ hoặc khó hơn đề thật, nên hãy xem đây là hướng dẫn để chọn bài luyện.</li><li>Màu của Tiến độ chỉ cho biết bạn đã học bao nhiêu, không nói lên trình độ.</li></ul></details>';
-    $('hs-body').innerHTML = h;
+    var weak = P.groups.filter(function (g) { return g.pct != null && g.pct < 80; }).length;
+    $('hs-body').innerHTML = '<div class="hv-grid"><div>' + levelCard() + stepsCard() + '</div><div class="hv-s">' +
+      '<h2 class="h-sec">Bảy kỹ năng</h2><div class="card hv-list">' + P.skills.map(skillRow).join('') +
+      '<div class="hv-row"><span class="hv-h"><b>Nghe</b><em>Sắp có</em></span></div></div></div><div>' +
+      '<details class="card gr-card hs-how"><summary>9 nhóm ngữ pháp<small>' + (weak ? weak + ' nhóm cần luyện thêm' : 'Xem từng nhóm') + '</small>' + ic('chevron-down') + '</summary><div class="hs-list">' + P.groups.map(groupRow).join('') + '</div>' + btn('topics', 'Xem 62 chủ điểm', 'btn sec') + '</details>' +
+      '<details class="card gr-card hs-how"><summary>Đã học được bao nhiêu<small>Khối lượng, không nói lên trình độ</small>' + ic('chevron-down') + '</summary><div class="hs-list">' + prog.map(function (x) { var p = x[2] ? Math.min(100, Math.round(x[1] / x[2] * 100)) : 0; return '<div class="hs-row"><span class="hs-l"><span>' + x[0] + '</span><b>' + x[1] + '/' + x[2] + ' ' + x[3] + '</b></span><span class="hs-bar" aria-hidden="true"><i class="prog" style="width:' + p + '%"></i></span></div>'; }).join('') + '</div></details>' +
+      '<details class="card gr-card hs-how"><summary>Trình độ được tính thế nào?' + ic('chevron-down') + '</summary><ul>' +
+      '<li>Mỗi kỹ năng đo riêng ở từng mức, bằng ' + N.RULE.win + ' câu mới nhất trong ' + N.DAYS + ' ngày.</li>' +
+      '<li>Cần ít nhất ' + N.RULE.need + ' câu, làm trong ' + N.RULE.span + ' ngày khác nhau. Phần Nói cần 3 lượt chấm trong 2 ngày.</li>' +
+      '<li><b>Vững</b> là đúng từ 80%. Làm càng ít câu thì càng phải đúng nhiều mới được công nhận.</li>' +
+      '<li>Trình độ chung lấy theo kỹ năng thấp nhất trong các kỹ năng đã đo được.</li>' +
+      '<li>Chỉ tính lần làm đầu tiên và câu bạn tự làm, không xem gợi ý. Riêng ôn động từ tính mọi lần ôn.</li>' +
+      '<li>Ôn từ trong Kho từ và câu bạn tự viết chưa có trình độ, nên chưa tính vào đây. Để đo Từ vựng, hãy làm câu hỏi AI.</li>' +
+      '<li>Câu do AI soạn có thể dễ hoặc khó hơn đề thật. Thời gian học và huy hiệu không làm tăng trình độ.</li></ul></details></div></div>';
   }
-  function go(k) {
+  function setTab(k) {
+    ['nl', 'hh'].forEach(function (x) { $('hs-tab-' + x).classList.toggle('on', x === k); $('hs-tab-' + x).setAttribute('aria-selected', x === k); });
+    $('hs-body').hidden = k !== 'nl'; $('hs-journey').hidden = k !== 'hh';
+  }
+  // step: { codes, lv } khi bấm từ "Luyện gì tiếp".
+  function go(k, step) {
     var x = P.skills.concat(P.groups).filter(function (y) { return y.k === k; })[0]; if (!x) return;
     if (x.area === 'lesen') return window.TWLesenUi.open();
     if (x.area === 'noi') return window.TWSprechenUi.open();
-    window.TWNapUi.open(x.area, { codes: x.codes });
+    window.TWNapUi.open(x.area, step ? { codes: step.codes, level: step.lv } : { codes: x.codes });
   }
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-hs]'); if (!t) return;
     var v = t.getAttribute('data-hs').split(':');
-    if (v[0] === 'home') A().home(); else if (v[0] === 'retry') open(); else if (v[0] === 'nap') window.TWNapUi.open(); else if (v[0] === 'topics') window.TWGrammarUi.topics(); else if (v[0] === 'go') go(v[1]);
+    if (v[0] === 'home') A().home(); else if (v[0] === 'retry') open(); else if (v[0] === 'nap') window.TWNapUi.open(); else if (v[0] === 'topics') window.TWGrammarUi.topics(); else if (v[0] === 'tab') setTab(v[1]); else if (v[0] === 'step') go(P.steps[v[1]].k, P.steps[v[1]]); else if (v[0] === 'go') go(v[1]);
   });
   window.TWHoSo = { open: open };
 })();

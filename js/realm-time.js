@@ -56,7 +56,10 @@
     busy = (async function () {
       try {
         var r = await root.TWApp.db().rpc('add_realm_time', { p_rows: rows });
-        if (!r.error) rows.forEach(function (x, i) { add(ids[i], -x.seconds); });
+        if (!r.error) {
+          rows.forEach(function (x, i) { add(ids[i], -x.seconds); });
+          if (root.TWJourney) root.TWJourney.load().catch(function () {}); // vừa cộng giờ: xem có huy hiệu mới không
+        }
       } catch (e) { /* mất mạng: giữ lại trên máy, lần sau gửi tiếp */ }
       busy = null;
     })();
