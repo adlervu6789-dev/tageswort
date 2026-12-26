@@ -148,8 +148,9 @@
       await loadQueue();
       loadMonth().catch(function () {});
       window.TWJourney.load().catch(function () {});
-      if (owner) window.TWAdmin.count().catch(function () {});
-      window.TWTime.load(db, $('time-board'), owner).catch(function (e) { $('time-board').innerHTML = '<p class="muted small" style="margin:0">Chưa tải được thời gian học: ' + esc(err(e)) + '</p>'; });
+      // Bảng đầu Trang chủ: người học xem thời gian của mình, chủ app xem số liệu người dùng.
+      (owner ? window.TWAdmin.board() : window.TWTime.load(db, $('time-board'), function () { return owner; }))
+        .catch(function (e) { $('time-board').innerHTML = '<p class="muted small" style="margin:0">Chưa tải được ' + (owner ? 'số liệu người dùng' : 'thời gian học') + ': ' + esc(err(e)) + '</p>'; });
     } catch (e) {
       say('home-msg', err(e));
     }
