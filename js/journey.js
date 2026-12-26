@@ -105,13 +105,59 @@
       }).join('') + '</div>';
   }
 
-  // Walhalla (realm = 0) hoặc bảng của một giới.
+  // ---------- Walhalla (realm = 0) hoặc bảng của một giới ----------
+  function you(x) { return x.me ? ' <em>Bạn</em>' : ''; }
+  function sealIc() { return '<img class="wh-an" src="img/cuu-gioi/khung-an-96.webp" width="20" height="20" alt="">'; }
+  function starIc() { return '<span class="wh-hh">' + ic('star') + '</span>'; }
+  function num(n, word, icon) { return '<span class="wh-n">' + (icon || '') + '<b>' + n + '</b><span class="wh-w">' + word + '</span></span>'; }
+  function meAttr(x) { return x.me ? ' id="wh-me" tabindex="-1"' : ''; }
+  // Bục ba người đầu. Đọc theo thứ tự 1, 2, 3; trên màn hình hạng 1 đứng giữa.
+  function podium(rows) {
+    return '<ol class="wh-pod">' + rows.map(function (x) {
+      return '<li class="wh-p p' + x.pos + (x.me ? ' me' : '') + '"' + meAttr(x) + '><span class="wh-f">' + root.TWProfile.av(x.user_id, x.name, 96) + '<img src="img/cuu-gioi/khung-' + x.pos + '-384.webp" alt=""></span>' +
+        '<b class="wh-no"><span class="sr-only">Hạng </span>' + x.pos + '</b><b class="wh-name">' + esc(x.name) + you(x) + '</b><span class="wh-t">' + medal(x.title, 23) + '<span>' + title(x.title) + '</span></span>' +
+        '<span class="wh-c">' + num(x.seals, 'Ấn', sealIc()) + num(x.badges, 'huy hiệu', starIc()) + '</span></li>';
+    }).join('') + '</ol>';
+  }
+  function row(x, gap) {
+    return (gap ? '<li class="wh-gap" aria-hidden="true">•••</li>' : '') + '<li class="wh-r' + (x.me ? ' me' : '') + '"' + meAttr(x) + '><b class="wh-pos"><span class="sr-only">Hạng </span>' + x.pos + '</b>' + root.TWProfile.av(x.user_id, x.name, 44) +
+      '<span class="wh-who"><b class="wh-name">' + esc(x.name) + you(x) + '</b><span class="wh-t">' + medal(x.title, 23) + '<span>' + title(x.title) + '</span></span></span>' + num(x.seals, 'Ấn') + num(x.badges, 'huy hiệu') + '</li>';
+  }
+  function table(rows) {
+    var rule = '<p class="wh-rule">Ưu tiên danh hiệu, số Ấn, rồi số huy hiệu.<br>Nếu bằng nhau, người đạt trước xếp trên.</p>';
+    function col(list, from, note) {
+      return '<div class="wh-col"><div class="wh-th" aria-hidden="true"><span>Hạng</span><span>Người học</span><span>' + sealIc() + 'Ấn</span><span>' + starIc() + 'Huy hiệu</span></div><ol>' + list.map(function (x, i) {
+        var before = rows[from + i - 1]; return row(x, before && x.pos > before.pos + 1);
+      }).join('') + '</ol>' + note + '</div>';
+    }
+    if (!rows.length) return '';
+    var two = rows.length > 9;
+    return '<div class="wh-tb' + (two ? ' two' : '') + '">' + col(rows.slice(0, 9), 0, two ? '' : rule) + (two ? col(rows.slice(9), 9, rule) : '') + '</div>';
+  }
+  function hall(rows) {
+    var top = rows.filter(function (x) { return x.pos <= 3; }), rest = rows.filter(function (x) { return x.pos > 3; }), mineRow = rows.some(function (x) { return x.me; });
+    return podium(top) + (rest.length ? '<div class="wh-h"><h2>Bảng xếp hạng</h2>' + (mineRow ? '<button type="button" id="wh-find">' + ic('arrow-down') + 'Vị trí của bạn</button>' : '') + '</div>' : '') + table(rest) +
+      (mineRow || A().isOwner() ? '' : '<p class="muted small jw-m">Bạn sẽ có tên ở đây khi nhận huy hiệu đầu tiên.</p>') +
+      '<h2 class="wh-line wh-nine"><span>Chín Ấn</span></h2><div class="wh-seals">' + REALMS.map(function (r, i) { return '<img src="img/cuu-gioi/an-' + (i + 1) + '-192.webp" width="58" height="58" alt="' + esc(r.seal) + '" loading="lazy">'; }).join('') + '</div>';
+  }
+  function emptyHall() {
+    return '<div class="wh-empty"><img src="img/cuu-gioi/ghe-trong-640.webp" width="245" height="245" alt=""><p>Một chỗ ngồi đang chờ bạn<br>tại Walhalla.</p><button type="button" class="btn" id="wh-home">Về ' + (A().fromAdmin() ? 'Quản trị' : 'Cửu Giới') + '</button></div>';
+  }
+  function realmBoard(rows) {
+    return '<div class="card jw-card">' + (!rows.length ? '<p class="muted small jw-m">Chưa có ai trên bảng. Hãy là người đầu tiên nhận huy hiệu.</p>' : rows.map(function (x, i) {
+      return (i && x.pos > rows[i - 1].pos + 1 ? '<div class="jw-gap" aria-hidden="true">···</div>' : '') +
+        '<div class="jw' + (x.me ? ' me' : '') + '"><b class="jw-p">' + x.pos + '</b>' + root.TWProfile.av(x.user_id, x.name, 40) + '<span class="h-t"><b>' + esc(x.name) + you(x) + '</b><small>' + x.badges + '/5 huy hiệu</small></span></div>';
+    }).join('') + (rows.some(function (x) { return x.me; }) ? '' : '<p class="muted small jw-m">Bạn sẽ có tên ở đây khi nhận huy hiệu đầu tiên.</p>')) + '</div>';
+  }
+  function lead(n) { return n + ' người học đi xa nhất qua chín giới'; }
   async function openBoard(realm) {
     board = realm || 0;
-    var all = !board, name = all ? 'Walhalla' : REALMS[board - 1].name, me = board;
-    $('wh-title').textContent = name;
-    $('wh-back').querySelector('span').textContent = all ? (A().fromAdmin() ? 'Quản trị' : 'Cửu Giới') : name;
-    $('wh-note').textContent = all ? '20 người đi xa nhất. Xếp theo danh hiệu, số Ấn, số huy hiệu, rồi ai đạt trước.' : 'Xếp theo số huy hiệu trong ' + name + ', rồi ai đạt trước.';
+    var all = !board, name = all ? 'Walhalla' : REALMS[board - 1].name, me = board, back = all ? (A().fromAdmin() ? 'Quản trị' : 'Cửu Giới') : name;
+    $('walhalla-view').classList.toggle('wh', all);
+    $('wh-title').innerHTML = '<span>' + esc(name) + '</span>';
+    $('wh-back').querySelector('span').textContent = back;
+    $('wh-back').setAttribute('aria-label', 'Về ' + back);
+    $('wh-note').textContent = all ? lead(20) : 'Xếp theo số huy hiệu trong ' + name + ', rồi ai đạt trước.';
     $('wh-body').innerHTML = '<p class="muted small jw-m">Đang tải…</p>';
     A().show('walhalla-view');
     try {
@@ -120,18 +166,25 @@
       var rows = r.data || [];
       await root.TWProfile.fetch(rows.map(function (x) { return x.user_id; }));
       if (me !== board) return;
-      $('wh-body').innerHTML = !rows.length ? '<p class="muted small jw-m">Chưa có ai trên bảng. Hãy là người đầu tiên nhận huy hiệu.</p>' :
-        rows.map(function (x, i) {
-          return (i && x.pos > rows[i - 1].pos + 1 ? '<div class="jw-gap" aria-hidden="true">···</div>' : '') +
-            '<div class="jw' + (x.me ? ' me' : '') + '"><b class="jw-p">' + x.pos + '</b>' + root.TWProfile.av(x.user_id, x.name, 40) + '<span class="h-t"><b>' + esc(x.name) + (x.me ? ' <em>Bạn</em>' : '') + '</b><small>' +
-            (all ? title(x.title) + ' · ' + counts(x.badges, x.seals) : x.badges + '/5 huy hiệu') + '</small></span>' + (all ? medal(x.title, 40) : '') + '</div>';
-        }).join('') + (rows.some(function (x) { return x.me; }) ? '' : '<p class="muted small jw-m">Bạn sẽ có tên ở đây khi nhận huy hiệu đầu tiên.</p>');
+      if (all) $('wh-note').textContent = rows.length ? lead(rows.filter(function (x) { return x.pos <= 20; }).length) : '';
+      $('wh-body').innerHTML = !all ? realmBoard(rows) : rows.length ? hall(rows) : emptyHall();
     } catch (e) {
       if (me === board) $('wh-body').innerHTML = '<p class="muted small jw-m">Chưa tải được bảng xếp hạng: ' + esc(A().err(e)) + '</p>';
     }
   }
+  function findMe() {
+    var el = $('wh-me'), calm = root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!el) return;
+    el.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
+    el.focus({ preventScroll: true });
+  }
+  function leaveBoard() { if (A().fromAdmin()) A().openAdmin(); else A().home(); }
   $('open-walhalla').onclick = function () { openBoard(0); };
-  $('wh-back').onclick = function () { if (A().fromAdmin()) A().openAdmin(); else A().home(); };
+  $('wh-back').onclick = leaveBoard;
+  $('wh-body').onclick = function (e) {
+    var b = e.target.closest('button');
+    if (b && b.id === 'wh-find') findMe(); else if (b && b.id === 'wh-home') leaveBoard();
+  };
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-board], [data-to-realm]');
     if (!b) return;
