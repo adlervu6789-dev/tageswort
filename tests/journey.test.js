@@ -21,6 +21,7 @@ assert.deepStrictEqual(J.news({ b: [], t: 1 }, have(['3-2', '3-1', '1-1'], 1)), 
 
 // Mỗi huy hiệu và mỗi Ấn có đúng một câu chuyện ngắn kèm một câu tiếng Đức có nghĩa.
 const T = require('../js/stories.js');
+assert.deepStrictEqual(T.keysDe, T.keys);
 assert.strictEqual(T.keys.length, 54);
 J.REALMS.forEach(function (r, i) {
   [1, 2, 3, 4, 5, 'an'].forEach(function (n) {
@@ -28,6 +29,12 @@ J.REALMS.forEach(function (r, i) {
     const words = s.text.join(' ').split(/\s+/).length;
     assert(words >= 45 && words <= 95, i + 1 + '-' + n + ' dài ' + words + ' chữ'); assert(s.de && s.vi);
     assert(/\b[Bb]ạn(?![\p{L}])/u.test(s.text.join(' ')), i + 1 + '-' + n + ' chưa có người học trong truyện');
+    // Bản tiếng Đức: đủ, cũng có người học, không sót chữ Việt, dài gần bằng để khung không nhảy khi đổi tiếng.
+    const de = s.textDe.join(' '), id = i + 1 + '-' + n;
+    assert(s.nameDe && s.textDe.length === s.text.length, id + ' thiếu bản tiếng Đức');
+    assert(/\b([Dd]u|[Dd]ich|[Dd]ir|[Dd]eine?[nmr]?|[Ii]hr)\b/.test(de), id + ' bản Đức chưa có người học');
+    assert(!/[ăđơưạảấầậắằặẹẻẽếềểễệịỉọỏốồổộớờởợụủứừửữựỳỵỷỹ]/i.test(de + s.nameDe), id + ' bản Đức còn chữ Việt');
+    assert(de.length < s.text.join(' ').length * 1.35, id + ' bản Đức quá dài');
   });
 });
 
