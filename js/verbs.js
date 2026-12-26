@@ -599,8 +599,8 @@
       return pa - pb || (seen[a.v.id] || 0) - (seen[b.v.id] || 0) || (LV[a.v.lv] || 0) - (LV[b.v.lv] || 0) || a.i - b.i;
     });
     pool = pool.slice(0, ROUND).map(function (x) { return x.v; });
-    if (!pool.length && $('home-view').classList.contains('hidden')) window.TWUi.toast('Hôm nay bạn đã luyện hết cả Kho từ và Động từ.');
-    if (!pool.length) { A.say('home-msg', 'Hôm nay bạn đã luyện hết cả Kho từ và Động từ. Tuyệt vời!', true); if (window.TWNapUi) window.TWNapUi.offer('home-msg', 'verb'); return; }
+    if (!pool.length && !A.msgId()) window.TWUi.toast('Hôm nay bạn đã luyện hết cả Kho từ và Động từ.');
+    if (!pool.length) { A.say('home-msg', 'Hôm nay bạn đã luyện hết cả Kho từ và Động từ. Tuyệt vời!', true); if (window.TWNapUi) window.TWNapUi.offer(A.msgId() || 'home-msg', 'verb'); return; }
     pool = S.shuffle(pool);
     begin('tu_do', pool, true);
   }
@@ -775,6 +775,8 @@
     try {
       var r = await db().from('verb_progress').select('verb_id', { count: 'exact', head: true }).lte('due_date', today());
       if (r.error) return;
+      $('rl-due-3').textContent = r.count ? r.count + ' động từ cần ôn hôm nay' : 'Chia và ôn 461 động từ, A1 đến B2';
+      $('rl-due-3').classList.toggle('due', !!r.count);
       $('verb-entry-info').textContent = r.count ? r.count + ' động từ cần ôn' : 'Chia ngôi, dùng thì';
     } catch (e) {}
   }

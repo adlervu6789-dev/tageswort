@@ -66,8 +66,8 @@
   function note(t, ok) {
     var onSum = !$('rv-summary-view').classList.contains('hidden');
     A.say(onSum ? 'rs-msg' : 'home-msg', t, ok);
-    if (window.TWNapUi) window.TWNapUi.offer(onSum ? 'rs-msg' : 'home-msg', 'vocab');
-    if (onSum || $('home-view').classList.contains('hidden')) window.TWUi.toast(t); // đang ở màn khác thì dòng báo ở Trang chủ bị che
+    if (window.TWNapUi) window.TWNapUi.offer(onSum ? 'rs-msg' : A.msgId() || 'home-msg', 'vocab');
+    if (onSum || !A.msgId()) window.TWUi.toast(t); // đang ở màn khác thì dòng báo bị che
   }
   function toVerbs(why) {
     if (window.TWVerbs && window.TWVerbs.farm) {
