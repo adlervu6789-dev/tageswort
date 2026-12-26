@@ -57,7 +57,9 @@
     return out;
   }
 
-  var api = { TITLES: TITLES, REALMS: REALMS, title: title, missing: missing, news: news, pick: pick, NEEDS: NEEDS };
+  // Ấn 9 đã vẽ lại nên mang tên mới, trình duyệt không lấy nhầm ảnh cũ.
+  function sealSrc(n, w) { return 'img/cuu-gioi/an-' + (n === 9 ? '9c' : n) + '-' + w + '.webp'; }
+  var api = { sealSrc: sealSrc, TITLES: TITLES, REALMS: REALMS, title: title, missing: missing, news: news, pick: pick, NEEDS: NEEDS };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
 
   var $ = function (id) { return document.getElementById(id); };
@@ -122,7 +124,7 @@
     $('hoso-info').textContent = title(J.title) + ' · ' + counts(J.badges.length, J.seals);
     paintRealm(); paintHoso();
   }
-  function seal(n, on, w) { return '<img class="seal' + (on ? ' on' : '') + '" src="img/cuu-gioi/an-' + n + '-' + (w > 96 ? 384 : 192) + '.webp" width="' + w + '" height="' + w + '" alt="" loading="lazy">'; }
+  function seal(n, on, w) { return '<img class="seal' + (on ? ' on' : '') + '" src="' + sealSrc(n, w > 96 ? 384 : 192) + '" width="' + w + '" height="' + w + '" alt="" loading="lazy">'; }
   // Trong một giới: Ấn và 5 huy hiệu. Huy hiệu chưa mở hiện tranh xám mờ, giống Ấn.
   function badge(realm, n, on) {
     if (ART.indexOf(realm) < 0) return '<span class="jb-c">' + ic(on ? 'star' : 'lock') + '</span>';
@@ -222,7 +224,7 @@
     var top = rows.filter(function (x) { return x.pos <= 3; }), rest = rows.filter(function (x) { return x.pos > 3; }), mineRow = rows.some(function (x) { return x.me; });
     return podium(top) + (rest.length ? '<div class="wh-h"><h2>Bảng xếp hạng</h2>' + (mineRow ? '<button type="button" id="wh-find">' + ic('arrow-down') + 'Vị trí của bạn</button>' : '') + '</div>' : '') + table(rest) +
       (mineRow || A().isOwner() ? '' : '<p class="muted small jw-m">Bạn sẽ có tên ở đây khi nhận huy hiệu đầu tiên.</p>') +
-      '<h2 class="wh-line wh-nine"><span>Chín Ấn</span></h2><div class="wh-seals">' + REALMS.map(function (r, i) { return '<img src="img/cuu-gioi/an-' + (i + 1) + '-192.webp" width="58" height="58" alt="' + esc(r.seal) + '" loading="lazy">'; }).join('') + '</div>';
+      '<h2 class="wh-line wh-nine"><span>Chín Ấn</span></h2><div class="wh-seals">' + REALMS.map(function (r, i) { return '<img src="' + sealSrc(i + 1, 192) + '" width="58" height="58" alt="' + esc(r.seal) + '" loading="lazy">'; }).join('') + '</div>';
   }
   function emptyHall() {
     return '<div class="wh-empty"><img src="img/cuu-gioi/ghe-trong-640.webp" width="245" height="245" alt=""><p>Một chỗ ngồi đang chờ bạn<br>tại Walhalla.</p><button type="button" class="btn" id="wh-home">Về ' + (A().fromAdmin() ? 'Quản trị' : 'Cửu Giới') + '</button></div>';
