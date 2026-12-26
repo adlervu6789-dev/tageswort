@@ -21,7 +21,7 @@
   <link rel="preload" href="fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css?v=81e031514e">
   <link rel="stylesheet" href="glass.css?v=20dda0b68f">
-  <link rel="stylesheet" href="themes.css?v=f9525aaa5c">
+  <link rel="stylesheet" href="themes.css?v=53121c583c">
 </head>
 <body>
   <script src="js/icons.js?v=c4395bee89"></script>
@@ -285,7 +285,7 @@
       <div class="sec-h">Chín giới</div>
       <div class="card gd-list">
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-crown"/></svg></span><div><b>Mỗi giới là một phần học</b><ul><li><b>Cửu Giới</b> là màn chính, cho thấy toàn cảnh: tổng thời gian học, việc cần làm hôm nay và lối vào chín giới.</li><li><b>Tổng thời gian</b> cộng giờ học ở cả chín giới. Nghỉ tay quá 30 phút thì khoảng đó không được tính.</li><li>Bấm vào một giới để mở menu của giới đó. Bấm quay lại từ một bài học thì về đúng giới bạn vừa mở.</li><li><b>Nền tảng:</b> Midgard (từ vựng), Svartalfheim (ngữ pháp), Jötunheim (động từ), Hel (sổ lỗi).</li><li><b>Bốn kỹ năng:</b> Alfheim (đọc), Niflheim (nghe), Vanaheim (viết), Muspelheim (nói).</li><li><b>Luyện thi:</b> Asgard, có đề đọc Goethe, ÖSD, telc và thi thử nói Goethe B1.</li><li>Luyện nghe và Luyện viết đang được xây dựng.</li></ul></div></div>
-        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-trophy"/></svg></span><div><b>Huy hiệu, Ấn và danh hiệu</b><ul><li>Mỗi giới có 5 huy hiệu. Học và luyện trong giới nào thì mở dần huy hiệu của giới đó. App không nói trước cần bao lâu.</li><li>Đủ 5 huy hiệu thì nhận <b>Ấn</b> của giới. Tổng cộng có 9 Ấn.</li><li>Có 7 danh hiệu, từ Lữ Khách đến Huyền Thoại. Danh hiệu hiện tại nằm cạnh ảnh đại diện của bạn. <b>Hồ sơ năng lực</b> ghi rõ bạn còn thiếu gì để lên danh hiệu tiếp theo.</li><li>Từ Kỵ Sĩ có thêm thử thách đều đặn: học đủ 5 ngày trong một tuần. Một ngày được tính khi bạn học từ 10 phút.</li><li><b>Walhalla</b> xếp 20 người đi xa nhất. Mỗi giới cũng có bảng xếp hạng riêng. Người khác thấy tên hiển thị, ảnh đại diện, danh hiệu, số huy hiệu và số Ấn của bạn.</li><li>Danh hiệu cho thấy bạn chăm chỉ đến đâu. Trình độ tiếng Đức được đo riêng ở Hồ sơ năng lực.</li></ul></div></div>
+        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-trophy"/></svg></span><div><b>Huy hiệu, Ấn và danh hiệu</b><ul><li>Mỗi giới có 5 huy hiệu. Học và luyện trong giới nào thì mở dần huy hiệu của giới đó. App không nói trước cần bao lâu.</li><li>Mỗi huy hiệu mở ra một câu chuyện: một nhân vật bạn gặp trên hành trình đi tìm tri thức. Chạm vào huy hiệu đã nhận để đọc lại. Các câu chuyện do Tageswort viết, lấy cảm hứng từ thần thoại Bắc Âu.</li><li>Đủ 5 huy hiệu thì nhận <b>Ấn</b> của giới. Tổng cộng có 9 Ấn.</li><li>Có 7 danh hiệu, từ Lữ Khách đến Huyền Thoại. Danh hiệu hiện tại nằm cạnh ảnh đại diện của bạn. <b>Hồ sơ năng lực</b> ghi rõ bạn còn thiếu gì để lên danh hiệu tiếp theo.</li><li>Từ Kỵ Sĩ có thêm thử thách đều đặn: học đủ 5 ngày trong một tuần. Một ngày được tính khi bạn học từ 10 phút.</li><li><b>Walhalla</b> xếp 20 người đi xa nhất. Mỗi giới cũng có bảng xếp hạng riêng. Người khác thấy tên hiển thị, ảnh đại diện, danh hiệu, số huy hiệu và số Ấn của bạn.</li><li>Danh hiệu cho thấy bạn chăm chỉ đến đâu. Trình độ tiếng Đức được đo riêng ở Hồ sơ năng lực.</li></ul></div></div>
       </div>
 
       <div class="sec-h">Trong Midgard, Jötunheim và Hel</div>
@@ -1101,6 +1101,15 @@
     <p id="loading" class="foot">Đang tải…</p>
   </main>
 
+  <!-- Câu chuyện mở khóa huy hiệu (js/tale.js) -->
+  <div id="tale-modal" class="modal tl" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="tl-h">
+      <button type="button" class="icon-round tl-x" id="tl-x" aria-label="Đóng"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+      <div id="tl-in" class="tl-in"></div>
+      <div class="tl-foot"><button type="button" class="btn" id="tl-go"></button></div>
+    </div>
+  </div>
+
   <!-- Thanh tab dưới -->
   <nav class="tabbar" id="tabbar" aria-label="Mục chính">
     <span class="logo-h tb-logo" role="img" aria-label="Tageswort"></span>
@@ -1132,8 +1141,10 @@
   <script src="js/active.js?v=9c4d1042d1"></script>
   <script src="js/realm-time.js?v=54b61681a6"></script>
   <script src="js/timeboard.js?v=4fd361b1c4"></script>
-  <script src="js/journey.js?v=5dc53dda90"></script>
-  <script src="js/app.js?v=eafbdbc9f7"></script>
+  <script src="js/stories.js?v=333e67a1e6"></script>
+  <script src="js/tale.js?v=3767b89df5"></script>
+  <script src="js/journey.js?v=75941812d1"></script>
+  <script src="js/app.js?v=d8a0c60e68"></script>
   <script src="js/srs.js?v=d959ca10c6"></script>
   <script src="js/learn.js?v=b449a4f471"></script>
   <script src="js/review.js?v=59a2f9498e"></script>

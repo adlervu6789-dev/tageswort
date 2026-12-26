@@ -16,8 +16,20 @@ assert.strictEqual(J.missing(next({ title: 7, weeks: 4, weeks_done: 4, final: tr
 const have = function (list, title) { return { title: title, badges: list.map(function (k) { return { realm: +k[0], n: +k[2] }; }) }; };
 assert.deepStrictEqual(J.news(null, have(['1-1'], 1)), []);
 assert.deepStrictEqual(J.news({ b: ['1-1'], t: 1 }, have(['1-1'], 1)), []);
-assert.deepStrictEqual(J.news({ b: ['2-1', '2-2', '2-3', '2-4'], t: 1 }, have(['2-1', '2-2', '2-3', '2-4', '2-5'], 2)),
-  ['Huy hiệu mới: Sindri', 'Nhận Ấn của Svartalfheim: Búa Mjölnir', 'Danh hiệu mới: Người Chăm Cây']);
+assert.deepStrictEqual(J.news({ b: ['2-1', '2-2', '2-3', '2-4'], t: 1 }, have(['2-1', '2-2', '2-3', '2-4', '2-5'], 2)), ['2-5', '2-an', 't-2']);
+assert.deepStrictEqual(J.news({ b: [], t: 1 }, have(['3-2', '3-1', '1-1'], 1)), ['1-1', '3-1', '3-2']);
+
+// Mỗi huy hiệu và mỗi Ấn có đúng một câu chuyện ngắn kèm một câu tiếng Đức có nghĩa.
+const T = require('../js/stories.js');
+assert.strictEqual(T.keys.length, 54);
+J.REALMS.forEach(function (r, i) {
+  [1, 2, 3, 4, 5, 'an'].forEach(function (n) {
+    const s = T.get(i + 1, n); assert(s, 'thiếu truyện ' + (i + 1) + '-' + n);
+    const words = s.text.join(' ').split(/\s+/).length;
+    assert(words >= 45 && words <= 95, i + 1 + '-' + n + ' dài ' + words + ' chữ'); assert(s.de && s.vi);
+    assert(/\b[Bb]ạn(?![\p{L}])/u.test(s.text.join(' ')), i + 1 + '-' + n + ' chưa có người học trong truyện');
+  });
+});
 
 // Điều kiện giờ là bí mật: migration không được ghi giá trị nào vào realm_rules.
 const dir = path.join(__dirname, '..', 'supabase', 'migrations');

@@ -14,7 +14,7 @@
     { name: 'Muspelheim', seal: 'Gươm lửa của Surtr', b: ['Ngựa Alsvid', 'Sól', 'Con trai Muspell', 'Sinmara', 'Surtr'] },
     { name: 'Asgard', seal: 'Giáo Gungnir', b: ['Idun', 'Týr', 'Frigg', 'Thor', 'Odin'] }
   ];
-  var ART = [1]; // Các giới đã có tranh huy hiệu, giới còn lại hiện biểu tượng tạm.
+  var ART = [1, 2]; // Các giới đã có tranh huy hiệu, giới còn lại hiện biểu tượng tạm.
   function title(n) { return TITLES[n - 1] || TITLES[0]; }
   function mine(j, realm) { return j.badges.filter(function (b) { return b.realm === realm; }).map(function (b) { return b.n; }); }
 
@@ -31,14 +31,16 @@
     return 'Để lên ' + title(next.title) + ', bạn còn cần ' + (out.length ? out.join(', ') + ' và ' : '') + last + '.';
   }
   // Những thứ vừa nhận, so với lần xem trước ({ b: ['1-1', …], t: danh hiệu }).
+  // Trả về các khóa của js/tale.js: '1-3' huy hiệu, '1-an' Ấn, 't-2' danh hiệu.
   function news(old, j) {
     if (!old) return [];
-    var out = j.badges.filter(function (b) { return old.b.indexOf(b.realm + '-' + b.n) < 0; }).map(function (b) { return 'Huy hiệu mới: ' + REALMS[b.realm - 1].b[b.n - 1]; });
+    var out = [];
     REALMS.forEach(function (r, i) {
-      var had = old.b.filter(function (k) { return k.charAt(0) === String(i + 1); }).length;
-      if (had < 5 && mine(j, i + 1).length === 5) out.push('Nhận Ấn của ' + r.name + ': ' + r.seal);
+      var n = i + 1, got = mine(j, n).sort(), had = got.filter(function (k) { return old.b.indexOf(n + '-' + k) >= 0; });
+      got.forEach(function (k) { if (had.indexOf(k) < 0) out.push(n + '-' + k); });
+      if (had.length < 5 && got.length === 5) out.push(n + '-an');
     });
-    if (j.title > old.t) out.push('Danh hiệu mới: ' + title(j.title));
+    if (j.title > old.t) out.push('t-' + j.title);
     return out;
   }
 
@@ -70,10 +72,23 @@
     var key = 'tw_journey_' + owner, old = null;
     try { old = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { /* coi như chưa xem lần nào */ }
     var list = news(old || { b: [], t: 1 }, J);
-    try { localStorage.setItem(key, JSON.stringify({ b: J.badges.map(function (b) { return b.realm + '-' + b.n; }), t: J.title })); } catch (e) { return; }
-    // Máy mới của người đã có nhiều huy hiệu: không báo lại từng cái cũ.
-    if (!old && list.length > 2) return;
-    list.forEach(function (t, i) { setTimeout(function () { root.TWUi.toast(t); if (!i) root.TWUi.haptic('good'); }, i * 2600); });
+    // Máy mới của người đã có nhiều huy hiệu: không mở lại từng truyện cũ.
+    if (!old && list.length > 2) list = [];
+    queue(((old && old.q) || []).concat(list));
+    unlock();
+    if (list.length && !root.TWTale.isOpen()) root.TWUi.toast('Có câu chuyện mới đang chờ bạn ở Cửu Giới');
+  }
+  // Hàng chờ những truyện chưa xem (q), lưu trên máy để không mất khi đang học dở.
+  function queue(q) {
+    try { localStorage.setItem('tw_journey_' + owner, JSON.stringify({ b: J.badges.map(function (b) { return b.realm + '-' + b.n; }), t: J.title, q: q })); } catch (e) { /* trình duyệt chặn lưu tạm: bỏ qua */ }
+  }
+  function waiting() { try { return JSON.parse(localStorage.getItem('tw_journey_' + owner)).q || []; } catch (e) { return []; } }
+  // Mở truyện đang chờ. Chỉ mở ở màn nghỉ (Cửu Giới, trong một giới, Hồ sơ), không cắt ngang lúc học.
+  function unlock() {
+    if (!ready() || root.TWTale.isOpen() || document.querySelector('.modal:not([hidden])')) return;
+    var el = document.querySelector('#main > section:not(.hidden)');
+    if (!el || !/^(home|realm|hs)-view$/.test(el.id)) return;
+    root.TWTale.open(waiting(), { seen: function (key) { queue(waiting().filter(function (k) { return k !== key; })); } });
   }
   function ready() { return J && owner === uid(); }
 
@@ -93,12 +108,13 @@
     var n = A().realm(), box = $('realm-badges');
     box.hidden = !n || !ready();
     if (box.hidden) return;
-    var R = REALMS[n - 1], got = mine(J, n), full = got.length === 5;
-    box.innerHTML = '<h2 class="h-sec">Huy hiệu của ' + R.name + '</h2><div class="card jb"><div class="jb-s">' + seal(n, full, 104) + '<div><small class="muted">Ấn của giới</small><h3>' + esc(R.seal) + '</h3><p>' +
+    var R = REALMS[n - 1], got = mine(J, n), full = got.length === 5, test = A().isOwner(); // chủ app xem thử được mọi truyện
+    box.innerHTML = '<h2 class="h-sec">Huy hiệu của ' + R.name + '</h2><div class="card jb"><div class="jb-s">' + (full || test ? '<button type="button" class="jb-o" data-tale="' + n + '-an" aria-label="Câu chuyện của ' + esc(R.seal) + '">' + seal(n, full, 104) + '</button>' : seal(n, full, 104)) + '<div><small class="muted">Ấn của giới</small><h3>' + esc(R.seal) + '</h3><p>' +
       (full ? 'Đã nhận. Bạn có đủ 5 huy hiệu.' : 'Học và luyện trong giới này để mở từng huy hiệu. Đủ 5 thì nhận Ấn.') + '</p></div></div><div class="jb-g">' + R.b.map(function (name, i) {
       var on = got.indexOf(i + 1) >= 0;
-      return '<div class="jb-i' + (on ? ' on' : '') + '">' + badge(n, i + 1, on) + '<b>' + esc(name) + '</b><small>' + (on ? 'Đã nhận' : 'Chưa mở') + '</small></div>';
-    }).join('') + '</div><button type="button" class="btn sec" data-board="' + n + '">' + ic('trophy') + 'Bảng xếp hạng của ' + R.name + '</button></div>';
+      var tag = on || test ? ['button type="button" data-tale="' + n + '-' + (i + 1) + '"', 'button'] : ['div', 'div'];
+      return '<' + tag[0] + ' class="jb-i' + (on ? ' on' : '') + '">' + badge(n, i + 1, on) + '<b>' + esc(name) + '</b><small>' + (on ? 'Đã nhận' : 'Chưa mở') + '</small></' + tag[1] + '>';
+    }).join('') + '</div>' + (test ? '<p class="jb-h">Tài khoản quản trị: chạm vào huy hiệu hoặc Ấn để xem thử lúc mở khóa.</p>' : got.length ? '<p class="jb-h">Chạm vào huy hiệu đã nhận để đọc lại câu chuyện.</p>' : '') + '<button type="button" class="btn sec" data-board="' + n + '">' + ic('trophy') + 'Bảng xếp hạng của ' + R.name + '</button></div>';
   }
   // Mục Huy hiệu của Hồ sơ năng lực: danh hiệu, cây, điều còn thiếu và chín Ấn.
   function paintHoso() {
@@ -191,11 +207,18 @@
     if (b && b.id === 'wh-find') findMe(); else if (b && b.id === 'wh-home') leaveBoard();
   };
   document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('[data-board], [data-to-realm]');
+    var b = e.target.closest && e.target.closest('[data-board], [data-to-realm], [data-tale]');
     if (!b) return;
+    if (b.hasAttribute('data-tale')) return root.TWTale.open([b.getAttribute('data-tale')], { read: !A().isOwner() });
     if (b.hasAttribute('data-board')) openBoard(+b.getAttribute('data-board')); else A().openRealm(+b.getAttribute('data-to-realm'));
   });
 
-  api.load = load; api.paintRealm = paintRealm; api.paintHoso = paintHoso;
+  api.hasArt = function (n) { return ART.indexOf(n) >= 0; };
+  // Có bao nhiêu huy hiệu của giới khi vừa nhận huy hiệu này. Xem thử thì tính theo thứ tự trong giới.
+  api.count = function (n, key) {
+    var q = waiting(), left = q.slice(q.indexOf(key) + 1).filter(function (k) { return /^\d-\d$/.test(k) && +k[0] === n; }).length;
+    return A().isOwner() ? +key[2] : mine(J, n).length - (q.indexOf(key) < 0 ? 0 : left);
+  };
+  api.load = load; api.unlock = unlock; api.paintRealm = paintRealm; api.paintHoso = paintHoso;
   root.TWJourney = api;
 })(typeof window !== 'undefined' ? window : globalThis);
