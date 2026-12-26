@@ -110,7 +110,7 @@
     board = realm || 0;
     var all = !board, name = all ? 'Walhalla' : REALMS[board - 1].name, me = board;
     $('wh-title').textContent = name;
-    $('wh-back').querySelector('span').textContent = all ? (A().fromAdmin() ? 'Quản trị' : 'Trang chủ') : name;
+    $('wh-back').querySelector('span').textContent = all ? (A().fromAdmin() ? 'Quản trị' : 'Cửu Giới') : name;
     $('wh-note').textContent = all ? '20 người đi xa nhất. Xếp theo danh hiệu, số Ấn, số huy hiệu, rồi ai đạt trước.' : 'Xếp theo số huy hiệu trong ' + name + ', rồi ai đạt trước.';
     $('wh-body').innerHTML = '<p class="muted small jw-m">Đang tải…</p>';
     A().show('walhalla-view');

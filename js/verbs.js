@@ -31,13 +31,13 @@
   });
   setInterval(function () {
     var k = activeKind();
-    if (!k || !uid() || Date.now() - T.lastInput > 120000) return;
+    if (!k || !uid() || A.isOwner() || Date.now() - T.lastInput > 120000) return;
     var p = pending(), key = today() + '|' + k;
     p[key] = (p[key] || 0) + 1;
     savePending(p);
   }, 1000);
   async function flushTime() {
-    if (T.busy || !uid() || !db()) return;
+    if (T.busy || !uid() || !db() || A.isOwner()) return;
     var p = pending(), keys = Object.keys(p).filter(function (k) { return p[k] > 0; });
     if (!keys.length) return;
     T.busy = true;

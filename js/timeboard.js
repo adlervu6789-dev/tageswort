@@ -83,7 +83,8 @@
     }
   }
 
-  async function load(db, el) {
+  // skip: trả về true nếu trong lúc tải mới biết đây là tài khoản quản trị (chỗ này dành cho số liệu người dùng).
+  async function load(db, el, skip) {
     if (root.TWRealmTime) await root.TWRealmTime.flush(); // gửi nốt số giây đang giữ trên máy rồi mới đọc
     var r = await Promise.all([
       all(function () { return db.from('learn_sessions').select('total_seconds, started_at, ended_at, created_at, words(learn_seconds)').order('created_at'); }),
@@ -92,6 +93,7 @@
       all(function () { return db.from('grammar_time').select('day, seconds').order('day').order('lesson'); }),
       all(function () { return db.from('realm_time').select('day, seconds').order('day').order('realm'); })
     ]);
+    if (skip && skip()) return;
     render(el, summary(perDay(r[0], r[1], r[2].concat(r[3]), r[4])));
   }
 

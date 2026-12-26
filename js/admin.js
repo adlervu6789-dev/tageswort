@@ -77,14 +77,24 @@
       return '<div class="ad-r"><span>' + name + '</span><i><u style="width:' + (max && s ? Math.max(2, Math.round(s / max * 100)) : 0) + '%"></u></i><b>' + (s ? hours(s) : '–') + '</b></div>';
     }).join('');
   }
-  // Dòng Quản trị ở Trang chủ: báo ngay khi có việc cần xử lý.
-  async function count() {
+  // Trang chủ của chủ app: số liệu người dùng (thay bảng thời gian) và việc cần xử lý ở dòng Quản trị.
+  var DAYS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+  async function board() {
     var r = await db().rpc('admin_overview'); if (r.error) throw r.error;
-    var v = r.data, a = [];
+    var v = r.data, a = [], days = v.days_7d, max = Math.max.apply(null, days.map(function (d) { return d.users; })) || 1;
     if (v.feedback_new) a.push(v.feedback_new + ' góp ý mới');
     if (v.reports) a.push(v.reports + ' báo cáo');
     $('open-admin-n').textContent = a.length ? a.join(' · ') : 'Số liệu, góp ý, báo cáo, phân quyền';
     $('open-admin-n').classList.toggle('due', !!a.length);
+    function cell(n, t) { return '<span><b>' + n + '</b><small>' + t + '</small></span>'; }
+    $('time-board').innerHTML =
+      '<div class="jt-top"><small>Người dùng Tageswort</small><b>' + v.users + ' người</b></div>' +
+      '<div class="jt-row jt-4">' + cell(v.new_7d, 'Mới trong 7 ngày') + cell(v.active_today, 'Học hôm nay') + cell(v.active_7d, 'Học trong 7 ngày') + cell(hours(v.seconds_7d), 'Giờ học, 7 ngày') + '</div>' +
+      '<small class="jt-cap">Số người học mỗi ngày</small>' +
+      '<div class="bars">' + days.map(function (d, i) {
+        return '<i class="' + (i === 6 ? 'now' : '') + '" style="height:' + Math.max(4, Math.round(d.users / max * 100)) + '%" title="' + d.users + ' người"></i>';
+      }).join('') + '</div>' +
+      '<div class="bar-days">' + days.map(function (d, i) { return '<span class="' + (i === 6 ? 'now' : '') + '">' + DAYS[new Date(d.day + 'T12:00').getDay()] + '</span>'; }).join('') + '</div>';
   }
   async function home() {
     A.say('ad-msg', '');
@@ -98,5 +108,5 @@
   $('ad-reports').onclick = function () { window.TWCommunity.openNotif(); };
   $('ad-walhalla').onclick = function () { A.fromAdmin(true); $('open-walhalla').click(); };
 
-  window.TWAdmin = { load: load, home: home, count: count };
+  window.TWAdmin = { load: load, home: home, board: board };
 })();

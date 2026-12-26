@@ -30,7 +30,8 @@
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
 
   var last = Date.now(), at = 0, busy = null;
-  function uid() { var s = root.TWApp && root.TWApp.session(); return s && s.user.id; }
+  // Tài khoản quản trị không tính giờ: coi như chưa đăng nhập.
+  function uid() { var s = root.TWApp && !root.TWApp.isOwner() && root.TWApp.session(); return s && s.user.id; }
   function key() { return 'tw_realm_time_' + uid(); }
   function read() { try { return JSON.parse(localStorage.getItem(key()) || '{}') || {}; } catch (e) { return {}; } }
   function write(p) { try { localStorage.setItem(key(), JSON.stringify(p)); } catch (e) { /* trình duyệt chặn lưu tạm: bỏ qua */ } }

@@ -88,7 +88,25 @@
 
   function myName() { return names[me()] || 'Bạn'; }
   // Ảnh đại diện ở đầu Trang chủ và trên thanh mục của máy tính.
-  function paintMe() { document.querySelectorAll('[data-me]').forEach(function (b) { b.innerHTML = av(me(), myName(), 38); }); }
+  // Bên cạnh ảnh là loại tài khoản, chỉ để xem. Hiện mới có Admin (chủ app); sau này thêm Premium, Trial ở đây.
+  function accountType() { return A.isOwner() ? 'Admin' : ''; }
+  function paintMe() {
+    if (!me()) return;
+    var t = accountType();
+    document.querySelectorAll('[data-me]').forEach(function (b) {
+      b.innerHTML = (t ? '<span class="me-tag">' + t + '</span>' : '') + av(me(), myName(), 38);
+      b.setAttribute('aria-label', (t ? 'Tài khoản ' + t + '. ' : '') + 'Hồ sơ và cài đặt');
+    });
+    fitMe();
+  }
+  // Điện thoại: nút tìm kiếm đứng ngay trước loại tài khoản. Không đủ chỗ thì logo chỉ còn biểu tượng.
+  function fitMe() {
+    var top = document.querySelector('.home-top'), b = top.querySelector('[data-me]');
+    if (!b.offsetWidth) return;
+    document.documentElement.style.setProperty('--me-w', b.offsetWidth + 'px');
+    top.classList.toggle('tight', b.offsetWidth + 44 + 160 > top.clientWidth);
+  }
+  window.addEventListener('resize', fitMe);
   function paintSettings() {
     if (!$('pf-av')) return;
     $('pf-av').innerHTML = av(me(), myName(), 72);
@@ -147,5 +165,5 @@
     } catch (e) { A.say('pf-msg', A.err(e)); }
   };
 
-  window.TWProfile = { av: av, fetch: fetch, loadMine: loadMine, paintSettings: paintSettings };
+  window.TWProfile = { av: av, fetch: fetch, loadMine: loadMine, paintMe: paintMe, paintSettings: paintSettings };
 })();

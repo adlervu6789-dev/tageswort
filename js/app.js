@@ -70,7 +70,7 @@
   // Chủ app dùng app như mọi người học, có thêm mục Quản trị ở Trang chủ. Quyền thật do máy chủ kiểm tra.
   // Nhớ kết quả trên máy để lần sau mở là hiện ngay.
   var owner = false, fromAdmin = false;
-  function setOwner(on) { owner = on; $('home-admin').hidden = !on; }
+  function setOwner(on) { owner = on; $('home-admin').hidden = !on; if (window.TWProfile) window.TWProfile.paintMe(); }
   async function checkOwner() {
     var key = 'tw_owner_' + session.user.id, r = await db.rpc('is_app_owner');
     if (r.error) return owner;
@@ -88,7 +88,7 @@
   // nhờ vậy nút quay lại ở mọi màn học đưa về đúng giới vừa mở.
   var realm = 0;
   function realmTile() { return document.querySelector('.htile[data-realm="' + realm + '"]'); }
-  function backName() { return realm ? realmTile().querySelector('b').firstChild.textContent.trim() : 'Trang chủ'; }
+  function backName() { return realm ? realmTile().querySelector('b').firstChild.textContent.trim() : 'Cửu Giới'; }
   function setRealm(n) {
     realm = n; fromAdmin = false;
     var name = backName();
@@ -111,6 +111,8 @@
   document.querySelectorAll('[data-open-tab]').forEach(function (b) {
     b.onclick = function () { $('tabbar').querySelector('[data-tab="' + b.getAttribute('data-open-tab') + '"]').click(); };
   });
+  $('open-notes').onclick = function () { window.TWNotes.open(); };
+  $('notes-back').onclick = loadHome;
   // Rời một bài học: về giới đang ở, hoặc Trang chủ nếu không mở từ giới nào.
   function goBack() {
     if (!realm) return loadHome();
@@ -148,8 +150,9 @@
       await loadQueue();
       loadMonth().catch(function () {});
       window.TWJourney.load().catch(function () {});
-      if (owner) window.TWAdmin.count().catch(function () {});
-      window.TWTime.load(db, $('time-board')).catch(function (e) { $('time-board').innerHTML = '<p class="muted small" style="margin:0">Chưa tải được thời gian học: ' + esc(err(e)) + '</p>'; });
+      // Bảng đầu Trang chủ: người học xem thời gian của mình, chủ app xem số liệu người dùng.
+      (owner ? window.TWAdmin.board() : window.TWTime.load(db, $('time-board'), function () { return owner; }))
+        .catch(function (e) { $('time-board').innerHTML = '<p class="muted small" style="margin:0">Chưa tải được ' + (owner ? 'số liệu người dùng' : 'thời gian học') + ': ' + esc(err(e)) + '</p>'; });
     } catch (e) {
       say('home-msg', err(e));
     }
@@ -573,14 +576,13 @@
     var b = e.target.closest('[data-tab]');
     if (!b || !session) return;
     var t = b.getAttribute('data-tab');
-    if (t !== 'verbs') leaving();
+    leaving();
     if (window.TWLesenUi) window.TWLesenUi.leave();
     if (window.TWSprechenUi) window.TWSprechenUi.leave();
     if (window.TWGrammarUi) window.TWGrammarUi.leave();
     setRealm(0);
     if (t === 'home') return loadHome();
     if (t === 'guide') return show('guide-view');
-    if (t === 'notes') return window.TWNotes.open();
     if (t === 'community') return window.TWCommunity.open();
     if (t === 'settings') return openSettings();
   });
@@ -613,6 +615,8 @@
     // Ô báo của màn đang mở: trong một giới, ở Trang chủ, hoặc '' nếu đang ở màn khác.
     msgId: function () { return !$('realm-view').classList.contains('hidden') ? 'realm-msg' : !$('home-view').classList.contains('hidden') ? 'home-msg' : ''; },
     settingsView: openSettings,
+    // Tài khoản quản trị (chủ app) dùng thử được mọi chức năng nhưng không tính giờ học.
+    isOwner: function () { return owner; },
     // Màn mở từ Quản trị (Góp ý, Walhalla) quay lại Quản trị.
     openAdmin: openAdmin, fromAdmin: function (on) { if (on) fromAdmin = true; return fromAdmin; },
     db: function () { return db; },
@@ -630,7 +634,7 @@
       checkOwner().then(function (on) {
         if (!session || session.user.id !== uid || on === owner) return;
         setOwner(on);
-        if (on) window.TWAdmin.count().catch(function () {});
+        if (!$('home-view').classList.contains('hidden')) refresh();
       }).catch(function () { /* mất mạng: giữ kết quả lần trước */ });
     }
   };

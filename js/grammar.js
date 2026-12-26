@@ -107,7 +107,7 @@
     if (!A() || !A().session()) return;
     var v = visibleView();
     if (v && window.TWActive.isActive()) {
-      if (!(v === 'gr-run-view' && run && run.ext)) { // bài của Kho từ, Động từ, Sổ lỗi không tính vào giờ học Ngữ Pháp
+      if (!A().isOwner() && !(v === 'gr-run-view' && run && run.ext)) { // bài của Kho từ, Động từ, Sổ lỗi không tính vào giờ học Ngữ Pháp
         var p = read('time', {}), k = G.dateKey(new Date()) + '|' + lessonNow(v);
         p[k] = (p[k] || 0) + TICK; write('time', p);
       }
@@ -117,7 +117,7 @@
     } else if (!v && sinceFlush) flush();
   }, TICK * 1000);
   async function flush() {
-    if (flushing) return;
+    if (flushing || A().isOwner()) return;
     flushing = true; sinceFlush = 0;
     try {
       var p = read('time', {}), ks = Object.keys(p);

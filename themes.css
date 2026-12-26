@@ -117,8 +117,13 @@ body::after { display: none; }
 
 /* ---------- Trang chủ ---------- */
 .home-top { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin: 2px 0 14px; }
-.me-av { width: 44px; height: 44px; padding: 0; border: 0; background: none; border-radius: 50%; display: grid; place-items: center; cursor: pointer; }
-#main:has(> #home-view:not(.hidden)) .hdr-search { right: 66px; background: none; border: 0; box-shadow: none; }
+.me-av { min-width: 44px; height: 44px; padding: 0; border: 0; background: none; border-radius: 22px; display: inline-flex; align-items: center; justify-content: flex-end; gap: 9px; cursor: pointer; }
+.me-tag { padding: 5px 10px; border-radius: 999px; background: var(--accent-bg); color: var(--accent); font-size: 12.5px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.home-top.tight .logo-h { width: 34px; height: 34px; }
+html[data-skin="rung-thieng"] .home-top.tight .logo-h { background-image: url(img/brand/bieu-tuong-rung-thieng.svg); }
+html[data-skin="binh-minh"] .home-top.tight .logo-h { background-image: url(img/brand/bieu-tuong-binh-minh.svg); }
+html[data-skin="cuc-quang"] .home-top.tight .logo-h { background-image: url(img/brand/bieu-tuong-cuc-quang.svg); }
+#main:has(> #home-view:not(.hidden)) .hdr-search { right: calc(var(--me-w, 44px) + 18px); background: none; border: 0; box-shadow: none; }
 .home-h { align-items: center; padding-right: 0; }
 .home-date { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; color: var(--muted); }
 .hc-g { --hc: var(--accent); } .hc-b { --hc: #9CCBEF; } .hc-o { --hc: var(--rk-gold); } .hc-p { --hc: #C9B6FF; }
@@ -211,7 +216,7 @@ html[data-skin] { --blue: var(--accent); }
 .sp-rbar i { background: var(--rk-bar); }
 
 /* Quản trị: chỉ chủ app mở được, từ Trang chủ. */
-#home-admin { margin-top: 14px; }
+#home-admin { margin-top: 14px; } .jt-4 { row-gap: 12px; } .jt-cap { display: block; margin-bottom: 8px; font-size: 13px; color: var(--muted); }
 .ad-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 16px; padding: 18px 16px; }
 .ad-nums > p { grid-column: 1 / -1; } .ad-nums b { display: block; font: 700 28px/1.1 "Lora", Georgia, serif; letter-spacing: -.02em; }
 .ad-nums span { display: block; margin-top: 4px; font-size: 14px; line-height: 1.35; } .ad-nums small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--muted); }
