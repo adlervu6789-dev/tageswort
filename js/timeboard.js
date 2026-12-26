@@ -83,7 +83,9 @@
     }
   }
 
-  async function load(db, el) {
+  // off: tài khoản quản trị, không tính giờ. Vẫn hiện bảng (toàn số 0) để xem được giao diện của người học.
+  async function load(db, el, off) {
+    if (off) { render(el, summary({})); el.insertAdjacentHTML('beforeend', '<p class="muted small jt-off">Tài khoản quản trị không tính giờ học.</p>'); return; }
     if (root.TWRealmTime) await root.TWRealmTime.flush(); // gửi nốt số giây đang giữ trên máy rồi mới đọc
     var r = await Promise.all([
       all(function () { return db.from('learn_sessions').select('total_seconds, started_at, ended_at, created_at, words(learn_seconds)').order('created_at'); }),
