@@ -163,6 +163,21 @@ html[data-skin="binh-minh"] .hc-b { --hc: #2B628C; } html[data-skin="binh-minh"]
 #wh-note { margin: 0 4px 12px; } .jw-card { padding: 4px 0; } .jw-m { margin: 0; padding: 14px 16px; text-align: center; } .jw-gap { text-align: center; color: var(--muted); } .wh-bar .logo-h, .wh-art { display: none; }
 .jw { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 14px; } .jw + .jw { border-top: 1px solid var(--line); } .jw-p { width: 26px; text-align: center; font-size: 16px; } .jw.me { background: var(--surface2); } .jw em { font-style: normal; font-size: 12px; color: var(--accent); }
 
+/* ---------- Cửu Giới: cây Yggdrasil ở đầu trang chủ ---------- */
+html[data-skin="rung-thieng"] { --cay-doc: url(img/cuu-gioi/cay-3x2-rung-thieng.webp); --cay-ngang: url(img/cuu-gioi/cay-21x9-rung-thieng.webp); }
+html[data-skin="cuc-quang"] { --cay-doc: url(img/cuu-gioi/cay-3x2-cuc-quang.webp); --cay-ngang: url(img/cuu-gioi/cay-21x9-cuc-quang.webp); }
+html[data-skin="binh-minh"] { --cay-doc: url(img/cuu-gioi/cay-3x2-binh-minh.webp); --cay-ngang: url(img/cuu-gioi/cay-21x9-binh-minh.webp); }
+.home-art { display: none; position: absolute; z-index: -1; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 30px); height: 64.6vw; pointer-events: none; background: var(--cay-doc) center top / 100% auto no-repeat;
+  -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent 98%); mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent 98%); }
+body:has(#home-view:not(.hidden)) .home-art { display: block; animation: home-art .45s ease-out; } @keyframes home-art { from { opacity: 0; } }
+#home-view .home-h { margin-top: calc(64.6vw - 40px); }
+@media (min-width: 600px) { .home-art { height: 41vw; background-image: var(--cay-ngang); } #home-view .home-h { margin-top: calc(41vw - 48px); } }
+@media (min-width: 1000px) {
+  .home-art { top: 76px; height: 372px; max-width: 1500px; margin: 0 auto; background: none; border: 0 solid transparent; border-image: var(--cay-ngang) 0 480 fill / 0 calc(50% - 224px) stretch;
+    -webkit-mask-image: linear-gradient(#000 80%, transparent 97%), linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(#000 80%, transparent 97%), linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
+  #home-view .home-h { margin-top: 268px; } body.has-tabbar #main:has(> #home-view:not(.hidden)) .hdr-search { top: 376px; }
+}
+
 /* ---------- Walhalla: sảnh, bục ba người đầu, bảng xếp hạng ---------- */
 html[data-skin="rung-thieng"] { --wh-card: rgba(166,248,207,.052); --wh-line: rgba(209,248,226,.18); --wh-row: rgba(209,248,226,.12); --wh-me: rgba(120,238,179,.118); --wh-doc: url(img/cuu-gioi/walhalla-doc-rung-thieng.webp); --wh-ngang: url(img/cuu-gioi/walhalla-ngang-rung-thieng.webp); }
 html[data-skin="cuc-quang"] { --wh-card: rgba(196,184,255,.064); --wh-line: rgba(214,207,252,.21); --wh-row: rgba(214,207,252,.15); --wh-me: rgba(205,175,255,.142); --wh-doc: url(img/cuu-gioi/walhalla-doc-cuc-quang.webp); --wh-ngang: url(img/cuu-gioi/walhalla-ngang-cuc-quang.webp); }

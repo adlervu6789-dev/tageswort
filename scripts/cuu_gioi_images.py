@@ -2,12 +2,13 @@
 """Tạo ảnh nhẹ (WebP) cho tranh chín giới và sảnh Walhalla từ ảnh PNG gốc.
 
 Cách chạy: python3 scripts/cuu_gioi_images.py <thư mục tranh 1.png … 9.png> <thư mục Walhalla đã giải nén>
+Tranh cây Yggdrasil: python3 scripts/cuu_gioi_images.py --cay <thư mục CAY-3x2-*.png, CAY-21x9-*.png>
 Ảnh gốc không nằm trong repo. Thay tranh thì đổi cả tên file (trình duyệt có thể còn giữ ảnh cũ).
 """
 import sys
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageFilter
 
 OUT = Path(__file__).resolve().parent.parent / "img" / "cuu-gioi"
 # Khung cắt quanh hình chính của từng tranh: cạnh, trái, trên (phần trăm chiều rộng ảnh gốc).
@@ -20,6 +21,21 @@ def save(image, name, width, quality=86):
     path = OUT / name
     image.resize((width, height), Image.LANCZOS).save(path, "WEBP", quality=quality, method=6)
     print(f"{path.stat().st_size / 1024:7.1f} KB  {name}")
+
+
+def tree(folder):
+    """Cây thế giới ở trang chủ: bản 3x2 cho điện thoại, bản 21x9 cho màn rộng."""
+    for skin in SKINS:
+        for ratio, width, box in (("3x2", 1170, (0.92, 0.89, 0.99, 0.98)), ("21x9", 1920, (0.935, 0.855, 0.99, 0.97))):
+            image = Image.open(Path(folder) / f"CAY-{ratio}-{skin.upper()}.png").convert("RGB")
+            # Dấu của công cụ vẽ nằm trên phần sương: phủ bằng mảng sương ngay bên trái, mép mờ dần.
+            left, top, right, bottom = (round(v * (image.width if i % 2 == 0 else image.height)) for i, v in enumerate(box))
+            patch = image.crop((2 * left - right, top, left, bottom))
+            mask = Image.new("L", patch.size, 0)
+            edge = patch.width // 10
+            mask.paste(255, (edge, edge, patch.width - edge, patch.height - edge))
+            image.paste(patch, (left, top), mask.filter(ImageFilter.GaussianBlur(edge / 2)))
+            save(image, f"cay-{ratio}-{skin}.webp", width, 80)
 
 
 def main(realms, walhalla):
@@ -41,4 +57,7 @@ def main(realms, walhalla):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    if sys.argv[1] == "--cay":
+        tree(sys.argv[2])
+    else:
+        main(*sys.argv[1:3])
