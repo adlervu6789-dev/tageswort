@@ -9,7 +9,7 @@
 
   // ---------- Hướng chuyển màn ----------
   // Nhớ đường đi: mở màn mới là đi tới, về màn đã qua là quay lại, bấm thanh tab là đổi tab.
-  var ROOTS = ['home-view', 'notes-view', 'community-view', 'guide-view', 'settings-view'];
+  var ROOTS = ['home-view', 'community-view', 'guide-view', 'settings-view'];
   var path = [], byTab = false, dir = 'tab', homeY = 0, endT = null, filled = new WeakSet(), entered = null, acted = true;
 
   function leave(id) { if (id === 'home-view') homeY = window.scrollY; }

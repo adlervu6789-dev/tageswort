@@ -70,7 +70,7 @@
   // Chủ app dùng app như mọi người học, có thêm mục Quản trị ở Trang chủ. Quyền thật do máy chủ kiểm tra.
   // Nhớ kết quả trên máy để lần sau mở là hiện ngay.
   var owner = false, fromAdmin = false;
-  function setOwner(on) { owner = on; $('home-admin').hidden = !on; }
+  function setOwner(on) { owner = on; $('home-admin').hidden = !on; if (window.TWProfile) window.TWProfile.paintMe(); }
   async function checkOwner() {
     var key = 'tw_owner_' + session.user.id, r = await db.rpc('is_app_owner');
     if (r.error) return owner;
@@ -88,7 +88,7 @@
   // nhờ vậy nút quay lại ở mọi màn học đưa về đúng giới vừa mở.
   var realm = 0;
   function realmTile() { return document.querySelector('.htile[data-realm="' + realm + '"]'); }
-  function backName() { return realm ? realmTile().querySelector('b').firstChild.textContent.trim() : 'Trang chủ'; }
+  function backName() { return realm ? realmTile().querySelector('b').firstChild.textContent.trim() : 'Cửu Giới'; }
   function setRealm(n) {
     realm = n; fromAdmin = false;
     var name = backName();
@@ -111,6 +111,8 @@
   document.querySelectorAll('[data-open-tab]').forEach(function (b) {
     b.onclick = function () { $('tabbar').querySelector('[data-tab="' + b.getAttribute('data-open-tab') + '"]').click(); };
   });
+  $('open-notes').onclick = function () { window.TWNotes.open(); };
+  $('notes-back').onclick = loadHome;
   // Rời một bài học: về giới đang ở, hoặc Trang chủ nếu không mở từ giới nào.
   function goBack() {
     if (!realm) return loadHome();
@@ -574,14 +576,13 @@
     var b = e.target.closest('[data-tab]');
     if (!b || !session) return;
     var t = b.getAttribute('data-tab');
-    if (t !== 'verbs') leaving();
+    leaving();
     if (window.TWLesenUi) window.TWLesenUi.leave();
     if (window.TWSprechenUi) window.TWSprechenUi.leave();
     if (window.TWGrammarUi) window.TWGrammarUi.leave();
     setRealm(0);
     if (t === 'home') return loadHome();
     if (t === 'guide') return show('guide-view');
-    if (t === 'notes') return window.TWNotes.open();
     if (t === 'community') return window.TWCommunity.open();
     if (t === 'settings') return openSettings();
   });
