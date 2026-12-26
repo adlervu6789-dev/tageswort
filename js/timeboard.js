@@ -1,20 +1,13 @@
-// Thời gian học trên Hôm nay: vòng 24 giờ (hôm nay) + vòng tổng, chia theo 3 phần:
-// Học từ mới (phiên đặt câu), Ôn tập Kho từ, Động từ. Chỉ tính lúc đang thao tác.
-// Nguồn dữ liệu:
-//  - Phiên học: learn_sessions.total_seconds (giây đang thao tác, gồm cả từ bỏ qua), tính vào ngày bắt đầu phiên.
-//    Phiên cũ chưa có tổng thì cộng words.learn_seconds.
-//  - Ôn tập: reviews.seconds (ghi chính xác từ 30/11/2026). Các lượt cũ chưa có số giây thì ƯỚC TÍNH
-//    từ khoảng cách giữa hai lần trả lời liên tiếp (tối đa 3 phút; câu đầu mỗi lượt tính 20 giây).
-//  - Động từ: bảng verb_time (đã ghi chính xác theo ngày).
+// Bảng thời gian ở Trang chủ: tổng thời gian trên hành trình chinh phục cửu giới, hôm nay, chuỗi ngày học, 7 ngày qua.
+// Từ 26/12/2026 mọi giới được đếm chung ở bảng realm_time (js/realm-time.js). Thời gian học trước đó lấy từ các nguồn cũ:
+//  - Phiên học: learn_sessions.total_seconds, tính vào ngày bắt đầu phiên. Phiên cũ chưa có tổng thì cộng words.learn_seconds.
+//  - Ôn tập: reviews.seconds. Các lượt cũ chưa có số giây thì ƯỚC TÍNH từ khoảng cách giữa hai lần trả lời liên tiếp
+//    (tối đa 3 phút; câu đầu mỗi lượt tính 20 giây).
+//  - Động từ: verb_time. Ngữ pháp: grammar_time.
+// Các nguồn cũ vẫn ghi song song, nên mỗi ngày lấy số lớn hơn giữa nguồn cũ và realm_time, không cộng hai lần.
 (function (root) {
   'use strict';
   var GAP_MAX = 180, FIRST = 20;
-  var PARTS = [
-    { key: 'bank', name: 'Học từ mới', sub: 'phiên đặt câu' },
-    { key: 'review', name: 'Ôn tập', sub: 'ôn Kho từ' },
-    { key: 'verbs', name: 'Động từ', sub: 'học + ôn' }
-  ];
-
   function dayKey(d) {
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
@@ -38,26 +31,27 @@
     return per;
   }
 
-  // Gộp 3 nguồn thành { today: {bank, review, verbs}, total: {...} }.
-  function compute(learnRows, reviewRows, verbRows, now) {
-    var today = dayKey(now || new Date());
-    var out = { today: { bank: 0, review: 0, verbs: 0 }, total: { bank: 0, review: 0, verbs: 0 } };
+  // Gộp các nguồn thành số giây theo ngày: { '2026-12-26': 1800, … }.
+  function perDay(learnRows, reviewRows, dayRows, realmRows) {
+    var old = reviewSeconds(reviewRows || []), now = {}, out = {};
+    function add(o, k, s) { if (s) o[k] = (o[k] || 0) + s; }
     (learnRows || []).forEach(function (ls) {
       var s = ls.total_seconds != null ? ls.total_seconds :
         (ls.words || []).reduce(function (a, w) { return a + (w.learn_seconds || 0); }, 0);
-      if (!s) return;
-      var when = ls.started_at || ls.ended_at || ls.created_at;
-      out.total.bank += s;
-      if (when && dayKey(new Date(when)) === today) out.today.bank += s;
+      add(old, dayKey(new Date(ls.started_at || ls.ended_at || ls.created_at)), s);
     });
-    var rs = reviewSeconds(reviewRows || []);
-    Object.keys(rs).forEach(function (k) { out.total.review += rs[k]; if (k === today) out.today.review += rs[k]; });
-    (verbRows || []).forEach(function (v) {
-      out.total.verbs += v.seconds || 0;
-      if (v.day === today) out.today.verbs += v.seconds || 0;
-    });
-    ['today', 'total'].forEach(function (p) { Object.keys(out[p]).forEach(function (k) { out[p][k] = Math.round(out[p][k]); }); });
+    (dayRows || []).forEach(function (v) { add(old, v.day, v.seconds); });
+    (realmRows || []).forEach(function (v) { add(now, v.day, v.seconds); });
+    Object.keys(old).concat(Object.keys(now)).forEach(function (k) { out[k] = Math.round(Math.max(old[k] || 0, now[k] || 0)); });
     return out;
+  }
+  // Tổng, hôm nay, chuỗi ngày học liên tiếp (hôm nay chưa học thì tính tới hôm qua) và 7 ngày gần nhất.
+  function summary(per, now) {
+    var d = new Date(now || Date.now()), week = [], streak = 0;
+    for (var i = 6; i >= 0; i--) { var x = new Date(d); x.setDate(x.getDate() - i); week.push({ d: x, s: per[dayKey(x)] || 0 }); }
+    var c = new Date(d); if (!per[dayKey(c)]) c.setDate(c.getDate() - 1);
+    while (per[dayKey(c)]) { streak++; c.setDate(c.getDate() - 1); }
+    return { total: Object.keys(per).reduce(function (a, k) { return a + per[k]; }, 0), today: per[dayKey(d)] || 0, streak: streak, week: week };
   }
 
   function fmt(sec) {
@@ -66,56 +60,16 @@
     var h = Math.floor(m / 60), r = m % 60;
     return h + ' giờ' + (r ? ' ' + r + ' phút' : '');
   }
-  function clock(sec) {
-    var m = Math.round(sec / 60);
-    return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0');
-  }
-
-  // Vẽ vòng: segs = [{key, value}] theo tỉ lệ của "full". gap = khoảng hở giữa các đoạn (độ).
-  function ring(segs, full, opts) {
-    var R = 46, C = 2 * Math.PI * R, h = '';
-    h += '<svg viewBox="0 0 120 120" class="tring" aria-hidden="true">' +
-      '<circle cx="60" cy="60" r="' + R + '" class="tr-bg"/>';
-    if (opts.ticks) {
-      for (var i = 0; i < 24; i++) {
-        var a = i / 24 * 2 * Math.PI - Math.PI / 2, big = i % 6 === 0;
-        var r1 = 54, r2 = big ? 58 : 56.5;
-        h += '<line class="tr-tick' + (big ? ' big' : '') + '" x1="' + (60 + r1 * Math.cos(a)).toFixed(2) + '" y1="' + (60 + r1 * Math.sin(a)).toFixed(2) +
-          '" x2="' + (60 + r2 * Math.cos(a)).toFixed(2) + '" y2="' + (60 + r2 * Math.sin(a)).toFixed(2) + '"/>';
-      }
-    }
-    var start = 0, used = segs.filter(function (s) { return s.value > 0; });
-    var gap = used.length > 1 ? (opts.gap || 0) : 0;
-    used.forEach(function (s) {
-      var len = Math.max(s.value / full * C, opts.min || 0);
-      var draw = Math.max(0.5, len - gap);
-      h += '<circle cx="60" cy="60" r="' + R + '" class="tr-seg tr-' + s.key + '" stroke-dasharray="' + draw.toFixed(2) + ' ' + C.toFixed(2) +
-        '" stroke-dashoffset="' + (-start).toFixed(2) + '" transform="rotate(-90 60 60)"/>';
-      start += len;
-    });
-    return h + '</svg>';
-  }
-
-  function render(el, data) {
-    var t = data.today, a = data.total;
-    var tSum = t.bank + t.review + t.verbs, aSum = a.bank + a.review + a.verbs;
-    var segs = function (o) { return PARTS.map(function (p) { return { key: p.key, value: o[p.key] }; }); };
+  var DAYS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+  function render(el, x) {
+    var max = Math.max.apply(null, x.week.map(function (w) { return w.s; })) || 1;
     el.innerHTML =
-      '<div class="tb-rings">' +
-        '<div class="tb-ring">' + ring(segs(t), 86400, { ticks: true, min: 1.2 }) +
-          '<div class="tb-center"><b>' + clock(tSum) + '</b><span>/ 24 giờ</span></div>' +
-          '<div class="tb-cap">Hôm nay</div></div>' +
-        '<div class="tb-ring">' + ring(segs(a), aSum || 1, { gap: 2.5 }) +
-          '<div class="tb-center"><b>' + (aSum >= 36000 ? Math.round(aSum / 3600) : (Math.round(aSum / 360) / 10).toString().replace('.', ',')) + '</b><span>giờ tổng</span></div>' +
-          '<div class="tb-cap">Từ trước đến nay</div></div>' +
-      '</div>' +
-      '<div class="tb-legend">' + PARTS.map(function (p) {
-        var pct = aSum ? Math.round(a[p.key] * 100 / aSum) : 0;
-        return '<div class="tb-row"><span class="tb-dot tr-' + p.key + '"></span><div class="tb-name"><b>' + p.name + '</b><small>' + p.sub + '</small></div>' +
-          '<div class="tb-val"><b>' + fmt(t[p.key]) + '</b><small>hôm nay</small></div>' +
-          '<div class="tb-val"><b>' + fmt(a[p.key]) + '</b><small>tổng · ' + pct + '%</small></div></div>';
+      '<div class="jt-top"><small>Tổng thời gian trên hành trình chinh phục cửu giới</small><b>' + fmt(x.total) + '</b></div>' +
+      '<div class="jt-row"><span><b>' + fmt(x.today) + '</b><small>Hôm nay</small></span><span><b>' + x.streak + ' ngày</b><small>Chuỗi ngày học</small></span></div>' +
+      '<div class="bars">' + x.week.map(function (w, i) {
+        return '<i class="' + (i === 6 ? 'now' : '') + '" style="height:' + Math.max(4, Math.round(w.s / max * 100)) + '%" title="' + fmt(w.s) + '"></i>';
       }).join('') + '</div>' +
-      (tSum ? '' : '<p class="muted small" style="margin:10px 2px 0">Hôm nay bạn chưa học phần nào. Vòng sẽ đầy dần khi bạn học.</p>');
+      '<div class="bar-days">' + x.week.map(function (w, i) { return '<span class="' + (i === 6 ? 'now' : '') + '">' + DAYS[w.d.getDay()] + '</span>'; }).join('') + '</div>';
   }
 
   // Lấy hết các dòng (Supabase trả tối đa 1000 dòng/lần).
@@ -130,15 +84,18 @@
   }
 
   async function load(db, el) {
+    if (root.TWRealmTime) await root.TWRealmTime.flush(); // gửi nốt số giây đang giữ trên máy rồi mới đọc
     var r = await Promise.all([
       all(function () { return db.from('learn_sessions').select('total_seconds, started_at, ended_at, created_at, words(learn_seconds)').order('created_at'); }),
       all(function () { return db.from('reviews').select('reviewed_at, seconds').neq('question_type', 'tra_cuu').order('reviewed_at'); }),
-      db.from('verb_time').select('day, kind, seconds').then(function (x) { return x.error ? [] : x.data; })
+      all(function () { return db.from('verb_time').select('day, seconds').order('day').order('kind'); }),
+      all(function () { return db.from('grammar_time').select('day, seconds').order('day').order('lesson'); }),
+      all(function () { return db.from('realm_time').select('day, seconds').order('day').order('realm'); })
     ]);
-    render(el, compute(r[0], r[1], r[2]));
+    render(el, summary(perDay(r[0], r[1], r[2].concat(r[3]), r[4])));
   }
 
-  var api = { compute: compute, reviewSeconds: reviewSeconds, fmt: fmt, clock: clock, load: load, render: render };
+  var api = { perDay: perDay, summary: summary, reviewSeconds: reviewSeconds, fmt: fmt, load: load, render: render };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.TWTime = api;
 })(typeof window !== 'undefined' ? window : globalThis);

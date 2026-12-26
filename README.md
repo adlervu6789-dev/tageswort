@@ -16,6 +16,8 @@ Kho từ vựng tiếng Đức cá nhân: chuẩn bị từ vào hàng chờ, h�
 
 ## Xếp hạng (đang làm lại)
 - Cơ chế rank cũ (điểm, khiên, 7 hạng, bảng xếp hạng, chương truyện, lá từ vựng) đã gỡ ngày 25/12/2026, gồm cả bảng dữ liệu (migration 0028). Cơ chế mới theo từng giới sẽ xây riêng.
+- **Trang chủ** chỉ có bức tranh tổng thể (tổng thời gian, việc cần làm hôm nay) và lối vào chín giới, Walhalla, Hồ sơ năng lực. Số liệu và chức năng riêng của một phần học nằm trong menu con của giới đó (`realm-view`).
+- **Thời gian theo giới:** `js/realm-time.js` đếm, gửi qua `add_realm_time` vào bảng `realm_time` (migration 0030). Nghỉ tay quá 30 phút thì bỏ cả khoảng. `js/timeboard.js` cộng với các nguồn cũ (kiểm thử: `node tests/timeboard.test.js`).
 - Tên hiển thị nằm ở `profiles.nickname` (migration 0027), dùng cho Trang chủ, Cộng đồng, danh sách quản trị.
 - Ảnh huy hiệu, chương truyện, cây ở `img/rank/` được giữ lại để dùng cho cơ chế mới; tạo bằng `scripts/rank_images.py`.
 

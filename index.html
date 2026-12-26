@@ -19,9 +19,9 @@
   <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/lora-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=dd13dc7d69">
-  <link rel="stylesheet" href="glass.css?v=a0edb45916">
-  <link rel="stylesheet" href="themes.css?v=1971389ca5">
+  <link rel="stylesheet" href="style.css?v=835e6a35e5">
+  <link rel="stylesheet" href="glass.css?v=486d3a0f4d">
+  <link rel="stylesheet" href="themes.css?v=78b2086b54">
 </head>
 <body>
   <script src="js/icons.js?v=74b9acb8b7"></script>
@@ -74,49 +74,44 @@
       <div class="page-h home-h"><h1 class="lt">Trang chủ</h1><span class="sp"></span><span class="home-date"><svg class="ic"><use href="#i-calendar"/></svg><span id="home-date"></span></span></div>
       <div class="home-grid">
         <div class="home-a">
-          <div class="stat3 card">
-            <div><span class="h-i hc-g"><svg class="ic"><use href="#i-library-big"/></svg></span><b id="stat-words">–</b><span>Từ trong kho</span></div>
-            <div><span class="h-i hc-b"><svg class="ic"><use href="#i-history"/></svg></span><b id="stat-due">–</b><span>Cần ôn</span></div>
-            <div><span class="h-i hc-o"><svg class="ic"><use href="#i-brain"/></svg></span><b id="stat-rate">–</b><span>Tỉ lệ nhớ 30 ngày</span></div>
-          </div>
           <div id="home-msg" class="msg"></div>
+          <div class="card tb-card" id="time-board"><p class="muted small" style="margin:0">Đang tính thời gian học…</p></div>
         </div>
         <div class="home-b">
           <h2 class="h-sec">Nền tảng</h2>
           <div class="card hgrid realms">
-            <button type="button" class="htile" data-realm="1"><span class="h-i hc-g"><svg class="ic"><use href="#i-library-big"/></svg></span><span class="h-t"><b>Midgard</b><small>Từ vựng</small><i id="rl-due-1"></i></span></button>
-            <button type="button" class="htile" data-realm="2"><span class="h-i hc-o"><svg class="ic"><use href="#i-book-open-text"/></svg></span><span class="h-t"><b>Svartalfheim</b><small>Ngữ pháp</small></span></button>
-            <button type="button" class="htile" data-realm="3"><span class="h-i hc-b"><svg class="ic"><use href="#i-book-a"/></svg></span><span class="h-t"><b>Jötunheim</b><small>Động từ</small><i id="rl-due-3"></i></span></button>
-            <button type="button" class="htile" data-realm="4"><span class="h-i hc-p"><svg class="ic"><use href="#i-notebook-pen"/></svg></span><span class="h-t"><b>Hel</b><small>Sổ lỗi</small></span></button>
+            <button type="button" class="htile" data-realm="1"><span class="tile hc-g"><svg class="ic"><use href="#i-library-big"/></svg></span><span class="h-t"><b>Midgard <em>Từ vựng</em></b><small id="rl-due-1">Nạp từ, đặt câu và ôn đúng lúc sắp quên</small></span></button>
+            <button type="button" class="htile" data-realm="2"><span class="tile hc-o"><svg class="ic"><use href="#i-book-open-text"/></svg></span><span class="h-t"><b>Svartalfheim <em>Ngữ pháp</em></b><small>Học và luyện ngữ pháp từ A1 đến B1</small></span></button>
+            <button type="button" class="htile" data-realm="3"><span class="tile hc-b"><svg class="ic"><use href="#i-book-a"/></svg></span><span class="h-t"><b>Jötunheim <em>Động từ</em></b><small id="rl-due-3">Chia và ôn 461 động từ, A1 đến B2</small></span></button>
+            <button type="button" class="htile" data-realm="4"><span class="tile hc-p"><svg class="ic"><use href="#i-notebook-pen"/></svg></span><span class="h-t"><b>Hel <em>Sổ lỗi</em></b><small>Xem lại và luyện đúng lỗi bạn hay mắc</small></span></button>
           </div>
           <h2 class="h-sec">Bốn kỹ năng</h2>
           <div class="card hgrid realms">
-            <button type="button" class="htile" data-realm="5"><span class="h-i hc-g"><svg class="ic"><use href="#i-text-search"/></svg></span><span class="h-t"><b>Alfheim</b><small>Luyện đọc</small></span></button>
-            <button type="button" class="htile" data-realm="6"><span class="h-i hc-b"><svg class="ic"><use href="#i-volume-2"/></svg></span><span class="h-t"><b>Niflheim</b><small>Luyện nghe</small><i>Sắp có</i></span></button>
-            <button type="button" class="htile" data-realm="7"><span class="h-i hc-o"><svg class="ic"><use href="#i-square-pen"/></svg></span><span class="h-t"><b>Vanaheim</b><small>Luyện viết</small><i>Sắp có</i></span></button>
-            <button type="button" class="htile" data-realm="8"><span class="h-i hc-p"><svg class="ic"><use href="#i-mic"/></svg></span><span class="h-t"><b>Muspelheim</b><small>Luyện nói</small></span></button>
+            <button type="button" class="htile" data-realm="5"><span class="tile hc-g"><svg class="ic"><use href="#i-text-search"/></svg></span><span class="h-t"><b>Alfheim <em>Luyện đọc</em></b><small>Đọc hiểu theo chủ đề và trình độ bạn chọn</small></span></button>
+            <button type="button" class="htile" data-realm="6"><span class="tile hc-b"><svg class="ic"><use href="#i-volume-2"/></svg></span><span class="h-t"><b>Niflheim <em>Luyện nghe</em></b><small>Rèn kỹ năng nghe hiểu. Sắp có</small></span></button>
+            <button type="button" class="htile" data-realm="7"><span class="tile hc-o"><svg class="ic"><use href="#i-square-pen"/></svg></span><span class="h-t"><b>Vanaheim <em>Luyện viết</em></b><small>Rèn kỹ năng viết. Sắp có</small></span></button>
+            <button type="button" class="htile" data-realm="8"><span class="tile hc-p"><svg class="ic"><use href="#i-mic"/></svg></span><span class="h-t"><b>Muspelheim <em>Luyện nói</em></b><small>Lộ trình 21 phần nói từ A1 đến B1</small></span></button>
           </div>
           <h2 class="h-sec">Luyện thi</h2>
           <div class="card hgrid realms one">
-            <button type="button" class="htile" data-realm="9"><span class="h-i hc-o"><svg class="ic"><use href="#i-crown"/></svg></span><span class="h-t"><b>Asgard</b><small>Luyện thi</small></span></button>
+            <button type="button" class="htile" data-realm="9"><span class="tile hc-o"><svg class="ic"><use href="#i-crown"/></svg></span><span class="h-t"><b>Asgard <em>Luyện thi</em></b><small>Luyện đề theo dạng Goethe, ÖSD, telc</small></span></button>
           </div>
-          <h2 class="h-sec">Của bạn</h2>
+        </div>
+        <div class="home-c">
+          <h2 class="h-sec">Thành tích</h2>
           <div class="card hlist">
-            <button type="button" class="hrow" id="open-hoso"><span class="tile hc-p"><svg class="ic"><use href="#i-chart-column"/></svg></span><span class="h-t"><b>Hồ sơ năng lực</b><small>Nên luyện gì trước</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+            <button type="button" class="hrow" id="open-walhalla"><span class="tile hc-o"><svg class="ic"><use href="#i-trophy"/></svg></span><span class="h-t"><b>Walhalla</b><small>Bảng xếp hạng những người đi xa nhất</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+            <button type="button" class="hrow" id="open-hoso"><span class="tile hc-p"><svg class="ic"><use href="#i-chart-column"/></svg></span><span class="h-t"><b>Hồ sơ năng lực</b><small>Bạn vững gì, nên luyện gì trước</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
           </div>
         </div>
-        <div class="home-r">
-      <h2 class="h-sec">Thời gian học</h2>
-      <div class="card tb-card" id="time-board"><p class="muted small" style="margin:0">Đang tính thời gian học…</p></div>
+      </div>
+    </section>
 
-      <h2 class="h-sec">7 ngày qua</h2>
-      <div class="card" style="padding:14px">
-        <div class="bars" id="week-bars"></div>
-        <div class="bar-days" id="week-days"></div>
-        <div class="row small" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><span class="muted">Chuỗi ngày học</span><span class="sp"></span><b id="streak-days">–</b></div>
-      </div>
-        </div>
-      </div>
+    <!-- Bảng xếp hạng Walhalla: mở khi hệ thống huy hiệu chạy. -->
+    <section id="walhalla-view" class="hidden">
+      <button type="button" class="link back" id="wh-back"><svg class="ic"><use href="#i-chevron-left"/></svg>Trang chủ</button>
+      <div class="page-h"><h1 class="lt">Walhalla</h1><span class="muted">Bảng xếp hạng</span></div>
+      <div class="card rl-soon"><b>Bảng xếp hạng sắp mở</b><p class="muted small">20 người đi xa nhất sẽ có tên ở đây, xếp theo danh hiệu, số Ấn rồi số huy hiệu. Bảng mở cùng lúc với huy hiệu.</p></div>
     </section>
 
     <!-- Bên trong một giới: menu con. Tên giới lấy từ ô ở Trang chủ (js/app.js). -->
@@ -125,6 +120,11 @@
       <div class="page-h"><h1 class="lt" id="realm-name"></h1><span class="muted" id="realm-func"></span></div>
       <div id="realm-msg" class="msg"></div>
       <div data-realm-panel="1" hidden>
+          <div class="stat3 card">
+            <div><span class="h-i hc-g"><svg class="ic"><use href="#i-library-big"/></svg></span><b id="stat-words">–</b><span>Từ trong kho</span></div>
+            <div><span class="h-i hc-b"><svg class="ic"><use href="#i-history"/></svg></span><b id="stat-due">–</b><span>Cần ôn</span></div>
+            <div><span class="h-i hc-o"><svg class="ic"><use href="#i-brain"/></svg></span><b id="stat-rate">–</b><span>Tỉ lệ nhớ 30 ngày</span></div>
+          </div>
         <div class="card hlist">
           <button type="button" class="hrow" id="go-learn"><span class="tile hc-g"><svg class="ic"><use href="#i-book-open"/></svg></span><span class="h-t"><b id="learn-title">Học phiên</b><small id="learn-info">Đang tải…</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
           <button type="button" class="hrow" id="review-start"><span class="tile hc-b"><svg class="ic"><use href="#i-rotate-ccw"/></svg></span><span class="h-t"><b>Ôn tập lặp lại ngắt quãng</b><small id="review-info">Đang tải…</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
@@ -206,7 +206,7 @@
 
       <div class="sec-h">Chín giới ở Trang chủ</div>
       <div class="card gd-list">
-        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-crown"/></svg></span><div><b>Mỗi giới là một phần học</b><ul><li>Bấm vào một giới để mở menu của giới đó. Bấm quay lại từ một bài học thì về đúng giới bạn vừa mở.</li><li><b>Nền tảng:</b> Midgard (từ vựng), Svartalfheim (ngữ pháp), Jötunheim (động từ), Hel (sổ lỗi).</li><li><b>Bốn kỹ năng:</b> Alfheim (đọc), Niflheim (nghe), Vanaheim (viết), Muspelheim (nói).</li><li><b>Luyện thi:</b> Asgard, có đề đọc Goethe, ÖSD, telc và thi thử nói Goethe B1.</li><li>Luyện nghe và Luyện viết đang được xây dựng.</li></ul></div></div>
+        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-crown"/></svg></span><div><b>Mỗi giới là một phần học</b><ul><li>Trang chủ cho thấy toàn cảnh: tổng thời gian học, việc cần làm hôm nay và lối vào chín giới.</li><li><b>Tổng thời gian</b> cộng giờ học ở cả chín giới. Nghỉ tay quá 30 phút thì khoảng đó không được tính.</li><li>Bấm vào một giới để mở menu của giới đó. Bấm quay lại từ một bài học thì về đúng giới bạn vừa mở.</li><li><b>Nền tảng:</b> Midgard (từ vựng), Svartalfheim (ngữ pháp), Jötunheim (động từ), Hel (sổ lỗi).</li><li><b>Bốn kỹ năng:</b> Alfheim (đọc), Niflheim (nghe), Vanaheim (viết), Muspelheim (nói).</li><li><b>Luyện thi:</b> Asgard, có đề đọc Goethe, ÖSD, telc và thi thử nói Goethe B1.</li><li>Luyện nghe và Luyện viết đang được xây dựng.</li></ul></div></div>
       </div>
 
       <div class="sec-h">Trong Midgard, Jötunheim và Hel</div>
@@ -230,7 +230,7 @@
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-newspaper"/></svg></span><div><b>Luyện đọc</b><ul><li><b>Luyện đề thi</b>: chọn kỳ thi Goethe, ÖSD hoặc telc, trình độ A1–B2, rồi chọn một phần (Teil/Aufgabe) hoặc cả bài đọc. Mỗi kỳ thi có prompt riêng để AI soạn đề đúng dạng đề thật: Đúng/Sai, Ja/Nein, trắc nghiệm a/b/c, ghép nối (có “x = không có”), điền từ. ÖSD B1 dùng chung dạng đề với Goethe B1; telc A1 là Start Deutsch 1, chung với Goethe A1.</li><li><b>Luyện đọc tự do</b>: không cần chọn dạng đề. Dán bài đọc của bạn, hoặc để trống để AI tự viết bài theo chủ đề và độ dài bạn chọn. AI soạn 6, 10 hoặc 15 câu đọc hiểu và chọn ra từ vựng quan trọng.</li><li>Bấm <b>Copy Prompt Đọc</b>, dán vào AI, bấm nút Copy ở góc khung code của AI, dán lại vào app rồi bấm <b>Tách đề và bắt đầu</b>.</li><li><b>Luyện</b>: biết đúng/sai và giải thích ngay sau mỗi câu. <b>Thi thử</b>: đồng hồ chạy theo thời gian chuẩn của phần thi, nộp bài mới chấm.</li><li>Bấm <b>Xem câu bằng chứng trong bài</b> để app tô xanh câu chứa đáp án. Câu nào AI trích câu bằng chứng không có trong bài thì có dấu ⚠ và không tính điểm.</li><li>Chạm vào từ lạ trong bài (tô vàng), hoặc tick từ trong danh sách từ vựng, rồi bấm <b>+ Chuẩn bị</b>: các từ vào danh sách ở màn Chuẩn bị từ, học tiếp như thường (Prompt 1 → đặt câu → Kho từ).</li><li>Bài đã làm và điểm cao nhất lưu theo tài khoản: mở được trên mọi thiết bị (điện thoại, máy tính), làm lại bất cứ lúc nào. Bài đã làm trước đây trên máy sẽ tự chuyển lên tài khoản khi bạn mở Luyện đọc. Luyện đọc chưa cộng vào Thời gian học.</li></ul></div></div>
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-sticky-note"/></svg></span><div><b>Sổ tay</b><ul><li>Ghi chú tự do: ngữ pháp, mẫu câu, việc cần nhớ. Chỉ bạn xem được.</li><li>Tự lưu khi gõ. <b>Ghim</b> ghi chú quan trọng để nó luôn nằm trên cùng.</li><li>Có ô tìm kiếm khi bạn có từ 4 ghi chú trở lên.</li></ul></div></div>
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-users"/></svg></span><div><b>Cộng đồng</b><ul><li>Bảng tin cho người học Tageswort: chia sẻ câu hay, mẹo nhớ từ, hỏi đáp tiếng Đức.</li><li>Đăng chữ (tối đa 2000 ký tự) và tối đa 4 ảnh. Ảnh được nén nhỏ trước khi tải lên.</li><li>Chạm <b>Thích</b> để thả 👍; nhấn giữ (máy tính: rê chuột) để chọn 😍 🤣 😂 👌 👍 🤝 ✈️ <svg class="emflag" viewBox="0 0 5 3" role="img" aria-label="Cờ Đức"><rect width="5" height="1" fill="#000"/><rect y="1" width="5" height="1" fill="#DD0000"/><rect y="2" width="5" height="1" fill="#FFCE00"/></svg> <svg class="emflag" viewBox="0 0 30 20" role="img" aria-label="Cờ Việt Nam"><rect width="30" height="20" fill="#DA251D"/><polygon fill="#FFFF00" points="15,4 16.76,9.57 22.6,9.53 17.85,12.93 19.7,18.47 15,15 10.3,18.47 12.15,12.93 7.4,9.53 13.24,9.57"/></svg>. Dùng được ở cả bài viết và bình luận.</li><li>Bấm <b>Trả lời</b> dưới bình luận để trả lời đúng người đó. Xoá được bài và bình luận của bạn. Bài không phù hợp thì bấm biểu tượng cờ ở góc bài để báo cáo; chỉ quản trị viên nhận được báo cáo.</li><li>Ô <b>Bài viết của tôi</b> gom tất cả bài bạn đã đăng.</li><li><b>Ghi chú Công khai / Riêng tư</b>: trong mỗi ghi chú ở Sổ tay có nút chọn <b>Riêng tư</b> (mặc định, chỉ bạn xem) hoặc <b>Công khai</b>. Ghi chú công khai hiện trên Cộng đồng, tự cập nhật khi bạn sửa; mọi người thả cảm xúc, bình luận và bấm <b>⭐ Lưu</b> để có bản sao trong Sổ tay của họ (ghi kèm nguồn, sửa thoải mái). Chuyển lại Riêng tư thì bài ẩn đi, giữ nguyên lượt lưu và bình luận. Ô <b>Ghi chú</b> ở Cộng đồng gom các ghi chú công khai; mục <b>Ghi chú được yêu thích nhất</b> xếp theo lượt lưu, rồi cảm xúc, bình luận. Chuông báo khi có người lưu ghi chú của bạn.</li><li>Báo cáo chỉ gửi tới quản trị viên (chủ app và người được chủ app cấp quyền trong Cài đặt → Phân quyền quản trị). Quản trị viên nhận báo cáo qua chuông, mở bài để Xoá hoặc Bỏ qua.</li><li>Có bài mới, ô Cộng đồng ở thanh dưới sáng lên kèm số bài. Chuông trong tab Cộng đồng báo ai đã thả cảm xúc, bình luận, trả lời bạn.</li><li>Tên hiển thị là tên bạn đặt trong Cài đặt → Hồ sơ. Không ai thấy email của bạn.</li></ul></div></div>
-        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-settings"/></svg></span><div><b>Giao diện và chủ đề</b><ul><li>Chọn Rừng thiêng, Bình minh hoặc Cực quang trong Cài đặt → Giao diện. <b>Tự động</b> dùng Bình minh ban ngày, Rừng thiêng buổi tối, theo giờ bạn đặt. Lựa chọn lưu trên từng máy.</li><li>Trên máy tính, thanh mục nằm phía trên; thời gian học nằm ở cột bên phải Trang chủ.</li><li>Mở một mục thì màn hình trượt từ phải, quay lại thì trượt từ trái và Trang chủ đứng đúng chỗ cũ.</li><li>Thấy chóng mặt hoặc khó đọc? Bật Giảm chuyển động hoặc Giảm độ trong suốt trong cài đặt của điện thoại hay máy tính, app sẽ tự làm theo.</li></ul></div></div>
+        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-settings"/></svg></span><div><b>Giao diện và chủ đề</b><ul><li>Chọn Rừng thiêng, Bình minh hoặc Cực quang trong Cài đặt → Giao diện. <b>Tự động</b> dùng Bình minh ban ngày, Rừng thiêng buổi tối, theo giờ bạn đặt. Lựa chọn lưu trên từng máy.</li><li>Trên máy tính, thanh mục nằm phía trên; bảng tổng thời gian nằm ở cột bên phải Trang chủ.</li><li>Mở một mục thì màn hình trượt từ phải, quay lại thì trượt từ trái và Trang chủ đứng đúng chỗ cũ.</li><li>Thấy chóng mặt hoặc khó đọc? Bật Giảm chuyển động hoặc Giảm độ trong suốt trong cài đặt của điện thoại hay máy tính, app sẽ tự làm theo.</li></ul></div></div>
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-trash-2"/></svg></span><div><b>Xoá dữ liệu từ vựng (trong Cài đặt)</b><ul><li><b>Học lại các từ đang có</b>: giữ từ, xoá câu đã viết và lịch ôn.</li><li><b>Đặt lại từ đầu</b>: xoá hết từ vựng và lịch sử học từ. Ngữ pháp, Động từ và các mục khác giữ nguyên.</li><li>Không khôi phục được, nên tải file Excel trước.</li><li>Bạn chỉ xoá được dữ liệu của chính mình. Nội dung có sẵn của app không bị xoá.</li></ul></div></div>
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-message"/></svg></span><div><b>Góp ý (trong Cài đặt)</b><ul><li>Chọn Báo lỗi, Ý tưởng hoặc Khác, viết vài dòng rồi bấm Gửi.</li><li>Chỉ chủ app đọc được. Bạn xem lại góp ý đã gửi và trạng thái: Đã gửi → Đã xem → Đã xử lý.</li></ul></div></div>
       </div>
@@ -1032,7 +1032,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script src="js/config.js?v=503a201883"></script>
-  <script src="js/ui.js?v=9b5fe2e023"></script>
+  <script src="js/ui.js?v=8f9cae5342"></script>
   <script src="js/motion.js?v=744e8549f4"></script>
   <script src="js/umlaut.js?v=71177a787e"></script>
   <script src="js/prompts.js?v=7fcdd32d9c"></script>
@@ -1046,8 +1046,9 @@
   <script src="js/nap-core.js?v=474ea06976"></script>
   <script src="js/speech.js?v=245186e21b"></script>
   <script src="js/active.js?v=9c4d1042d1"></script>
-  <script src="js/timeboard.js?v=1c3f7a9233"></script>
-  <script src="js/app.js?v=ce53d081ba"></script>
+  <script src="js/realm-time.js?v=fb41ca0f4b"></script>
+  <script src="js/timeboard.js?v=09889c3afd"></script>
+  <script src="js/app.js?v=eaba760646"></script>
   <script src="js/srs.js?v=d959ca10c6"></script>
   <script src="js/learn.js?v=b449a4f471"></script>
   <script src="js/review.js?v=59a2f9498e"></script>
@@ -1057,7 +1058,7 @@
   <script src="js/errors.js?v=3dedfdf7db"></script>
   <script src="js/verbs-data.js?v=552d7fa4de"></script>
   <script src="js/verbcore.js?v=0f3c104ef2"></script>
-  <script src="js/verbs.js?v=38e0b5c612"></script>
+  <script src="js/verbs.js?v=d93fbe8f24"></script>
   <script src="js/notes.js?v=3e561e7b49"></script>
   <script src="js/feedback.js?v=d6f2354d4e"></script>
   <script src="js/community.js?v=e8003a19af"></script>

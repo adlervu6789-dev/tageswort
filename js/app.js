@@ -21,6 +21,7 @@
   }
   function show(view) {
     window.twShow(view);
+    window.TWRealmTime.enter(view, realm);
     $('main').classList.toggle('wide', view === 'prep-view' || view === 'learn-view' || view === 'review-view' || view === 'bank-view' || view === 'word-view' || /^(verbs|verb|vrv|lesen|lesen-do|sp|sp-part|sp-result|sp-err|gr|gr-day|gr-run|gr-result|gr-err|gr-rep|nap|nap-done|hs)-view$/.test(view));
     window.scrollTo(0, window.TWMotion ? window.TWMotion.scrollFor(view) : 0);
   }
@@ -46,38 +47,19 @@
   function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
 
   // ---------- Trang chủ ----------
-  var DAYS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
   var DAYS_LONG = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
-  function dayKey(d) { return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
 
-  // 7 ngày qua + tỉ lệ nhớ 30 ngày + chuỗi ngày học + lỗi hay gặp nhất (30 ngày).
-  async function loadWeek() {
+  // Tỉ lệ nhớ 30 ngày (Midgard) + lỗi hay gặp nhất 30 ngày (Hel).
+  async function loadMonth() {
     var since = new Date(); since.setHours(0, 0, 0, 0); since.setDate(since.getDate() - 29);
     var r = await Promise.all([
-      db.from('reviews').select('reviewed_at, correct, mode').neq('question_type', 'tra_cuu').gte('reviewed_at', since.toISOString()).limit(5000),
-      db.from('sentences').select('created_at, error_codes').eq('result', 'sai').gte('created_at', since.toISOString()).limit(2000),
-      db.from('words').select('updated_at').neq('status', 'moi').gte('updated_at', since.toISOString()).limit(2000)
+      db.from('reviews').select('correct, mode').neq('question_type', 'tra_cuu').gte('reviewed_at', since.toISOString()).limit(5000),
+      db.from('sentences').select('error_codes').eq('result', 'sai').gte('created_at', since.toISOString()).limit(2000)
     ]);
     if (r[0].error) throw r[0].error;
-    var per = {}, ok = 0, n = 0;
     // Tỉ lệ nhớ chỉ tính lượt ôn theo lịch (luyện tự do không làm sai tỉ lệ).
-    r[0].data.forEach(function (x) { var k = dayKey(new Date(x.reviewed_at)); per[k] = (per[k] || 0) + 1; if (x.mode !== 'tu_do') { n++; if (x.correct) ok++; } });
-    (r[2].data || []).forEach(function (x) { var k = dayKey(new Date(x.updated_at)); if (!per[k]) per[k] = 0.5; });
-    $('stat-rate').textContent = n ? Math.round(ok / n * 100) + '%' : '–';
-    var bars = '', days = '', max = 1, vals = [];
-    for (var i = 6; i >= 0; i--) {
-      var d = new Date(); d.setDate(d.getDate() - i);
-      var v = Math.floor(per[dayKey(d)] || 0); vals.push({ v: v, d: d, now: i === 0 }); if (v > max) max = v;
-    }
-    vals.forEach(function (x) {
-      bars += '<i class="' + (x.now ? 'now' : '') + '" style="height:' + Math.max(4, Math.round(x.v / max * 100)) + '%" title="' + x.v + ' lượt ôn"></i>';
-      days += '<span class="' + (x.now ? 'now' : '') + '">' + DAYS[x.d.getDay()] + '</span>';
-    });
-    $('week-bars').innerHTML = bars; $('week-days').innerHTML = days;
-    var streak = 0, c = new Date();
-    if (!per[dayKey(c)]) c.setDate(c.getDate() - 1); // hôm nay chưa học: tính tới hôm qua
-    while (per[dayKey(c)] && streak < 30) { streak++; c.setDate(c.getDate() - 1); }
-    $('streak-days').textContent = streak + ' ngày';
+    var plan = r[0].data.filter(function (x) { return x.mode !== 'tu_do'; }), ok = plan.filter(function (x) { return x.correct; }).length;
+    $('stat-rate').textContent = plan.length ? Math.round(ok / plan.length * 100) + '%' : '–';
     var codes = {};
     (r[1].data || []).forEach(function (x) { (x.error_codes || []).forEach(function (k) { codes[k] = (codes[k] || 0) + 1; }); });
     var top = Object.keys(codes).sort(function (a, b) { return codes[b] - codes[a]; })[0];
@@ -95,7 +77,7 @@
   // nhờ vậy nút quay lại ở mọi màn học đưa về đúng giới vừa mở.
   var realm = 0;
   function realmTile() { return document.querySelector('.htile[data-realm="' + realm + '"]'); }
-  function backName() { return realm ? realmTile().querySelector('b').textContent : 'Trang chủ'; }
+  function backName() { return realm ? realmTile().querySelector('b').firstChild.textContent.trim() : 'Trang chủ'; }
   function setRealm(n) {
     realm = n;
     var name = backName();
@@ -105,10 +87,12 @@
   function openRealm(n) {
     setRealm(n);
     $('realm-name').textContent = backName();
-    $('realm-func').textContent = realmTile().querySelector('small').textContent;
+    $('realm-func').textContent = realmTile().querySelector('em').textContent;
     document.querySelectorAll('[data-realm-panel]').forEach(function (el) { el.hidden = el.getAttribute('data-realm-panel') !== String(n); });
     show('realm-view');
   }
+  $('open-walhalla').onclick = function () { show('walhalla-view'); };
+  $('wh-back').onclick = loadHome;
   // Rời một bài học: về giới đang ở, hoặc Trang chủ nếu không mở từ giới nào.
   function goBack() {
     if (!realm) return loadHome();
@@ -134,7 +118,8 @@
       $('stat-words').textContent = all.count || 0;
       $('bank-entry-info').textContent = Math.min(all.count || 0, 99999) + ' từ';
       $('stat-due').textContent = due.count || 0;
-      $('rl-due-1').textContent = due.count ? due.count + ' từ cần ôn' : '';
+      $('rl-due-1').textContent = due.count ? due.count + ' từ cần ôn hôm nay' : 'Nạp từ, đặt câu và ôn đúng lúc sắp quên';
+      $('rl-due-1').classList.toggle('due', !!due.count);
       var done = doneToday.count || 0, n = due.count || 0;
       $('review-info').textContent = n ? n + ' từ đến hạn · ~' + Math.max(1, Math.round(n * 20 / 60)) + ' phút' +
         (done ? ' · hôm nay đã ôn ' + done + ' lượt' : '') : 'chưa có từ đến hạn';
@@ -143,7 +128,7 @@
       if (window.TWCommunity) window.TWCommunity.checkNew();
       if (window.TWProfile) window.TWProfile.loadMine().catch(function () {});
       await loadQueue();
-      loadWeek().catch(function () {});
+      loadMonth().catch(function () {});
       window.TWTime.load(db, $('time-board')).catch(function (e) { $('time-board').innerHTML = '<p class="muted small" style="margin:0">Chưa tải được thời gian học: ' + esc(err(e)) + '</p>'; });
     } catch (e) {
       say('home-msg', err(e));
@@ -614,7 +599,7 @@
       var sameUser = session && session.user.id === s.user.id;
       session = s; db = window.twDb;
       // Phiên đăng nhập tự làm mới (mỗi giờ) không được kéo người dùng về trang chủ.
-      var inApp = ['home-view', 'realm-view', 'settings-view', 'prep-view', 'learn-view', 'summary-view', 'errors-view', 'review-view', 'rv-summary-view', 'bank-view', 'word-view', 'verbs-view', 'verb-view', 'vrv-view', 'vrv-summary-view', 'guide-view', 'notes-view', 'note-view', 'feedback-view', 'community-view', 'notif-view', 'lesen-view', 'lesen-do-view', 'sp-view', 'sp-part-view', 'sp-result-view', 'sp-err-view', 'gr-view', 'gr-day-view', 'nap-view', 'nap-done-view', 'hs-view', 'gr-run-view', 'gr-result-view', 'gr-err-view', 'gr-rep-view', 'gr-prac-view', 'gr-prof-view', 'gr-topic-view'].some(function (v) { return !$(v).classList.contains('hidden'); });
+      var inApp = ['home-view', 'realm-view', 'walhalla-view', 'settings-view', 'prep-view', 'learn-view', 'summary-view', 'errors-view', 'review-view', 'rv-summary-view', 'bank-view', 'word-view', 'verbs-view', 'verb-view', 'vrv-view', 'vrv-summary-view', 'guide-view', 'notes-view', 'note-view', 'feedback-view', 'community-view', 'notif-view', 'lesen-view', 'lesen-do-view', 'sp-view', 'sp-part-view', 'sp-result-view', 'sp-err-view', 'gr-view', 'gr-day-view', 'nap-view', 'nap-done-view', 'hs-view', 'gr-run-view', 'gr-result-view', 'gr-err-view', 'gr-rep-view', 'gr-prac-view', 'gr-prof-view', 'gr-topic-view'].some(function (v) { return !$(v).classList.contains('hidden'); });
       if (sameUser && inApp) return;
       loadHome();
     }

@@ -154,7 +154,7 @@
 
   // ---------- Thanh tab dưới ----------
   // Kho từ, Động từ, Sổ lỗi mở từ các giới ở Trang chủ nên thuộc tab Trang chủ.
-  var TAB_OF = { 'home-view': 'home', 'realm-view': 'home', 'bank-view': 'home', 'word-view': 'home', 'verbs-view': 'home', 'verb-view': 'home',
+  var TAB_OF = { 'home-view': 'home', 'realm-view': 'home', 'walhalla-view': 'home', 'bank-view': 'home', 'word-view': 'home', 'verbs-view': 'home', 'verb-view': 'home',
                  'errors-view': 'home', 'settings-view': 'settings', 'guide-view': 'guide',
                  'notes-view': 'notes', 'note-view': 'notes', 'feedback-view': 'settings',
                  'community-view': 'community', 'notif-view': 'community', 'lesen-view': 'home', 'sp-view': 'home', 'sp-part-view': 'home', 'sp-result-view': 'home', 'sp-err-view': 'home',

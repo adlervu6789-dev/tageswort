@@ -775,7 +775,8 @@
     try {
       var r = await db().from('verb_progress').select('verb_id', { count: 'exact', head: true }).lte('due_date', today());
       if (r.error) return;
-      $('rl-due-3').textContent = r.count ? r.count + ' động từ cần ôn' : '';
+      $('rl-due-3').textContent = r.count ? r.count + ' động từ cần ôn hôm nay' : 'Chia và ôn 461 động từ, A1 đến B2';
+      $('rl-due-3').classList.toggle('due', !!r.count);
       $('verb-entry-info').textContent = r.count ? r.count + ' động từ cần ôn' : 'Chia ngôi, dùng thì';
     } catch (e) {}
   }
