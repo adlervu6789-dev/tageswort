@@ -102,17 +102,9 @@ html[data-skin="cuc-quang"] .auth-art { background-image: url(img/brand/lu-khach
 .btn, .tag, .chip.on, .sec-h, .tab.on { font-weight: 700; }
 .h-sec { font-size: 21px; line-height: 1.2; margin: 26px 2px 12px; }
 
-/* ---------- Thanh mục: phẳng, vạch chỉ mục đang mở ---------- */
-:root { --tabbar-h: 72px; }
-.tabbar { left: 0; right: 0; bottom: 0; max-width: none; margin: 0; padding: 0 6px env(safe-area-inset-bottom); border-radius: 0; box-shadow: none; border-top: 1px solid var(--line);
-  background: color-mix(in srgb, var(--surface) 96%, transparent); }
-.tabbar::after { display: none; }
-.tabbar-in { max-width: 560px; }
-.tab { min-height: 62px; border-radius: 0; font-weight: 500; }
+/* ---------- Thanh mục ---------- */
+/* Điện thoại: viên kính nổi của glass.css. Máy tính (từ 1000 px): thanh phẳng ở trên, xem cuối tệp. */
 .tab.on { color: var(--accent); }
-.tab.on .ic { transform: none; }
-.tabbar-in[data-lens]::before { border-radius: 0; box-shadow: none; background: linear-gradient(var(--accent), var(--accent)) center top / 44px 3px no-repeat; }
-body::after { display: none; }
 .tb-logo, .tb-me { display: none; }
 
 /* ---------- Trang chủ ---------- */
@@ -188,11 +180,14 @@ html[data-skin="binh-minh"] .hc-b { --hc: #2B628C; } html[data-skin="binh-minh"]
 
 /* ---------- Màn rộng: thanh mục nằm trên, Trang chủ hai cột ---------- */
 @media (min-width: 1000px) {
-  .tabbar { top: 0; bottom: auto; height: 76px; padding: 0 max(28px, calc((100vw - 1180px) / 2)); border-top: 0; border-bottom: 1px solid var(--line); align-items: center; justify-content: space-between; }
+  :root { --tabbar-h: 72px; }
+  .tabbar { top: 0; left: 0; right: 0; bottom: auto; height: 76px; max-width: none; margin: 0; padding: 0 max(28px, calc((100vw - 1180px) / 2)); border-radius: 0; box-shadow: none; border-bottom: 1px solid var(--line); align-items: center; justify-content: space-between;
+    background: color-mix(in srgb, var(--surface) 96%, transparent); }
+  .tabbar::after, body::after { display: none; }
   body:not(.has-tabbar) .tabbar { transform: translateY(-130%); }
   .tb-logo { display: block; width: 170px; height: 40px; } .tb-me { display: flex; align-items: center; justify-content: flex-end; gap: 10px; min-width: 170px; }
-  .tabbar-in { width: auto; height: 100%; } .tab { flex: none; flex-direction: row; gap: 9px; padding: 0 18px; min-height: 0; height: 100%; font-size: 15px; } .tab .ic { width: 21px; height: 21px; }
-  .tabbar-in[data-lens]::before { background-position: center bottom; background-size: calc(100% - 36px) 3px; }
+  .tabbar-in { width: auto; height: 100%; } .tab.on .ic { transform: none; } .tab { border-radius: 0; font-weight: 500; flex: none; flex-direction: row; gap: 9px; padding: 0 18px; min-height: 0; height: 100%; font-size: 15px; } .tab .ic { width: 21px; height: 21px; }
+  .tabbar-in[data-lens]::before { border-radius: 0; box-shadow: none; background: linear-gradient(var(--accent), var(--accent)) center bottom / calc(100% - 36px) 3px no-repeat; }
   body.has-tabbar #main { max-width: 680px; padding-top: 108px; padding-bottom: 48px; }
   body.has-tabbar #main:has(> #home-view:not(.hidden)) { max-width: 1212px; }
   body.has-tabbar .hdr-search { top: 104px; }
