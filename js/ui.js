@@ -162,7 +162,7 @@
                  'gr-prac-view': 'home', 'gr-prof-view': 'home', 'gr-topic-view': 'home', 'nap-view': 'home', 'nap-done-view': 'home', 'hs-view': 'home' };
   function syncTabbar(view) {
     var tab = TAB_OF[view];
-    if (view === 'feedback-view' && document.body.classList.contains('is-owner')) tab = 'home'; // chủ app mở Góp ý từ màn Quản trị
+    if (view === 'feedback-view' && window.TWApp.fromAdmin()) tab = 'home'; // mở Góp ý từ màn Quản trị
     document.body.classList.toggle('has-tabbar', !!tab);
     document.querySelectorAll('#tabbar .tab').forEach(function (b) {
       var on = b.getAttribute('data-tab') === tab;

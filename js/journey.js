@@ -110,7 +110,7 @@
     board = realm || 0;
     var all = !board, name = all ? 'Walhalla' : REALMS[board - 1].name, me = board;
     $('wh-title').textContent = name;
-    $('wh-back').querySelector('span').textContent = all ? A().backName() : name;
+    $('wh-back').querySelector('span').textContent = all ? (A().fromAdmin() ? 'Quản trị' : 'Trang chủ') : name;
     $('wh-note').textContent = all ? '20 người đi xa nhất. Xếp theo danh hiệu, số Ấn, số huy hiệu, rồi ai đạt trước.' : 'Xếp theo số huy hiệu trong ' + name + ', rồi ai đạt trước.';
     $('wh-body').innerHTML = '<p class="muted small jw-m">Đang tải…</p>';
     A().show('walhalla-view');
@@ -120,18 +120,18 @@
       var rows = r.data || [];
       await root.TWProfile.fetch(rows.map(function (x) { return x.user_id; }));
       if (me !== board) return;
-      $('wh-body').innerHTML = !rows.length ? '<p class="muted small jw-m">Chưa có ai trên bảng.' + (A().isOwner() ? '' : ' Hãy là người đầu tiên nhận huy hiệu.') + '</p>' :
+      $('wh-body').innerHTML = !rows.length ? '<p class="muted small jw-m">Chưa có ai trên bảng. Hãy là người đầu tiên nhận huy hiệu.</p>' :
         rows.map(function (x, i) {
           return (i && x.pos > rows[i - 1].pos + 1 ? '<div class="jw-gap" aria-hidden="true">···</div>' : '') +
             '<div class="jw' + (x.me ? ' me' : '') + '"><b class="jw-p">' + x.pos + '</b>' + root.TWProfile.av(x.user_id, x.name, 40) + '<span class="h-t"><b>' + esc(x.name) + (x.me ? ' <em>Bạn</em>' : '') + '</b><small>' +
             (all ? title(x.title) + ' · ' + counts(x.badges, x.seals) : x.badges + '/5 huy hiệu') + '</small></span>' + (all ? medal(x.title, 40) : '') + '</div>';
-        }).join('') + (A().isOwner() || rows.some(function (x) { return x.me; }) ? '' : '<p class="muted small jw-m">Bạn sẽ có tên ở đây khi nhận huy hiệu đầu tiên.</p>');
+        }).join('') + (rows.some(function (x) { return x.me; }) ? '' : '<p class="muted small jw-m">Bạn sẽ có tên ở đây khi nhận huy hiệu đầu tiên.</p>');
     } catch (e) {
       if (me === board) $('wh-body').innerHTML = '<p class="muted small jw-m">Chưa tải được bảng xếp hạng: ' + esc(A().err(e)) + '</p>';
     }
   }
   $('open-walhalla').onclick = function () { openBoard(0); };
-  $('wh-back').onclick = function () { A().home(); };
+  $('wh-back').onclick = function () { if (A().fromAdmin()) A().openAdmin(); else A().home(); };
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-board], [data-to-realm]');
     if (!b) return;

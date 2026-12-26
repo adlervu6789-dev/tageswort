@@ -67,15 +67,10 @@
     if (top) $('top-error-tag').textContent = top + ' · ' + codes[top] + ' lần';
   }
 
-  // Tài khoản chủ app là tài khoản quản trị: Trang chủ là màn Quản trị, không có phần học.
-  // Nhớ kết quả trên máy để lần sau mở là đúng ngay, rồi vẫn hỏi lại máy chủ. Quyền thật do máy chủ kiểm tra.
-  var owner = false;
-  function setOwner(on) {
-    owner = on;
-    document.body.classList.toggle('is-owner', on);
-    $('tab-home-t').textContent = on ? 'Quản trị' : 'Trang chủ';
-    $('fb-back-t').textContent = on ? 'Quản trị' : 'Cài đặt';
-  }
+  // Chủ app dùng app như mọi người học, có thêm mục Quản trị ở Trang chủ. Quyền thật do máy chủ kiểm tra.
+  // Nhớ kết quả trên máy để lần sau mở là hiện ngay.
+  var owner = false, fromAdmin = false;
+  function setOwner(on) { owner = on; $('home-admin').hidden = !on; }
   async function checkOwner() {
     var key = 'tw_owner_' + session.user.id, r = await db.rpc('is_app_owner');
     if (r.error) return owner;
@@ -85,7 +80,6 @@
 
   function loadHome() {
     setRealm(0);
-    if (owner) { show('admin-view'); return window.TWAdmin.home(); }
     show('home-view');
     return refresh();
   }
@@ -94,9 +88,9 @@
   // nhờ vậy nút quay lại ở mọi màn học đưa về đúng giới vừa mở.
   var realm = 0;
   function realmTile() { return document.querySelector('.htile[data-realm="' + realm + '"]'); }
-  function backName() { return realm ? realmTile().querySelector('b').firstChild.textContent.trim() : owner ? 'Quản trị' : 'Trang chủ'; }
+  function backName() { return realm ? realmTile().querySelector('b').firstChild.textContent.trim() : 'Trang chủ'; }
   function setRealm(n) {
-    realm = n;
+    realm = n; fromAdmin = false;
     var name = backName();
     document.querySelectorAll('[data-back]').forEach(function (el) { el.textContent = name; });
     document.querySelectorAll('[data-back-label]').forEach(function (el) { el.setAttribute('aria-label', 'Về ' + name); });
@@ -109,6 +103,9 @@
     window.TWJourney.paintRealm();
     show('realm-view');
   }
+  function openAdmin() { setRealm(0); show('admin-view'); return window.TWAdmin.home(); }
+  $('open-admin').onclick = openAdmin;
+  $('ad-back').onclick = loadHome;
   $('open-about').onclick = function () { show('about-view'); };
   $('about-back').onclick = loadHome;
   document.querySelectorAll('[data-open-tab]').forEach(function (b) {
@@ -122,7 +119,6 @@
   }
 
   async function refresh() {
-    if (owner) return;
     say('home-msg', '');
     var now = new Date();
     $('home-date').textContent = DAYS_LONG[now.getDay()] + ', ' + now.getDate() + '/' + (now.getMonth() + 1);
@@ -152,6 +148,7 @@
       await loadQueue();
       loadMonth().catch(function () {});
       window.TWJourney.load().catch(function () {});
+      if (owner) window.TWAdmin.count().catch(function () {});
       window.TWTime.load(db, $('time-board')).catch(function (e) { $('time-board').innerHTML = '<p class="muted small" style="margin:0">Chưa tải được thời gian học: ' + esc(err(e)) + '</p>'; });
     } catch (e) {
       say('home-msg', err(e));
@@ -561,7 +558,7 @@
   });
 
   // ---------- Điều hướng: thanh tab dưới ----------
-  function openSettings() {
+  function openSettings() { fromAdmin = false;
     show('settings-view');
     $('who-email').textContent = session.user.email;
     paintTheme();
@@ -615,7 +612,9 @@
     home: function () { return goBack(); }, realm: function () { return realm; }, openRealm: openRealm, backName: backName,
     // Ô báo của màn đang mở: trong một giới, ở Trang chủ, hoặc '' nếu đang ở màn khác.
     msgId: function () { return !$('realm-view').classList.contains('hidden') ? 'realm-msg' : !$('home-view').classList.contains('hidden') ? 'home-msg' : ''; },
-    settingsView: openSettings, isOwner: function () { return owner; },
+    settingsView: openSettings,
+    // Màn mở từ Quản trị (Góp ý, Walhalla) quay lại Quản trị.
+    openAdmin: openAdmin, fromAdmin: function (on) { if (on) fromAdmin = true; return fromAdmin; },
     db: function () { return db; },
     session: function () { return session; },
     start: function (s) {
@@ -627,12 +626,12 @@
       var known = null, uid = s.user.id;
       try { known = localStorage.getItem('tw_owner_' + uid); } catch (e) { /* bỏ qua */ }
       setOwner(known === '1');
-      if (known !== null) loadHome();
-      checkOwner().catch(function () { return owner; }).then(function (on) {
-        if (!session || session.user.id !== uid) return;
-        if (known !== null && on === owner) return;
-        setOwner(on); loadHome();
-      });
+      loadHome();
+      checkOwner().then(function (on) {
+        if (!session || session.user.id !== uid || on === owner) return;
+        setOwner(on);
+        if (on) window.TWAdmin.count().catch(function () {});
+      }).catch(function () { /* mất mạng: giữ kết quả lần trước */ });
     }
   };
 })();

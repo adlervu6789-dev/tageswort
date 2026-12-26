@@ -1,4 +1,4 @@
-// Màn Quản trị (Trang chủ của chủ app) và Phân quyền quản trị (Cài đặt): chỉ quản trị viên thấy; chỉ chủ app thêm/gỡ quyền.
+// Màn Quản trị (chủ app mở từ Trang chủ) và Phân quyền quản trị (Cài đặt): chỉ quản trị viên thấy; chỉ chủ app thêm/gỡ quyền.
 (function () {
   'use strict';
   var A = window.TWApp;
@@ -77,19 +77,26 @@
       return '<div class="ad-r"><span>' + name + '</span><i><u style="width:' + (max && s ? Math.max(2, Math.round(s / max * 100)) : 0) + '%"></u></i><b>' + (s ? hours(s) : '–') + '</b></div>';
     }).join('');
   }
+  // Dòng Quản trị ở Trang chủ: báo ngay khi có việc cần xử lý.
+  async function count() {
+    var r = await db().rpc('admin_overview'); if (r.error) throw r.error;
+    var v = r.data, a = [];
+    if (v.feedback_new) a.push(v.feedback_new + ' góp ý mới');
+    if (v.reports) a.push(v.reports + ' báo cáo');
+    $('open-admin-n').textContent = a.length ? a.join(' · ') : 'Số liệu, góp ý, báo cáo, phân quyền';
+    $('open-admin-n').classList.toggle('due', !!a.length);
+  }
   async function home() {
     A.say('ad-msg', '');
-    if (window.TWCommunity) window.TWCommunity.checkNew();
-    if (window.TWProfile) window.TWProfile.loadMine().catch(function () {});
     try {
       var r = await db().rpc('admin_overview');
       if (r.error) throw r.error;
       paintHome(r.data);
     } catch (e) { A.say('ad-msg', 'Chưa tải được số liệu: ' + A.err(e)); }
   }
-  $('ad-feedback').onclick = function () { window.TWFeedback.open(); };
+  $('ad-feedback').onclick = function () { A.fromAdmin(true); window.TWFeedback.open(); };
   $('ad-reports').onclick = function () { window.TWCommunity.openNotif(); };
-  $('ad-walhalla').onclick = function () { $('open-walhalla').click(); };
+  $('ad-walhalla').onclick = function () { A.fromAdmin(true); $('open-walhalla').click(); };
 
-  window.TWAdmin = { load: load, home: home };
+  window.TWAdmin = { load: load, home: home, count: count };
 })();
