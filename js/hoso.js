@@ -1,4 +1,4 @@
-// Hồ sơ năng lực: trình độ ước tính, việc nên luyện tiếp, từng kỹ năng theo từng mức; mục Huy hiệu do js/journey.js vẽ.
+// Hồ sơ năng lực: trình độ ước tính, việc nên luyện tiếp, từng kỹ năng theo từng mức; mục Hành trình do js/journey.js vẽ.
 // Chỉ đọc dữ liệu đã có (ôn từ, động từ, Ngữ Pháp, Luyện đọc, Luyện nói, câu tự viết, câu AI). Cách tính: TWNap.profile.
 (function () {
   'use strict';

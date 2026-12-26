@@ -7,7 +7,7 @@
   var KIND_C = { loi: 'red', y_tuong: 'c-blue', khac: 'c-slate' };
   var STATUS = { moi: 'Đã gửi', da_xem: 'Đã xem', xong: 'Đã xử lý' };
   var STATUS_C = { moi: 'c-slate', da_xem: 'gold', xong: 'green' };
-  var kind = 'y_tuong', admin = null, all = [], filter = 'mo', busy = false;
+  var kind = 'y_tuong', admin = false, all = [], filter = 'mo', busy = false;
 
   function db() { return A.db(); }
   function esc(s) { return A.esc(s); }
@@ -45,10 +45,7 @@
   }
 
   async function load() {
-    if (admin === null) {
-      var a = await db().rpc('is_admin');
-      admin = !a.error && a.data === true;
-    }
+    admin = await A.isAdmin();
     var r = await db().from('feedback').select('id,user_id,kind,body,status,created_at').order('created_at', { ascending: false }).limit(300);
     if (r.error) throw r.error;
     all = r.data || [];

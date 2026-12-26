@@ -4,6 +4,7 @@
 Cách chạy: python3 scripts/cuu_gioi_images.py <thư mục tranh 1.png … 9.png> <thư mục Walhalla đã giải nén>
 Tranh cây Yggdrasil: python3 scripts/cuu_gioi_images.py --cay <thư mục CAY-3x2-*.png, CAY-21x9-*.png>
 Huy hiệu: python3 scripts/cuu_gioi_images.py --huy-hieu <thư mục HH-giới-số.png>; xong thì thêm số giới vào ART trong js/journey.js.
+Tranh đầu câu chuyện: python3 scripts/cuu_gioi_images.py --truyen <thư mục tranh 1.png … 9.png>
 Ảnh gốc không nằm trong repo. Thay tranh thì đổi cả tên file (trình duyệt có thể còn giữ ảnh cũ).
 """
 import sys
@@ -44,7 +45,16 @@ def badges(folder):
         image = Image.open(path).convert("RGBA")
         # Bỏ lề trong suốt để vòng khung chạm mép ảnh.
         image = image.crop(image.getchannel("A").point(lambda a: 255 if a > 127 else 0).getbbox())
-        save(image, f"{path.stem.lower()}-192.webp", 192)
+        for width in (192, 384):
+            save(image, f"{path.stem.lower()}-{width}.webp", width)
+
+
+def tales(folder):
+    """Tranh ngang 16:9 đầu câu chuyện, cắt từ 9 tranh vuông (bỏ dấu công cụ vẽ ở góc dưới bên phải)."""
+    for n, top in {1: 22, 2: 32, 3: 8, 4: 29, 5: 12, 6: 16, 7: 24, 8: 14, 9: 8}.items():
+        image = Image.open(Path(folder) / f"{n}.png").convert("RGB")
+        side, top = image.width, round(image.height * top / 100)
+        save(image.crop((0, top, side, top + side * 9 // 16)), f"gioi-{n}-rong-960.webp", 960, 78)
 
 
 def main(realms, walhalla):
@@ -68,6 +78,8 @@ def main(realms, walhalla):
 if __name__ == "__main__":
     if sys.argv[1] == "--cay":
         tree(sys.argv[2])
+    elif sys.argv[1] == "--truyen":
+        tales(sys.argv[2])
     elif sys.argv[1] == "--huy-hieu":
         badges(sys.argv[2])
     else:
