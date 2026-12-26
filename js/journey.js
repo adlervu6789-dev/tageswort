@@ -58,7 +58,7 @@
   }
 
   // Ấn 9 đã vẽ lại nên mang tên mới, trình duyệt không lấy nhầm ảnh cũ.
-  function sealSrc(n, w) { return 'img/cuu-gioi/an-' + (n === 9 ? '9b' : n) + '-' + w + '.webp'; }
+  function sealSrc(n, w) { return 'img/cuu-gioi/an-' + (n === 9 ? '9c' : n) + '-' + w + '.webp'; }
   var api = { sealSrc: sealSrc, TITLES: TITLES, REALMS: REALMS, title: title, missing: missing, news: news, pick: pick, NEEDS: NEEDS };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
 

@@ -4,7 +4,7 @@
 Cách chạy: python3 scripts/cuu_gioi_images.py <thư mục tranh 1.png … 9.png> <thư mục Walhalla đã giải nén>
 Tranh cây Yggdrasil: python3 scripts/cuu_gioi_images.py --cay <thư mục CAY-3x2-*.png, CAY-21x9-*.png>
 Huy hiệu: python3 scripts/cuu_gioi_images.py --huy-hieu <thư mục HH-giới-số.png>; xong thì thêm số giới vào ART trong js/journey.js.
-Ấn vẽ lại: python3 scripts/cuu_gioi_images.py --an <ảnh Ấn.png> <tên mới, ví dụ an-9b>; xong thì sửa tên trong sealSrc ở js/journey.js.
+Ấn vẽ lại: python3 scripts/cuu_gioi_images.py --an <ảnh Ấn.png> <tên mới, ví dụ an-9c>; xong thì sửa tên trong sealSrc ở js/journey.js.
 Tranh đầu câu chuyện: python3 scripts/cuu_gioi_images.py --truyen <thư mục tranh 1.png … 9.png>
 Ảnh gốc không nằm trong repo. Thay tranh thì đổi cả tên file (trình duyệt có thể còn giữ ảnh cũ).
 """
