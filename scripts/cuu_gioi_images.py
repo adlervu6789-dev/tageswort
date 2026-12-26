@@ -3,6 +3,7 @@
 
 Cách chạy: python3 scripts/cuu_gioi_images.py <thư mục tranh 1.png … 9.png> <thư mục Walhalla đã giải nén>
 Tranh cây Yggdrasil: python3 scripts/cuu_gioi_images.py --cay <thư mục CAY-3x2-*.png, CAY-21x9-*.png>
+Huy hiệu: python3 scripts/cuu_gioi_images.py --huy-hieu <thư mục HH-giới-số.png>; xong thì thêm số giới vào ART trong js/journey.js.
 Ảnh gốc không nằm trong repo. Thay tranh thì đổi cả tên file (trình duyệt có thể còn giữ ảnh cũ).
 """
 import sys
@@ -38,6 +39,14 @@ def tree(folder):
             save(image, f"cay-{ratio}-{skin}.webp", width, 80)
 
 
+def badges(folder):
+    for path in sorted(Path(folder).glob("HH-[1-9]-[1-5].png")):
+        image = Image.open(path).convert("RGBA")
+        # Bỏ lề trong suốt để vòng khung chạm mép ảnh.
+        image = image.crop(image.getchannel("A").point(lambda a: 255 if a > 127 else 0).getbbox())
+        save(image, f"{path.stem.lower()}-192.webp", 192)
+
+
 def main(realms, walhalla):
     for n, (side, left, top) in CROPS.items():
         image = Image.open(Path(realms) / f"{n}.png").convert("RGB")
@@ -59,5 +68,7 @@ def main(realms, walhalla):
 if __name__ == "__main__":
     if sys.argv[1] == "--cay":
         tree(sys.argv[2])
+    elif sys.argv[1] == "--huy-hieu":
+        badges(sys.argv[2])
     else:
         main(*sys.argv[1:3])

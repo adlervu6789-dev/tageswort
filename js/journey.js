@@ -14,6 +14,7 @@
     { name: 'Muspelheim', seal: 'Gươm lửa của Surtr', b: ['Ngựa Alsvid', 'Sól', 'Con trai Muspell', 'Sinmara', 'Surtr'] },
     { name: 'Asgard', seal: 'Giáo Gungnir', b: ['Idun', 'Týr', 'Frigg', 'Thor', 'Odin'] }
   ];
+  var ART = [1]; // Các giới đã có tranh huy hiệu, giới còn lại hiện biểu tượng tạm.
   function title(n) { return TITLES[n - 1] || TITLES[0]; }
   function mine(j, realm) { return j.badges.filter(function (b) { return b.realm === realm; }).map(function (b) { return b.n; }); }
 
@@ -83,7 +84,11 @@
   }
   function seal(n, on, w) { return '<img class="seal' + (on ? ' on' : '') + '" src="img/cuu-gioi/an-' + n + '-' + (w > 96 ? 384 : 192) + '.webp" width="' + w + '" height="' + w + '" alt="" loading="lazy">'; }
   function dots(n, got) { return '<span class="dots" role="img" aria-label="' + got.length + ' trên 5 huy hiệu">' + REALMS[n - 1].b.map(function (x, k) { return '<i' + (got.indexOf(k + 1) >= 0 ? ' class="on"' : '') + '></i>'; }).join('') + '</span>'; }
-  // Trong một giới: Ấn và 5 huy hiệu. Biểu tượng huy hiệu là chỗ giữ, sẽ thay bằng tranh của từng nhân vật.
+  // Trong một giới: Ấn và 5 huy hiệu. Huy hiệu chưa mở hiện tranh xám mờ, giống Ấn.
+  function badge(realm, n, on) {
+    if (ART.indexOf(realm) < 0) return '<span class="jb-c">' + ic(on ? 'star' : 'lock') + '</span>';
+    return '<span class="jb-a"><img class="seal' + (on ? ' on' : '') + '" src="img/cuu-gioi/hh-' + realm + '-' + n + '-192.webp" width="80" height="80" alt="" loading="lazy">' + (on ? '' : '<i>' + ic('lock') + '</i>') + '</span>';
+  }
   function paintRealm() {
     var n = A().realm(), box = $('realm-badges');
     box.hidden = !n || !ready();
@@ -92,7 +97,7 @@
     box.innerHTML = '<h2 class="h-sec">Huy hiệu của ' + R.name + '</h2><div class="card jb"><div class="jb-s">' + seal(n, full, 104) + '<div><small class="muted">Ấn của giới</small><h3>' + esc(R.seal) + '</h3><p>' +
       (full ? 'Đã nhận. Bạn có đủ 5 huy hiệu.' : 'Học và luyện trong giới này để mở từng huy hiệu. Đủ 5 thì nhận Ấn.') + '</p></div></div><div class="jb-g">' + R.b.map(function (name, i) {
       var on = got.indexOf(i + 1) >= 0;
-      return '<div class="jb-i' + (on ? ' on' : '') + '"><span class="jb-c">' + ic(on ? 'star' : 'lock') + '</span><b>' + esc(name) + '</b><small>' + (on ? 'Đã nhận' : 'Chưa mở') + '</small></div>';
+      return '<div class="jb-i' + (on ? ' on' : '') + '">' + badge(n, i + 1, on) + '<b>' + esc(name) + '</b><small>' + (on ? 'Đã nhận' : 'Chưa mở') + '</small></div>';
     }).join('') + '</div><button type="button" class="btn sec" data-board="' + n + '">' + ic('trophy') + 'Bảng xếp hạng của ' + R.name + '</button></div>';
   }
   // Mục Huy hiệu của Hồ sơ năng lực: danh hiệu, cây, điều còn thiếu và chín Ấn.
