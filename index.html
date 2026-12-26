@@ -21,7 +21,7 @@
   <link rel="preload" href="fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css?v=835e6a35e5">
   <link rel="stylesheet" href="glass.css?v=486d3a0f4d">
-  <link rel="stylesheet" href="themes.css?v=78b2086b54">
+  <link rel="stylesheet" href="themes.css?v=a24982119c">
 </head>
 <body>
   <script src="js/icons.js?v=74b9acb8b7"></script>
@@ -103,6 +103,12 @@
             <button type="button" class="hrow" id="open-walhalla"><span class="tile hc-o"><svg class="ic"><use href="#i-trophy"/></svg></span><span class="h-t"><b>Walhalla</b><small>Bảng xếp hạng những người đi xa nhất</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
             <button type="button" class="hrow" id="open-hoso"><span class="tile hc-p"><svg class="ic"><use href="#i-chart-column"/></svg></span><span class="h-t"><b>Hồ sơ năng lực</b><small>Bạn vững gì, nên luyện gì trước</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
           </div>
+          <h2 class="h-sec">Ứng dụng</h2>
+          <div class="card hlist">
+            <button type="button" class="hrow" data-open-tab="settings"><span class="tile hc-b"><svg class="ic"><use href="#i-settings"/></svg></span><span class="h-t"><b>Cài đặt</b><small>Tài khoản, giao diện và dữ liệu</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+            <button type="button" class="hrow" data-open-tab="guide"><span class="tile hc-g"><svg class="ic"><use href="#i-circle-help"/></svg></span><span class="h-t"><b>Hướng dẫn sử dụng</b><small>Cách dùng từng phần của app</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+            <button type="button" class="hrow" id="open-about"><span class="tile hc-o"><svg class="ic"><use href="#i-info"/></svg></span><span class="h-t"><b>Về Tageswort</b><small>Tầm nhìn, sứ mệnh và giá trị</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+          </div>
         </div>
       </div>
     </section>
@@ -112,6 +118,39 @@
       <button type="button" class="link back" id="wh-back"><svg class="ic"><use href="#i-chevron-left"/></svg>Trang chủ</button>
       <div class="page-h"><h1 class="lt">Walhalla</h1><span class="muted">Bảng xếp hạng</span></div>
       <div class="card rl-soon"><b>Bảng xếp hạng sắp mở</b><p class="muted small">20 người đi xa nhất sẽ có tên ở đây, xếp theo danh hiệu, số Ấn rồi số huy hiệu. Bảng mở cùng lúc với huy hiệu.</p></div>
+    </section>
+
+    <section id="about-view" class="hidden">
+      <button type="button" class="link back" id="about-back"><svg class="ic"><use href="#i-chevron-left"/></svg>Trang chủ</button>
+      <div class="page-h"><h1 class="lt">Về Tageswort</h1></div>
+      <div class="card ab-card ab-hero">
+        <span class="logo-h" role="img" aria-label="Tageswort"></span>
+        <p class="ab-line" lang="de">Der erste Schritt nach Deutschland</p>
+        <p class="muted small">Bước đầu tiên đến nước Đức</p>
+        <p>Trong tiếng Đức, <i lang="de">der Tag</i> là ngày, <i lang="de">das Wort</i> là từ. Tageswort là “từ của ngày”: mỗi ngày một chút, đều đặn.</p>
+      </div>
+      <h2 class="h-sec">Tầm nhìn</h2>
+      <div class="card ab-card">
+        <p><b>Mọi hành trình đến nước Đức đều có bước chân đầu tiên. Chúng tôi muốn bước chân ấy là Tageswort.</b></p>
+        <p>Tageswort hướng tới trở thành công cụ đầu tiên được lựa chọn trên hành trình đến nước Đức. Là người bạn đồng hành mỗi ngày của những ai đang học tiếng Đức. Là công cụ được các giáo viên tiếng Đức tin tưởng đề xuất để học viên ôn và học mỗi ngày.</p>
+        <p>Để ở bất kỳ nơi đâu, bất kỳ ai cũng có thể từng bước xây dựng năng lực tiếng Đức của mình, từ A1 đến C2, trên một nền tảng vững chắc.</p>
+      </div>
+      <h2 class="h-sec">Sứ mệnh</h2>
+      <div class="card ab-card">
+        <p><b>Học hôm nay, dùng mãi về sau.</b></p>
+        <p>Tageswort là công cụ học tập đắc lực, giúp bạn học và rèn luyện tiếng Đức mỗi ngày bằng những công cụ dễ dùng, thú vị và hiệu quả, để điều bạn học dùng được trong học tập, công việc và đời sống thường ngày.</p>
+        <p>Để khi cần cất lời, giữa cuộc sống hay trong phòng thi, bạn tự tin vào năng lực giao tiếp tiếng Đức của chính mình.</p>
+      </div>
+      <h2 class="h-sec">Giá trị cốt lõi</h2>
+      <div class="card ab-card"><ol class="ab-vals">
+        <li><b>Cá nhân hóa</b><span>Từ bạn chọn, câu bạn viết, lỗi bạn mắc: tất cả trở thành bài học của riêng bạn.</span></li>
+        <li><b>Tự do theo cách riêng</b><span>Không giáo trình nào bắt buộc. Bạn chọn học gì, ôn thế nào và bắt đầu từ trình độ nào.</span></li>
+        <li><b>Phản ánh đúng năng lực</b><span>Bạn thấy rõ mình vững ở đâu, yếu ở đâu. Khi chưa đủ bài để kết luận, Tageswort nói thẳng là chưa đủ.</span></li>
+        <li><b>Tri thức trong tầm tay</b><span>Từ đã học, lỗi đã gặp, ghi chú đã viết đều ở một nơi, mở ra là thấy.</span></li>
+        <li><b>Niềm vui trên hành trình chinh phục tri thức</b><span>Học tiếng Đức là một chuyến đi qua thế giới thần thoại Bắc Âu, nơi mỗi tiến bộ mở ra một chặng đường mới.</span></li>
+        <li><b>Thực dụng</b><span>Học là để dùng. Một từ chỉ vào Kho từ khi bạn đã tự đặt câu với nó.</span></li>
+        <li><b>Mỗi ngày vun đắp, tạo nên kết quả lớn</b><span>Mỗi từ học được là một chiếc lá. Ngày nối ngày, lá thành tán cây.</span></li>
+      </ol></div>
     </section>
 
     <!-- Bên trong một giới: menu con. Tên giới lấy từ ô ở Trang chủ (js/app.js). -->
@@ -1032,7 +1071,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script src="js/config.js?v=503a201883"></script>
-  <script src="js/ui.js?v=8f9cae5342"></script>
+  <script src="js/ui.js?v=69f6b5238e"></script>
   <script src="js/motion.js?v=744e8549f4"></script>
   <script src="js/umlaut.js?v=71177a787e"></script>
   <script src="js/prompts.js?v=7fcdd32d9c"></script>
@@ -1048,7 +1087,7 @@
   <script src="js/active.js?v=9c4d1042d1"></script>
   <script src="js/realm-time.js?v=fb41ca0f4b"></script>
   <script src="js/timeboard.js?v=09889c3afd"></script>
-  <script src="js/app.js?v=eaba760646"></script>
+  <script src="js/app.js?v=ee2682a1f0"></script>
   <script src="js/srs.js?v=d959ca10c6"></script>
   <script src="js/learn.js?v=b449a4f471"></script>
   <script src="js/review.js?v=59a2f9498e"></script>
