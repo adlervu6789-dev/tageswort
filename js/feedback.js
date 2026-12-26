@@ -55,6 +55,7 @@
   }
 
   async function open() {
+    $('fb-back-t').textContent = A.fromAdmin() ? 'Quản trị' : 'Cài đặt';
     A.show('feedback-view');
     A.say('fb-msg', '');
     $('fb-mine').innerHTML = '<p class="muted small" style="margin:4px 2px">Đang tải…</p>';
@@ -88,7 +89,7 @@
     A.say('fb-msg', 'Đã gửi. Cảm ơn bạn đã góp ý!', true);
     all.unshift(r.data); paint();
   };
-  $('fb-back').onclick = function () { A.settingsView(); };
+  $('fb-back').onclick = function () { if (A.fromAdmin()) A.openAdmin(); else A.settingsView(); };
   $('fb-filter').addEventListener('click', function (e) {
     var b = e.target.closest('[data-fb-f]'); if (!b) return;
     filter = b.getAttribute('data-fb-f');

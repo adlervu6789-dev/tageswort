@@ -132,6 +132,7 @@
     // Mở để luyện đúng một chỗ yếu: chỉ áp dụng cho lần này, lần sau mở từ Menu thì trở lại "App chọn giúp".
     if (preset && preset.codes && preset.codes.length) setP(area, { mode: 'tu', codes: preset.codes.slice(), kind: 'mix', diff: 'mix', pre: 1 });
     else if (P(area).pre) setP(area, { mode: 'auto', codes: [], pre: 0 });
+    if (preset && preset.level) setP(area, { level: preset.level });
     if (preset && preset.part) setP(area, { part: preset.part });
     if (window.TWSprechenUi) window.TWSprechenUi.leave(); // mở từ Luyện nói: dừng ghi âm
     A().show('nap-view'); window.scrollTo(0, 0); render(true);

@@ -67,6 +67,17 @@
     if (top) $('top-error-tag').textContent = top + ' · ' + codes[top] + ' lần';
   }
 
+  // Chủ app dùng app như mọi người học, có thêm mục Quản trị ở Trang chủ. Quyền thật do máy chủ kiểm tra.
+  // Nhớ kết quả trên máy để lần sau mở là hiện ngay.
+  var owner = false, fromAdmin = false;
+  function setOwner(on) { owner = on; $('home-admin').hidden = !on; }
+  async function checkOwner() {
+    var key = 'tw_owner_' + session.user.id, r = await db.rpc('is_app_owner');
+    if (r.error) return owner;
+    try { localStorage.setItem(key, r.data === true ? '1' : '0'); } catch (e) { /* trình duyệt chặn lưu tạm: bỏ qua */ }
+    return r.data === true;
+  }
+
   function loadHome() {
     setRealm(0);
     show('home-view');
@@ -79,7 +90,7 @@
   function realmTile() { return document.querySelector('.htile[data-realm="' + realm + '"]'); }
   function backName() { return realm ? realmTile().querySelector('b').firstChild.textContent.trim() : 'Trang chủ'; }
   function setRealm(n) {
-    realm = n;
+    realm = n; fromAdmin = false;
     var name = backName();
     document.querySelectorAll('[data-back]').forEach(function (el) { el.textContent = name; });
     document.querySelectorAll('[data-back-label]').forEach(function (el) { el.setAttribute('aria-label', 'Về ' + name); });
@@ -89,11 +100,14 @@
     $('realm-name').textContent = backName();
     $('realm-func').textContent = realmTile().querySelector('em').textContent;
     document.querySelectorAll('[data-realm-panel]').forEach(function (el) { el.hidden = el.getAttribute('data-realm-panel') !== String(n); });
+    window.TWJourney.paintRealm();
     show('realm-view');
   }
-  $('open-walhalla').onclick = function () { show('walhalla-view'); };
+  function openAdmin() { setRealm(0); show('admin-view'); return window.TWAdmin.home(); }
+  $('open-admin').onclick = openAdmin;
+  $('ad-back').onclick = loadHome;
   $('open-about').onclick = function () { show('about-view'); };
-  $('wh-back').onclick = $('about-back').onclick = loadHome;
+  $('about-back').onclick = loadHome;
   document.querySelectorAll('[data-open-tab]').forEach(function (b) {
     b.onclick = function () { $('tabbar').querySelector('[data-tab="' + b.getAttribute('data-open-tab') + '"]').click(); };
   });
@@ -133,6 +147,8 @@
       if (window.TWProfile) window.TWProfile.loadMine().catch(function () {});
       await loadQueue();
       loadMonth().catch(function () {});
+      window.TWJourney.load().catch(function () {});
+      if (owner) window.TWAdmin.count().catch(function () {});
       window.TWTime.load(db, $('time-board')).catch(function (e) { $('time-board').innerHTML = '<p class="muted small" style="margin:0">Chưa tải được thời gian học: ' + esc(err(e)) + '</p>'; });
     } catch (e) {
       say('home-msg', err(e));
@@ -542,7 +558,7 @@
   });
 
   // ---------- Điều hướng: thanh tab dưới ----------
-  function openSettings() {
+  function openSettings() { fromAdmin = false;
     show('settings-view');
     $('who-email').textContent = session.user.email;
     paintTheme();
@@ -593,19 +609,29 @@
 
   window.TWApp = {
     esc: esc, say: say, show: show, copyText: copyText, err: err, addBox: addBox, cleanQuery: cleanQuery, addToPrep: addToPrep, openPrep: function () { return openPrep(); },
-    home: function () { return goBack(); }, backName: backName,
+    home: function () { return goBack(); }, realm: function () { return realm; }, openRealm: openRealm, backName: backName,
     // Ô báo của màn đang mở: trong một giới, ở Trang chủ, hoặc '' nếu đang ở màn khác.
     msgId: function () { return !$('realm-view').classList.contains('hidden') ? 'realm-msg' : !$('home-view').classList.contains('hidden') ? 'home-msg' : ''; },
     settingsView: openSettings,
+    // Màn mở từ Quản trị (Góp ý, Walhalla) quay lại Quản trị.
+    openAdmin: openAdmin, fromAdmin: function (on) { if (on) fromAdmin = true; return fromAdmin; },
     db: function () { return db; },
     session: function () { return session; },
     start: function (s) {
       var sameUser = session && session.user.id === s.user.id;
       session = s; db = window.twDb;
       // Phiên đăng nhập tự làm mới (mỗi giờ) không được kéo người dùng về trang chủ.
-      var inApp = ['home-view', 'realm-view', 'walhalla-view', 'about-view', 'settings-view', 'prep-view', 'learn-view', 'summary-view', 'errors-view', 'review-view', 'rv-summary-view', 'bank-view', 'word-view', 'verbs-view', 'verb-view', 'vrv-view', 'vrv-summary-view', 'guide-view', 'notes-view', 'note-view', 'feedback-view', 'community-view', 'notif-view', 'lesen-view', 'lesen-do-view', 'sp-view', 'sp-part-view', 'sp-result-view', 'sp-err-view', 'gr-view', 'gr-day-view', 'nap-view', 'nap-done-view', 'hs-view', 'gr-run-view', 'gr-result-view', 'gr-err-view', 'gr-rep-view', 'gr-prac-view', 'gr-prof-view', 'gr-topic-view'].some(function (v) { return !$(v).classList.contains('hidden'); });
+      var inApp = ['home-view', 'admin-view', 'realm-view', 'walhalla-view', 'about-view', 'settings-view', 'prep-view', 'learn-view', 'summary-view', 'errors-view', 'review-view', 'rv-summary-view', 'bank-view', 'word-view', 'verbs-view', 'verb-view', 'vrv-view', 'vrv-summary-view', 'guide-view', 'notes-view', 'note-view', 'feedback-view', 'community-view', 'notif-view', 'lesen-view', 'lesen-do-view', 'sp-view', 'sp-part-view', 'sp-result-view', 'sp-err-view', 'gr-view', 'gr-day-view', 'nap-view', 'nap-done-view', 'hs-view', 'gr-run-view', 'gr-result-view', 'gr-err-view', 'gr-rep-view', 'gr-prac-view', 'gr-prof-view', 'gr-topic-view'].some(function (v) { return !$(v).classList.contains('hidden'); });
       if (sameUser && inApp) return;
+      var known = null, uid = s.user.id;
+      try { known = localStorage.getItem('tw_owner_' + uid); } catch (e) { /* bỏ qua */ }
+      setOwner(known === '1');
       loadHome();
+      checkOwner().then(function (on) {
+        if (!session || session.user.id !== uid || on === owner) return;
+        setOwner(on);
+        if (on) window.TWAdmin.count().catch(function () {});
+      }).catch(function () { /* mất mạng: giữ kết quả lần trước */ });
     }
   };
 })();

@@ -19,7 +19,7 @@
   ];
   // Đang mở một giới thì mọi màn học tính cho giới đó. Động từ luôn là Jötunheim, kể cả khi luyện tiếp từ Kho từ.
   function realmOf(view, realm) {
-    if (/^(home|settings|guide|notes|note|community|notif|feedback|hs|walhalla|auth|reset)-view$/.test(view || '')) return 0;
+    if (/^(home|admin|settings|guide|notes|note|community|notif|feedback|hs|walhalla|auth|reset)-view$/.test(view || '')) return 0;
     if (/^(verbs|verb|vrv|vrv-summary)-view$/.test(view || '')) return 3;
     if (realm) return realm;
     var hit = VIEWS.filter(function (v) { return v[0].test(view || ''); })[0];
@@ -56,7 +56,10 @@
     busy = (async function () {
       try {
         var r = await root.TWApp.db().rpc('add_realm_time', { p_rows: rows });
-        if (!r.error) rows.forEach(function (x, i) { add(ids[i], -x.seconds); });
+        if (!r.error) {
+          rows.forEach(function (x, i) { add(ids[i], -x.seconds); });
+          if (root.TWJourney) root.TWJourney.load().catch(function () {}); // vừa cộng giờ: xem có huy hiệu mới không
+        }
       } catch (e) { /* mất mạng: giữ lại trên máy, lần sau gửi tiếp */ }
       busy = null;
     })();

@@ -87,7 +87,7 @@ assert.deepStrictEqual([null, 40, 70, 90].map(a => N.auto('vocab', { acc: a }).d
 // ---------- Hồ sơ năng lực ----------
 const now = +new Date('2026-12-24T12:00:00Z'), at = d => new Date(now - d * 864e5).toISOString(), rep = (n, f) => Array.from({ length: n }, (_, i) => f(i));
 let p = N.profile({}, now);
-assert.ok(p.skills.every(s => s.pct === null && s.tone === 'none') && p.weak.length === 0 && p.firm === '' && p.total === 0);
+assert.ok(p.skills.every(s => s.pct === null && s.tone === 'none' && s.cap === null) && p.level === '' && p.lows.length === 0 && p.known === 0 && p.total === 0);
 const tr = (code, ok, fl) => ['id', code, ok, fl || 0];
 p = N.profile({
   attempts: [{ kind: 'loi', created_at: at(1), tr: [].concat(rep(9, () => tr('B1.PASSIV.VORGANG', 0)), [tr('B1.PASSIV.VORGANG', 1)], rep(12, () => tr('A2.PERFEKT', 1)), rep(20, () => tr('B1.RELATIV.NOM', 1, G.HELP)), rep(20, () => tr('B1.RELATIV.NOM', 0, G.SEEN)), [tr('A2.PERFEKT', 2)]) }],
@@ -101,12 +101,35 @@ assert.strictEqual(S('tu').pct, 75, '40 câu gần nhất: 30 đúng'); assert.s
 assert.strictEqual(g('bd').pct, 10); assert.strictEqual(g('bd').tone, 'low'); assert.strictEqual(g('thi').pct, 100, 'câu chờ xác nhận và câu AI ngữ pháp không tính hai lần');
 assert.strictEqual(g('qh').pct, null, 'câu có trợ giúp hoặc câu cũ không tính'); assert.strictEqual(g('cach').pct, 0);
 assert.strictEqual(S('doc').pct, 90); assert.strictEqual(S('noi').pct, 60); assert.strictEqual(S('viet').pct, null);
-assert.deepStrictEqual(p.weak.map(x => x.k), ['cach', 'bd', 'noi']);
 assert.deepStrictEqual(N.weakCodes(rep(4, i => ({ area: 'verb', topic: 'V.PERF', correct: i === 0 })), 'verb'), ['V.PERF']);
-// Trình độ: mức cao nhất đạt 80% mà mức dưới không yếu.
-const lvl = (lv, ok) => rep(20, i => ({ area: 'vocab', topic: 'TU.NGHIA', level: lv, correct: i < ok, first: true, created_at: at(1) }));
-assert.strictEqual(N.profile({ answers: lvl('A1', 18).concat(lvl('A2', 17), lvl('B1', 8)) }, now).firm, 'A2');
-assert.strictEqual(N.profile({ answers: lvl('A1', 8).concat(lvl('B1', 20)) }, now).firm, '');
+// Trình độ của từng kỹ năng: n câu, ok câu đúng, trải trên d ngày.
+const ans = (area, lv, n, ok, d = 3) => rep(n, i => ({ area, topic: { vocab: 'TU.NGHIA', verb: 'V.PERF', loi: 'KAS' }[area], level: lv, correct: i < ok, first: true, created_at: at(1 + i % d) }));
+const sk = (p, k) => p.skills.find(x => x.k === k), lvOfSkill = (answers, k = 'tu') => sk(N.profile({ answers }, now), k);
+assert.strictEqual(lvOfSkill(ans('vocab', 'A1', 20, 18)).level, 'A1');
+assert.strictEqual(lvOfSkill(ans('vocab', 'A1', 20, 17)).level, '', 'mới 20 câu thì 85% chưa đủ chắc');
+assert.strictEqual(lvOfSkill(ans('vocab', 'A1', 60, 50)).level, 'A1', '60 câu thì 83% là đủ');
+assert.strictEqual(lvOfSkill(ans('vocab', 'A1', 40, 40, 2)).cap, null, 'dồn vào 2 ngày thì chưa đo');
+assert.strictEqual(lvOfSkill(ans('vocab', 'A1', 19, 19)).cap, null, 'dưới 20 câu thì chưa đo');
+let x1 = lvOfSkill([].concat(ans('vocab', 'A1', 30, 29), ans('vocab', 'A2', 30, 28), ans('vocab', 'B1', 30, 12)));
+assert.deepStrictEqual([x1.level, x1.levels.map(l => l.tone).join()], ['A2', 'ok,ok,low,none']);
+x1 = lvOfSkill([].concat(ans('vocab', 'A1', 30, 10), ans('vocab', 'B1', 30, 30)));
+assert.deepStrictEqual([x1.level, x1.cap, x1.under], ['', -1, 'A1'], 'mức dưới chưa vững thì không nhảy lên mức trên');
+x1 = lvOfSkill(ans('vocab', 'B1', 30, 15)); assert.deepStrictEqual([x1.level, x1.cap, x1.under], ['', 1, 'B1'], 'chỉ đo B1 và chưa vững: dưới B1');
+assert.strictEqual(lvOfSkill([].concat(ans('vocab', 'A1', 60, 60).map(a => Object.assign(a, { created_at: at(30 + a.created_at.length % 5) })), ans('vocab', 'A1', 60, 20))).level, '', 'câu mới đẩy câu cũ ra');
+// Trình độ chung: ít nhất 3 kỹ năng, theo kỹ năng thấp nhất. Nói: 3 lượt trong 2 ngày.
+const talk = (part, sc, ds) => ds.map(d => ({ part, score: sc, created_at: at(d) })), base2 = [].concat(ans('vocab', 'A2', 30, 30), ans('verb', 'B1', 30, 30));
+assert.strictEqual(N.profile({ answers: base2 }, now).level, '', 'mới 2 kỹ năng');
+p = N.profile({ answers: base2, speaking: talk(1, 90, [1, 2, 3]), partLv: () => 'A1' }, now);
+assert.deepStrictEqual([p.level, p.lows.join(), p.known], ['A1', 'Nói', 3]);
+assert.strictEqual(sk(N.profile({ speaking: talk(1, 90, [1, 1, 1]), partLv: () => 'A1' }, now), 'noi').cap, null);
+// Bài đọc làm lại không tính, chỉ lấy lần đầu.
+p = N.profile({ reading: rep(3, i => ({ meta: { level: 'A2' }, created_at: at(i + 1), last: { right: 10, total: 10, at: at(0), first: { right: 5, total: 10, at: at(i + 1) } } })) }, now);
+assert.deepStrictEqual([sk(p, 'doc').pct, sk(p, 'doc').under], [50, 'A2']);
+// Việc nên luyện: mức thấp trước, đã đo mà chưa vững trước chưa đo; kỹ năng đã tới mức cao nhất thì thôi.
+p = N.profile({ answers: [].concat(base2, ans('vocab', 'B1', 30, 15), ans('verb', 'B2', 30, 30)), speaking: talk(1, 50, [1, 2, 3]), partLv: () => 'A1' }, now);
+assert.deepStrictEqual(p.steps.map(s => s.k + s.lv), ['noiA1', 'gramA1', 'docA1']); assert.strictEqual(p.steps[1].codes.length, 5);
+assert.ok(p.steps[1].codes.every(c => G.level(c) === 'A1')); assert.ok(!p.steps.some(s => s.k === 'verb'));
+assert.strictEqual(N.profile({}, now).steps[0].why, 'Cần thêm 20 câu để đo');
 
 // ---------- Dán nhầm chính prompt ----------
 ['gram', 'vocab', 'verb', 'loi'].forEach(a => { const r = N.parse(a, N.prompt(a, {}), {}); assert.strictEqual(r.items.length, 0, a); assert.strictEqual(r.problems[0], G.PASTED); });

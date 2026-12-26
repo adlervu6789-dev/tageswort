@@ -396,7 +396,10 @@
     // Lưu điểm lên tài khoản.
     cur.tries = (cur.tries || 0) + 1;
     if (sc.total && (cur.best == null || sc.pct > cur.best)) cur.best = sc.pct;
-    cur.last = { pct: sc.pct, right: sc.right, total: sc.total, secs: secs, at: new Date().toISOString(), mode: mode };
+    // Hồ sơ năng lực chỉ tính lần làm đầu tiên nên giữ lại điểm của lần đó.
+    var before = cur.last, at = new Date().toISOString();
+    cur.last = { pct: sc.pct, right: sc.right, total: sc.total, secs: secs, at: at, mode: mode,
+      first: before ? before.first || { right: before.right, total: before.total, at: before.at } : { right: sc.right, total: sc.total, at: at } };
     db().from('reading_sets').update({ tries: cur.tries, best: cur.best, last: cur.last, updated_at: new Date().toISOString() }).eq('id', cur.id)
       .then(function (r) { if (r.error) window.TWUi.toast('Chưa lưu được điểm: ' + A().err(r.error)); });
     list.forEach(function (x) { if (x.id === cur.id) { x.tries = cur.tries; x.best = cur.best; x.last = cur.last; } });
