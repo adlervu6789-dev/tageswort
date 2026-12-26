@@ -61,7 +61,7 @@
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
 
   var $ = function (id) { return document.getElementById(id); };
-  var J = null, owner = '', board = 0;
+  var J = null, real = null, owner = '', board = 0; // real: từ máy chủ, J: đang hiện
   function A() { return root.TWApp; }
   function esc(s) { return A().esc(s); }
   function uid() { var s = A().session(); return s && s.user.id; }
@@ -78,8 +78,20 @@
     var r = await A().db().rpc('my_journey');
     if (r.error) throw r.error;
     if (id !== uid()) return;
-    J = r.data; owner = id;
-    paint(); tell();
+    real = r.data; owner = id;
+    view();
+    if (!A().isOwner()) tell();
+  }
+  // Vai trò Admin của chủ app thấy mọi thứ đã mở khóa. Chỉ để xem, không ghi lên máy chủ và không lên Walhalla.
+  function all() {
+    var b = [];
+    REALMS.forEach(function (r, i) { r.b.forEach(function (x, k) { b.push({ realm: i + 1, n: k + 1 }); }); });
+    return { badges: b, seals: REALMS.length, title: TITLES.length, next: null };
+  }
+  function view() {
+    if (!real) return;
+    J = A().isOwner() ? all() : real;
+    paint();
   }
   function tell() {
     var key = 'tw_journey_' + owner, old = null;
@@ -126,7 +138,7 @@
       var on = got.indexOf(i + 1) >= 0;
       var tag = on || test ? ['button type="button" data-tale="' + n + '-' + (i + 1) + '"', 'button'] : ['div', 'div'];
       return '<' + tag[0] + ' class="jb-i' + (on ? ' on' : '') + '">' + badge(n, i + 1, on) + '<b>' + esc(name) + '</b><small>' + (on ? 'Đã nhận' : 'Chưa mở') + '</small></' + tag[1] + '>';
-    }).join('') + '</div>' + (test ? '<p class="jb-h">Tài khoản quản trị: chạm vào huy hiệu hoặc Ấn để xem thử lúc mở khóa.</p>' : got.length ? '<p class="jb-h">Chạm vào huy hiệu đã nhận để đọc lại câu chuyện.</p>' : '') + '<button type="button" class="btn sec" data-board="' + n + '">' + ic('trophy') + 'Bảng xếp hạng của ' + R.name + '</button></div>';
+    }).join('') + '</div>' + (test ? '<p class="jb-h">Vai trò Admin: chạm vào huy hiệu hoặc Ấn để xem lúc mở khóa.</p>' : got.length ? '<p class="jb-h">Chạm vào huy hiệu đã nhận để đọc lại câu chuyện.</p>' : '') + '<button type="button" class="btn sec" data-board="' + n + '">' + ic('trophy') + 'Bảng xếp hạng của ' + R.name + '</button></div>';
   }
   // ---------- Mục Hành trình của Hồ sơ năng lực: đang ở mức nào, có bao nhiêu mức, cần huy hiệu nào, đi đến giới nào ----------
   function fn(n) { return document.querySelector('.htile[data-realm="' + n + '"] em').textContent; }
@@ -142,7 +154,7 @@
     var to = pick(J);
     return '<div class="card jh jm-a"><img class="jh-tree" src="' + tree(J.title) + '" alt=""><div class="jh-t">' + medal(J.title, 72) + '<div><small class="muted">Bạn đang ở mức ' + J.title + ' trên 7</small><h2>' + title(J.title) + '</h2><span class="muted small">' + J.badges.length + '/45 huy hiệu · ' + J.seals + '/9 Ấn</span></div></div>' +
       '<div class="jm-t" aria-hidden="true">' + TITLES.map(function (x, i) { return '<span class="' + (i + 1 === J.title ? 'now' : i + 1 < J.title ? 'on' : '') + '">' + medal(i + 1, 34) + '</span>'; }).join('') + '</div>' +
-      (J.next ? '<p class="jh-n">' + esc(missing(J.next)) + '</p>' + goals() : '<p class="jh-n">Bạn đã đến mức cao nhất của hành trình.</p>') +
+      (J.next ? '<p class="jh-n">' + esc(missing(J.next)) + '</p>' + goals() : '<p class="jh-n">' + (A().isOwner() ? 'Vai trò Admin mở khóa sẵn mọi thứ để xem. Muốn thấy như người học mới, chuyển vai trò trong Cài đặt.' : 'Bạn đã đến mức cao nhất của hành trình.') + '</p>') +
       (to ? '<button type="button" class="btn" data-to-realm="' + to + '">Đến ' + REALMS[to - 1].name + ' · ' + fn(to) + '</button>' : '') + '</div>';
   }
   function mini(n, k, on) {
@@ -270,6 +282,6 @@
     var q = waiting(), left = q.slice(q.indexOf(key) + 1).filter(function (k) { return /^\d-\d$/.test(k) && +k[0] === n; }).length;
     return A().isOwner() ? +key[2] : mine(J, n).length - (q.indexOf(key) < 0 ? 0 : left);
   };
-  api.load = load; api.unlock = unlock; api.paintRealm = paintRealm; api.paintHoso = paintHoso;
+  api.load = load; api.view = view; api.unlock = unlock; api.paintRealm = paintRealm; api.paintHoso = paintHoso;
   root.TWJourney = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -24,8 +24,7 @@
   async function load() {
     if (!A.session()) return;
     try {
-      var a = await db().rpc('is_admin');
-      var ok = !a.error && a.data === true;
+      var ok = await A.isAdmin();
       $('adm-sec').hidden = !ok;
       if (!ok) return;
       var o = await db().rpc('is_app_owner'); owner = !o.error && o.data === true;
@@ -80,7 +79,9 @@
   // Trang chủ của chủ app: số liệu người dùng (thay bảng thời gian) và việc cần xử lý ở dòng Quản trị.
   var DAYS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
   async function board() {
-    var r = await db().rpc('admin_overview'); if (r.error) throw r.error;
+    var r = await db().rpc('admin_overview');
+    if (!A.isOwner()) return; // vừa chuyển sang vai trò Người dùng
+    if (r.error) throw r.error;
     var v = r.data, a = [], days = v.days_7d, max = Math.max.apply(null, days.map(function (d) { return d.users; })) || 1;
     if (v.feedback_new) a.push(v.feedback_new + ' góp ý mới');
     if (v.reports) a.push(v.reports + ' báo cáo');

@@ -71,8 +71,47 @@
 
   // Chủ app dùng app như mọi người học, có thêm mục Quản trị ở Trang chủ. Quyền thật do máy chủ kiểm tra.
   // Nhớ kết quả trên máy để lần sau mở là hiện ngay.
-  var owner = false, fromAdmin = false;
-  function setOwner(on) { owner = on; $('home-admin').hidden = !on; if (window.TWProfile) window.TWProfile.paintMe(); }
+  // Chủ app chọn vai trò trong Cài đặt: Admin (mở khóa hết, có Quản trị) hoặc Người dùng (app hiện như một người học thường).
+  // Vai trò chỉ đổi những gì hiện ra trên máy này, không đổi quyền trên máy chủ.
+  var owner = false, role = 'admin', fromAdmin = false, adminOf = {};
+  function asAdmin() { return owner && role === 'admin'; }
+  function setOwner(on) {
+    owner = on; role = 'admin';
+    try { if (localStorage.getItem('tw_role_' + session.user.id) === 'user') role = 'user'; } catch (e) { /* bỏ qua */ }
+    paintRole();
+  }
+  function paintRole() {
+    $('home-admin').hidden = !asAdmin();
+    $('role-sec').hidden = !owner;
+    document.querySelectorAll('[data-role]').forEach(function (b) {
+      var on = b.getAttribute('data-role') === role;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $('role-note').textContent = role === 'admin' ? 'Mở khóa mọi huy hiệu, Ấn và câu chuyện, có thêm mục Quản trị.'
+      : 'App hiện như một người học mới: chưa có huy hiệu, không có mục Quản trị. Vai trò này cũng không tính giờ học.';
+    if (window.TWProfile) window.TWProfile.paintMe();
+    if (window.TWJourney) window.TWJourney.view();
+  }
+  $('role-sec').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-role]');
+    if (!b || !owner || b.getAttribute('data-role') === role) return;
+    role = b.getAttribute('data-role');
+    try { localStorage.setItem('tw_role_' + session.user.id, role); } catch (x) { /* bỏ qua */ }
+    paintRole();
+    window.TWAdmin.load();
+    refresh();
+  });
+  // Quyền quản trị để hiện nút xóa, báo cáo, góp ý. Máy chủ luôn tự kiểm tra lại.
+  async function isAdmin() {
+    if (owner && role === 'user') return false;
+    var id = session.user.id;
+    if (!(id in adminOf)) {
+      var r = await db.rpc('is_admin');
+      if (r.error) return false;
+      adminOf[id] = r.data === true;
+    }
+    return adminOf[id];
+  }
   async function checkOwner() {
     var key = 'tw_owner_' + session.user.id, r = await db.rpc('is_app_owner');
     if (r.error) return owner;
@@ -153,8 +192,8 @@
       loadMonth().catch(function () {});
       window.TWJourney.load().catch(function () {});
       // Bảng đầu Trang chủ: người học xem thời gian của mình, chủ app xem số liệu người dùng.
-      (owner ? window.TWAdmin.board() : window.TWTime.load(db, $('time-board'), function () { return owner; }))
-        .catch(function (e) { $('time-board').innerHTML = '<p class="muted small" style="margin:0">Chưa tải được ' + (owner ? 'số liệu người dùng' : 'thời gian học') + ': ' + esc(err(e)) + '</p>'; });
+      (asAdmin() ? window.TWAdmin.board() : window.TWTime.load(db, $('time-board'), asAdmin))
+        .catch(function (e) { $('time-board').innerHTML = '<p class="muted small" style="margin:0">Chưa tải được ' + (asAdmin() ? 'số liệu người dùng' : 'thời gian học') + ': ' + esc(err(e)) + '</p>'; });
     } catch (e) {
       say('home-msg', err(e));
     }
@@ -617,8 +656,11 @@
     // Ô báo của màn đang mở: trong một giới, ở Trang chủ, hoặc '' nếu đang ở màn khác.
     msgId: function () { return !$('realm-view').classList.contains('hidden') ? 'realm-msg' : !$('home-view').classList.contains('hidden') ? 'home-msg' : ''; },
     settingsView: openSettings,
-    // Tài khoản quản trị (chủ app) dùng thử được mọi chức năng nhưng không tính giờ học.
-    isOwner: function () { return owner; },
+    // Chủ app đang ở vai trò Admin.
+    isOwner: asAdmin,
+    // Tài khoản của chủ app, dù đang ở vai trò nào: không tính giờ học.
+    ownerAccount: function () { return owner; },
+    isAdmin: isAdmin,
     // Màn mở từ Quản trị (Góp ý, Walhalla) quay lại Quản trị.
     openAdmin: openAdmin, fromAdmin: function (on) { if (on) fromAdmin = true; return fromAdmin; },
     db: function () { return db; },

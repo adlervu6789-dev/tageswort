@@ -15,7 +15,7 @@
   };
   function emo(e) { return FLAG[e] || e; }
   var pr = {}, cr = {}, replyTo = {}; // replyTo[postId] = { id, name }
-  var admin = null, myName = '', more = false, pending = [], busy = false, filter = 'all', seen = {};
+  var admin = false, myName = '', more = false, pending = [], busy = false, filter = 'all', seen = {};
   var topNotes = [], notesL = null, notesMore = false, savedNote = {}, noteOpen = {}; // ô lọc Ghi chú; ghi chú mình đã lưu; ghi chú đang mở rộng
   function avatar(uid, name, size) {
     if (window.TWProfile) return window.TWProfile.av(uid, name, size);
@@ -174,7 +174,7 @@
     say('');
     $('cm-feed').innerHTML = '<p class="muted small" style="margin:8px 2px">Đang tải…</p>';
     try {
-      if (admin === null) { var a = await db().rpc('is_admin'); admin = !a.error && a.data === true; }
+      admin = await A.isAdmin();
       var n = await db().rpc('community_name'); myName = (n && n.data) || '';
       $('cm-me').textContent = myName || 'tên hiển thị của bạn';
       tiers = {}; await people([me()]);
@@ -519,7 +519,7 @@
     var r = await db().from('community_notifications').select('id', { count: 'exact', head: true })
       .eq('read', false).eq('gone', false).gte('created_at', nfSince());
     var n = r.error ? 0 : (r.count || 0);
-    if (admin === null) { var a = await db().rpc('is_admin'); admin = !a.error && a.data === true; }
+    admin = await A.isAdmin();
     if (admin) {
       var q = await db().from('community_reports').select('id').gte('created_at', nfSince()).limit(1000);
       var seen = repRead();
@@ -564,7 +564,7 @@
       .eq('gone', false).gte('created_at', nfSince()).order('created_at', { ascending: false }).limit(300);
     if (r.error) { $('nf-list').innerHTML = ''; return A.say('nf-msg', A.err(r.error)); }
     nfRows = r.data || [];
-    if (admin === null) { var ad = await db().rpc('is_admin'); admin = !ad.error && ad.data === true; }
+    admin = await A.isAdmin();
     if (admin) await loadReports();
     var pids = nfRows.map(function (n) { return n.post_id; }).concat(repRows.map(function (x) { return x.post_id; }))
       .filter(function (x, i, a) { return a.indexOf(x) === i; });
