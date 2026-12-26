@@ -1,4 +1,4 @@
-// Phân quyền quản trị (Cài đặt): chỉ quản trị viên thấy; chỉ chủ app thêm/gỡ quyền.
+// Màn Quản trị (Trang chủ của chủ app) và Phân quyền quản trị (Cài đặt): chỉ quản trị viên thấy; chỉ chủ app thêm/gỡ quyền.
 (function () {
   'use strict';
   var A = window.TWApp;
@@ -58,5 +58,38 @@
     say('Đã gỡ quyền quản trị.', true);
   });
 
-  window.TWAdmin = { load: load };
+  // ---------- Màn Quản trị ----------
+  var REALMS = ['Midgard', 'Svartalfheim', 'Jötunheim', 'Hel', 'Alfheim', 'Niflheim', 'Vanaheim', 'Muspelheim', 'Asgard'];
+  function num(n, label, note) { return '<div><b>' + n + '</b><span>' + label + '</span>' + (note ? '<small>' + note + '</small>' : '') + '</div>'; }
+  function hours(sec) { return sec < 3600 ? Math.round(sec / 60) + ' phút' : (Math.round(sec / 360) / 10).toLocaleString('vi-VN') + ' giờ'; }
+  function todo(id, n, some, none) {
+    var el = $(id); el.textContent = n ? n + ' ' + some : none; el.classList.toggle('due', !!n);
+  }
+  function paintHome(v) {
+    $('ad-nums').innerHTML = num(v.users, 'người học', v.new_7d ? '+' + v.new_7d + ' trong 7 ngày' : 'chưa có người mới') + num(v.active_today, 'học hôm nay') +
+      num(v.active_7d, 'học trong 7 ngày') + num(hours(v.seconds_7d), 'tổng giờ học, 7 ngày');
+    todo('ad-feedback-n', v.feedback_new, 'góp ý mới', 'Không có góp ý mới');
+    todo('ad-reports-n', v.reports, 'báo cáo chờ xem', 'Không có báo cáo nào');
+    $('ad-posts-n').textContent = (v.posts ? v.posts + ' bài đang hiện' : 'Chưa có bài nào') ;
+    var max = Math.max.apply(null, REALMS.map(function (_, i) { return v.realms_7d[i + 1] || 0; }));
+    $('ad-realms').innerHTML = REALMS.map(function (name, i) {
+      var s = v.realms_7d[i + 1] || 0;
+      return '<div class="ad-r"><span>' + name + '</span><i><u style="width:' + (max && s ? Math.max(2, Math.round(s / max * 100)) : 0) + '%"></u></i><b>' + (s ? hours(s) : '–') + '</b></div>';
+    }).join('');
+  }
+  async function home() {
+    A.say('ad-msg', '');
+    if (window.TWCommunity) window.TWCommunity.checkNew();
+    if (window.TWProfile) window.TWProfile.loadMine().catch(function () {});
+    try {
+      var r = await db().rpc('admin_overview');
+      if (r.error) throw r.error;
+      paintHome(r.data);
+    } catch (e) { A.say('ad-msg', 'Chưa tải được số liệu: ' + A.err(e)); }
+  }
+  $('ad-feedback').onclick = function () { window.TWFeedback.open(); };
+  $('ad-reports').onclick = function () { window.TWCommunity.openNotif(); };
+  $('ad-walhalla').onclick = function () { $('open-walhalla').click(); };
+
+  window.TWAdmin = { load: load, home: home };
 })();

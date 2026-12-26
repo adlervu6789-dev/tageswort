@@ -21,7 +21,7 @@
   <link rel="preload" href="fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css?v=81e031514e">
   <link rel="stylesheet" href="glass.css?v=20dda0b68f">
-  <link rel="stylesheet" href="themes.css?v=cb9856f496">
+  <link rel="stylesheet" href="themes.css?v=6949831b47">
 </head>
 <body>
   <script src="js/icons.js?v=74b9acb8b7"></script>
@@ -109,6 +109,34 @@
             <button type="button" class="hrow" data-open-tab="guide"><span class="tile hc-g"><svg class="ic"><use href="#i-circle-help"/></svg></span><span class="h-t"><b>Hướng dẫn sử dụng</b><small>Cách dùng từng phần của app</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
             <button type="button" class="hrow" id="open-about"><span class="tile hc-o"><svg class="ic"><use href="#i-info"/></svg></span><span class="h-t"><b>Về Tageswort</b><small>Tầm nhìn, sứ mệnh và giá trị</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quản trị: Trang chủ của tài khoản chủ app -->
+    <section id="admin-view" class="hidden">
+      <div class="home-top"><span class="logo-h" role="img" aria-label="Tageswort"></span><button type="button" class="me-av" data-me aria-label="Hồ sơ và cài đặt"></button></div>
+      <div class="page-h"><h1 class="lt">Quản trị</h1><span class="muted">Toàn cảnh Tageswort</span></div>
+      <div id="ad-msg" class="msg"></div>
+      <div class="ad-grid">
+        <div class="ad-a">
+          <div class="card ad-nums" id="ad-nums" aria-live="polite"><p class="muted small" style="margin:0">Đang tải số liệu…</p></div>
+          <h2 class="h-sec">Cần xử lý</h2>
+          <div class="card hlist">
+            <button type="button" class="hrow" id="ad-feedback"><span class="tile hc-b"><svg class="ic"><use href="#i-message"/></svg></span><span class="h-t"><b>Góp ý</b><small id="ad-feedback-n">Đang tải…</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+            <button type="button" class="hrow" id="ad-reports"><span class="tile hc-o"><svg class="ic"><use href="#i-flag"/></svg></span><span class="h-t"><b>Bài bị báo cáo</b><small id="ad-reports-n">Đang tải…</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+          </div>
+          <h2 class="h-sec">Quản lý</h2>
+          <div class="card hlist">
+            <button type="button" class="hrow" data-open-tab="community"><span class="tile hc-g"><svg class="ic"><use href="#i-users"/></svg></span><span class="h-t"><b>Cộng đồng</b><small id="ad-posts-n">Đăng bài, xoá bài vi phạm</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+            <button type="button" class="hrow" id="ad-walhalla"><span class="tile hc-o"><svg class="ic"><use href="#i-trophy"/></svg></span><span class="h-t"><b>Walhalla</b><small>Xem bảng xếp hạng người học</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+            <button type="button" class="hrow" data-open-tab="settings"><span class="tile hc-p"><svg class="ic"><use href="#i-shield"/></svg></span><span class="h-t"><b>Phân quyền quản trị</b><small>Thêm hoặc gỡ quản trị viên</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+          </div>
+        </div>
+        <div class="ad-b">
+          <h2 class="h-sec">Giờ học theo giới, 7 ngày</h2>
+          <div class="card ad-realms" id="ad-realms"><p class="muted small" style="margin:0">Đang tải số liệu…</p></div>
+          <p class="muted small ad-note">Số liệu là tổng của mọi người học, không gồm tài khoản này. Muốn học, hãy đăng nhập bằng một tài khoản khác.</p>
         </div>
       </div>
     </section>
@@ -309,9 +337,9 @@
 
     <!-- Góp ý -->
     <section id="feedback-view" class="hidden">
-      <button type="button" class="link back" id="fb-back"><svg class="ic"><use href="#i-chevron-left"/></svg>Cài đặt</button>
+      <button type="button" class="link back" id="fb-back"><svg class="ic"><use href="#i-chevron-left"/></svg><span id="fb-back-t">Cài đặt</span></button>
       <div class="page-h"><h1 class="lt">Góp ý</h1></div>
-      <div class="card fb-card">
+      <div class="card fb-card" data-learner>
         <div class="timer-pick" role="radiogroup" aria-label="Loại góp ý" style="margin-top:0">
           <button type="button" class="seg" data-fb-kind="loi">Báo lỗi</button>
           <button type="button" class="seg on" data-fb-kind="y_tuong">Ý tưởng</button>
@@ -331,8 +359,8 @@
         </div>
         <div id="fb-admin-list"></div>
       </div>
-      <div class="sec-h">Bạn đã gửi</div>
-      <div id="fb-mine"></div>
+      <div class="sec-h" data-learner>Bạn đã gửi</div>
+      <div id="fb-mine" data-learner></div>
     </section>
 
     <!-- Cộng đồng -->
@@ -413,8 +441,8 @@
         </div>
         <p class="set-note" id="theme-note">Lựa chọn này lưu trên thiết bị này.</p>
 
-        <div class="sec-h">Dữ liệu của bạn</div>
-        <div class="set-group">
+        <div class="sec-h" data-learner>Dữ liệu của bạn</div>
+        <div class="set-group" data-learner>
           <div class="set-row col">
             <div class="row"><svg class="ic"><use href="#i-download"/></svg><b class="sp">Tải file Excel</b></div>
             <p class="timer-hint">Tải toàn bộ dữ liệu về máy: kho từ, câu bạn đã đặt (câu sửa, mã lỗi), lịch sử ôn, các phiên học, tổng hợp lỗi. Nên tải 1 lần/tuần vì gói miễn phí không tự sao lưu.</p>
@@ -422,7 +450,7 @@
             <div id="export-msg" class="msg"></div>
           </div>
         </div>
-        <details class="danger-box" id="reset-box">
+        <details class="danger-box" id="reset-box" data-learner>
           <summary><svg class="ic" style="margin-right:8px"><use href="#i-trash-2"/></svg>Xoá dữ liệu từ vựng, học lại từ đầu</summary>
           <p class="muted small">Chỉ ảnh hưởng tài khoản đang đăng nhập. <b>Không khôi phục được</b>, nên tải file Excel ở trên trước khi xoá.</p>
           <label class="radio"><input type="radio" name="reset-kind" value="progress" checked> <span><b>Học lại các từ đang có.</b> Xoá câu đã viết, kết quả chấm, lượt ôn và lịch ôn. Mọi từ quay về Hàng chờ.</span></label>
@@ -448,8 +476,8 @@
           </div>
         </div>
 
-        <div class="sec-h">Góp ý</div>
-        <div class="list">
+        <div class="sec-h" data-learner>Góp ý</div>
+        <div class="list" data-learner>
           <button type="button" class="li" id="open-feedback"><svg class="ic"><use href="#i-message"/></svg><span class="li-t"><b>Góp ý cho Tageswort</b><small id="fb-entry-info">Báo lỗi hoặc gửi ý tưởng</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
         </div>
 
@@ -1067,10 +1095,10 @@
   <nav class="tabbar" id="tabbar" aria-label="Mục chính">
     <span class="logo-h tb-logo" role="img" aria-label="Tageswort"></span>
     <div class="tabbar-in">
-      <button type="button" class="tab" data-tab="home"><svg class="ic"><use href="#i-house"/></svg>Trang chủ</button>
-      <button type="button" class="tab" data-tab="notes"><svg class="ic"><use href="#i-sticky-note"/></svg>Sổ tay</button>
+      <button type="button" class="tab" data-tab="home"><svg class="ic"><use href="#i-house"/></svg><span id="tab-home-t">Trang chủ</span></button>
+      <button type="button" class="tab" data-tab="notes" data-learner><svg class="ic"><use href="#i-sticky-note"/></svg>Sổ tay</button>
       <button type="button" class="tab" data-tab="community"><svg class="ic"><use href="#i-users"/></svg>Cộng đồng</button>
-      <button type="button" class="tab" data-tab="guide"><svg class="ic"><use href="#i-circle-help"/></svg>Hướng dẫn</button>
+      <button type="button" class="tab" data-tab="guide" data-learner><svg class="ic"><use href="#i-circle-help"/></svg>Hướng dẫn</button>
       <button type="button" class="tab" data-tab="settings"><svg class="ic"><use href="#i-settings"/></svg>Cài đặt</button>
     </div>
     <div class="tb-me"><button type="button" class="me-av" data-me aria-label="Hồ sơ và cài đặt"></button></div>
@@ -1079,8 +1107,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script src="js/config.js?v=503a201883"></script>
-  <script src="js/ui.js?v=69f6b5238e"></script>
-  <script src="js/motion.js?v=744e8549f4"></script>
+  <script src="js/ui.js?v=328c3728f5"></script>
+  <script src="js/motion.js?v=c9976002d7"></script>
   <script src="js/umlaut.js?v=71177a787e"></script>
   <script src="js/prompts.js?v=7fcdd32d9c"></script>
   <script src="js/lesen-core.js?v=9ae6437ce0"></script>
@@ -1093,10 +1121,10 @@
   <script src="js/nap-core.js?v=44b5876a64"></script>
   <script src="js/speech.js?v=245186e21b"></script>
   <script src="js/active.js?v=9c4d1042d1"></script>
-  <script src="js/realm-time.js?v=58d11f237f"></script>
+  <script src="js/realm-time.js?v=1e0920eb9f"></script>
   <script src="js/timeboard.js?v=09889c3afd"></script>
-  <script src="js/journey.js?v=f4d7e8f374"></script>
-  <script src="js/app.js?v=53971a5e32"></script>
+  <script src="js/journey.js?v=48616c23ed"></script>
+  <script src="js/app.js?v=e5364b31c7"></script>
   <script src="js/srs.js?v=d959ca10c6"></script>
   <script src="js/learn.js?v=b449a4f471"></script>
   <script src="js/review.js?v=59a2f9498e"></script>
@@ -1108,10 +1136,10 @@
   <script src="js/verbcore.js?v=0f3c104ef2"></script>
   <script src="js/verbs.js?v=d93fbe8f24"></script>
   <script src="js/notes.js?v=3e561e7b49"></script>
-  <script src="js/feedback.js?v=d6f2354d4e"></script>
-  <script src="js/community.js?v=e8003a19af"></script>
+  <script src="js/feedback.js?v=c2a61c3c8a"></script>
+  <script src="js/community.js?v=97d62c6aa2"></script>
   <script src="js/profile.js?v=f6a6ec648d"></script>
-  <script src="js/admin.js?v=5879e6121b"></script>
+  <script src="js/admin.js?v=6d1d08cb2b"></script>
   <script src="js/lesen.js?v=b68eeca84a"></script>
   <script src="js/mp3.js?v=6302b4635e"></script>
   <script src="js/sprechen.js?v=bb0dc73aef"></script>

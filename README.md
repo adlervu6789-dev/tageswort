@@ -20,6 +20,7 @@ Kho từ vựng tiếng Đức cá nhân: chuẩn bị từ vào hàng chờ, h�
 - **Thời gian theo giới:** `js/realm-time.js` đếm, gửi qua `add_realm_time` vào bảng `realm_time` (migration 0030). Nghỉ tay quá 30 phút thì bỏ cả khoảng. `js/timeboard.js` cộng với các nguồn cũ (kiểm thử: `node tests/timeboard.test.js`).
 - **Huy hiệu, Ấn, danh hiệu, Walhalla:** migration 0031, `js/journey.js`. Máy chủ tự trao sau mỗi lần cộng giờ (`journey_refresh`). Điều kiện giờ của huy hiệu là bí mật: chỉ nằm trong bảng `realm_rules`, không ghi vào repo và không hiện trong app (kiểm thử: `node tests/journey.test.js`).
 - Tên hiển thị nằm ở `profiles.nickname` (migration 0027), dùng cho Trang chủ, Cộng đồng, danh sách quản trị.
+- **Tài khoản chủ app** (`app_admins.is_owner`) là tài khoản quản trị (migration 0032): mở app vào màn Quản trị (`js/admin.js`), không có phần học, không tính giờ, không lên Walhalla. Phần tử có `data-learner` ẩn với tài khoản này. Quản trị viên khác vẫn học bình thường.
 - Ảnh huy hiệu, chương truyện, cây ở `img/rank/` được giữ lại để dùng cho cơ chế mới; tạo bằng `scripts/rank_images.py`.
 
 ## Chủ đề giao diện

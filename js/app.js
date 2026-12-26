@@ -67,8 +67,25 @@
     if (top) $('top-error-tag').textContent = top + ' · ' + codes[top] + ' lần';
   }
 
+  // Tài khoản chủ app là tài khoản quản trị: Trang chủ là màn Quản trị, không có phần học.
+  // Nhớ kết quả trên máy để lần sau mở là đúng ngay, rồi vẫn hỏi lại máy chủ. Quyền thật do máy chủ kiểm tra.
+  var owner = false;
+  function setOwner(on) {
+    owner = on;
+    document.body.classList.toggle('is-owner', on);
+    $('tab-home-t').textContent = on ? 'Quản trị' : 'Trang chủ';
+    $('fb-back-t').textContent = on ? 'Quản trị' : 'Cài đặt';
+  }
+  async function checkOwner() {
+    var key = 'tw_owner_' + session.user.id, r = await db.rpc('is_app_owner');
+    if (r.error) return owner;
+    try { localStorage.setItem(key, r.data === true ? '1' : '0'); } catch (e) { /* trình duyệt chặn lưu tạm: bỏ qua */ }
+    return r.data === true;
+  }
+
   function loadHome() {
     setRealm(0);
+    if (owner) { show('admin-view'); return window.TWAdmin.home(); }
     show('home-view');
     return refresh();
   }
@@ -77,7 +94,7 @@
   // nhờ vậy nút quay lại ở mọi màn học đưa về đúng giới vừa mở.
   var realm = 0;
   function realmTile() { return document.querySelector('.htile[data-realm="' + realm + '"]'); }
-  function backName() { return realm ? realmTile().querySelector('b').firstChild.textContent.trim() : 'Trang chủ'; }
+  function backName() { return realm ? realmTile().querySelector('b').firstChild.textContent.trim() : owner ? 'Quản trị' : 'Trang chủ'; }
   function setRealm(n) {
     realm = n;
     var name = backName();
@@ -105,6 +122,7 @@
   }
 
   async function refresh() {
+    if (owner) return;
     say('home-msg', '');
     var now = new Date();
     $('home-date').textContent = DAYS_LONG[now.getDay()] + ', ' + now.getDate() + '/' + (now.getMonth() + 1);
@@ -597,16 +615,24 @@
     home: function () { return goBack(); }, realm: function () { return realm; }, openRealm: openRealm, backName: backName,
     // Ô báo của màn đang mở: trong một giới, ở Trang chủ, hoặc '' nếu đang ở màn khác.
     msgId: function () { return !$('realm-view').classList.contains('hidden') ? 'realm-msg' : !$('home-view').classList.contains('hidden') ? 'home-msg' : ''; },
-    settingsView: openSettings,
+    settingsView: openSettings, isOwner: function () { return owner; },
     db: function () { return db; },
     session: function () { return session; },
     start: function (s) {
       var sameUser = session && session.user.id === s.user.id;
       session = s; db = window.twDb;
       // Phiên đăng nhập tự làm mới (mỗi giờ) không được kéo người dùng về trang chủ.
-      var inApp = ['home-view', 'realm-view', 'walhalla-view', 'about-view', 'settings-view', 'prep-view', 'learn-view', 'summary-view', 'errors-view', 'review-view', 'rv-summary-view', 'bank-view', 'word-view', 'verbs-view', 'verb-view', 'vrv-view', 'vrv-summary-view', 'guide-view', 'notes-view', 'note-view', 'feedback-view', 'community-view', 'notif-view', 'lesen-view', 'lesen-do-view', 'sp-view', 'sp-part-view', 'sp-result-view', 'sp-err-view', 'gr-view', 'gr-day-view', 'nap-view', 'nap-done-view', 'hs-view', 'gr-run-view', 'gr-result-view', 'gr-err-view', 'gr-rep-view', 'gr-prac-view', 'gr-prof-view', 'gr-topic-view'].some(function (v) { return !$(v).classList.contains('hidden'); });
+      var inApp = ['home-view', 'admin-view', 'realm-view', 'walhalla-view', 'about-view', 'settings-view', 'prep-view', 'learn-view', 'summary-view', 'errors-view', 'review-view', 'rv-summary-view', 'bank-view', 'word-view', 'verbs-view', 'verb-view', 'vrv-view', 'vrv-summary-view', 'guide-view', 'notes-view', 'note-view', 'feedback-view', 'community-view', 'notif-view', 'lesen-view', 'lesen-do-view', 'sp-view', 'sp-part-view', 'sp-result-view', 'sp-err-view', 'gr-view', 'gr-day-view', 'nap-view', 'nap-done-view', 'hs-view', 'gr-run-view', 'gr-result-view', 'gr-err-view', 'gr-rep-view', 'gr-prac-view', 'gr-prof-view', 'gr-topic-view'].some(function (v) { return !$(v).classList.contains('hidden'); });
       if (sameUser && inApp) return;
-      loadHome();
+      var known = null, uid = s.user.id;
+      try { known = localStorage.getItem('tw_owner_' + uid); } catch (e) { /* bỏ qua */ }
+      setOwner(known === '1');
+      if (known !== null) loadHome();
+      checkOwner().catch(function () { return owner; }).then(function (on) {
+        if (!session || session.user.id !== uid) return;
+        if (known !== null && on === owner) return;
+        setOwner(on); loadHome();
+      });
     }
   };
 })();

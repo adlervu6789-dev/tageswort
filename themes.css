@@ -139,7 +139,7 @@ html[data-skin="binh-minh"] .hc-b { --hc: #2B628C; } html[data-skin="binh-minh"]
 .htile { gap: 11px; min-height: 68px; padding: 11px 12px; background: var(--surface); }
 .htile .h-t b { font-size: 14.5px; } .htile .h-t small { font-size: 12.5px; }
 .realms .tile { width: 40px; height: 40px; border-radius: 12px; font-size: 19px; flex: none; } .realms .htile { gap: 13px; min-height: 72px; padding: 12px 14px; }
-.realms em { margin-left: 5px; font-size: 13px; font-style: normal; font-weight: 500; color: var(--muted); } .realms small.due { color: var(--accent); font-weight: 600; }
+.realms em { margin-left: 5px; font-size: 13px; font-style: normal; font-weight: 500; color: var(--muted); } .realms small.due, .hrow small.due { color: var(--accent); font-weight: 600; }
 .realms { grid-template-columns: 1fr; }
 [data-realm-panel] > .stat3 { margin-bottom: 14px; }
 /* Hành trình: huy hiệu, danh hiệu, Walhalla */
@@ -209,3 +209,13 @@ html[data-skin] { --blue: var(--accent); }
 .sp-lv, .w1 .sp-lv, .w2 .sp-lv, .w3 .sp-lv { color: var(--accent); background: var(--accent-bg); }
 .sp-ready { color: var(--text); background: var(--card-from); border-color: var(--card-line); } .sp-ready > .ic { color: var(--rk-gold); } .sp-ready small { color: var(--muted); }
 .sp-rbar i { background: var(--rk-bar); }
+
+/* Quản trị: màn của chủ app. Phần học ([data-learner], Tra cứu) ẩn với tài khoản này. */
+body.is-owner [data-learner], body.is-owner .hdr-search, body.is-owner [data-cm-save] { display: none !important; }
+.ad-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 16px; padding: 18px 16px; }
+.ad-nums > p { grid-column: 1 / -1; } .ad-nums b { display: block; font: 700 28px/1.1 "Lora", Georgia, serif; letter-spacing: -.02em; }
+.ad-nums span { display: block; margin-top: 4px; font-size: 14px; line-height: 1.35; } .ad-nums small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--muted); }
+.ad-realms { padding: 8px 16px; } .ad-r { display: flex; align-items: center; gap: 12px; min-height: 40px; font-size: 14.5px; }
+.ad-r > span { flex: 0 0 98px; } .ad-r > i { flex: 1; min-width: 0; height: 8px; border-radius: 999px; background: var(--surface2); overflow: hidden; } .ad-r u { display: block; height: 100%; border-radius: 999px; background: var(--ok); }
+.ad-r > b { flex: 0 0 64px; text-align: right; font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; } .ad-note { margin: 12px 2px 0; line-height: 1.5; }
+@media (min-width: 1000px) { body.has-tabbar #main:has(> #admin-view:not(.hidden)) { max-width: 1020px; } .ad-grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 0 28px; align-items: start; } .ad-nums { grid-template-columns: repeat(4, 1fr); } .ad-b > .h-sec { margin-top: 0; } }

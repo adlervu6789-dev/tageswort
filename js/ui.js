@@ -154,7 +154,7 @@
 
   // ---------- Thanh tab dưới ----------
   // Kho từ, Động từ, Sổ lỗi mở từ các giới ở Trang chủ nên thuộc tab Trang chủ.
-  var TAB_OF = { 'home-view': 'home', 'realm-view': 'home', 'walhalla-view': 'home', 'about-view': 'home', 'bank-view': 'home', 'word-view': 'home', 'verbs-view': 'home', 'verb-view': 'home',
+  var TAB_OF = { 'home-view': 'home', 'admin-view': 'home', 'realm-view': 'home', 'walhalla-view': 'home', 'about-view': 'home', 'bank-view': 'home', 'word-view': 'home', 'verbs-view': 'home', 'verb-view': 'home',
                  'errors-view': 'home', 'settings-view': 'settings', 'guide-view': 'guide',
                  'notes-view': 'notes', 'note-view': 'notes', 'feedback-view': 'settings',
                  'community-view': 'community', 'notif-view': 'community', 'lesen-view': 'home', 'sp-view': 'home', 'sp-part-view': 'home', 'sp-result-view': 'home', 'sp-err-view': 'home',
@@ -162,6 +162,7 @@
                  'gr-prac-view': 'home', 'gr-prof-view': 'home', 'gr-topic-view': 'home', 'nap-view': 'home', 'nap-done-view': 'home', 'hs-view': 'home' };
   function syncTabbar(view) {
     var tab = TAB_OF[view];
+    if (view === 'feedback-view' && document.body.classList.contains('is-owner')) tab = 'home'; // chủ app mở Góp ý từ màn Quản trị
     document.body.classList.toggle('has-tabbar', !!tab);
     document.querySelectorAll('#tabbar .tab').forEach(function (b) {
       var on = b.getAttribute('data-tab') === tab;
