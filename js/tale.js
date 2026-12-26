@@ -16,7 +16,7 @@
   }
   function art(x) {
     if (x.title) return '<img src="img/rank/v1/H' + x.title + '-192.webp" width="176" height="176" alt="">';
-    if (!x.n) return '<img src="img/cuu-gioi/an-' + x.realm + '-384.webp" width="176" height="176" alt="">';
+    if (!x.n) return '<img src="' + J().sealSrc(x.realm, 384) + '" width="176" height="176" alt="">';
     if (J().hasArt(x.realm)) return '<img src="img/cuu-gioi/hh-' + x.realm + '-' + x.n + '-384.webp" width="176" height="176" alt="">';
     return '<span class="tl-soon">' + ic('star') + '</span>'; // giới chưa có tranh huy hiệu
   }
