@@ -173,6 +173,7 @@ body.has-tabbar #main:has(> .wh:not(.hidden)) { max-width: none; padding-top: 0;
   background: color-mix(in srgb, var(--bg) 77%, transparent); -webkit-backdrop-filter: blur(22px) saturate(140%); backdrop-filter: blur(22px) saturate(140%); }
 html[data-skin="binh-minh"] .wh .wh-bar { background: color-mix(in srgb, var(--bg) 84%, transparent); }
 .wh .wh-bar .logo-h { display: block; width: 132px; height: 31px; } .wh #wh-back { position: absolute; left: 8px; bottom: 6px; margin: 0; min-width: 44px; justify-content: center; color: var(--text); } .wh #wh-back span { display: none; } .wh #wh-back .ic { width: 25px; height: 25px; }
+#main:has(> .wh:not(.hidden)) .hdr-search { position: fixed; top: calc(env(safe-area-inset-top) + 6px); right: 8px; z-index: 7; background: none; border: 0; box-shadow: none; }
 .wh .wh-art { display: block; aspect-ratio: 1024 / 660; background: var(--wh-doc) center top / 100% auto no-repeat; -webkit-mask-image: linear-gradient(#000 76%, transparent 98%); mask-image: linear-gradient(#000 76%, transparent 98%); }
 .wh .page-h { position: relative; display: block; margin: -35px 16px 0; padding: 0; text-align: center; } .wh .page-h .muted { display: none; }
 .wh .page-h .lt { font: 700 42px/52px "Lora", Georgia, serif; letter-spacing: -.02em; }
@@ -217,6 +218,7 @@ html[data-skin="binh-minh"] .wh .wh-bar { background: color-mix(in srgb, var(--b
 @media (min-width: 1000px) {
   .wh { --top: 76px; } body.has-tabbar #main:has(> .wh:not(.hidden)) { padding-top: 76px; }
   .wh .wh-bar { position: absolute; top: 92px; left: max(24px, calc(50% - 552px)); right: auto; height: auto; padding: 0; border: 1px solid var(--g-rim); border-radius: 22px; } .wh .wh-bar .logo-h { display: none; }
+  body.has-tabbar #main:has(> .wh:not(.hidden)) .hdr-search { position: absolute; top: 92px; right: max(24px, calc(50% - 552px)); z-index: 6; background: color-mix(in srgb, var(--bg) 77%, transparent); border: 1px solid var(--g-rim); }
   .wh #wh-back { position: static; padding: 0 16px 0 10px; font-weight: 700; font-size: 14px; } .wh #wh-back span { display: inline; } .wh #wh-back .ic { width: 20px; height: 20px; }
   /* Giữ đúng tỉ lệ phần giữa của tranh, chỉ nới hai mép kệ sách cho vừa chiều ngang. */
   .wh .wh-art { aspect-ratio: auto; height: 385px; max-width: 1600px; margin: 0 auto; background: none; border: 0 solid transparent; border-image: var(--wh-ngang) 0 307 fill / 0 calc(50% - 328px) stretch;

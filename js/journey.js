@@ -154,7 +154,7 @@
   function sample() {
     return 'Lan 7 9 45|Minh 6 8 43|Anna 5 8 42|Mai Anh 5 7 39|Quốc 5 7 38|Linh 5 6 34|Tuấn 4 6 32|Hà 4 5 29|Đức 4 5 27|Vy 4 4 24|Khôi 3 4 23|Thảo 3 4 22|Người học mẫu 3 4 21|Ngọc 3 3 19|Trà My 3 3 17|Chi 2 2 14|Duy 2 2 12|Hương 2 1 9|Phúc 1 1 6|Nhi 1 0 4'.split('|').map(function (t, i) {
       var m = t.match(/^(.+) (\d) (\d) (\d+)$/);
-      return { pos: i + 1, user_id: 'mau' + i, name: m[1], title: +m[2], seals: +m[3], badges: +m[4], me: i === 12 };
+      return { pos: i + 1, user_id: '0000' + i + '-mau', name: m[1], title: +m[2], seals: +m[3], badges: +m[4], me: i === 12 };
     });
   }
   async function openBoard(realm) {
