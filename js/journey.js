@@ -150,13 +150,6 @@
     }).join('') + (rows.some(function (x) { return x.me; }) ? '' : '<p class="muted small jw-m">Bạn sẽ có tên ở đây khi nhận huy hiệu đầu tiên.</p>')) + '</div>';
   }
   function lead(n) { return n + ' người học đi xa nhất qua chín giới'; }
-  // TẠM: dữ liệu mẫu cho bản xem thử, gỡ trước khi lên website
-  function sample() {
-    return 'Lan 7 9 45|Minh 6 8 43|Anna 5 8 42|Mai Anh 5 7 39|Quốc 5 7 38|Linh 5 6 34|Tuấn 4 6 32|Hà 4 5 29|Đức 4 5 27|Vy 4 4 24|Khôi 3 4 23|Thảo 3 4 22|Người học mẫu 3 4 21|Ngọc 3 3 19|Trà My 3 3 17|Chi 2 2 14|Duy 2 2 12|Hương 2 1 9|Phúc 1 1 6|Nhi 1 0 4'.split('|').map(function (t, i) {
-      var m = t.match(/^(.+) (\d) (\d) (\d+)$/);
-      return { pos: i + 1, user_id: '0000' + i + '-mau', name: m[1], title: +m[2], seals: +m[3], badges: +m[4], me: i === 12 };
-    });
-  }
   async function openBoard(realm) {
     board = realm || 0;
     var all = !board, name = all ? 'Walhalla' : REALMS[board - 1].name, me = board, back = all ? (A().fromAdmin() ? 'Quản trị' : 'Cửu Giới') : name;
@@ -173,10 +166,8 @@
       var rows = r.data || [];
       await root.TWProfile.fetch(rows.map(function (x) { return x.user_id; }));
       if (me !== board) return;
-      var mau = all && !rows.length && root.location.hostname.indexOf('claude-') === 0; // TẠM: chỉ bản xem thử, gỡ trước khi lên website
-      if (mau) rows = sample();
       if (all) $('wh-note').textContent = rows.length ? lead(rows.filter(function (x) { return x.pos <= 20; }).length) : '';
-      $('wh-body').innerHTML = (mau ? '<p class="muted small jw-m">Bản xem thử: tên và thành tích là dữ liệu mẫu.</p>' : '') + (!all ? realmBoard(rows) : rows.length ? hall(rows) : emptyHall());
+      $('wh-body').innerHTML = !all ? realmBoard(rows) : rows.length ? hall(rows) : emptyHall();
     } catch (e) {
       if (me === board) $('wh-body').innerHTML = '<p class="muted small jw-m">Chưa tải được bảng xếp hạng: ' + esc(A().err(e)) + '</p>';
     }
