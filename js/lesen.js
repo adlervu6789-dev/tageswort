@@ -41,7 +41,9 @@
 
   // ---------- Màn chọn ----------
   // raw: kết quả AI dán ở mục Nạp câu hỏi, đưa thẳng vào ô dán của Luyện đọc.
-  async function open(raw) {
+  // mode: 'exam' (mở từ Asgard) hoặc 'free' (mở từ Alfheim); bỏ trống thì giữ lựa chọn lần trước.
+  async function open(raw, mode) {
+    if (mode && mode !== st.mode) { st.mode = mode; saveDraft(); }
     if (typeof raw === 'string') { st.result = raw; saveDraft(); }
     A().show('lesen-view');
     paint();
