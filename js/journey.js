@@ -15,9 +15,22 @@
     { name: 'Asgard', seal: 'Giáo Gungnir', b: ['Idun', 'Týr', 'Frigg', 'Thor', 'Odin'] }
   ];
   var ART = [1, 2]; // Các giới đã có tranh huy hiệu, giới còn lại hiện biểu tượng tạm.
+  var GROUPS = [{ k: 'f', name: 'Nền tảng', r: [1, 2, 3, 4] }, { k: 's', name: 'Kỹ năng', r: [5, 6, 7, 8] }, { k: 'e', name: 'Luyện thi', r: [9] }];
+  // Tổng huy hiệu cần có cho từng danh hiệu, giống hàm journey_needs trên máy chủ (máy chủ quyết định, đây chỉ để hiện).
+  var NEEDS = [[0, 0, 0, 0], [4, 0, 0, 0], [8, 4, 0, 0], [12, 8, 0, 0], [16, 12, 2, 1], [20, 16, 4, 4], [20, 20, 5, 4, true]].map(function (x) { return { f: x[0], s: x[1], e: x[2], weeks: x[3], final: !!x[4] }; });
+  var SOON = [6, 7]; // Giới chưa có phần học.
   function title(n) { return TITLES[n - 1] || TITLES[0]; }
   function mine(j, realm) { return j.badges.filter(function (b) { return b.realm === realm; }).map(function (b) { return b.n; }); }
 
+  // Nên đến giới nào: trong nhóm còn thiếu, giới đang dở nhiều huy hiệu nhất; bằng nhau thì theo thứ tự.
+  function pick(j) {
+    var need = GROUPS.filter(function (g) { return j.next && j.next[g.k]; });
+    function best(gs) {
+      var rs = [].concat.apply([], gs.map(function (g) { return g.r; })).filter(function (n) { return SOON.indexOf(n) < 0 && mine(j, n).length < 5; });
+      return rs.sort(function (a, b) { return mine(j, b).length - mine(j, a).length || a - b; })[0] || 0;
+    }
+    return need.reduce(function (got, g) { return got || best([g]); }, 0) || best(GROUPS);
+  }
   // Còn thiếu gì để lên danh hiệu kế tiếp.
   function missing(next) {
     if (!next) return '';
@@ -44,7 +57,7 @@
     return out;
   }
 
-  var api = { TITLES: TITLES, REALMS: REALMS, title: title, missing: missing, news: news };
+  var api = { TITLES: TITLES, REALMS: REALMS, title: title, missing: missing, news: news, pick: pick, NEEDS: NEEDS };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
 
   var $ = function (id) { return document.getElementById(id); };
@@ -98,7 +111,6 @@
     paintRealm(); paintHoso();
   }
   function seal(n, on, w) { return '<img class="seal' + (on ? ' on' : '') + '" src="img/cuu-gioi/an-' + n + '-' + (w > 96 ? 384 : 192) + '.webp" width="' + w + '" height="' + w + '" alt="" loading="lazy">'; }
-  function dots(n, got) { return '<span class="dots" role="img" aria-label="' + got.length + ' trên 5 huy hiệu">' + REALMS[n - 1].b.map(function (x, k) { return '<i' + (got.indexOf(k + 1) >= 0 ? ' class="on"' : '') + '></i>'; }).join('') + '</span>'; }
   // Trong một giới: Ấn và 5 huy hiệu. Huy hiệu chưa mở hiện tranh xám mờ, giống Ấn.
   function badge(realm, n, on) {
     if (ART.indexOf(realm) < 0) return '<span class="jb-c">' + ic(on ? 'star' : 'lock') + '</span>';
@@ -116,14 +128,53 @@
       return '<' + tag[0] + ' class="jb-i' + (on ? ' on' : '') + '">' + badge(n, i + 1, on) + '<b>' + esc(name) + '</b><small>' + (on ? 'Đã nhận' : 'Chưa mở') + '</small></' + tag[1] + '>';
     }).join('') + '</div>' + (test ? '<p class="jb-h">Tài khoản quản trị: chạm vào huy hiệu hoặc Ấn để xem thử lúc mở khóa.</p>' : got.length ? '<p class="jb-h">Chạm vào huy hiệu đã nhận để đọc lại câu chuyện.</p>' : '') + '<button type="button" class="btn sec" data-board="' + n + '">' + ic('trophy') + 'Bảng xếp hạng của ' + R.name + '</button></div>';
   }
-  // Mục Huy hiệu của Hồ sơ năng lực: danh hiệu, cây, điều còn thiếu và chín Ấn.
+  // ---------- Mục Hành trình của Hồ sơ năng lực: đang ở mức nào, có bao nhiêu mức, cần huy hiệu nào, đi đến giới nào ----------
+  function fn(n) { return document.querySelector('.htile[data-realm="' + n + '"] em').textContent; }
+  function bar(have, all, label) {
+    return '<div class="jm-g"><span>' + label + '</span><b>' + have + '/' + all + '</b><i aria-hidden="true"><i style="width:' + Math.round(have / all * 100) + '%"></i></i></div>';
+  }
+  function goals() {
+    var next = J.next, all = NEEDS[next.title - 1], out = GROUPS.map(function (g) { return all[g.k] ? bar(all[g.k] - next[g.k], all[g.k], 'Huy hiệu ' + g.name.toLowerCase()) : ''; }).join('');
+    if (next.weeks) out += bar(next.weeks_done, next.weeks, next.weeks > 1 ? 'Tuần liền học đủ 5 ngày' : 'Tuần học đủ 5 ngày');
+    return out;
+  }
+  function here() {
+    var to = pick(J);
+    return '<div class="card jh jm-a"><img class="jh-tree" src="' + tree(J.title) + '" alt=""><div class="jh-t">' + medal(J.title, 72) + '<div><small class="muted">Bạn đang ở mức ' + J.title + ' trên 7</small><h2>' + title(J.title) + '</h2><span class="muted small">' + J.badges.length + '/45 huy hiệu · ' + J.seals + '/9 Ấn</span></div></div>' +
+      '<div class="jm-t" aria-hidden="true">' + TITLES.map(function (x, i) { return '<span class="' + (i + 1 === J.title ? 'now' : i + 1 < J.title ? 'on' : '') + '">' + medal(i + 1, 34) + '</span>'; }).join('') + '</div>' +
+      (J.next ? '<p class="jh-n">' + esc(missing(J.next)) + '</p>' + goals() : '<p class="jh-n">Bạn đã đến mức cao nhất của hành trình.</p>') +
+      (to ? '<button type="button" class="btn" data-to-realm="' + to + '">Đến ' + REALMS[to - 1].name + ' · ' + fn(to) + '</button>' : '') + '</div>';
+  }
+  function mini(n, k, on) {
+    if (ART.indexOf(n) < 0) return '<i class="jm-c' + (on ? ' on' : '') + '"></i>';
+    return '<img class="seal' + (on ? ' on' : '') + '" src="img/cuu-gioi/hh-' + n + '-' + k + '-192.webp" width="30" height="30" alt="" loading="lazy">';
+  }
+  function realmRow(n) {
+    var R = REALMS[n - 1], got = mine(J, n), wait = R.b.filter(function (x, i) { return got.indexOf(i + 1) < 0; })[0];
+    return '<button type="button" class="jm-r" data-to-realm="' + n + '"><span class="tile art"><img src="img/cuu-gioi/gioi-' + n + '-144.webp" width="52" height="52" alt="" loading="lazy"></span><span class="h-t"><b>' + R.name + ' <em>' + fn(n) + '</em></b><small>' +
+      (!wait ? 'Đủ 5 huy hiệu, đã nhận Ấn' : SOON.indexOf(n) >= 0 ? 'Phần học này sắp có' : got.length + '/5 huy hiệu · Kế tiếp: ' + esc(wait)) + '</small>' +
+      '<span class="jm-b" aria-hidden="true">' + R.b.map(function (x, i) { return mini(n, i + 1, got.indexOf(i + 1) >= 0); }).join('') + ic('chevron-right') + seal(n, !wait, 34) + '</span></span>' + ic('chevron-right').replace('"ic"', '"ic chev"') + '</button>';
+  }
+  function group(g) {
+    var need = J.next ? J.next[g.k] : 0, all = J.next && NEEDS[J.next.title - 1][g.k];
+    return '<div class="jm-h"><h3>' + g.name + '</h3>' + (!J.next ? '' : need ? '<span class="need">Cần thêm ' + need + ' huy hiệu</span>' : '<span>' + (all ? ic('check') + 'Đủ cho mức kế tiếp' : 'Mức kế tiếp chưa cần') + '</span>') + '</div>' +
+      '<div class="card jm-l' + (need ? ' need' : '') + '">' + g.r.map(realmRow).join('') + '</div>';
+  }
+  // Bảy mức danh hiệu với điều kiện cộng dồn.
+  function levels() {
+    return '<ol class="card jm-s">' + TITLES.map(function (name, i) {
+      var t = i + 1, x = NEEDS[i], c = t < J.title ? 'on' : t === J.title ? 'now' : t === J.title + 1 ? 'next' : '';
+      var ask = GROUPS.filter(function (g) { return x[g.k]; }).map(function (g) { return (x[g.k] + ' ' + g.name.toLowerCase()).replace(/ /g, '\u00a0'); }).join(' · ') || 'Nơi mọi hành trình bắt đầu';
+      if (x.weeks) ask += '<br>' + (x.weeks > 1 ? x.weeks + ' tuần liền' : 'Một tuần') + ' học đủ 5 ngày';
+      if (x.final) ask += '<br>Trận cuối Ragnarök (sắp mở)';
+      return '<li class="' + c + '"' + (c === 'now' ? ' aria-current="step"' : '') + '>' + medal(t, 46) + '<span class="h-t"><b>' + name + '</b><small>' + ask + '</small></span>' +
+        (c === 'on' ? '<span class="tag">' + ic('check') + 'Đã đạt</span>' : c === 'now' ? '<span class="tag">Bạn ở đây</span>' : c === 'next' ? '<span class="tag">Kế tiếp</span>' : '') + '</li>';
+    }).join('') + '</ol><p class="jm-p">Con số ở mỗi mức là tổng huy hiệu cần có, cộng dồn từ đầu hành trình.</p>';
+  }
   function paintHoso() {
     if (!ready()) return;
-    $('hs-journey').innerHTML = '<div class="card jh"><img class="jh-tree" src="' + tree(J.title) + '" alt=""><div class="jh-t">' + medal(J.title, 72) + '<div><small class="muted">Danh hiệu của bạn</small><h2>' + title(J.title) + '</h2><span class="muted small">' + J.badges.length + '/45 huy hiệu · ' + J.seals + '/9 Ấn</span></div></div>' +
-      (J.next ? '<p class="jh-n">' + esc(missing(J.next)) + '</p>' : '') + '</div><h2 class="h-sec">Chín Ấn</h2><div class="card jh-r">' + REALMS.map(function (r, i) {
-        var got = mine(J, i + 1);
-        return '<button type="button" data-to-realm="' + (i + 1) + '">' + seal(i + 1, got.length === 5, 76) + '<b>' + r.name + '</b>' + dots(i + 1, got) + '</button>';
-      }).join('') + '</div>';
+    $('hs-journey').innerHTML = here() + '<section class="jm-m"><h2 class="h-sec">Nhận huy hiệu ở đâu</h2><p class="jm-p">Học và luyện trong một giới thì huy hiệu của giới đó mở dần theo thứ tự. Đủ 5 thì nhận Ấn. Chạm vào một giới để đến đó.</p>' + GROUPS.map(group).join('') + '</section>' +
+      '<section class="jm-x"><h2 class="h-sec">Bảy mức danh hiệu</h2>' + levels() + '</section>';
   }
 
   // ---------- Walhalla (realm = 0) hoặc bảng của một giới ----------

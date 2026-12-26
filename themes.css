@@ -149,10 +149,23 @@ html[data-skin="binh-minh"] .hc-b { --hc: #2B628C; } html[data-skin="binh-minh"]
 .jb-i.on b { color: var(--text); } .jb-i.on .jb-c { border: 2px solid var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); font-size: 25px; }
 .jh { padding: 0 0 18px; overflow: hidden; } .jh-tree { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: cover; }
 .jh-t { display: flex; align-items: center; gap: 14px; padding: 16px 16px 0; } .jh-t h2 { margin: 1px 0 2px; font: 700 24px/1.15 "Lora", Georgia, serif; letter-spacing: -.015em; } .jh-t img { flex: none; } .jh-n { margin: 12px 16px 0; line-height: 1.5; }
-.jh-r { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 10px 6px; } .jh-r button { display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 0; padding: 10px 2px; border: 0; border-radius: 16px; background: none; color: var(--text); font: inherit; cursor: pointer; } .jh-r b { font-size: 13px; line-height: 1.2; }
 .dots { display: flex; gap: 4px; } .dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line-strong); } .dots i.on { background: var(--accent); }
 
 button.jb-i { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; } .jb-o { padding: 0; border: 0; background: none; border-radius: 24px; cursor: pointer; } .jb-h { margin: 0 0 14px; text-align: center; font-size: 13px; line-height: 1.45; color: var(--muted); }
+/* Hồ sơ năng lực > Hành trình: bản đồ danh hiệu và chín giới */
+.jm-a .btn { width: calc(100% - 32px); margin: 18px 16px 0; }
+.jm-t { display: flex; align-items: center; justify-content: space-between; margin: 16px 16px 0; position: relative; } .jm-t::before { content: ""; position: absolute; left: 12px; right: 12px; top: 50%; height: 2px; background: var(--line-strong); }
+.jm-t span { position: relative; display: grid; border-radius: 50%; background: var(--surface); } .jm-t img { filter: grayscale(1); opacity: .45; } .jm-t .on img, .jm-t .now img { filter: none; opacity: 1; } .jm-t .now { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--accent); }
+.jm-g { display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; margin: 13px 16px 0; font-size: 14px; } .jm-g b { font-variant-numeric: tabular-nums; } .jm-g > i { grid-column: 1 / 3; display: block; height: 8px; border-radius: 999px; overflow: hidden; background: var(--surface2); box-shadow: inset 0 0 0 1px var(--line); } .jm-g > i > i { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+.jm-p { margin: -4px 4px 4px; font-size: 14px; line-height: 1.5; color: var(--muted); } .jm-x .jm-p { margin: 10px 4px 0; }
+.jm-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 16px 4px 8px; } .jm-h h3 { margin: 0; font: 700 18px/1.2 "Lora", Georgia, serif; } .jm-h span { font-size: 13px; color: var(--muted); } .jm-h span .ic { margin-right: 4px; vertical-align: -2px; } .jm-h .need { color: var(--accent); font-weight: 700; }
+.jm-l { padding: 0; overflow: hidden; } .jm-l.need { border-color: color-mix(in srgb, var(--accent) 60%, transparent); }
+.jm-r { display: flex; align-items: center; gap: 13px; width: 100%; padding: 13px 12px 13px 14px; border: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; position: relative; } .jm-r + .jm-r::before { content: ""; position: absolute; top: 0; left: 79px; right: 14px; height: 1px; background: var(--line); }
+.jm-r .tile { flex: none; width: 52px; height: 52px; border-radius: 15px; align-self: flex-start; } .jm-r em { white-space: nowrap; margin-left: 4px; font-size: 13px; font-style: normal; font-weight: 500; color: var(--muted); } .jm-r .chev { flex: none; width: 18px; height: 18px; color: var(--muted); }
+.jm-b { display: flex; align-items: center; gap: 5px; margin-top: 9px; } .jm-b > img, .jm-c { flex: 0 1 30px; min-width: 0; height: auto; } .jm-c { aspect-ratio: 1; border-radius: 50%; border: 1.5px dashed var(--line-strong); } .jm-c.on { border: 0; background: var(--accent); } .jm-b .ic { flex: none; width: 13px; height: 13px; color: var(--muted); } .jm-b > img:last-child { flex-basis: 34px; }
+.jm-s { margin: 0; padding: 4px 14px; list-style: none; } .jm-s li { position: relative; display: flex; align-items: center; gap: 13px; padding: 11px 0; } .jm-s li > img { flex: none; position: relative; border-radius: 50%; filter: grayscale(1); opacity: .5; } .jm-s .on > img, .jm-s .now > img, .jm-s .next > img { filter: none; opacity: 1; }
+.jm-s li + li::before { content: ""; position: absolute; left: 22px; top: -11px; height: 22px; width: 2px; background: var(--line-strong); } .jm-s .on + li::before { background: var(--accent); }
+.jm-s .tag { flex: none; padding: 5px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line-strong); } .jm-s .now .tag { background: var(--primary); color: var(--on-primary, #fff); box-shadow: none; } .jm-s .tag .ic { margin-right: 4px; vertical-align: -2px; }
 /* Câu chuyện mở khóa và bảng chúc mừng */
 .tl-lock, .tl-lock body { overflow: hidden; }
 .tl { z-index: 80; } .tl .modal-card { position: relative; display: flex; flex-direction: column; max-height: 92vh; max-height: 92dvh; padding: 0; overscroll-behavior: contain; }
@@ -308,7 +321,7 @@ html[data-skin="binh-minh"] .wh .wh-bar { background: color-mix(in srgb, var(--b
   .stat3 { padding: 20px 0; }
   body.has-tabbar #main:has(> #hs-view:not(.hidden)) { max-width: 1020px; } #hs-view > .segc { max-width: 380px; }
   .hv-grid { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; gap: 0 28px; align-items: start; } .hv-s { grid-column: 2; grid-row: 1 / 3; } .hv-s > .h-sec { margin-top: 0; }
-  #hs-journey:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; align-items: start; } #hs-journey .jh { grid-row: 1 / 3; } #hs-journey .h-sec { margin-top: 0; }
+  #hs-journey:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; gap: 0 28px; align-items: start; } .jm-m { grid-column: 2; grid-row: 1 / 3; } .jm-m > .h-sec { margin-top: 0; }
 }
 .cm-title > span:last-child { line-height: 1.4; }
 

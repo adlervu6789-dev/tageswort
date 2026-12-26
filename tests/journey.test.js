@@ -31,6 +31,17 @@ J.REALMS.forEach(function (r, i) {
   });
 });
 
+// Bản đồ danh hiệu trong app phải khớp điều kiện trên máy chủ.
+const sql = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', fs.readdirSync(path.join(__dirname, '..', 'supabase', 'migrations')).filter(function (f) { return /^0031/.test(f); })[0]), 'utf8');
+const rows = sql.split('function public.journey_needs()')[1].split('$$')[1].match(/\([^)]*\)/g).map(function (r) { return JSON.parse('[' + r.slice(1, -1) + ']'); });
+assert.deepStrictEqual(J.NEEDS.map(function (x, i) { return [i + 1, x.f, x.s, x.e, x.weeks, x.final]; }), rows);
+// Nút gợi ý: giới đang dở trong nhóm còn thiếu, bỏ qua giới chưa có phần học (6, 7).
+const at = function (list, n) { return J.pick(Object.assign(have(list, n.title - 1), { next: n })); };
+assert.strictEqual(at([], next({ title: 2, f: 4 })), 1);
+assert.strictEqual(at(['1-1', '3-1', '3-2'], next({ title: 2, f: 1 })), 3);
+assert.strictEqual(at(['1-1', '6-1', '6-2'], next({ s: 2 })), 5);
+assert.strictEqual(at(['1-1'], next({ title: 5, weeks: 1 })), 1);
+
 // Điều kiện giờ là bí mật: migration không được ghi giá trị nào vào realm_rules.
 const dir = path.join(__dirname, '..', 'supabase', 'migrations');
 fs.readdirSync(dir).forEach(function (f) { assert(!/insert into public\.realm_rules|update public\.realm_rules/i.test(fs.readFileSync(path.join(dir, f), 'utf8')), f + ' làm lộ điều kiện huy hiệu'); });
