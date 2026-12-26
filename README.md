@@ -16,7 +16,7 @@ Kho từ vựng tiếng Đức cá nhân: chuẩn bị từ vào hàng chờ, h�
 
 ## Xếp hạng (đang làm lại)
 - Cơ chế rank cũ (điểm, khiên, 7 hạng, bảng xếp hạng, chương truyện, lá từ vựng) đã gỡ ngày 25/12/2026, gồm cả bảng dữ liệu (migration 0028). Cơ chế mới theo từng giới sẽ xây riêng.
-- **Cửu Giới (trang chủ)** chỉ có bức tranh tổng thể (tổng thời gian, việc cần làm hôm nay) và lối vào chín giới, Walhalla, Hồ sơ năng lực. Số liệu và chức năng riêng của một phần học nằm trong menu con của giới đó (`realm-view`).
+- **Cửu Giới (trang chủ)** chỉ có bức tranh tổng thể (tổng thời gian, việc cần làm hôm nay) và lối vào chín giới, Walhalla, Hồ sơ năng lực. Số liệu và chức năng riêng của một phần học nằm trong menu con của giới đó (`realm-view`). Dải tranh cây Yggdrasil ở đầu trang: `.home-art` (themes.css), mỗi giao diện một bản dọc và một bản ngang, tạo bằng `scripts/cuu_gioi_images.py --cay`.
 - **Thời gian theo giới:** `js/realm-time.js` đếm, gửi qua `add_realm_time` vào bảng `realm_time` (migration 0030). Nghỉ tay quá 30 phút thì bỏ cả khoảng. `js/timeboard.js` cộng với các nguồn cũ (kiểm thử: `node tests/timeboard.test.js`).
 - **Huy hiệu, Ấn, danh hiệu, Walhalla:** migration 0031, `js/journey.js`. Máy chủ tự trao sau mỗi lần cộng giờ (`journey_refresh`). Điều kiện giờ của huy hiệu là bí mật: chỉ nằm trong bảng `realm_rules`, không ghi vào repo và không hiện trong app (kiểm thử: `node tests/journey.test.js`). Màn Walhalla theo thiết kế của ChatGPT; ảnh màn này và 9 tranh của cửu giới tạo từ ảnh gốc bằng `scripts/cuu_gioi_images.py`.
 - Thanh điều hướng có 4 mục: Cửu Giới, Cộng đồng, Hướng dẫn, Cài đặt. Sổ tay mở từ Cửu Giới, nhóm Ứng dụng.
