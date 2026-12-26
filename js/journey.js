@@ -14,7 +14,7 @@
     { name: 'Muspelheim', seal: 'Gươm lửa của Surtr', b: ['Ngựa Alsvid', 'Sól', 'Con trai Muspell', 'Sinmara', 'Surtr'] },
     { name: 'Asgard', seal: 'Giáo Gungnir', b: ['Idun', 'Týr', 'Frigg', 'Thor', 'Odin'] }
   ];
-  var ART = [1, 2, 3, 4, 5, 6]; // Các giới đã có tranh huy hiệu, giới còn lại hiện biểu tượng tạm.
+  var ART = [1, 2, 3, 4, 5, 6, 7]; // Các giới đã có tranh huy hiệu, giới còn lại hiện biểu tượng tạm.
   var GROUPS = [{ k: 'f', name: 'Nền tảng', r: [1, 2, 3, 4] }, { k: 's', name: 'Kỹ năng', r: [5, 6, 7, 8] }, { k: 'e', name: 'Luyện thi', r: [9] }];
   // Tổng huy hiệu cần có cho từng danh hiệu, giống hàm journey_needs trên máy chủ (máy chủ quyết định, đây chỉ để hiện).
   var NEEDS = [[0, 0, 0, 0], [4, 0, 0, 0], [8, 4, 0, 0], [12, 8, 0, 0], [16, 12, 2, 1], [20, 16, 4, 4], [20, 20, 5, 4, true]].map(function (x) { return { f: x[0], s: x[1], e: x[2], weeks: x[3], final: !!x[4] }; });
