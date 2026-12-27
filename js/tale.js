@@ -45,7 +45,7 @@
   }
   function win(x) {
     var got = x.n && !S.read ? J().count(x.realm, S.list[S.i]) : 0;
-    return '<div class="tl-win"><div class="tl-art">' + art(x) + '</div><p class="tl-k">Chúc mừng!</p><h2 id="tl-h" tabindex="-1">' + esc(x.name) + '</h2><p>' +
+    return '<div class="tl-win"><div class="tl-art">' + art(x) + '</div><p class="tl-k">' + (x.title && S.read ? 'Mức ' + x.title + ' trên 7' : 'Chúc mừng!') + '</p><h2 id="tl-h" tabindex="-1">' + esc(x.name) + '</h2><p>' +
       (x.title ? esc(J().mean(x.title)) : x.n ? 'Bạn đã mở khóa huy hiệu ' + esc(x.name) + '.' : 'Bạn đã đủ 5 huy hiệu và nhận Ấn của ' + esc(x.where) + '.') + '</p>' +
       (got ? '<div class="tl-n"><span class="dots" aria-hidden="true">' + [1, 2, 3, 4, 5].map(function (i) { return '<i' + (i <= got ? ' class="on"' : '') + '></i>'; }).join('') + '</span><small>' + got + '/5 huy hiệu của ' + esc(x.where) + '</small></div>' : '') + '</div>';
   }

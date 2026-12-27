@@ -3,9 +3,16 @@
 (function (root) {
   'use strict';
   var TITLES = ['Lữ Khách', 'Người Gieo Mầm', 'Học Giả', 'Sứ Giả', 'Loki', 'Bifröst', 'Yggdrasil'];
-  // Ý nghĩa của từng mức: hiện ở danh sách bảy mức và lúc lên mức mới.
-  var MEANS = ['Dám lên đường khi chưa biết gì.', 'Gieo hạt đầu tiên và chăm nó mỗi ngày.', 'Hiểu rằng tri thức phải đổi bằng công sức.', 'Mang điều đã học ra dùng ngoài đời.',
-    'Thắng sự lười nhác, trì hoãn và khó khăn đến từ chính mình.', 'Tới được cây cầu dẫn đi khắp chín giới: tự do.', 'Tri thức đã thành cây lớn, và vẫn còn vươn tiếp.'];
+  // Ý nghĩa của từng mức: câu ngắn cho danh sách bảy mức, đoạn dài cho lúc lên mức mới.
+  var MEANS = [
+    ['Vô danh, nhưng khát khao có được trí tuệ.', 'Bạn lên đường khi chưa ai biết tên. Hành trang chỉ có một điều: khát khao có được trí tuệ.'],
+    ['Rèn luyện mỗi ngày, gieo những mầm tri thức đầu tiên.', 'Bạn rèn luyện từng ngày, và những mầm xanh đầu tiên đã nhú lên. Cây lớn nào cũng bắt đầu như thế.'],
+    ['Từ người đi tìm trở thành một học giả đáng kính.', 'Những mầm xanh đã bén rễ. Từ một người đi tìm, bạn trở thành một học giả đáng kính.'],
+    ['Được các vị thần chọn để mang tri thức đi muôn nơi.', 'Các vị thần đã nhìn thấy công sức của bạn. Họ chọn bạn làm sứ giả, mang tri thức đi muôn nơi.'],
+    ['Đánh bại kẻ thù lớn nhất của đời người: chính mình.', 'Loki hiện ra với gương mặt của chính bạn: lười nhác, trì hoãn, tự bào chữa. Và bạn đã đánh bại hắn. Kẻ thù lớn nhất của đời người là chính mình.'],
+    ['Bước lên cây cầu, tự do đi khắp chín giới và vũ trụ.', 'Không còn gì giữ chân bạn nữa. Bạn đặt chân lên cầu Bifröst, tự do đi khắp chín giới và cả vũ trụ.'],
+    ['Chạm vào cây thế giới, nắm tri thức của muôn loài.', 'Bạn chạm tay vào cây thế giới. Muôn vàn lá vàng trên cao đều lớn lên từ những mầm xanh ngày đầu tiên của bạn.']
+  ];
   var REALMS = [
     { name: 'Midgard', seal: 'Lông quạ Munin', b: ['Ask và Embla', 'Ratatosk', 'Rắn Midgard', 'Hugin', 'Munin'] },
     { name: 'Svartalfheim', seal: 'Búa Mjölnir', b: ['Andvari', 'Alvíss', 'Dvalin', 'Brokk', 'Sindri'] },
@@ -23,7 +30,7 @@
   var NEEDS = [[0, 0, 0, 0], [4, 0, 0, 0], [8, 4, 0, 0], [12, 8, 0, 0], [16, 12, 2, 1], [20, 16, 4, 4], [20, 20, 5, 4, true]].map(function (x) { return { f: x[0], s: x[1], e: x[2], weeks: x[3], final: !!x[4] }; });
   var SOON = [6, 7]; // Giới chưa có phần học.
   function title(n) { return TITLES[n - 1] || TITLES[0]; }
-  function mean(n) { return MEANS[n - 1] || MEANS[0]; }
+  function mean(n) { return (MEANS[n - 1] || MEANS[0])[1]; }
   function goTo(n) { return (n === 5 ? 'vượt qua ' : n > 5 ? 'tới ' : 'lên ') + title(n); } // Loki là thử thách, Bifröst và Yggdrasil là nơi đến
   function mine(j, realm) { return j.badges.filter(function (b) { return b.realm === realm; }).map(function (b) { return b.n; }); }
 
@@ -186,9 +193,9 @@
       var ask = GROUPS.filter(function (g) { return x[g.k]; }).map(function (g) { return (x[g.k] + ' ' + g.name.toLowerCase()).replace(/ /g, '\u00a0'); }).join(' · ') || 'Bắt đầu từ đây';
       if (x.weeks) ask += '<br>' + (x.weeks > 1 ? x.weeks + ' tuần liền' : 'Một tuần') + ' học đủ 5 ngày';
       if (x.final) ask += '<br>Trận cuối (sắp mở)';
-      return '<li class="' + c + '"' + (c === 'now' ? ' aria-current="step"' : '') + '>' + medal(t, 46) + '<span class="h-t"><b>' + name + '</b><small class="jm-y">' + MEANS[i] + '</small><small>' + ask + '</small></span>' +
+      return '<li class="' + c + '"' + (c === 'now' ? ' aria-current="step"' : '') + '>' + (t <= J.title ? '<button type="button" class="jm-o" data-tale="t-' + t + '" aria-label="Đọc ý nghĩa của ' + name + '"></button>' : '') + medal(t, 46) + '<span class="h-t"><b>' + name + '</b><small class="jm-y">' + MEANS[i][0] + '</small><small>' + ask + '</small></span>' +
         (c === 'on' ? '<span class="tag">' + ic('check') + 'Đã đạt</span>' : c === 'now' ? '<span class="tag">Bạn ở đây</span>' : c === 'next' ? '<span class="tag">Kế tiếp</span>' : '') + '</li>';
-    }).join('') + '</ol><p class="jm-p">Con số ở mỗi mức là tổng huy hiệu cần có, cộng dồn từ đầu hành trình.</p>';
+    }).join('') + '</ol><p class="jm-p">Con số ở mỗi mức là tổng huy hiệu cần có, cộng dồn từ đầu hành trình. Chạm vào mức đã đạt để đọc lại ý nghĩa.</p>';
   }
   function paintHoso() {
     if (!ready()) return;
