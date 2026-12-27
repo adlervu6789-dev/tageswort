@@ -128,14 +128,14 @@
       '<button type="button" role="radio" aria-checked="' + pub + '" class="' + (pub ? 'on' : '') + '" data-ns="public"><svg class="ic"><use href="#i-users"/></svg>Công khai</button></div>';
     var info;
     if (shareAsk) {
-      info = '<div class="ns-ask"><b>Công khai ghi chú này?</b><small>Mọi người trong Cộng đồng Tageswort sẽ xem, thả cảm xúc, bình luận và lưu bản sao vào Sổ tay của họ. Bạn sửa ghi chú thì bài tự cập nhật. Chuyển lại Riêng tư bất cứ lúc nào.</small>' +
+      info = '<div class="ns-ask"><b>Công khai ghi chú này?</b><small>Mọi người ở mục Valkyrie sẽ xem, thả cảm xúc, bình luận và lưu bản sao vào Sổ tay của họ. Bạn sửa ghi chú thì bài tự cập nhật. Chuyển lại Riêng tư bất cứ lúc nào.</small>' +
         '<div class="ns-act"><button type="button" class="btn sm" data-ns="go">Công khai</button><button type="button" class="btn sec sm" data-ns="cancel">Huỷ</button></div></div>';
     } else if (pub) {
       info = '<div class="ns-stats"><span><svg class="ic"><use href="#i-star"/></svg>' + (shared.save_count || 0) + ' lưu</span>' +
         '<span>' + (shared.like_count || 0) + ' cảm xúc</span><span>' + (shared.comment_count || 0) + ' bình luận</span>' +
-        '<button type="button" class="link" data-ns="view">Xem trên Cộng đồng</button></div>';
+        '<button type="button" class="link" data-ns="view">Xem trên Valkyrie</button></div>';
     } else {
-      info = '<small class="muted ns-hint">Chuyển sang Công khai để chia sẻ cách hiểu của bạn với cộng đồng.</small>';
+      info = '<small class="muted ns-hint">Chuyển sang Công khai để chia sẻ cách hiểu của bạn với mọi người.</small>';
     }
     box.className = 'note-share card' + (pub ? ' on' : '');
     box.innerHTML = seg + info;
@@ -167,7 +167,7 @@
           : await db().from('community_posts').insert({ kind: 'note', note_id: cur.id, note_title: title, note_body: body }).select(COLS).single();
         if (r.error) throw r.error;
         shared = r.data; shareAsk = false;
-        window.TWUi.toast('Ghi chú đã công khai trên Cộng đồng');
+        window.TWUi.toast('Ghi chú đã công khai trên Valkyrie');
       } else if (k === 'private') {
         r = await db().from('community_posts').update({ hidden: true }).eq('id', shared.id).select(COLS).single();
         if (r.error) throw r.error;
