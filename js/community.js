@@ -1,4 +1,4 @@
-// Cộng đồng: bảng tin đơn giản cho người học. Chỉ người đã đăng nhập xem và đăng.
+// Tab Valkyrie (trước đây là Cộng đồng): bảng tin đơn giản cho người học. Chỉ người đã đăng nhập xem và đăng.
 // Bài: chữ (≤2000 ký tự) + tối đa 4 ảnh (nén trên máy trước khi tải lên). Thích, bình luận, báo cáo.
 (function () {
   'use strict';
@@ -138,7 +138,7 @@
   function uniq(list) { var seen = {}; return list.filter(function (p) { if (seen[p.id]) return false; seen[p.id] = 1; return true; }); }
   function shown() { return filter === 'mine' ? (mine || []) : filter === 'notes' ? (notesL || []) : posts; }
 
-  // ---------- Số bài mới trên tab Cộng đồng (nhớ theo máy) ----------
+  // ---------- Số bài mới trên tab Valkyrie (nhớ theo máy) ----------
   function seenKey() { return 'tw_cm_seen_' + me(); }
   function getSeen() { try { return localStorage.getItem(seenKey()); } catch (e) { return null; } }
   function setSeen(t) { try { localStorage.setItem(seenKey(), t); } catch (e) {} }
@@ -148,7 +148,7 @@
     if (!n) { if (b) b.remove(); tab.classList.remove('glow'); return; }
     if (!b) { b = document.createElement('span'); b.className = 'tab-badge'; tab.appendChild(b); }
     b.textContent = n > 99 ? '99+' : String(n);
-    tab.setAttribute('aria-label', 'Cộng đồng, ' + n + ' bài mới');
+    tab.setAttribute('aria-label', 'Valkyrie, ' + n + ' bài mới');
     tab.classList.add('glow');
   }
   var checking = false;
@@ -177,7 +177,7 @@
       admin = await A.isAdmin();
       var n = await db().rpc('community_name'); myName = (n && n.data) || '';
       $('cm-me').textContent = myName || 'tên hiển thị của bạn';
-      tiers = {}; await people([me()]);
+      await people([me()]);
       $('cm-me-av').outerHTML = '<span id="cm-me-av">' + avatar(me(), myName, 42) + '</span>';
       posts = await fetchPage(0); mine = null; notesL = null;
       if (filter === 'mine') mine = share(await fetchPage(0, true));

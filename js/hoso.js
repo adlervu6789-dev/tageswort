@@ -1,4 +1,4 @@
-// Hồ sơ năng lực: trình độ ước tính, việc nên luyện tiếp, từng kỹ năng theo từng mức; mục Hành trình do js/journey.js vẽ.
+// Hồ sơ năng lực: trình độ ước tính, việc nên luyện tiếp, từng kỹ năng theo từng mức; mục Hành trình do js/journey.js vẽ, mục Valkyrie nằm sẵn trong index.html.
 // Chỉ đọc dữ liệu đã có (ôn từ, động từ, Ngữ Pháp, Luyện đọc, Luyện nói, câu tự viết, câu AI). Cách tính: TWNap.profile.
 (function () {
   'use strict';
@@ -101,8 +101,8 @@
       '<li>Câu do AI soạn có thể dễ hoặc khó hơn đề thật. Thời gian học và huy hiệu không làm tăng trình độ.</li></ul></details></div></div>';
   }
   function setTab(k) {
-    ['nl', 'hh'].forEach(function (x) { $('hs-tab-' + x).classList.toggle('on', x === k); $('hs-tab-' + x).setAttribute('aria-selected', x === k); });
-    $('hs-body').hidden = k !== 'nl'; $('hs-journey').hidden = k !== 'hh';
+    ['nl', 'hh', 'vk'].forEach(function (x) { $('hs-tab-' + x).classList.toggle('on', x === k); $('hs-tab-' + x).setAttribute('aria-selected', x === k); });
+    $('hs-body').hidden = k !== 'nl'; $('hs-journey').hidden = k !== 'hh'; $('hs-vk').hidden = k !== 'vk';
   }
   // step: { codes, lv } khi bấm từ "Luyện gì tiếp".
   function go(k, step) {

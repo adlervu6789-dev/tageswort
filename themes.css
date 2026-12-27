@@ -166,6 +166,12 @@ button.jb-i { padding: 0; border: 0; background: none; color: inherit; font: inh
 .jm-s { margin: 0; padding: 4px 14px; list-style: none; } .jm-s li { position: relative; display: flex; align-items: center; gap: 13px; padding: 11px 0; } .jm-s li > img { flex: none; position: relative; border-radius: 50%; filter: grayscale(1); opacity: .5; } .jm-s .on > img, .jm-s .now > img, .jm-s .next > img { filter: none; opacity: 1; }
 .jm-s li + li::before { content: ""; position: absolute; left: 22px; top: -11px; height: 22px; width: 2px; background: var(--line-strong); } .jm-s .on + li::before { background: var(--accent); }
 .jm-s .jm-o { position: absolute; inset: 2px -8px; z-index: 1; border: 0; padding: 0; background: none; border-radius: 14px; cursor: pointer; } .jm-s .jm-o:active { background: color-mix(in srgb, var(--accent) 14%, transparent); } .jm-s .jm-y { color: var(--text); } .jm-s .tag { flex: none; padding: 5px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line-strong); } .jm-s .now .tag { background: var(--primary); color: var(--on-primary, #fff); box-shadow: none; } .jm-s .tag .ic { margin-right: 4px; vertical-align: -2px; }
+/* Bốn hạng Valkyrie. Cánh trắng và cánh tối cần nền đêm ở mọi chủ đề. */
+.vk-i { display: grid; place-items: center; background: radial-gradient(circle at 50% 42%, #2b3d6b, #111631 72%); } .vk-i img { display: block; }
+.vk-a { padding: 0 0 18px; overflow: hidden; text-align: center; } .vk-a .vk-i { padding: 22px 0; } .vk-a h2 { margin: 18px 18px 6px; font: 700 24px/1.25 "Lora", Georgia, serif; } .vk-a p { margin: 0 18px; line-height: 1.55; }
+.vk-a .vk-n { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; font-size: 14px; font-weight: 600; color: var(--accent); } .vk-n .ic { flex: none; width: 17px; height: 17px; }
+.vk-s { margin: 0; padding: 4px 14px; list-style: none; } .vk-s li { display: flex; align-items: center; gap: 14px; padding: 12px 0; } .vk-s li + li { border-top: 1px solid var(--line); } .vk-s .vk-i { flex: none; width: 96px; height: 96px; border-radius: 20px; } .vk-s .top .vk-i { width: 116px; height: 116px; box-shadow: 0 0 0 1.5px #d9a83f; }
+.vk-s .h-t { display: block; } .vk-s .h-t > * { display: block; } .vk-s small { font-size: 13px; color: var(--muted); } .vk-s b { margin: 1px 0 3px; font: 700 18px/1.25 "Lora", Georgia, serif; } .vk-s .h-t > span { font-size: 14.5px; line-height: 1.45; } .vk-b .jm-p { margin: 10px 4px 0; }
 /* Câu chuyện mở khóa và bảng chúc mừng */
 .tl-lock, .tl-lock body { overflow: hidden; }
 .tl { z-index: 80; } .tl .modal-card { position: relative; display: flex; flex-direction: column; max-height: 92vh; max-height: 92dvh; padding: 0; overscroll-behavior: contain; }
@@ -327,6 +333,7 @@ html[data-skin="binh-minh"] .wh .wh-bar { background: color-mix(in srgb, var(--b
   body.has-tabbar #main:has(> #hs-view:not(.hidden)) { max-width: 1020px; } #hs-view > .segc { max-width: 380px; }
   .hv-grid { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; gap: 0 28px; align-items: start; } .hv-s { grid-column: 2; grid-row: 1 / 3; } .hv-s > .h-sec { margin-top: 0; }
   #hs-journey:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; gap: 0 28px; align-items: start; } .jm-m { grid-column: 2; grid-row: 1 / 3; } .jm-m > .h-sec { margin-top: 0; }
+  #hs-vk:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; align-items: start; } .vk-b > .h-sec { margin-top: 0; }
 }
 .cm-title > span:last-child { line-height: 1.4; }
 

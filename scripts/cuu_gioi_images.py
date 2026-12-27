@@ -5,6 +5,7 @@ Cách chạy: python3 scripts/cuu_gioi_images.py <thư mục tranh 1.png … 9.p
 Tranh cây Yggdrasil: python3 scripts/cuu_gioi_images.py --cay <thư mục CAY-3x2-*.png, CAY-21x9-*.png>
 Huy hiệu: python3 scripts/cuu_gioi_images.py --huy-hieu <thư mục HH-giới-số.png>; xong thì thêm số giới vào ART trong js/journey.js.
 Ấn vẽ lại: python3 scripts/cuu_gioi_images.py --an <ảnh Ấn.png> <tên mới, ví dụ an-9c>; xong thì sửa tên trong sealSrc ở js/journey.js.
+Huy hiệu Valkyrie: python3 scripts/cuu_gioi_images.py --valkyrie <thư mục VK-0-….png … VK-3-….png>
 Tranh đầu câu chuyện: python3 scripts/cuu_gioi_images.py --truyen <thư mục tranh 1.png … 9.png>
 Ảnh gốc không nằm trong repo. Thay tranh thì đổi cả tên file (trình duyệt có thể còn giữ ảnh cũ).
 """
@@ -48,6 +49,17 @@ def badges(folder):
         image = image.crop(image.getchannel("A").point(lambda a: 255 if a > 127 else 0).getbbox())
         for width in (192, 384):
             save(image, f"{path.stem.lower()}-{width}.webp", width)
+
+
+def valkyrie(folder):
+    """Bốn huy hiệu Valkyrie: ba đôi cánh vốn cùng khung nên cắt chung một ô vuông, Huyền Thoại cắt sát hình."""
+    for path in sorted(Path(folder).glob("VK-[0-3]-*.png")):
+        image = Image.open(path).convert("RGBA")
+        left, top, right, bottom = image.getchannel("A").point(lambda a: 255 if a > 40 else 0).getbbox()
+        side, x, y = max(right - left, bottom - top), (left + right) // 2, (top + bottom) // 2
+        image = image.crop((x - side // 2, y - side // 2, x - side // 2 + side, y - side // 2 + side))
+        for width in (240, 480) if "-3-" in path.name else (240,):
+            save(image, f"../valkyrie/{path.stem.lower()}-{width}.webp", width)
 
 
 def seal(path, name):
@@ -94,6 +106,8 @@ if __name__ == "__main__":
         seal(sys.argv[2], sys.argv[3])
     elif sys.argv[1] == "--truyen":
         tales(sys.argv[2])
+    elif sys.argv[1] == "--valkyrie":
+        valkyrie(sys.argv[2])
     elif sys.argv[1] == "--huy-hieu":
         badges(sys.argv[2])
     else:
