@@ -19,6 +19,14 @@ assert.deepStrictEqual(J.news({ b: ['1-1'], t: 1 }, have(['1-1'], 1)), []);
 assert.deepStrictEqual(J.news({ b: ['2-1', '2-2', '2-3', '2-4'], t: 1 }, have(['2-1', '2-2', '2-3', '2-4', '2-5'], 2)), ['2-5', '2-an', 't-2']);
 assert.deepStrictEqual(J.news({ b: [], t: 1 }, have(['3-2', '3-1', '1-1'], 1)), ['1-1', '3-1', '3-2']);
 
+// Mẩu mở màn: người mới gặp Lữ Khách rồi chặng đầu tiên; lên mức nào thì gặp chặng kế tiếp, mỗi chặng một lần.
+assert.deepStrictEqual(J.openings(null, have([], 1)), ['m-1', 'm-2']);
+assert.deepStrictEqual(J.openings(null, have(['1-1'], 1)), []);
+assert.deepStrictEqual(J.openings({ b: [], t: 1, m: 2 }, have([], 1)), []);
+assert.deepStrictEqual(J.openings({ b: [], t: 3, m: 4 }, have([], 4)), ['m-5']);
+assert.deepStrictEqual(J.openings({ b: [], t: 6, m: 7 }, have([], 7)), []);
+J.TITLES.forEach(function (x, i) { assert.strictEqual(J.start(i + 1).length, 2); assert(/\?$/.test(J.start(i + 1)[1])); assert(i === 0 || J.reached(i + 1).length > 40); });
+
 // Mỗi huy hiệu và mỗi Ấn có đúng một câu chuyện ngắn kèm một câu tiếng Đức có nghĩa.
 const T = require('../js/stories.js');
 assert.deepStrictEqual(T.keysDe, T.keys);

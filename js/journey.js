@@ -3,15 +3,29 @@
 (function (root) {
   'use strict';
   var TITLES = ['Lữ Khách', 'Người Gieo Mầm', 'Học Giả', 'Sứ Giả', 'Loki', 'Bifröst', 'Yggdrasil'];
-  // Ý nghĩa của từng mức: câu ngắn cho danh sách bảy mức, đoạn dài cho lúc lên mức mới.
+  // Mỗi mức có ba phần: câu ngắn cho danh sách bảy mức; mẩu mở màn khi bắt đầu chặng đi tới mức đó (kết bằng một câu hỏi);
+  // lời chúc mừng khi đã đạt. Lữ Khách là điểm xuất phát nên không có lời chúc mừng.
   var MEANS = [
-    ['Vô danh, nhưng khát khao có được trí tuệ.', 'Bạn lên đường khi chưa ai biết tên. Hành trang chỉ có một điều: khát khao có được trí tuệ.'],
-    ['Rèn luyện mỗi ngày, gieo những mầm tri thức đầu tiên.', 'Bạn rèn luyện từng ngày, và những mầm xanh đầu tiên đã nhú lên. Cây lớn nào cũng bắt đầu như thế.'],
-    ['Từ người đi tìm trở thành một học giả đáng kính.', 'Những mầm xanh đã bén rễ. Từ một người đi tìm, bạn trở thành một học giả đáng kính.'],
-    ['Được các vị thần chọn để mang tri thức đi muôn nơi.', 'Các vị thần đã nhìn thấy công sức của bạn. Họ chọn bạn làm sứ giả, mang tri thức đi muôn nơi.'],
-    ['Đánh bại kẻ thù lớn nhất của đời người: chính mình.', 'Loki hiện ra với gương mặt của chính bạn: lười nhác, trì hoãn, tự bào chữa. Và bạn đã đánh bại hắn một cách vất vả, khó khăn. Nào ngờ đâu, kẻ thù lớn nhất của bạn lại là chính bạn. Giờ đây bạn đã chiến thắng chính mình.'],
-    ['Bước lên cây cầu, tự do đi khắp chín giới và vũ trụ.', 'Không còn gì giữ chân bạn nữa. Bạn đặt chân lên cầu Bifröst, tự do đi khắp chín giới và cả vũ trụ.'],
-    ['Chạm vào cây thế giới, nắm tri thức của muôn loài.', 'Bạn chạm tay vào cây thế giới. Muôn vàn lá vàng trên cao đều lớn lên từ những mầm xanh ngày đầu tiên của bạn.']
+    ['Vô danh, nhưng khát khao có được trí tuệ.',
+      ['Một lữ khách vô danh đứng trước cánh cổng của chín giới. Hành trang chẳng có gì ngoài khát khao có được trí tuệ. Người lữ khách ấy chính là bạn.', 'Bạn đã sẵn sàng lên đường chưa?']],
+    ['Rèn luyện mỗi ngày, gieo những mầm tri thức đầu tiên.',
+      ['Trong tay bạn là một hạt giống nhỏ xíu. Cây lớn nào cũng bắt đầu như thế. Nhưng hạt giống chỉ nảy mầm khi được chăm mỗi ngày, kể cả những ngày bạn thấy mệt.', 'Liệu bạn có đủ kiên nhẫn?'],
+      'Những mầm xanh đầu tiên đã nhú lên từ chính tay bạn. Bạn đã trở thành người gieo mầm tri thức.'],
+    ['Từ người đi tìm trở thành một học giả đáng kính.',
+      ['Mầm xanh đã nhú, nhưng rễ còn nông. Trước mặt bạn là giếng trí tuệ, nước sáng như vàng. Ai muốn uống cũng phải trả giá bằng công sức của chính mình.', 'Liệu bạn có dám trả?'],
+      'Bạn đã uống ngụm nước đầu tiên từ giếng trí tuệ. Từ một người đi tìm, bạn trở thành một học giả đáng kính.'],
+    ['Được các vị thần chọn để mang tri thức đi muôn nơi.',
+      ['Một con quạ đậu xuống trước mặt bạn, mỏ ngậm chiếc lá vàng. Các vị thần đang tìm người mang tri thức đi muôn nơi. Biết thôi chưa đủ, người đó còn phải đem điều mình biết ra dùng.', 'Liệu bạn có được chọn?'],
+      'Các vị thần đã nhìn thấy công sức của bạn. Họ chọn bạn làm sứ giả, mang tri thức đi muôn nơi.'],
+    ['Đánh bại kẻ thù lớn nhất của đời người: chính mình.',
+      ['Một người hiện ra mang gương mặt của chính bạn. Hắn chính là thần lừa lọc Loki. Hắn mang đến những cám dỗ quen thuộc như trì hoãn, lười nhác để khiến bạn bỏ cuộc. Thật bất ngờ, kẻ thù lớn nhất của bạn lại là chính bạn. Trận chiến cuối cùng của bạn lại là trận chiến với chính bản thân mình.', 'Liệu bạn có vượt qua?'],
+      'Bạn đã đánh bại hắn một cách vất vả, khó khăn. Giờ đây bạn đã chiến thắng chính mình.'],
+    ['Bước lên cây cầu, tự do đi khắp chín giới và vũ trụ.',
+      ['Loki đã lùi lại phía sau. Qua làn sương, một cây cầu bảy sắc hiện ra, dẫn đi khắp chín giới và cả vũ trụ. Cây cầu chỉ đỡ những bước chân đều đặn, không bỏ dở giữa chừng.', 'Liệu bạn có đi tới được?'],
+      'Không còn gì giữ chân bạn nữa. Bạn đặt chân lên cầu Bifröst, tự do đi khắp chín giới và cả vũ trụ.'],
+    ['Chạm vào cây thế giới, nắm tri thức của muôn loài.',
+      ['Phía bên kia cầu, cây thế giới vươn lên giữa trời với muôn vàn lá vàng. Mỗi chiếc lá là một điều bạn đã học, lớn lên từ những mầm xanh ngày đầu tiên. Chỉ còn một đoạn đường cuối.', 'Liệu bạn có chạm tới?'],
+      'Bạn chạm tay vào cây thế giới, và tri thức của muôn loài mở ra trước mắt. Từ một lữ khách vô danh, bạn đã đi đến tận đây.']
   ];
   var REALMS = [
     { name: 'Midgard', seal: 'Lông quạ Munin', b: ['Ask và Embla', 'Ratatosk', 'Rắn Midgard', 'Hugin', 'Munin'] },
@@ -30,7 +44,8 @@
   var NEEDS = [[0, 0, 0, 0], [4, 0, 0, 0], [8, 4, 0, 0], [12, 8, 0, 0], [16, 12, 2, 1], [20, 16, 4, 4], [20, 20, 5, 4, true]].map(function (x) { return { f: x[0], s: x[1], e: x[2], weeks: x[3], final: !!x[4] }; });
   var SOON = [6, 7]; // Giới chưa có phần học.
   function title(n) { return TITLES[n - 1] || TITLES[0]; }
-  function mean(n) { return (MEANS[n - 1] || MEANS[0])[1]; }
+  function start(n) { return MEANS[n - 1][1]; }
+  function reached(n) { return MEANS[n - 1][2]; }
   function goTo(n) { return (n === 5 ? 'vượt qua ' : n > 5 ? 'tới ' : 'lên ') + title(n); } // Loki là thử thách, Bifröst và Yggdrasil là nơi đến
   function mine(j, realm) { return j.badges.filter(function (b) { return b.realm === realm; }).map(function (b) { return b.n; }); }
 
@@ -68,10 +83,18 @@
     if (j.title > old.t) out.push('t-' + j.title);
     return out;
   }
+  // Mẩu mở màn 'm-5': hiện một lần khi bắt đầu chặng đi tới mức 5. Người mới tinh gặp Lữ Khách trước.
+  function chapter(j) { return Math.min(j.title + 1, TITLES.length); }
+  function openings(old, j) {
+    if (!old) return j.title === 1 && !j.badges.length ? ['m-1', 'm-2'] : [];
+    return j.title < TITLES.length && (old.m || 0) < chapter(j) ? ['m-' + chapter(j)] : [];
+  }
 
   // Ấn 9 đã vẽ lại nên mang tên mới, trình duyệt không lấy nhầm ảnh cũ.
   function sealSrc(n, w) { return 'img/cuu-gioi/an-' + (n === 9 ? '9c' : n) + '-' + w + '.webp'; }
-  var api = { sealSrc: sealSrc, TITLES: TITLES, REALMS: REALMS, title: title, mean: mean, missing: missing, news: news, pick: pick, NEEDS: NEEDS };
+  // Mức 5 Loki và mức 6 Bifröst có hình mới ở v3.
+  function rankSrc(n, w) { return 'img/rank/' + (n === 5 || n === 6 ? 'v3' : 'v1') + '/H' + n + '-' + w + '.webp'; }
+  var api = { sealSrc: sealSrc, rankSrc: rankSrc, TITLES: TITLES, REALMS: REALMS, title: title, start: start, reached: reached, missing: missing, news: news, openings: openings, pick: pick, NEEDS: NEEDS };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
 
   var $ = function (id) { return document.getElementById(id); };
@@ -80,7 +103,7 @@
   function esc(s) { return A().esc(s); }
   function uid() { var s = A().session(); return s && s.user.id; }
   function ic(n) { return '<svg class="ic" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; }
-  function medal(t, w) { return '<img src="img/rank/v1/H' + t + '-' + (w > 48 ? 192 : 96) + '.webp" width="' + w + '" height="' + w + '" alt="">'; }
+  function medal(t, w) { return '<img src="' + rankSrc(t, w > 48 ? 192 : 96) + '" width="' + w + '" height="' + w + '" alt="">'; }
   function tree(t) {
     var n = Math.min(4, Math.ceil(t / 2)), k = document.documentElement.getAttribute('data-skin');
     return k === 'binh-minh' || k === 'cuc-quang' ? 'img/rank/v2/CAY-' + n + '-' + k + '-768.webp' : 'img/rank/v1/CAY-' + n + '-768.webp';
@@ -113,13 +136,15 @@
     var list = news(old || { b: [], t: 1 }, J);
     // Máy mới của người đã có nhiều huy hiệu: không mở lại từng truyện cũ.
     if (!old && list.length > 2) list = [];
-    queue(((old && old.q) || []).concat(list));
+    list = list.concat(openings(old, J));
+    // Mẩu mở màn còn chờ mà mức đó đã đạt rồi thì bỏ qua.
+    queue(((old && old.q) || []).filter(function (k) { return k[0] !== 'm' || k === 'm-1' || +k.slice(2) > J.title; }).concat(list));
     unlock();
     if (list.length && !root.TWTale.isOpen()) root.TWUi.toast('Có câu chuyện mới đang chờ bạn ở Cửu Giới');
   }
   // Hàng chờ những truyện chưa xem (q), lưu trên máy để không mất khi đang học dở.
   function queue(q) {
-    try { localStorage.setItem('tw_journey_' + owner, JSON.stringify({ b: J.badges.map(function (b) { return b.realm + '-' + b.n; }), t: J.title, q: q })); } catch (e) { /* trình duyệt chặn lưu tạm: bỏ qua */ }
+    try { localStorage.setItem('tw_journey_' + owner, JSON.stringify({ b: J.badges.map(function (b) { return b.realm + '-' + b.n; }), t: J.title, m: chapter(J), q: q })); } catch (e) { /* trình duyệt chặn lưu tạm: bỏ qua */ }
   }
   function waiting() { try { return JSON.parse(localStorage.getItem('tw_journey_' + owner)).q || []; } catch (e) { return []; } }
   // Mở truyện đang chờ. Chỉ mở ở màn nghỉ (Cửu Giới, trong một giới, Hồ sơ), không cắt ngang lúc học.
@@ -193,9 +218,9 @@
       var ask = GROUPS.filter(function (g) { return x[g.k]; }).map(function (g) { return (x[g.k] + ' ' + g.name.toLowerCase()).replace(/ /g, '\u00a0'); }).join(' · ') || 'Bắt đầu từ đây';
       if (x.weeks) ask += '<br>' + (x.weeks > 1 ? x.weeks + ' tuần liền' : 'Một tuần') + ' học đủ 5 ngày';
       if (x.final) ask += '<br>Trận cuối (sắp mở)';
-      return '<li class="' + c + '"' + (c === 'now' ? ' aria-current="step"' : '') + '>' + (t <= J.title ? '<button type="button" class="jm-o" data-tale="t-' + t + '" aria-label="Đọc ý nghĩa của ' + name + '"></button>' : '') + medal(t, 46) + '<span class="h-t"><b>' + name + '</b><small class="jm-y">' + MEANS[i][0] + '</small><small>' + ask + '</small></span>' +
+      return '<li class="' + c + '"' + (c === 'now' ? ' aria-current="step"' : '') + '>' + (t <= J.title + 1 ? '<button type="button" class="jm-o" data-tale="' + (t === 1 || t > J.title ? 'm-' + t : 'm-' + t + ' t-' + t) + '" aria-label="Đọc câu chuyện của ' + name + '"></button>' : '') + medal(t, 46) + '<span class="h-t"><b>' + name + '</b><small class="jm-y">' + MEANS[i][0] + '</small><small>' + ask + '</small></span>' +
         (c === 'on' ? '<span class="tag">' + ic('check') + 'Đã đạt</span>' : c === 'now' ? '<span class="tag">Bạn ở đây</span>' : c === 'next' ? '<span class="tag">Kế tiếp</span>' : '') + '</li>';
-    }).join('') + '</ol><p class="jm-p">Con số ở mỗi mức là tổng huy hiệu cần có, cộng dồn từ đầu hành trình. Chạm vào mức đã đạt để đọc lại ý nghĩa.</p>';
+    }).join('') + '</ol><p class="jm-p">Con số ở mỗi mức là tổng huy hiệu cần có, cộng dồn từ đầu hành trình. Chạm vào một mức để đọc lại câu chuyện.</p>';
   }
   function paintHoso() {
     if (!ready()) return;
@@ -286,7 +311,7 @@
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-board], [data-to-realm], [data-tale]');
     if (!b) return;
-    if (b.hasAttribute('data-tale')) return root.TWTale.open([b.getAttribute('data-tale')], { read: !A().isOwner() });
+    if (b.hasAttribute('data-tale')) { var keys = b.getAttribute('data-tale').split(' '); return root.TWTale.open(keys, { read: !A().isOwner() && !/^[mt]/.test(keys[0]) }); }
     if (b.hasAttribute('data-board')) openBoard(+b.getAttribute('data-board')); else A().openRealm(+b.getAttribute('data-to-realm'));
   });
 
