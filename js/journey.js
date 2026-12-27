@@ -9,7 +9,7 @@
     ['Rèn luyện mỗi ngày, gieo những mầm tri thức đầu tiên.', 'Bạn rèn luyện từng ngày, và những mầm xanh đầu tiên đã nhú lên. Cây lớn nào cũng bắt đầu như thế.'],
     ['Từ người đi tìm trở thành một học giả đáng kính.', 'Những mầm xanh đã bén rễ. Từ một người đi tìm, bạn trở thành một học giả đáng kính.'],
     ['Được các vị thần chọn để mang tri thức đi muôn nơi.', 'Các vị thần đã nhìn thấy công sức của bạn. Họ chọn bạn làm sứ giả, mang tri thức đi muôn nơi.'],
-    ['Đánh bại kẻ thù lớn nhất của đời người: chính mình.', 'Loki hiện ra với gương mặt của chính bạn: lười nhác, trì hoãn, tự bào chữa. Và bạn đã đánh bại hắn. Kẻ thù lớn nhất của đời người là chính mình.'],
+    ['Đánh bại kẻ thù lớn nhất của đời người: chính mình.', 'Loki hiện ra với gương mặt của chính bạn: lười nhác, trì hoãn, tự bào chữa. Và bạn đã đánh bại hắn một cách vất vả, khó khăn. Nào ngờ đâu, kẻ thù lớn nhất của bạn lại là chính bạn. Giờ đây bạn đã chiến thắng chính mình.'],
     ['Bước lên cây cầu, tự do đi khắp chín giới và vũ trụ.', 'Không còn gì giữ chân bạn nữa. Bạn đặt chân lên cầu Bifröst, tự do đi khắp chín giới và cả vũ trụ.'],
     ['Chạm vào cây thế giới, nắm tri thức của muôn loài.', 'Bạn chạm tay vào cây thế giới. Muôn vàn lá vàng trên cao đều lớn lên từ những mầm xanh ngày đầu tiên của bạn.']
   ];
