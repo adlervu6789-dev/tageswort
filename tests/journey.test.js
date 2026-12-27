@@ -7,11 +7,11 @@ assert.strictEqual(new Set([].concat.apply([], J.REALMS.map(function (r) { retur
 
 const next = function (o) { return Object.assign({ title: 3, f: 0, s: 0, e: 0, weeks: 0, weeks_done: 0, final: false }, o); };
 assert.strictEqual(J.missing(null), '');
-assert.strictEqual(J.missing(next({ title: 2, f: 4 })), 'Để lên Người Chăm Cây, bạn còn cần 4 huy hiệu nền tảng.');
+assert.strictEqual(J.missing(next({ title: 2, f: 4 })), 'Để lên Người Gieo Mầm, bạn còn cần 4 huy hiệu nền tảng.');
 assert.strictEqual(J.missing(next({ f: 2, s: 1 })), 'Để lên Học Giả, bạn còn cần 2 huy hiệu nền tảng và 1 huy hiệu kỹ năng.');
-assert.strictEqual(J.missing(next({ title: 5, f: 1, e: 2, weeks: 1 })), 'Để lên Kỵ Sĩ, bạn còn cần 1 huy hiệu nền tảng, 2 huy hiệu luyện thi và một tuần học đủ 5 ngày.');
-assert.strictEqual(J.missing(next({ title: 6, weeks: 4, weeks_done: 2 })), 'Để lên Người Giữ Cầu, bạn còn cần 4 tuần liền học đủ 5 ngày (đang có 2).');
-assert.strictEqual(J.missing(next({ title: 7, weeks: 4, weeks_done: 4, final: true })), 'Để lên Huyền Thoại, bạn còn cần trận cuối Ragnarök (sắp mở).');
+assert.strictEqual(J.missing(next({ title: 5, f: 1, e: 2, weeks: 1 })), 'Để vượt qua Loki, bạn còn cần 1 huy hiệu nền tảng, 2 huy hiệu luyện thi và một tuần học đủ 5 ngày.');
+assert.strictEqual(J.missing(next({ title: 6, weeks: 4, weeks_done: 2 })), 'Để tới Bifröst, bạn còn cần 4 tuần liền học đủ 5 ngày (đang có 2).');
+assert.strictEqual(J.missing(next({ title: 7, weeks: 4, weeks_done: 4, final: true })), 'Để tới Yggdrasil, bạn còn cần trận cuối (sắp mở).');
 
 const have = function (list, title) { return { title: title, badges: list.map(function (k) { return { realm: +k[0], n: +k[2] }; }) }; };
 assert.deepStrictEqual(J.news(null, have(['1-1'], 1)), []);

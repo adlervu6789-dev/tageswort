@@ -2,7 +2,10 @@
 // Máy chủ tính tất cả (my_journey, walhalla). App không biết và không hiện điều kiện thời gian của huy hiệu.
 (function (root) {
   'use strict';
-  var TITLES = ['Lữ Khách', 'Người Chăm Cây', 'Học Giả', 'Sứ Giả', 'Kỵ Sĩ', 'Người Giữ Cầu', 'Huyền Thoại'];
+  var TITLES = ['Lữ Khách', 'Người Gieo Mầm', 'Học Giả', 'Sứ Giả', 'Loki', 'Bifröst', 'Yggdrasil'];
+  // Ý nghĩa của từng mức: hiện ở danh sách bảy mức và lúc lên mức mới.
+  var MEANS = ['Dám lên đường khi chưa biết gì.', 'Gieo hạt đầu tiên và chăm nó mỗi ngày.', 'Hiểu rằng tri thức phải đổi bằng công sức.', 'Mang điều đã học ra dùng ngoài đời.',
+    'Thắng sự lười nhác, trì hoãn và khó khăn đến từ chính mình.', 'Tới được cây cầu dẫn đi khắp chín giới: tự do.', 'Tri thức đã thành cây lớn, và vẫn còn vươn tiếp.'];
   var REALMS = [
     { name: 'Midgard', seal: 'Lông quạ Munin', b: ['Ask và Embla', 'Ratatosk', 'Rắn Midgard', 'Hugin', 'Munin'] },
     { name: 'Svartalfheim', seal: 'Búa Mjölnir', b: ['Andvari', 'Alvíss', 'Dvalin', 'Brokk', 'Sindri'] },
@@ -20,6 +23,8 @@
   var NEEDS = [[0, 0, 0, 0], [4, 0, 0, 0], [8, 4, 0, 0], [12, 8, 0, 0], [16, 12, 2, 1], [20, 16, 4, 4], [20, 20, 5, 4, true]].map(function (x) { return { f: x[0], s: x[1], e: x[2], weeks: x[3], final: !!x[4] }; });
   var SOON = [6, 7]; // Giới chưa có phần học.
   function title(n) { return TITLES[n - 1] || TITLES[0]; }
+  function mean(n) { return MEANS[n - 1] || MEANS[0]; }
+  function goTo(n) { return (n === 5 ? 'vượt qua ' : n > 5 ? 'tới ' : 'lên ') + title(n); } // Loki là thử thách, Bifröst và Yggdrasil là nơi đến
   function mine(j, realm) { return j.badges.filter(function (b) { return b.realm === realm; }).map(function (b) { return b.n; }); }
 
   // Nên đến giới nào: trong nhóm còn thiếu, giới đang dở nhiều huy hiệu nhất; bằng nhau thì theo thứ tự.
@@ -39,9 +44,9 @@
     if (next.s) out.push(next.s + ' huy hiệu kỹ năng');
     if (next.e) out.push(next.e + ' huy hiệu luyện thi');
     if (next.weeks_done < next.weeks) out.push(next.weeks === 1 ? 'một tuần học đủ 5 ngày' : next.weeks + ' tuần liền học đủ 5 ngày (đang có ' + next.weeks_done + ')');
-    if (next.final) out.push('trận cuối Ragnarök (sắp mở)');
+    if (next.final) out.push('trận cuối (sắp mở)');
     var last = out.pop();
-    return 'Để lên ' + title(next.title) + ', bạn còn cần ' + (out.length ? out.join(', ') + ' và ' : '') + last + '.';
+    return 'Để ' + goTo(next.title) + ', bạn còn cần ' + (out.length ? out.join(', ') + ' và ' : '') + last + '.';
   }
   // Những thứ vừa nhận, so với lần xem trước ({ b: ['1-1', …], t: danh hiệu }).
   // Trả về các khóa của js/tale.js: '1-3' huy hiệu, '1-an' Ấn, 't-2' danh hiệu.
@@ -59,7 +64,7 @@
 
   // Ấn 9 đã vẽ lại nên mang tên mới, trình duyệt không lấy nhầm ảnh cũ.
   function sealSrc(n, w) { return 'img/cuu-gioi/an-' + (n === 9 ? '9c' : n) + '-' + w + '.webp'; }
-  var api = { sealSrc: sealSrc, TITLES: TITLES, REALMS: REALMS, title: title, missing: missing, news: news, pick: pick, NEEDS: NEEDS };
+  var api = { sealSrc: sealSrc, TITLES: TITLES, REALMS: REALMS, title: title, mean: mean, missing: missing, news: news, pick: pick, NEEDS: NEEDS };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
 
   var $ = function (id) { return document.getElementById(id); };
@@ -178,10 +183,10 @@
   function levels() {
     return '<ol class="card jm-s">' + TITLES.map(function (name, i) {
       var t = i + 1, x = NEEDS[i], c = t < J.title ? 'on' : t === J.title ? 'now' : t === J.title + 1 ? 'next' : '';
-      var ask = GROUPS.filter(function (g) { return x[g.k]; }).map(function (g) { return (x[g.k] + ' ' + g.name.toLowerCase()).replace(/ /g, '\u00a0'); }).join(' · ') || 'Nơi mọi hành trình bắt đầu';
+      var ask = GROUPS.filter(function (g) { return x[g.k]; }).map(function (g) { return (x[g.k] + ' ' + g.name.toLowerCase()).replace(/ /g, '\u00a0'); }).join(' · ') || 'Bắt đầu từ đây';
       if (x.weeks) ask += '<br>' + (x.weeks > 1 ? x.weeks + ' tuần liền' : 'Một tuần') + ' học đủ 5 ngày';
-      if (x.final) ask += '<br>Trận cuối Ragnarök (sắp mở)';
-      return '<li class="' + c + '"' + (c === 'now' ? ' aria-current="step"' : '') + '>' + medal(t, 46) + '<span class="h-t"><b>' + name + '</b><small>' + ask + '</small></span>' +
+      if (x.final) ask += '<br>Trận cuối (sắp mở)';
+      return '<li class="' + c + '"' + (c === 'now' ? ' aria-current="step"' : '') + '>' + medal(t, 46) + '<span class="h-t"><b>' + name + '</b><small class="jm-y">' + MEANS[i] + '</small><small>' + ask + '</small></span>' +
         (c === 'on' ? '<span class="tag">' + ic('check') + 'Đã đạt</span>' : c === 'now' ? '<span class="tag">Bạn ở đây</span>' : c === 'next' ? '<span class="tag">Kế tiếp</span>' : '') + '</li>';
     }).join('') + '</ol><p class="jm-p">Con số ở mỗi mức là tổng huy hiệu cần có, cộng dồn từ đầu hành trình.</p>';
   }
