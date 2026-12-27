@@ -1,5 +1,5 @@
 // Màn mở khóa: câu chuyện gặp gỡ, rồi bảng chúc mừng nhận huy hiệu, Ấn hoặc danh hiệu.
-// Mỗi món là một khóa: '1-3' (huy hiệu), '1-an' (Ấn), 't-2' (đã đạt danh hiệu), 'm-2' (mở màn chặng đi tới danh hiệu).
+// Mỗi món là một khóa: '1-3' (huy hiệu), '1-an' (Ấn), 't-2' (đã vượt qua mức 2), 'm-2' (mức 2 vừa mở khóa).
 (function (root) {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
@@ -10,7 +10,7 @@
 
   function info(key) {
     var p = key.split('-');
-    if (p[0] === 't') return { title: +p[1], name: (p[1] === '5' ? 'Đã vượt qua ' : '') + J().title(+p[1]), text: [J().reached(+p[1])] };
+    if (p[0] === 't') return { title: +p[1], name: J().title(+p[1]), text: [J().reached(+p[1])] };
     if (p[0] === 'm') return { title: +p[1], start: true, name: J().title(+p[1]), text: J().start(+p[1]) };
     var n = +p[0], R = J().REALMS[n - 1], s = p[1] === 'an';
     return { realm: n, n: s ? 0 : +p[1], where: R.name, name: s ? R.seal : R.b[p[1] - 1], tale: root.TWStories.get(n, p[1]) };
@@ -46,7 +46,7 @@
   }
   function win(x) {
     var got = x.n && !S.read ? J().count(x.realm, S.list[S.i]) : 0;
-    return '<div class="tl-win"><div class="tl-art">' + art(x) + '</div><p class="tl-k">' + (x.start ? 'Mức ' + x.title + ' trên 7' : 'Chúc mừng!') + '</p><h2 id="tl-h" tabindex="-1">' + esc(x.name) + '</h2><p>' +
+    return '<div class="tl-win"><div class="tl-art">' + art(x) + '</div><p class="tl-k">' + (x.start ? (S.seen && x.title > 1 ? 'Đã mở khóa mức ' : 'Mức ') + x.title + ' trên 7' : !x.title ? 'Chúc mừng!' : 'Chúc mừng! Bạn đã ' + (x.title < 7 ? 'vượt qua' : 'chạm tới')) + '</p><h2 id="tl-h" tabindex="-1">' + esc(x.name) + '</h2><p>' +
       (x.title ? x.text.map(esc).join('</p><p class="tl-q">') : x.n ? 'Bạn đã mở khóa huy hiệu ' + esc(x.name) + '.' : 'Bạn đã đủ 5 huy hiệu và nhận Ấn của ' + esc(x.where) + '.') + '</p>' +
       (got ? '<div class="tl-n"><span class="dots" aria-hidden="true">' + [1, 2, 3, 4, 5].map(function (i) { return '<i' + (i <= got ? ' class="on"' : '') + '></i>'; }).join('') + '</span><small>' + got + '/5 huy hiệu của ' + esc(x.where) + '</small></div>' : '') + '</div>';
   }
@@ -56,7 +56,7 @@
     $('tl-in').innerHTML = S.step === 'tale' ? tale(x) : win(x);
     $('tl-in').className = 'tl-in ' + S.step;
     if (S.step === 'tale') paintLang(lang());
-    $('tl-go').textContent = S.read ? 'Đóng' : S.step === 'tale' ? (x.n ? 'Nhận huy hiệu' : 'Nhận Ấn') : x.start ? (x.title === 1 ? 'Lên đường' : 'Tôi sẵn sàng') : last ? 'Tiếp tục hành trình' : 'Xem tiếp';
+    $('tl-go').textContent = S.read ? 'Đóng' : S.step === 'tale' ? (x.n ? 'Nhận huy hiệu' : 'Nhận Ấn') : x.start ? (x.title === 1 ? 'Lên đường' : 'Tôi sẵn sàng') : last || x.title ? 'Tiếp tục hành trình' : 'Xem tiếp';
     $('tale-modal').firstElementChild.scrollTop = 0;
     $('tl-h').focus({ preventScroll: true });
     if (S.step === 'win') { if (!x.start) root.TWUi.haptic('good'); if (S.seen) S.seen(S.list[S.i]); }
