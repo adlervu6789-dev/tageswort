@@ -7,17 +7,32 @@ assert.strictEqual(new Set([].concat.apply([], J.REALMS.map(function (r) { retur
 
 const next = function (o) { return Object.assign({ title: 3, f: 0, s: 0, e: 0, weeks: 0, weeks_done: 0, final: false }, o); };
 assert.strictEqual(J.missing(null), '');
-assert.strictEqual(J.missing(next({ title: 2, f: 4 })), 'Để lên Người Chăm Cây, bạn còn cần 4 huy hiệu nền tảng.');
-assert.strictEqual(J.missing(next({ f: 2, s: 1 })), 'Để lên Học Giả, bạn còn cần 2 huy hiệu nền tảng và 1 huy hiệu kỹ năng.');
-assert.strictEqual(J.missing(next({ title: 5, f: 1, e: 2, weeks: 1 })), 'Để lên Kỵ Sĩ, bạn còn cần 1 huy hiệu nền tảng, 2 huy hiệu luyện thi và một tuần học đủ 5 ngày.');
-assert.strictEqual(J.missing(next({ title: 6, weeks: 4, weeks_done: 2 })), 'Để lên Người Giữ Cầu, bạn còn cần 4 tuần liền học đủ 5 ngày (đang có 2).');
-assert.strictEqual(J.missing(next({ title: 7, weeks: 4, weeks_done: 4, final: true })), 'Để lên Huyền Thoại, bạn còn cần trận cuối Ragnarök (sắp mở).');
+assert.strictEqual(J.missing(next({ title: 2, f: 4 })), 'Để vượt qua Lữ Khách và mở khóa Người Gieo Mầm, bạn còn cần 4 huy hiệu nền tảng.');
+assert.strictEqual(J.missing(next({ f: 2, s: 1 })), 'Để vượt qua Người Gieo Mầm và mở khóa Học Giả, bạn còn cần 2 huy hiệu nền tảng và 1 huy hiệu kỹ năng.');
+assert.strictEqual(J.missing(next({ title: 5, f: 1, e: 2, weeks: 1 })), 'Để vượt qua Sứ Giả và mở khóa Loki, bạn còn cần 1 huy hiệu nền tảng, 2 huy hiệu luyện thi và một tuần học đủ 5 ngày.');
+assert.strictEqual(J.missing(next({ title: 6, weeks: 4, weeks_done: 2 })), 'Để vượt qua Loki và mở khóa Bifröst, bạn còn cần 4 tuần liền học đủ 5 ngày (đang có 2).');
+assert.strictEqual(J.missing(next({ title: 7, weeks: 4, weeks_done: 4, final: true })), 'Để vượt qua Bifröst và mở khóa Yggdrasil, bạn còn cần trận cuối (sắp mở).');
 
 const have = function (list, title) { return { title: title, badges: list.map(function (k) { return { realm: +k[0], n: +k[2] }; }) }; };
 assert.deepStrictEqual(J.news(null, have(['1-1'], 1)), []);
 assert.deepStrictEqual(J.news({ b: ['1-1'], t: 1 }, have(['1-1'], 1)), []);
-assert.deepStrictEqual(J.news({ b: ['2-1', '2-2', '2-3', '2-4'], t: 1 }, have(['2-1', '2-2', '2-3', '2-4', '2-5'], 2)), ['2-5', '2-an', 't-2']);
+assert.deepStrictEqual(J.news({ b: ['2-1', '2-2', '2-3', '2-4'], t: 1 }, have(['2-1', '2-2', '2-3', '2-4', '2-5'], 2)), ['2-5', '2-an', 't-1', 'm-2']);
 assert.deepStrictEqual(J.news({ b: [], t: 1 }, have(['3-2', '3-1', '1-1'], 1)), ['1-1', '3-1', '3-2']);
+
+// Vượt qua một mức: chúc mừng mức đó, rồi mở khóa mức kế tiếp. Không bao giờ nhắc tới mức xa hơn.
+assert.deepStrictEqual(J.news({ b: [], t: 3 }, have([], 4)), ['t-3', 'm-4']);
+assert.deepStrictEqual(J.news({ b: [], t: 5 }, have([], 6)), ['t-5', 'm-6']);
+assert.deepStrictEqual(J.news({ b: [], t: 6 }, have([], 7)), ['t-6', 'm-7', 't-7']);
+// Người mới chỉ gặp Lữ Khách; người học từ bản cũ đọc truyện của mức đang ở đúng một lần.
+assert.deepStrictEqual(J.openings(null, have([], 1)), ['m-1']);
+assert.deepStrictEqual(J.openings(null, have(['1-1'], 1)), []);
+assert.deepStrictEqual(J.openings({ b: [], t: 3 }, have([], 3)), ['m-3']);
+assert.deepStrictEqual(J.openings({ b: [], t: 3, v: 2 }, have([], 3)), []);
+assert.deepStrictEqual(J.openings({ b: [], t: 3 }, have([], 4)), []);
+assert.deepStrictEqual(J.keep({ q: ['1-2', 't-3', 'm-4'] }, have([], 3)), ['1-2']);
+assert.deepStrictEqual(J.keep({ v: 2, q: ['1-2', 't-3', 'm-4'] }, have([], 5)), ['1-2', 't-3']);
+assert.deepStrictEqual(J.keep({ v: 2, q: ['t-3', 'm-4'] }, have([], 4)), ['t-3', 'm-4']);
+J.TITLES.forEach(function (x, i) { assert.strictEqual(J.start(i + 1).length, 2); assert(/\?$/.test(J.start(i + 1)[1])); assert(J.reached(i + 1).length > 40); });
 
 // Mỗi huy hiệu và mỗi Ấn có đúng một câu chuyện ngắn kèm một câu tiếng Đức có nghĩa.
 const T = require('../js/stories.js');

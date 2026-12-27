@@ -2,7 +2,32 @@
 // Máy chủ tính tất cả (my_journey, walhalla). App không biết và không hiện điều kiện thời gian của huy hiệu.
 (function (root) {
   'use strict';
-  var TITLES = ['Lữ Khách', 'Người Chăm Cây', 'Học Giả', 'Sứ Giả', 'Kỵ Sĩ', 'Người Giữ Cầu', 'Huyền Thoại'];
+  var TITLES = ['Lữ Khách', 'Người Gieo Mầm', 'Học Giả', 'Sứ Giả', 'Loki', 'Bifröst', 'Yggdrasil'];
+  // Mỗi mức có ba phần: câu ngắn cho danh sách bảy mức; câu chuyện khi mức đó vừa mở khóa (kết bằng một câu hỏi);
+  // lời chúc mừng khi vượt qua mức đó, cũng là lúc mức kế tiếp mở khóa.
+  var MEANS = [
+    ['Vô danh, nhưng khát khao có được trí tuệ.',
+      ['Một lữ khách vô danh đứng trước cánh cổng của chín giới. Hành trang chẳng có gì ngoài khát khao có được trí tuệ. Người lữ khách ấy chính là bạn.', 'Bạn đã sẵn sàng lên đường chưa?'],
+      'Bạn đã dám bước qua cánh cổng và đi những bước đầu tiên. Con đường phía trước còn dài, nhưng bạn không còn đứng nhìn từ xa nữa.'],
+    ['Rèn luyện mỗi ngày, gieo những mầm tri thức đầu tiên.',
+      ['Trong tay bạn là một hạt giống nhỏ xíu. Cây lớn nào cũng bắt đầu như thế. Nhưng hạt giống chỉ nảy mầm khi được chăm mỗi ngày, kể cả những ngày bạn thấy mệt.', 'Liệu bạn có đủ kiên nhẫn?'],
+      'Những mầm xanh đầu tiên đã nhú lên từ chính tay bạn. Bạn đã trở thành người gieo mầm tri thức.'],
+    ['Từ người đi tìm trở thành một học giả đáng kính.',
+      ['Mầm xanh đã nhú, nhưng rễ còn nông. Trước mặt bạn là giếng trí tuệ, nước sáng như vàng. Ai muốn uống cũng phải trả giá bằng công sức của chính mình.', 'Liệu bạn có dám trả?'],
+      'Bạn đã uống ngụm nước đầu tiên từ giếng trí tuệ. Từ một người đi tìm, bạn trở thành một học giả đáng kính.'],
+    ['Được các vị thần chọn để mang tri thức đi muôn nơi.',
+      ['Một con quạ đậu xuống trước mặt bạn, mỏ ngậm chiếc lá vàng. Các vị thần đang tìm người mang tri thức đi muôn nơi. Biết thôi chưa đủ, người đó còn phải đem điều mình biết ra dùng.', 'Liệu bạn có được chọn?'],
+      'Các vị thần đã nhìn thấy công sức của bạn. Họ chọn bạn làm sứ giả, mang tri thức đi muôn nơi.'],
+    ['Đánh bại kẻ thù lớn nhất của đời người: chính mình.',
+      ['Một người hiện ra mang gương mặt của chính bạn. Hắn chính là thần lừa lọc Loki. Hắn mang đến những cám dỗ quen thuộc như trì hoãn, lười nhác để khiến bạn bỏ cuộc. Thật bất ngờ, kẻ thù lớn nhất của bạn lại là chính bạn. Trận chiến cuối cùng của bạn lại là trận chiến với chính bản thân mình.', 'Liệu bạn có vượt qua?'],
+      'Bạn đã đánh bại hắn một cách vất vả, khó khăn. Giờ đây bạn đã chiến thắng chính mình.'],
+    ['Bước lên cây cầu, tự do đi khắp chín giới và vũ trụ.',
+      ['Loki đã lùi lại phía sau. Qua làn sương, một cây cầu bảy sắc hiện ra, dẫn đi khắp chín giới và cả vũ trụ. Cây cầu chỉ đỡ những bước chân đều đặn, không bỏ dở giữa chừng.', 'Liệu bạn có đi tới được?'],
+      'Không còn gì giữ chân bạn nữa. Bạn đặt chân lên cầu Bifröst, tự do đi khắp chín giới và cả vũ trụ.'],
+    ['Chạm vào cây thế giới, nắm tri thức của muôn loài.',
+      ['Phía bên kia cầu, cây thế giới vươn lên giữa trời với muôn vàn lá vàng. Mỗi chiếc lá là một điều bạn đã học, lớn lên từ những mầm xanh ngày đầu tiên. Chỉ còn một đoạn đường cuối.', 'Liệu bạn có chạm tới?'],
+      'Bạn chạm tay vào cây thế giới, và tri thức của muôn loài mở ra trước mắt. Từ một lữ khách vô danh, bạn đã đi đến tận đây.']
+  ];
   var REALMS = [
     { name: 'Midgard', seal: 'Lông quạ Munin', b: ['Ask và Embla', 'Ratatosk', 'Rắn Midgard', 'Hugin', 'Munin'] },
     { name: 'Svartalfheim', seal: 'Búa Mjölnir', b: ['Andvari', 'Alvíss', 'Dvalin', 'Brokk', 'Sindri'] },
@@ -20,6 +45,8 @@
   var NEEDS = [[0, 0, 0, 0], [4, 0, 0, 0], [8, 4, 0, 0], [12, 8, 0, 0], [16, 12, 2, 1], [20, 16, 4, 4], [20, 20, 5, 4, true]].map(function (x) { return { f: x[0], s: x[1], e: x[2], weeks: x[3], final: !!x[4] }; });
   var SOON = [6, 7]; // Giới chưa có phần học.
   function title(n) { return TITLES[n - 1] || TITLES[0]; }
+  function start(n) { return MEANS[n - 1][1]; }
+  function reached(n) { return MEANS[n - 1][2]; }
   function mine(j, realm) { return j.badges.filter(function (b) { return b.realm === realm; }).map(function (b) { return b.n; }); }
 
   // Nên đến giới nào: trong nhóm còn thiếu, giới đang dở nhiều huy hiệu nhất; bằng nhau thì theo thứ tự.
@@ -31,7 +58,7 @@
     }
     return need.reduce(function (got, g) { return got || best([g]); }, 0) || best(GROUPS);
   }
-  // Còn thiếu gì để lên danh hiệu kế tiếp.
+  // Còn thiếu gì để vượt qua mức hiện tại.
   function missing(next) {
     if (!next) return '';
     var out = [];
@@ -39,12 +66,13 @@
     if (next.s) out.push(next.s + ' huy hiệu kỹ năng');
     if (next.e) out.push(next.e + ' huy hiệu luyện thi');
     if (next.weeks_done < next.weeks) out.push(next.weeks === 1 ? 'một tuần học đủ 5 ngày' : next.weeks + ' tuần liền học đủ 5 ngày (đang có ' + next.weeks_done + ')');
-    if (next.final) out.push('trận cuối Ragnarök (sắp mở)');
+    if (next.final) out.push('trận cuối (sắp mở)');
     var last = out.pop();
-    return 'Để lên ' + title(next.title) + ', bạn còn cần ' + (out.length ? out.join(', ') + ' và ' : '') + last + '.';
+    return 'Để vượt qua ' + title(next.title - 1) + ' và mở khóa ' + title(next.title) + ', bạn còn cần ' + (out.length ? out.join(', ') + ' và ' : '') + last + '.';
   }
   // Những thứ vừa nhận, so với lần xem trước ({ b: ['1-1', …], t: danh hiệu }).
-  // Trả về các khóa của js/tale.js: '1-3' huy hiệu, '1-an' Ấn, 't-2' danh hiệu.
+  // Trả về các khóa của js/tale.js: '1-3' huy hiệu, '1-an' Ấn,
+  // 't-1' lời chúc mừng đã vượt qua mức 1, 'm-2' câu chuyện mở khóa mức 2.
   function news(old, j) {
     if (!old) return [];
     var out = [];
@@ -53,13 +81,25 @@
       got.forEach(function (k) { if (had.indexOf(k) < 0) out.push(n + '-' + k); });
       if (had.length < 5 && got.length === 5) out.push(n + '-an');
     });
-    if (j.title > old.t) out.push('t-' + j.title);
+    if (j.title > old.t) out.push('t-' + (j.title - 1), 'm-' + j.title);
+    if (j.title > old.t && j.title === TITLES.length) out.push('t-' + j.title); // mức cuối: chạm tới là trọn hành trình
     return out;
+  }
+  // Người mới tinh gặp Lữ Khách trước. Người học từ trước khi có truyện của các mức (chưa có dấu v) đọc truyện của mức đang ở, một lần.
+  function openings(old, j) {
+    if (!old) return j.title === 1 && !j.badges.length ? ['m-1'] : [];
+    return old.v || j.title > old.t ? [] : ['m-' + j.title];
+  }
+  // Truyện chờ từ lần trước: bỏ khóa danh hiệu kiểu cũ và truyện của mức đã qua.
+  function keep(old, j) {
+    return ((old && old.q) || []).filter(function (k) { return k[0] !== 'm' && k[0] !== 't' ? true : old.v && (k[0] === 't' || +k.slice(2) >= j.title); });
   }
 
   // Ấn 9 đã vẽ lại nên mang tên mới, trình duyệt không lấy nhầm ảnh cũ.
   function sealSrc(n, w) { return 'img/cuu-gioi/an-' + (n === 9 ? '9c' : n) + '-' + w + '.webp'; }
-  var api = { sealSrc: sealSrc, TITLES: TITLES, REALMS: REALMS, title: title, missing: missing, news: news, pick: pick, NEEDS: NEEDS };
+  // Mức 5 Loki và mức 6 Bifröst có hình mới ở v3.
+  function rankSrc(n, w) { return 'img/rank/' + (n === 5 || n === 6 ? 'v3' : 'v1') + '/H' + n + '-' + w + '.webp'; }
+  var api = { sealSrc: sealSrc, rankSrc: rankSrc, TITLES: TITLES, REALMS: REALMS, title: title, start: start, reached: reached, missing: missing, news: news, openings: openings, keep: keep, pick: pick, NEEDS: NEEDS };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
 
   var $ = function (id) { return document.getElementById(id); };
@@ -68,7 +108,7 @@
   function esc(s) { return A().esc(s); }
   function uid() { var s = A().session(); return s && s.user.id; }
   function ic(n) { return '<svg class="ic" aria-hidden="true"><use href="#i-' + n + '"/></svg>'; }
-  function medal(t, w) { return '<img src="img/rank/v1/H' + t + '-' + (w > 48 ? 192 : 96) + '.webp" width="' + w + '" height="' + w + '" alt="">'; }
+  function medal(t, w) { return '<img src="' + rankSrc(t, w > 48 ? 192 : 96) + '" width="' + w + '" height="' + w + '" alt="">'; }
   function tree(t) {
     var n = Math.min(4, Math.ceil(t / 2)), k = document.documentElement.getAttribute('data-skin');
     return k === 'binh-minh' || k === 'cuc-quang' ? 'img/rank/v2/CAY-' + n + '-' + k + '-768.webp' : 'img/rank/v1/CAY-' + n + '-768.webp';
@@ -101,13 +141,14 @@
     var list = news(old || { b: [], t: 1 }, J);
     // Máy mới của người đã có nhiều huy hiệu: không mở lại từng truyện cũ.
     if (!old && list.length > 2) list = [];
-    queue(((old && old.q) || []).concat(list));
+    list = list.concat(openings(old, J));
+    queue(keep(old, J).concat(list));
     unlock();
     if (list.length && !root.TWTale.isOpen()) root.TWUi.toast('Có câu chuyện mới đang chờ bạn ở Cửu Giới');
   }
   // Hàng chờ những truyện chưa xem (q), lưu trên máy để không mất khi đang học dở.
   function queue(q) {
-    try { localStorage.setItem('tw_journey_' + owner, JSON.stringify({ b: J.badges.map(function (b) { return b.realm + '-' + b.n; }), t: J.title, q: q })); } catch (e) { /* trình duyệt chặn lưu tạm: bỏ qua */ }
+    try { localStorage.setItem('tw_journey_' + owner, JSON.stringify({ b: J.badges.map(function (b) { return b.realm + '-' + b.n; }), t: J.title, v: 2, q: q })); } catch (e) { /* trình duyệt chặn lưu tạm: bỏ qua */ }
   }
   function waiting() { try { return JSON.parse(localStorage.getItem('tw_journey_' + owner)).q || []; } catch (e) { return []; } }
   // Mở truyện đang chờ. Chỉ mở ở màn nghỉ (Cửu Giới, trong một giới, Hồ sơ), không cắt ngang lúc học.
@@ -178,12 +219,12 @@
   function levels() {
     return '<ol class="card jm-s">' + TITLES.map(function (name, i) {
       var t = i + 1, x = NEEDS[i], c = t < J.title ? 'on' : t === J.title ? 'now' : t === J.title + 1 ? 'next' : '';
-      var ask = GROUPS.filter(function (g) { return x[g.k]; }).map(function (g) { return (x[g.k] + ' ' + g.name.toLowerCase()).replace(/ /g, '\u00a0'); }).join(' · ') || 'Nơi mọi hành trình bắt đầu';
+      var ask = GROUPS.filter(function (g) { return x[g.k]; }).map(function (g) { return (x[g.k] + ' ' + g.name.toLowerCase()).replace(/ /g, '\u00a0'); }).join(' · ') || 'Bắt đầu từ đây';
       if (x.weeks) ask += '<br>' + (x.weeks > 1 ? x.weeks + ' tuần liền' : 'Một tuần') + ' học đủ 5 ngày';
-      if (x.final) ask += '<br>Trận cuối Ragnarök (sắp mở)';
-      return '<li class="' + c + '"' + (c === 'now' ? ' aria-current="step"' : '') + '>' + medal(t, 46) + '<span class="h-t"><b>' + name + '</b><small>' + ask + '</small></span>' +
-        (c === 'on' ? '<span class="tag">' + ic('check') + 'Đã đạt</span>' : c === 'now' ? '<span class="tag">Bạn ở đây</span>' : c === 'next' ? '<span class="tag">Kế tiếp</span>' : '') + '</li>';
-    }).join('') + '</ol><p class="jm-p">Con số ở mỗi mức là tổng huy hiệu cần có, cộng dồn từ đầu hành trình.</p>';
+      if (x.final) ask += '<br>Trận cuối (sắp mở)';
+      return '<li class="' + c + '"' + (c === 'now' ? ' aria-current="step"' : '') + '>' + (t <= J.title ? '<button type="button" class="jm-o" data-tale="m-' + t + (t < J.title || t === TITLES.length ? ' t-' + t : '') + '" aria-label="Đọc câu chuyện của ' + name + '"></button>' : '') + medal(t, 46) + '<span class="h-t"><b>' + name + '</b><small class="jm-y">' + MEANS[i][0] + '</small><small>' + ask + '</small></span>' +
+        (c === 'on' ? '<span class="tag">' + ic('check') + 'Đã vượt qua</span>' : c === 'now' ? '<span class="tag">Bạn ở đây</span>' : c === 'next' ? '<span class="tag">Kế tiếp</span>' : '') + '</li>';
+    }).join('') + '</ol><p class="jm-p">Con số ở mỗi mức là tổng huy hiệu cần có, cộng dồn từ đầu hành trình. Chạm vào mức đã mở khóa để đọc lại câu chuyện.</p>';
   }
   function paintHoso() {
     if (!ready()) return;
@@ -274,7 +315,7 @@
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-board], [data-to-realm], [data-tale]');
     if (!b) return;
-    if (b.hasAttribute('data-tale')) return root.TWTale.open([b.getAttribute('data-tale')], { read: !A().isOwner() });
+    if (b.hasAttribute('data-tale')) { var keys = b.getAttribute('data-tale').split(' '); return root.TWTale.open(keys, { read: !A().isOwner() && !/^[mt]/.test(keys[0]) }); }
     if (b.hasAttribute('data-board')) openBoard(+b.getAttribute('data-board')); else A().openRealm(+b.getAttribute('data-to-realm'));
   });
 

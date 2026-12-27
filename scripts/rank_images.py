@@ -2,6 +2,7 @@
 """Tạo ảnh nhẹ (WebP) cho phần Xếp hạng từ bộ 22 ảnh PNG gốc.
 
 Cách chạy: python3 scripts/rank_images.py <thư mục chứa 01-Canh-truyen, 02-Huy-hieu, 03-La-tu-vung, 04-Cay-Yggdrasil>
+           python3 scripts/rank_images.py --hang <thư mục có H5-Loki.png và H6-Bifrost.png>
            python3 scripts/rank_images.py --trees <thư mục 8 ảnh CAY-<1–4>-<binh-minh|cuc-quang>.png>
 Ảnh gốc (khoảng 75 MB) không nằm trong repo. Kết quả: img/rank/<phiên bản>/<mã>-<chiều rộng>.webp.
 Đổi ảnh thì đổi cả VERSION hoặc TREES ở đây và trong js/rank.js để trình duyệt không dùng ảnh cũ.
@@ -13,6 +14,8 @@ from PIL import Image
 
 VERSION = "v1"
 TREES = "v2"  # cây của chủ đề Bình minh và Cực quang
+NEW = "v3"  # hình mức 5 Loki và mức 6 Bifröst, thay Kỵ Sĩ và Người Giữ Cầu (đường dẫn: rankSrc trong js/journey.js)
+NEW_FILES = {"H5": "H5-Loki.png", "H6": "H6-Bifrost.png"}
 TREE_FILES = {f"CAY-{n}-{skin}": f"CAY-{n}-{skin}.png" for n in range(1, 5) for skin in ("binh-minh", "cuc-quang")}
 FILES = {
     "LU-KHACH": "01-Canh-truyen/LU-KHACH.png",
@@ -67,5 +70,7 @@ def main(source, files=FILES, version=VERSION):
 if __name__ == "__main__":
     if sys.argv[1] == "--trees":
         main(sys.argv[2], TREE_FILES, TREES)
+    elif sys.argv[1] == "--hang":
+        main(sys.argv[2], NEW_FILES, NEW)
     else:
         main(sys.argv[1])
