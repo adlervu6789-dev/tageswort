@@ -21,7 +21,7 @@
   <link rel="preload" href="fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css?v=81e031514e">
   <link rel="stylesheet" href="glass.css?v=20dda0b68f">
-  <link rel="stylesheet" href="themes.css?v=542d8dd7a0">
+  <link rel="stylesheet" href="themes.css?v=d8b75aac42">
 </head>
 <body>
   <script src="js/icons.js?v=c4395bee89"></script>
@@ -87,7 +87,7 @@
             <button type="button" class="htile" data-realm="1"><span class="tile art"><img src="img/cuu-gioi/gioi-1-144.webp" width="40" height="40" alt=""></span><span class="h-t"><b>Midgard <em>Từ vựng</em></b><small id="rl-due-1">Nạp từ, đặt câu và ôn đúng lúc sắp quên</small></span></button>
             <button type="button" class="htile" data-realm="2"><span class="tile art"><img src="img/cuu-gioi/gioi-2-144.webp" width="40" height="40" alt=""></span><span class="h-t"><b>Svartalfheim <em>Ngữ pháp</em></b><small>Học và luyện ngữ pháp từ A1 đến B1</small></span></button>
             <button type="button" class="htile" data-realm="3"><span class="tile art"><img src="img/cuu-gioi/gioi-3-144.webp" width="40" height="40" alt=""></span><span class="h-t"><b>Jötunheim <em>Động từ</em></b><small id="rl-due-3">Chia và ôn 461 động từ, A1 đến B2</small></span></button>
-            <button type="button" class="htile" data-realm="4"><span class="tile art"><img src="img/cuu-gioi/gioi-4-144.webp" width="40" height="40" alt=""></span><span class="h-t"><b>Hel <em>Sổ lỗi</em></b><small>Xem lại và luyện đúng lỗi bạn hay mắc</small></span></button>
+            <button type="button" class="htile" data-realm="4"><span class="tile art"><img src="img/cuu-gioi/gioi-4-144.webp" width="40" height="40" alt=""></span><span class="h-t"><b>Hel <em>Sổ lỗi</em></b><small id="rl-due-4">Xem lại và luyện đúng lỗi bạn hay mắc</small></span></button>
           </div>
           <h2 class="h-sec">Bốn kỹ năng</h2>
           <div class="card hgrid realms">
@@ -197,18 +197,26 @@
       <div class="page-h"><h1 class="lt" id="realm-name"></h1><span class="muted" id="realm-func"></span></div>
       <div id="realm-msg" class="msg"></div>
       <div data-realm-panel="1" hidden>
+        <div class="card rl-now" id="rl-now-1"></div>
           <div class="stat3 card">
             <div><span class="h-i hc-g"><svg class="ic"><use href="#i-library-big"/></svg></span><b id="stat-words">–</b><span>Từ trong kho</span></div>
             <div><span class="h-i hc-b"><svg class="ic"><use href="#i-history"/></svg></span><b id="stat-due">–</b><span>Cần ôn</span></div>
             <div><span class="h-i hc-o"><svg class="ic"><use href="#i-brain"/></svg></span><b id="stat-rate">–</b><span>Tỉ lệ nhớ 30 ngày</span></div>
           </div>
+        <h2 class="h-sec">Học</h2>
         <div class="card hlist">
-          <button type="button" class="hrow" id="go-learn"><span class="tile hc-g"><svg class="ic"><use href="#i-book-open"/></svg></span><span class="h-t"><b id="learn-title">Học phiên</b><small id="learn-info">Đang tải…</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
-          <button type="button" class="hrow" id="review-start"><span class="tile hc-b"><svg class="ic"><use href="#i-rotate-ccw"/></svg></span><span class="h-t"><b>Ôn tập lặp lại ngắt quãng</b><small id="review-info">Đang tải…</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
           <button type="button" class="hrow" data-nav="prep"><span class="tile hc-o"><svg class="ic"><use href="#i-feather"/></svg></span><span class="h-t"><b>Chuẩn bị từ</b><small>Thêm từ vào hàng chờ</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
-          <button type="button" class="hrow" id="open-bank"><span class="tile hc-g"><svg class="ic"><use href="#i-library-big"/></svg></span><span class="h-t"><b>Kho từ vựng</b><small id="bank-entry-info">Từ đã nạp</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+          <button type="button" class="hrow" id="go-learn"><span class="tile hc-g"><svg class="ic"><use href="#i-book-open"/></svg></span><span class="h-t"><b id="learn-title">Học phiên</b><small id="learn-info">Đang tải…</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+        </div>
+        <h2 class="h-sec">Luyện</h2>
+        <div class="card hlist">
+          <button type="button" class="hrow" id="review-start"><span class="tile hc-b"><svg class="ic"><use href="#i-rotate-ccw"/></svg></span><span class="h-t"><b>Ôn tập lặp lại ngắt quãng</b><small id="review-info">Đang tải…</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
           <button type="button" class="hrow" id="farm-start"><span class="tile hc-b"><svg class="ic"><use href="#i-layers"/></svg></span><span class="h-t"><b>Ôn tập Kho từ</b><small>Câu hỏi ngẫu nhiên</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
           <button type="button" class="hrow" data-nap="open:vocab"><span class="tile hc-o"><svg class="ic"><use href="#i-clipboard-list"/></svg></span><span class="h-t"><b>Nạp câu hỏi</b><small>Bài tập từ vựng do AI soạn</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+        </div>
+        <h2 class="h-sec">Kho</h2>
+        <div class="card hlist">
+          <button type="button" class="hrow" id="open-bank"><span class="tile hc-g"><svg class="ic"><use href="#i-library-big"/></svg></span><span class="h-t"><b>Kho từ vựng</b><small id="bank-entry-info">Từ đã nạp</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
         </div>
       <div id="panel-learn" hidden>
         <h2 class="h-sec">Hàng chờ <span id="stat-ready" class="mono"></span></h2>
@@ -218,28 +226,53 @@
       </div>
       </div>
       <div data-realm-panel="2" hidden>
+        <div class="card rl-now" id="rl-now-2"></div>
+        <h2 class="h-sec">Học</h2>
         <div class="card hlist">
-          <button type="button" class="hrow" id="open-grammar"><span class="tile hc-g"><svg class="ic"><use href="#i-book-open-text"/></svg></span><span class="h-t"><b>Ngữ pháp</b><small>Lộ trình 14 ngày</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+          <button type="button" class="hrow" id="open-grammar"><span class="tile hc-g"><svg class="ic"><use href="#i-book-open-text"/></svg></span><span class="h-t"><b>Lộ trình 14 ngày</b><small id="gram-info">Hệ thống lại ngữ pháp A1 đến B1</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+        </div>
+        <h2 class="h-sec">Luyện</h2>
+        <div class="card hlist">
+          <button type="button" class="hrow" id="open-gram-prac"><span class="tile hc-b"><svg class="ic"><use href="#i-repeat-2"/></svg></span><span class="h-t"><b>Ôn tập và luyện tập</b><small id="gram-due">Ôn chủ điểm đến hạn, luyện chỗ yếu</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+          <button type="button" class="hrow" id="open-gram-err"><span class="tile hc-p"><svg class="ic"><use href="#i-notebook-pen"/></svg></span><span class="h-t"><b>Ôn lỗi ngữ pháp</b><small id="gram-err">Làm lại những câu đã sai</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
           <button type="button" class="hrow" data-nap="open:gram"><span class="tile hc-o"><svg class="ic"><use href="#i-clipboard-list"/></svg></span><span class="h-t"><b>Nạp câu hỏi</b><small>Bài tập ngữ pháp do AI soạn</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+        </div>
+        <h2 class="h-sec">Kho</h2>
+        <div class="card hlist">
+          <button type="button" class="hrow" id="open-gram-look"><span class="tile hc-g"><svg class="ic"><use href="#i-book-a"/></svg></span><span class="h-t"><b>Tra cứu ngữ pháp</b><small>62 bài, A1 đến B1</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
         </div>
       </div>
       <div data-realm-panel="3" hidden>
+        <div class="card rl-now" id="rl-now-3"></div>
+        <h2 class="h-sec">Học</h2>
         <div class="card hlist">
-          <button type="button" class="hrow" id="open-verbs"><span class="tile hc-b"><svg class="ic"><use href="#i-book-a"/></svg></span><span class="h-t"><b>Kho động từ</b><small>461 động từ</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
-          <button type="button" class="hrow" id="open-verb-review"><span class="tile hc-g"><svg class="ic"><use href="#i-history"/></svg></span><span class="h-t"><b>Ôn tập động từ</b><small id="verb-entry-info">Chia ngôi, dùng thì</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+          <button type="button" class="hrow" id="open-verb-next"><span class="tile hc-g"><svg class="ic"><use href="#i-book-open"/></svg></span><span class="h-t"><b>Học động từ mới</b><small id="verb-next-info">Đi lần lượt từ A1 đến B2</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+        </div>
+        <h2 class="h-sec">Luyện</h2>
+        <div class="card hlist">
+          <button type="button" class="hrow" id="open-verb-review"><span class="tile hc-b"><svg class="ic"><use href="#i-history"/></svg></span><span class="h-t"><b>Ôn tập động từ</b><small id="verb-entry-info">Chia ngôi, dùng thì</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
           <button type="button" class="hrow" data-nap="open:verb"><span class="tile hc-o"><svg class="ic"><use href="#i-clipboard-list"/></svg></span><span class="h-t"><b>Nạp câu hỏi</b><small>Bài tập động từ do AI soạn</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+        </div>
+        <h2 class="h-sec">Kho</h2>
+        <div class="card hlist">
+          <button type="button" class="hrow" id="open-verbs"><span class="tile hc-g"><svg class="ic"><use href="#i-library-big"/></svg></span><span class="h-t"><b>Kho động từ</b><small>461 động từ</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
         </div>
       </div>
       <div data-realm-panel="4" hidden>
+        <div class="card rl-now" id="rl-now-4"></div>
+        <h2 class="h-sec">Học</h2>
         <div class="card hlist">
-          <button type="button" class="hrow" id="open-errors"><span class="tile hc-p"><svg class="ic"><use href="#i-notebook-pen"/></svg></span><span class="h-t"><b>Sổ lỗi</b><small>Lỗi hay gặp</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+          <button type="button" class="hrow" id="top-error"><span class="tile hc-p"><svg class="ic"><use href="#i-triangle-alert"/></svg></span><span class="h-t"><b>Lỗi bạn hay mắc</b><small id="top-error-info">Chưa có lỗi nào trong 30 ngày qua</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+        </div>
+        <h2 class="h-sec">Luyện</h2>
+        <div class="card hlist">
+          <button type="button" class="hrow" id="open-err-redo"><span class="tile hc-b"><svg class="ic"><use href="#i-pencil"/></svg></span><span class="h-t"><b>Viết lại câu sai</b><small id="err-redo-info">Mỗi câu gặp lại sau 1, 3 và 7 ngày</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
           <button type="button" class="hrow" data-nap="open:loi"><span class="tile hc-o"><svg class="ic"><use href="#i-clipboard-list"/></svg></span><span class="h-t"><b>Nạp câu hỏi</b><small>Bài tập nhắm vào lỗi của bạn</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
         </div>
-      <button type="button" class="list li" id="top-error" style="margin-top:10px" hidden>
-        <span class="li-t"><small style="font-size:14px">Lỗi bạn hay gặp</small></span>
-        <span class="tag red" id="top-error-tag"></span>
-        <svg class="ic chev"><use href="#i-chevron-right"/></svg>
-      </button>
+        <h2 class="h-sec">Kho</h2>
+        <div class="card hlist">
+          <button type="button" class="hrow" id="open-errors"><span class="tile hc-g"><svg class="ic"><use href="#i-notebook-pen"/></svg></span><span class="h-t"><b>Sổ lỗi</b><small>Mọi lỗi theo từng loại và lịch viết lại</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+        </div>
       </div>
       <div data-realm-panel="5" hidden>
         <div class="card hlist">
@@ -270,7 +303,7 @@
 
     <!-- Cài đặt -->
     <section id="guide-view" class="hidden">
-      <div class="page-h"><h1 class="lt">Hướng dẫn</h1><span class="muted">cập nhật 26/12/2026</span></div>
+      <div class="page-h"><h1 class="lt">Hướng dẫn</h1><span class="muted">cập nhật 28/12/2026</span></div>
 
       <div class="card gd-flow">
         <b>Một ngày học với Tageswort</b>
@@ -284,7 +317,7 @@
 
       <div class="sec-h">Chín giới</div>
       <div class="card gd-list">
-        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-crown"/></svg></span><div><b>Mỗi giới là một phần học</b><ul><li><b>Cửu Giới</b> là màn chính, cho thấy toàn cảnh: tổng thời gian học, việc cần làm hôm nay và lối vào chín giới.</li><li><b>Tổng thời gian</b> cộng giờ học ở cả chín giới. Nghỉ tay quá 30 phút thì khoảng đó không được tính.</li><li>Bấm vào một giới để mở menu của giới đó. Bấm quay lại từ một bài học thì về đúng giới bạn vừa mở.</li><li><b>Nền tảng:</b> Midgard (từ vựng), Svartalfheim (ngữ pháp), Jötunheim (động từ), Hel (sổ lỗi).</li><li><b>Bốn kỹ năng:</b> Alfheim (đọc), Niflheim (nghe), Vanaheim (viết), Muspelheim (nói).</li><li><b>Luyện thi:</b> Asgard, có đề đọc Goethe, ÖSD, telc và thi thử nói Goethe B1.</li><li>Luyện nghe và Luyện viết đang được xây dựng.</li></ul></div></div>
+        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-crown"/></svg></span><div><b>Mỗi giới là một phần học</b><ul><li><b>Cửu Giới</b> là màn chính, cho thấy toàn cảnh: tổng thời gian học, việc cần làm hôm nay và lối vào chín giới.</li><li><b>Tổng thời gian</b> cộng giờ học ở cả chín giới. Nghỉ tay quá 30 phút thì khoảng đó không được tính.</li><li>Bấm vào một giới để mở menu của giới đó. Ở bốn giới nền tảng, ô <b>Nên làm ngay</b> chọn giúp bạn một việc đáng làm nhất lúc này. Bên dưới là ba nhóm: <b>Học</b> (học cái mới), <b>Luyện</b> (ôn và làm bài), <b>Kho</b> (tra lại những gì đã có).</li><li>Bấm quay lại từ một bài học thì về đúng giới bạn vừa mở.</li><li><b>Nền tảng:</b> Midgard (từ vựng), Svartalfheim (ngữ pháp), Jötunheim (động từ), Hel (sổ lỗi).</li><li><b>Bốn kỹ năng:</b> Alfheim (đọc), Niflheim (nghe), Vanaheim (viết), Muspelheim (nói).</li><li><b>Luyện thi:</b> Asgard, có đề đọc Goethe, ÖSD, telc và thi thử nói Goethe B1.</li><li>Luyện nghe và Luyện viết đang được xây dựng.</li></ul></div></div>
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-trophy"/></svg></span><div><b>Huy hiệu, Ấn và danh hiệu</b><ul><li>Mỗi giới có 5 huy hiệu. Học và luyện trong giới nào thì mở dần huy hiệu của giới đó. App không nói trước cần bao lâu.</li><li>Mỗi huy hiệu mở ra một câu chuyện: một nhân vật bạn gặp trên hành trình đi tìm tri thức. Chạm vào huy hiệu đã nhận để đọc lại. Các câu chuyện do Tageswort viết, lấy cảm hứng từ thần thoại Bắc Âu. Bấm VN hoặc DE cạnh tên nhân vật để đọc bằng tiếng Việt hoặc tiếng Đức.</li><li>Đủ 5 huy hiệu thì nhận <b>Ấn</b> của giới. Tổng cộng có 9 Ấn.</li><li>Có 7 danh hiệu: Lữ Khách, Người Gieo Mầm, Học Giả, Sứ Giả, Loki, Bifröst và Yggdrasil. Đó là hành trình của một lữ khách vô danh gieo mầm tri thức, đánh bại Loki là bản ngã lười nhác trong chính mình, bước lên cầu Bifröst rồi chạm vào cây thế giới. Khi vượt qua một mức, bạn nhận lời chúc mừng, rồi mức kế tiếp mở khóa cùng câu chuyện của nó. Muốn đọc lại, chạm vào mức đã mở khóa trong mục Hành trình. Danh hiệu hiện tại nằm cạnh ảnh đại diện của bạn. <b>Hồ sơ năng lực</b>, mục <b>Hành trình</b>, là bản đồ của bạn: đang ở mức nào, mức kế tiếp cần thêm huy hiệu nào và nút đi thẳng đến giới để luyện.</li><li>Từ mức Loki có thêm thử thách đều đặn: học đủ 5 ngày trong một tuần. Một ngày được tính khi bạn học từ 10 phút.</li><li><b>Walhalla</b> xếp 20 người đi xa nhất. Mỗi giới cũng có bảng xếp hạng riêng. Người khác thấy tên hiển thị, ảnh đại diện, danh hiệu, số huy hiệu và số Ấn của bạn.</li><li>Danh hiệu cho thấy bạn chăm chỉ đến đâu. Trình độ tiếng Đức được đo riêng ở Hồ sơ năng lực.</li></ul></div></div>
       </div>
 
@@ -296,15 +329,15 @@
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-zap"/></svg></span><div><b>4 · Ôn tập Kho từ</b><ul><li>Luyện tự do bất cứ lúc nào, không ảnh hưởng lịch ôn.</li><li>Câu hỏi ngẫu nhiên, dễ · vừa · khó đan xen cho đỡ nhàm.</li><li>Mỗi từ tối đa 3 lần/ngày. Câu sai được hẹn ôn lại ngày mai.</li><li>Hỏi từ trong Kho từ trước; luyện hết lượt hôm nay thì tự chuyển sang Động từ.</li></ul></div></div>
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-library-big"/></svg></span><div><b>5 · Kho từ vựng</b><ul><li>Tất cả từ bạn đã đặt câu, lọc theo loại từ, mã lỗi, ngày nhập.</li><li>Mở một từ để xem lịch sử ôn, các câu đã viết, sửa nội dung.</li><li><b>↺ Ôn lại</b>: đưa từ vào lịch ôn hôm nay nếu bạn thấy đã quên.</li></ul></div></div>
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-languages"/></svg></span><div><b>6 · Kho động từ</b><ul><li>461 động từ A1–B2 với bảng chia Präsens, Präteritum, Perfekt.</li><li>Nhãn <b>Kho từ</b>/<b>Hàng chờ</b> cho biết động từ đã có trong kho của bạn chưa.</li><li>Thanh dưới cùng: <b>Học nhanh</b> (bài tập chia ngôi, chia thì) và ‹ › sang động từ khác.</li></ul></div></div>
-        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-rotate-ccw"/></svg></span><div><b>7 · Ôn tập động từ</b><ul><li>Ôn theo lịch các động từ bạn đã bấm "Đã học xong".</li><li>Hoặc luyện tự do theo trình độ A1–B2.</li></ul></div></div>
-        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-notebook-pen"/></svg></span><div><b>8 · Sổ lỗi</b><ul><li>Các lỗi AI đã chỉ ra, gom theo mã (mạo từ, Kasus, giới từ…).</li><li>Xem xu hướng lỗi tăng/giảm và luyện viết lại câu với đúng lỗi đó.</li></ul></div></div>
+        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-rotate-ccw"/></svg></span><div><b>7 · Ôn tập động từ</b><ul><li><b>Học động từ mới</b> mở động từ kế tiếp bạn chưa học, lần lượt từ A1 đến B2.</li><li>Ôn theo lịch các động từ bạn đã bấm "Đã học xong".</li><li>Hoặc luyện tự do theo trình độ A1–B2.</li></ul></div></div>
+        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-notebook-pen"/></svg></span><div><b>8 · Sổ lỗi</b><ul><li>Các lỗi AI đã chỉ ra, gom theo mã (mạo từ, Kasus, giới từ…).</li><li>Xem xu hướng lỗi tăng/giảm và luyện viết câu mới với đúng lỗi đó.</li><li><b>Viết lại câu sai</b>: mỗi câu sai quay lại sau 1, 3 và 7 ngày. Bạn sửa câu cho đúng, app tự so với câu đã sửa, không cần AI. Đúng 3 lần liên tiếp thì câu rời khỏi lịch. Nếu câu của bạn khác đáp án nhưng vẫn đúng, bấm <b>Câu của mình cũng đúng</b>.</li></ul></div></div>
       </div>
 
       <div class="sec-h">Các phần khác</div>
       <div class="card gd-list">
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-zap"/></svg></span><div><b>Nạp câu hỏi</b><ul><li>Có trong menu của từng giới. Hết câu hỏi có sẵn thì nạp thêm, <b>không giới hạn số bộ</b>, cho Ngữ Pháp, Kho từ, Động từ, Sổ lỗi, Luyện nói và Luyện đọc.</li><li>Ba bước: tuỳ chỉnh bộ câu → <b>Copy prompt</b>, gửi cho AI (Gemini, ChatGPT, Claude…) → copy câu trả lời, bấm <b>Dán và nạp vào kho</b>. App bỏ câu thiếu đáp án, câu sai định dạng và câu trùng.</li><li><b>App chọn giúp</b>: app tìm chỗ bạn còn yếu và chọn độ khó theo kết quả gần đây. <b>Tự chọn</b>: bạn chọn nội dung, dạng bài, độ khó và trình độ. Số câu và tình huống thì cách nào cũng chọn được.</li><li>Câu làm sai được hỏi lại ngày mai; làm đúng thì giãn ra 3, 7, 14, 30 ngày.</li><li>Gặp câu AI soạn sai hoặc khó hiểu: bấm <b>Bỏ khỏi bài</b>, câu đó không tính điểm và không hỏi lại.</li><li>Câu hỏi AI có tính vào Hồ sơ năng lực.</li></ul></div></div>
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-trending-up"/></svg></span><div><b>Hồ sơ năng lực</b><ul><li><b>Năng lực</b> cho biết bạn đang vững ở mức nào, và ba việc nên luyện tiếp. Mỗi kỹ năng được đo riêng ở từng mức A1, A2, B1, B2.</li><li>Một mức được tính là <b>Vững</b> khi bạn đúng từ 80%, với ít nhất 20 câu làm trong 3 ngày khác nhau. Trình độ chung lấy theo kỹ năng thấp nhất.</li><li><b>Hành trình</b> cho biết danh hiệu, 9 Ấn và huy hiệu của từng giới. Huy hiệu là sự chăm chỉ, không làm tăng trình độ.</li><li><b>Valkyrie</b> giới thiệu bốn hạng dành cho người chuẩn bị thi: Tân Binh, Chiến Binh, Chỉ Huy và Huyền Thoại.</li><li>Trình độ chỉ là ước tính theo bài trong app, không phải kết quả thi và chưa đo phần nghe.</li></ul></div></div>
-        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-square-pen"/></svg></span><div><b>Ngữ Pháp</b><ul><li><b>14 ngày hệ thống hóa ngữ pháp A1 → B1</b>, mỗi ngày tối đa 120 phút, ngày cuối là bài kiểm định (40 câu, email, nói 2 phút). Không khoá: bạn mở ngày nào trước cũng được.</li><li>Mỗi ngày có 5 bước đánh số, làm lần lượt từ 1 đến 5: <b>Mục tiêu</b> → <b>Lý thuyết</b> (Cốt lõi đọc trước, Củng cố và Nhận biết đọc thêm) → <b>Tự kiểm</b> 4 câu → <b>Bài tập</b> → <b>Vận dụng</b> viết về chính bạn. Trên thanh bước, <b>xanh ✓</b> là đã nộp, <b>vàng</b> là đang làm, <b>nét đứt</b> là đã bỏ qua.</li><li>Mỗi câu hỏi có <b>lời dặn</b>, câu tiếng Đức và <b>nghĩa tiếng Việt</b> trên từng dòng riêng. Câu <b>Sửa lỗi</b> đã điền sẵn câu sai trong ô: bạn chỉ sửa chỗ sai rồi bấm Kiểm tra. Đề kiểm định ngày 14 không hiện nghĩa trước khi nộp.</li><li>Có hai chỉ số tách riêng. <b>Đã học</b>: xác nhận phần Cốt lõi, nộp bài tập và nộp Vận dụng, điểm thấp vẫn tính. <b>Đạt mục tiêu</b>: tự làm đúng 80% câu mới (ngày 14: 34/40), bài viết đủ ý, từ 6 lượt dùng cấu trúc và đúng 80%.</li><li><b>Ôn tập hôm nay</b>: chủ điểm được nhắc lại sau 1, 3, 7 và 14 ngày, câu sai quay lại ngay hôm sau. <b>Luyện tập cá nhân</b>: chọn 15 đến 120 phút, app lấy câu từ chỗ bạn còn yếu.</li><li><b>Hồ sơ năng lực</b>: 62 chủ điểm, từ Chưa kiểm chứng đến Đã thành thạo. Dưới 5 câu mới thì app ghi Chưa đủ mẫu. Mở lý thuyết giữa chừng hoặc gặp lại câu cũ thì không tính là tự làm.</li><li><b>Dùng AI</b>: Copy Prompt Bài tập để có bộ câu mới, Copy Prompt Chấm để chấm bài viết, rồi dán kết quả về. App kiểm tra trích dẫn và tự đếm điểm. AI có thể sai: bấm Đính chính, hoặc "Tính là đúng" khi chắc câu của mình đúng. Không có AI thì dùng phần Tự chấm.</li><li>Câu sai vào <b>Sổ lỗi ngữ pháp</b>, sửa lại không đổi điểm lần đầu. <b>Báo cáo</b> có tỉ lệ đúng, thời gian học, điểm yếu và nút tải file CSV.</li><li>Mục này lưu riêng. Điểm trong app không phải kết quả thi Goethe.</li></ul></div></div>
+        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-square-pen"/></svg></span><div><b>Ngữ Pháp</b><ul><li><b>Tra cứu ngữ pháp</b>: 62 bài từ A1 đến B1. Gõ một từ như <i>weil</i> hoặc <i>quá khứ</i>, chạm vào bài để đọc ngay tại chỗ.</li><li><b>14 ngày hệ thống hóa ngữ pháp A1 → B1</b>, mỗi ngày tối đa 120 phút, ngày cuối là bài kiểm định (40 câu, email, nói 2 phút). Không khoá: bạn mở ngày nào trước cũng được.</li><li>Mỗi ngày có 5 bước đánh số, làm lần lượt từ 1 đến 5: <b>Mục tiêu</b> → <b>Lý thuyết</b> (Cốt lõi đọc trước, Củng cố và Nhận biết đọc thêm) → <b>Tự kiểm</b> 4 câu → <b>Bài tập</b> → <b>Vận dụng</b> viết về chính bạn. Trên thanh bước, <b>xanh ✓</b> là đã nộp, <b>vàng</b> là đang làm, <b>nét đứt</b> là đã bỏ qua.</li><li>Mỗi câu hỏi có <b>lời dặn</b>, câu tiếng Đức và <b>nghĩa tiếng Việt</b> trên từng dòng riêng. Câu <b>Sửa lỗi</b> đã điền sẵn câu sai trong ô: bạn chỉ sửa chỗ sai rồi bấm Kiểm tra. Đề kiểm định ngày 14 không hiện nghĩa trước khi nộp.</li><li>Có hai chỉ số tách riêng. <b>Đã học</b>: xác nhận phần Cốt lõi, nộp bài tập và nộp Vận dụng, điểm thấp vẫn tính. <b>Đạt mục tiêu</b>: tự làm đúng 80% câu mới (ngày 14: 34/40), bài viết đủ ý, từ 6 lượt dùng cấu trúc và đúng 80%.</li><li><b>Ôn tập hôm nay</b>: chủ điểm được nhắc lại sau 1, 3, 7 và 14 ngày, câu sai quay lại ngay hôm sau. <b>Luyện tập cá nhân</b>: chọn 15 đến 120 phút, app lấy câu từ chỗ bạn còn yếu.</li><li><b>Hồ sơ năng lực</b>: 62 chủ điểm, từ Chưa kiểm chứng đến Đã thành thạo. Dưới 5 câu mới thì app ghi Chưa đủ mẫu. Mở lý thuyết giữa chừng hoặc gặp lại câu cũ thì không tính là tự làm.</li><li><b>Dùng AI</b>: Copy Prompt Bài tập để có bộ câu mới, Copy Prompt Chấm để chấm bài viết, rồi dán kết quả về. App kiểm tra trích dẫn và tự đếm điểm. AI có thể sai: bấm Đính chính, hoặc "Tính là đúng" khi chắc câu của mình đúng. Không có AI thì dùng phần Tự chấm.</li><li>Câu sai vào <b>Sổ lỗi ngữ pháp</b>, sửa lại không đổi điểm lần đầu. <b>Báo cáo</b> có tỉ lệ đúng, thời gian học, điểm yếu và nút tải file CSV.</li><li>Mục này lưu riêng. Điểm trong app không phải kết quả thi Goethe.</li></ul></div></div>
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-mic"/></svg></span><div><b>Luyện nói</b><ul><li><b>Lộ trình 21 phần</b> theo thứ tự A1 → A2 → B1 (Start Deutsch 1, Goethe A2, Goethe B1), phần cuối là thi thử Goethe B1. Phần sau mở khi phần trước đã được chấm ít nhất 1 lần; mỗi phần luyện lại bao nhiêu lần cũng được.</li><li>Mỗi phần có đề, thẻ gợi ý, <b>khung câu</b>, <b>Redemittel</b> (chạm 🔊 để nghe, + để thêm vào Chuẩn bị từ) và mẹo. Chọn mức hỗ trợ: <b>Có khung câu</b> → <b>Chỉ từ khóa</b> → <b>Như thi thật</b>. Bắt đầu dễ, lên mức khi đạt ≥ 75%.</li><li>Bước luyện: đếm giờ chuẩn bị, ghi Notizen (chỉ từ khóa) → bấm micro để ghi âm (thanh thời gian xanh là khung mục tiêu). Phần hỏi – đáp và lập kế hoạch có <b>bạn cùng thi</b>: bấm Lượt tiếp, app đọc câu bằng giọng Đức để bạn đáp.</li><li>Chấm điểm: bấm <b>Copy Prompt Giám khảo</b>, rồi <b>Chia sẻ</b> (điện thoại) hoặc <b>Tải bản ghi</b> và đính kèm vào Gemini, dán prompt, gửi. Dán kết quả về app, bấm <b>Chấm điểm và lưu</b>. Không ghi âm được thì gõ lại lời bạn nói.</li><li>Bản ghi tự được chuyển sang <b>MP3</b> ngay trên máy: gửi được cho Gemini, ChatGPT (chỉ gói trả phí), qua Zalo, AirDrop, iPhone mở được. Claude hiện chưa nhận file âm thanh, hãy gõ lại lời nói. Chuyển MP3 dùng thư viện LAME (lame.sourceforge.net).</li><li>Giám khảo AI chấm theo tiêu chí Goethe từng bậc A–E: A1 (Hoàn thành nhiệm vụ, Từ vựng & câu cơ bản, Phát âm), A2 (thêm Tương tác & dùng đúng du/Sie, Từ vựng, Ngữ pháp), B1 (Erfüllung, Interaktion ở Teil 1 và 3, Kohärenz ở Teil 2, Wortschatz, Strukturen, Aussprache). Mức E ở Hoàn thành nhiệm vụ thì phần đó 0 điểm. Mở <b>Giám khảo chấm gì ở phần này</b> để xem trước khi nói.</li><li>App tự tính điểm %, đạt từ 60%, và quy đổi theo thang của kỳ thi: A1 /15 điểm, A2 /25 điểm (cần ≥ 15), B1 /100 điểm (cần ≥ 60). Bài gõ chữ không chấm Phát âm.</li><li><b>Bảng tiến bộ nói</b>: số phần đã đạt, điểm trung bình 7 ngày, chuỗi ngày luyện, biểu đồ 14 ngày, lỗi theo loại. Mỗi phần có <b>Lịch sử chấm</b> với biểu đồ điểm qua các lần.</li><li><b>Sổ lỗi nói</b> tách riêng với Sổ lỗi viết câu; đánh dấu "Đã sửa" khi bạn đã nói đúng.</li><li><b>Đề mới bằng AI</b>: ở mỗi phần, bấm nút này để nạp đề khác cùng dạng thi và cùng tiêu chí chấm. Đề đã nạp nằm cạnh Đề gốc.</li><li>Điểm, lịch sử và lỗi lưu theo tài khoản. Bản ghi âm chỉ lưu trên máy đang dùng (40 bản gần nhất), không tải lên tài khoản. Luyện nói chưa cộng vào Thời gian học.</li></ul></div></div>
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-newspaper"/></svg></span><div><b>Luyện đọc</b><ul><li><b>Luyện đề thi</b>: chọn kỳ thi Goethe, ÖSD hoặc telc, trình độ A1–B2, rồi chọn một phần (Teil/Aufgabe) hoặc cả bài đọc. Mỗi kỳ thi có prompt riêng để AI soạn đề đúng dạng đề thật: Đúng/Sai, Ja/Nein, trắc nghiệm a/b/c, ghép nối (có “x = không có”), điền từ. ÖSD B1 dùng chung dạng đề với Goethe B1; telc A1 là Start Deutsch 1, chung với Goethe A1.</li><li><b>Luyện đọc tự do</b>: không cần chọn dạng đề. Dán bài đọc của bạn, hoặc để trống để AI tự viết bài theo chủ đề và độ dài bạn chọn. AI soạn 6, 10 hoặc 15 câu đọc hiểu và chọn ra từ vựng quan trọng.</li><li>Bấm <b>Copy Prompt Đọc</b>, dán vào AI, bấm nút Copy ở góc khung code của AI, dán lại vào app rồi bấm <b>Tách đề và bắt đầu</b>.</li><li><b>Luyện</b>: biết đúng/sai và giải thích ngay sau mỗi câu. <b>Thi thử</b>: đồng hồ chạy theo thời gian chuẩn của phần thi, nộp bài mới chấm.</li><li>Bấm <b>Xem câu bằng chứng trong bài</b> để app tô xanh câu chứa đáp án. Câu nào AI trích câu bằng chứng không có trong bài thì có dấu ⚠ và không tính điểm.</li><li>Chạm vào từ lạ trong bài (tô vàng), hoặc tick từ trong danh sách từ vựng, rồi bấm <b>+ Chuẩn bị</b>: các từ vào danh sách ở màn Chuẩn bị từ, học tiếp như thường (Prompt 1 → đặt câu → Kho từ).</li><li>Bài đã làm và điểm cao nhất lưu theo tài khoản: mở được trên mọi thiết bị (điện thoại, máy tính), làm lại bất cứ lúc nào. Bài đã làm trước đây trên máy sẽ tự chuyển lên tài khoản khi bạn mở Luyện đọc. Luyện đọc chưa cộng vào Thời gian học.</li></ul></div></div>
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-sticky-note"/></svg></span><div><b>Sổ tay</b><ul><li>Mở từ Cửu Giới, nhóm Ứng dụng.</li><li>Ghi chú tự do: ngữ pháp, mẫu câu, việc cần nhớ. Chỉ bạn xem được.</li><li>Tự lưu khi gõ. <b>Ghim</b> ghi chú quan trọng để nó luôn nằm trên cùng.</li><li>Có ô tìm kiếm khi bạn có từ 4 ghi chú trở lên.</li></ul></div></div>
@@ -554,7 +587,7 @@
 
     <section id="gr-day-view" class="hidden">
       <div class="top-bar">
-        <button type="button" class="icon-round" data-gr="map" aria-label="Về lộ trình" style="background:none"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
+        <button type="button" class="icon-round" data-gr="map" aria-label="Quay lại" style="background:none"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
         <div class="sp"><span class="title" id="gd-title"></span><span class="sub" id="gd-sub"></span></div>
       </div>
       <div id="gd-body"></div>
@@ -579,7 +612,7 @@
 
     <section id="gr-prac-view" class="hidden">
       <div class="top-bar">
-        <button type="button" class="icon-round" data-gr="map" aria-label="Về lộ trình" style="background:none"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
+        <button type="button" class="icon-round" data-gr="map" aria-label="Quay lại" style="background:none"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
         <div class="sp"><span class="title">Ôn tập và luyện tập</span><span class="sub">Ôn theo lịch, luyện chỗ yếu, viết câu của bạn</span></div>
       </div>
       <div id="gc-body"></div>
@@ -587,7 +620,7 @@
 
     <section id="gr-prof-view" class="hidden">
       <div class="top-bar">
-        <button type="button" class="icon-round" data-gr="map" aria-label="Về lộ trình" style="background:none"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
+        <button type="button" class="icon-round" data-gr="map" aria-label="Quay lại" style="background:none"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
         <div class="sp"><span class="title">Hồ sơ năng lực</span><span class="sub">62 chủ điểm ngữ pháp, dựa trên bài bạn đã làm</span></div>
       </div>
       <div id="gf-sum" class="gr-psum"></div>
@@ -601,9 +634,20 @@
       <div id="gf-body"></div>
     </section>
 
+    <section id="gr-look-view" class="hidden">
+      <button type="button" class="link back" data-gr="home"><svg class="ic"><use href="#i-chevron-left"/></svg><span data-back>Cửu Giới</span></button>
+      <div class="page-h"><h1 class="lt">Tra cứu ngữ pháp</h1><span class="muted" id="gk-count"></span></div>
+      <label class="sr-only" for="gk-q">Tìm bài ngữ pháp</label>
+      <div class="search-field"><svg class="ic"><use href="#i-search"/></svg><input id="gk-q" type="search" data-no-umlaut autocomplete="off" placeholder="Tìm: weil, quá khứ, giới từ…"></div>
+      <div class="segc" role="group" aria-label="Lọc theo trình độ">
+        <button type="button" data-gr="klv:">Tất cả</button><button type="button" data-gr="klv:A1">A1</button><button type="button" data-gr="klv:A2">A2</button><button type="button" data-gr="klv:B1">B1</button>
+      </div>
+      <div id="gk-body"></div>
+    </section>
+
     <section id="gr-topic-view" class="hidden">
       <div class="top-bar">
-        <button type="button" class="icon-round" data-gr="prof" aria-label="Về hồ sơ năng lực" style="background:none"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
+        <button type="button" class="icon-round" data-gr="tback" aria-label="Quay lại" style="background:none"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
         <div class="sp"><span class="title" id="gt-title"></span><span class="sub" id="gt-sub"></span></div>
       </div>
       <div id="gt-body"></div>
@@ -611,7 +655,7 @@
 
     <section id="gr-err-view" class="hidden">
       <div class="top-bar">
-        <button type="button" class="icon-round" data-gr="map" aria-label="Về lộ trình" style="background:none"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
+        <button type="button" class="icon-round" data-gr="map" aria-label="Quay lại" style="background:none"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
         <div class="sp"><span class="title">Sổ lỗi ngữ pháp</span><span class="sub">Câu sai và lỗi khi viết, nói</span></div>
       </div>
       <div class="segc" role="group" aria-label="Lọc lỗi">
@@ -622,7 +666,7 @@
 
     <section id="gr-rep-view" class="hidden">
       <div class="top-bar">
-        <button type="button" class="icon-round" data-gr="map" aria-label="Về lộ trình" style="background:none"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
+        <button type="button" class="icon-round" data-gr="map" aria-label="Quay lại" style="background:none"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
         <div class="sp"><span class="title">Báo cáo ngữ pháp</span><span class="sub">Chỉ tính phần Ngữ Pháp</span></div>
       </div>
       <div id="gp-body"></div>
@@ -926,6 +970,7 @@
       <p class="set-note">Lỗi trong câu bạn tự đặt khi nạp từ. Chạm một dòng để luyện. Xu hướng: tỉ lệ lỗi tuần này so với tuần trước.</p>
       <div id="errors-msg" class="msg"></div>
       <button type="button" class="btn sec" data-nap="open:loi"><svg class="ic"><use href="#i-plus"/></svg>Bài tập AI theo lỗi của bạn</button>
+      <div id="errors-plan"></div>
 
       <div id="practice-box" hidden>
         <h2 class="h2" id="practice-title"></h2>
@@ -946,6 +991,17 @@
           <div id="practice-msg" class="msg"></div>
         </div>
       </div>
+    </section>
+
+    <!-- Viết lại câu sai (lịch ôn của Hel) -->
+    <section id="err-run-view" class="hidden">
+      <div class="top-bar">
+        <button type="button" class="icon-round" id="er-quit" data-back-label aria-label="Quay lại" style="background:none"><svg class="ic"><use href="#i-chevron-left"/></svg></button>
+        <div class="sp"><span class="title">Viết lại câu sai</span><span class="sub" id="er-count"></span></div>
+      </div>
+      <div class="gr-prog"><i id="er-bar"></i></div>
+      <div id="er-body"></div>
+      <div id="er-msg" class="msg" role="status"></div>
     </section>
 
     <!-- Kho từ -->
@@ -1148,7 +1204,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script src="js/config.js?v=503a201883"></script>
-  <script src="js/ui.js?v=aa850383ef"></script>
+  <script src="js/ui.js?v=c3cdb69416"></script>
   <script src="js/motion.js?v=5a575eab80"></script>
   <script src="js/umlaut.js?v=71177a787e"></script>
   <script src="js/prompts.js?v=7fcdd32d9c"></script>
@@ -1162,22 +1218,24 @@
   <script src="js/nap-core.js?v=44b5876a64"></script>
   <script src="js/speech.js?v=245186e21b"></script>
   <script src="js/active.js?v=9c4d1042d1"></script>
-  <script src="js/realm-time.js?v=54fbdad6c8"></script>
+  <script src="js/realm-time.js?v=547349eeb0"></script>
   <script src="js/timeboard.js?v=4fd361b1c4"></script>
   <script src="js/stories.js?v=109c4a3364"></script>
   <script src="js/tale.js?v=20dc895a4f"></script>
   <script src="js/journey.js?v=42bd565fe1"></script>
-  <script src="js/app.js?v=e4cec33ce8"></script>
+  <script src="js/realm.js?v=63ac23d225"></script>
+  <script src="js/app.js?v=6e02aed816"></script>
   <script src="js/srs.js?v=d959ca10c6"></script>
   <script src="js/learn.js?v=b449a4f471"></script>
   <script src="js/review.js?v=59a2f9498e"></script>
   <script src="js/search.js?v=fabd567b61"></script>
-  <script src="js/bank.js?v=ff9cbcddf3"></script>
+  <script src="js/bank.js?v=73c147170b"></script>
   <script src="js/export.js?v=83152e6f35"></script>
-  <script src="js/errors.js?v=3dedfdf7db"></script>
+  <script src="js/errors-core.js?v=7fdb4c0d9c"></script>
+  <script src="js/errors.js?v=25b27303f7"></script>
   <script src="js/verbs-data.js?v=552d7fa4de"></script>
   <script src="js/verbcore.js?v=0f3c104ef2"></script>
-  <script src="js/verbs.js?v=97be79e36f"></script>
+  <script src="js/verbs.js?v=7dae11cfd7"></script>
   <script src="js/notes.js?v=a61f62d16a"></script>
   <script src="js/feedback.js?v=1f217d04eb"></script>
   <script src="js/community.js?v=8cc56f1837"></script>
@@ -1186,7 +1244,7 @@
   <script src="js/lesen.js?v=b68eeca84a"></script>
   <script src="js/mp3.js?v=6302b4635e"></script>
   <script src="js/sprechen.js?v=bb0dc73aef"></script>
-  <script src="js/grammar.js?v=8ea6aaa240"></script>
+  <script src="js/grammar.js?v=dca5c557ef"></script>
   <script src="js/nap.js?v=ad89e6baa0"></script>
   <script src="js/hoso.js?v=e4de3a1575"></script>
   <script src="js/auth.js?v=c0f55d33fd"></script>

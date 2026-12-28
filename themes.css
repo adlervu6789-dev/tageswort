@@ -300,6 +300,12 @@ body.in-hall[data-view="walhalla-view"] #main#main .hdr-search { position: fixed
 .ab-card { padding: 18px; } .ab-card p { margin: 0 0 10px; line-height: 1.55; } .ab-card p:last-child { margin-bottom: 0; }
 .ab-hero { text-align: center; } .ab-hero .logo-h { width: 187px; height: 44px; margin: 4px auto 14px; } .ab-hero .ab-line { margin: 0; font: italic 400 18px/1.4 Lora, serif; } .ab-hero .small { margin: 2px 0 14px; }
 .ab-vals { margin: 0; padding-left: 22px; display: grid; gap: 12px; line-height: 1.5; } .ab-vals b, .ab-vals span { display: block; } .ab-vals li::marker { color: var(--muted); font-weight: 700; }
+.rl-now { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; padding: 18px; min-height: 148px; margin-bottom: 12px; border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.rl-now-t { flex: 1 1 260px; min-width: 0; } .rl-now-t small { display: block; font-size: 13px; font-weight: 700; color: var(--accent); } .rl-now-t b { display: block; margin-top: 4px; font: 700 21px/1.25 "Lora", Georgia, serif; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.rl-now-t p { margin: 5px 0 0; font-size: 14.5px; line-height: 1.45; color: var(--muted); } .rl-now .btn { flex: 1 1 100%; margin: 0; }
+@media (min-width: 560px) { .rl-now { min-height: 116px; } .rl-now .btn { flex: 0 0 auto; width: auto; min-width: 150px; } }
+#realm-view .h-sec { font-size: 19px; margin: 22px 2px 10px; }
+.gr-lk > summary b small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--muted); } .gr-lk .sp-prow { margin-top: 12px; } #gk-body { margin-top: 12px; }
 .rl-soon { padding: 22px 18px; text-align: center; } .rl-soon p { margin: 6px 0 0; }
 .hrow:active, .htile:active { transform: none !important; background: var(--surface2); }
 .hrow:focus-visible, .htile:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
@@ -362,7 +368,7 @@ html[data-skin] { --blue: var(--accent); }
   .wh .wh-bar, html[data-skin="binh-minh"] .wh .wh-bar { background: var(--bg); }
   .li:active, .brow:active { background-color: var(--surface2); }
   .nf-item.unread, .tile[class*="hc-"] { background: var(--surface2); }
-  .jm-l.need { border-color: var(--accent); }
+  .jm-l.need, .rl-now { border-color: var(--accent); }
   html[data-skin] .ios-switch input:checked + .sw-track { background: var(--accent); }
   @media (min-width: 1000px) { .tabbar { background: var(--surface); } }
 }
