@@ -60,7 +60,12 @@
     for (var n = 1; n <= G.N; n++) { var m = merge(srv[n], loc[n]); if (m) prog[n] = m; }
     write('prog', prog); pushProg();
   }
-  async function reload() { try { await load(); } catch (e) { loadErr = A().err(e); if (!count(prog)) prog = read('prog', {}); } }
+  // Hai nơi cùng cần tiến độ một lúc thì dùng chung một lần tải.
+  var loading = null;
+  function reload() {
+    loading = loading || load().catch(function (e) { loadErr = A().err(e); if (!count(prog)) prog = read('prog', {}); }).then(function () { loading = null; });
+    return loading;
+  }
   function stats() { return G.stats(attempts, times, null, prog); }
   function tops() { return G.topics(attempts); }
   function openErrs() { return errs.filter(function (e) { return !e.fixed; }); }
@@ -149,12 +154,63 @@
 
   // ---------- Màn lộ trình ----------
   async function open() {
-    show('gr-view'); run = null;
+    show('gr-view'); run = null; direct = '';
     $('gr-dash').innerHTML = '<p class="muted small" style="margin:0 6px">Đang tải tiến độ…</p>'; $('gr-map').innerHTML = '';
     await flush(); await Promise.all([reload(), nap() ? nap().load() : null]);
     if (visibleView() === 'gr-view') renderMap();
   }
   function showMap() { show('gr-view'); renderMap(); }
+
+  // ---------- Mở thẳng từ Svartalfheim, không qua lộ trình ----------
+  var direct = ''; // màn được mở thẳng: nút quay lại của màn đó về giới, không về lộ trình
+  async function go(where, n) {
+    if (where === 'look') return openLook();
+    await Promise.all([reload(), nap() ? nap().load() : null]);
+    run = null;
+    if (where === 'day') { openDay(n); direct = 'gr-day-view'; }
+    else if (where === 'err') { openErrors(); direct = 'gr-err-view'; }
+    else { openPrac(); direct = 'gr-prac-view'; }
+  }
+  function toMap() {
+    if (direct && direct === visibleView()) { direct = ''; flush(); return A().home(); }
+    direct = ''; showMap();
+  }
+  async function homeInfo() {
+    var user = uid(); await reload();
+    if (!A().session() || uid() !== user) return;
+    if (loadErr) return window.TWRealm.paint(2, { err: loadErr });
+    var st = stats(), nd = G.due(tops()).length, ne = openErrs().length, d = st.next && st.days[st.next];
+    $('gram-info').textContent = st.learned ? 'Đã học ' + st.learned + '/14 ngày' : 'Hệ thống lại ngữ pháp A1 đến B1';
+    $('gram-due').textContent = nd ? nd + ' chủ điểm đến hạn ôn' : 'Ôn chủ điểm đến hạn, luyện chỗ yếu';
+    $('gram-err').textContent = ne ? ne + ' lỗi chưa sửa' : 'Làm lại những câu đã sai';
+    window.TWRealm.paint(2, { due: nd, next: d ? { n: st.next, vi: G.day(st.next).vi, going: d.state !== 'new' } : null });
+  }
+
+  // ---------- Tra cứu: 62 bài, mở ra đọc ngay tại chỗ ----------
+  var lk = { q: '', lv: '' }, lookText = null;
+  function openLook() { cur.view = 'gr-look-view'; show('gr-look-view'); renderLook(); }
+  function lookIndex() {
+    if (!lookText) { lookText = {}; Object.keys(G.TOPICS).forEach(function (c) { var t = G.topic(c); lookText[c] = [G.loose(t.vi + ' ' + t.de), G.loose(JSON.stringify(t.sec.map(function (i) { return G.day(t.day).sec[i]; })))]; }); }
+    return lookText;
+  }
+  function renderLook() {
+    var ix = lookIndex(), q = G.loose(lk.q).trim();
+    mark('klv', lk.lv);
+    var all = Object.keys(G.TOPICS).filter(function (c) { return !lk.lv || G.level(c) === lk.lv; });
+    var hit = all.filter(function (c) { return !q || ix[c][0].indexOf(q) >= 0; }), more = q ? all.filter(function (c) { return hit.indexOf(c) < 0 && ix[c][1].indexOf(q) >= 0; }) : [];
+    var li = function (c) { var t = G.topic(c); return '<details class="gr-th gr-lk" data-look="' + c + '"><summary><b>' + esc(t.vi) + '<small lang="de">' + esc(t.de) + '</small></b><span class="tag c-blue">' + t.lv + '</span></summary><div></div></details>'; };
+    $('gk-count').textContent = hit.length + more.length + ' bài';
+    $('gk-body').innerHTML = hit.map(li).join('') + (more.length ? '<div class="sec-h">Có nhắc đến trong bài</div>' + more.map(li).join('') : '') +
+      (hit.length || more.length ? '' : '<p class="muted" style="margin:12px 6px">Không có bài nào khớp. Thử một từ ngắn hơn, ví dụ “weil” hoặc “quá khứ”.</p>');
+  }
+  // Nội dung bài chỉ dựng khi người dùng mở ra.
+  $('gk-body').addEventListener('toggle', function (e) {
+    var d = e.target, c = d.getAttribute && d.getAttribute('data-look'), box = c && d.lastElementChild;
+    if (!c || !d.open || box.firstChild) return;
+    box.innerHTML = topicTheory(c) + '<div class="sp-prow">' + btn('ltopic:' + c, ic('zap') + 'Luyện bài này', 'btn soft sm') + btn('lday:' + c, 'Mở trong Ngày ' + G.topic(c).day, 'btn sec sm') + '</div>';
+  }, true);
+  async function lookTopic(c) { if (!attempts.length) await reload(); openTopic(c); direct = 'gr-topic-view'; }
+  async function lookDay(c) { if (!attempts.length) await reload(); var t = G.topic(c); openDay(t.day, 'theory', t.sec[0]); direct = 'look'; }
   function kpis(st, nd) {
     return '<div class="sp-kpis">' +
       '<div class="sp-kpi"><b>' + st.learned + '<small>/14</small></b><span>ngày đã học</span></div>' +
@@ -914,7 +970,8 @@
   function mark(k, v) { document.querySelectorAll('[data-gr^="' + k + ':"]').forEach(function (b) { var on = b.getAttribute('data-gr') === k + ':' + v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); paint(); }
   var ACT = {
     say: function (v, t) { if (window.twSpeak) window.twSpeak(t.getAttribute('data-t')); },
-    home: function () { flush(); A().home(); }, map: showMap, report: openReport, errors: openErrors, prac: openPrac, prof: openProf,
+    home: function () { flush(); A().home(); }, map: function () { if (direct === 'look') { direct = ''; return openLook(); } toMap(); }, tback: function () { if (direct === 'gr-topic-view') { direct = ''; return openLook(); } openProf(); },
+    klv: function (v) { lk.lv = v[0]; renderLook(); }, ltopic: function (v) { lookTopic(v[0]); }, lday: function (v) { lookDay(v[0]); }, report: openReport, errors: openErrors, prac: openPrac, prof: openProf,
     day: function (v) { openDay(+v[0]); }, pane: function (v) { openDay(cur.n, v[0]); }, dayp: function (v) { openDay(cur.n, v[0]); },
     topic: function (v) { openTopic(v[0], v[1]); }, th: function (v) { var t = G.topic(v[0]); openDay(t.day, 'theory', t.sec[0]); },
     toc: function (v) { var el = $('gs-' + v[0]); el.open = true; el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); },
@@ -966,7 +1023,7 @@
     else if (id === 'gd-text' || id === 'gd-gres') { var u = useCtx(); o[id === 'gd-text' ? u.textKey : u.resKey] = v; setDraft(u.slot, o); }
     else if (id === 'gd-warm') setDraft(1, { warm: v });
     else if (/^ck-\d$/.test(id)) { var c = draft(cur.n).chk || {}, x = G.checks(cur.n)[+id.slice(3)]; c[x.id] = { u: v }; setDraft(cur.n, { chk: c }); }
-    else if (id === 'gf-q') { pf.q = v; renderProf(); } else if (id === 'gq-in' && run && run.exam) keepExam();
+    else if (id === 'gf-q') { pf.q = v; renderProf(); } else if (id === 'gk-q') { lk.q = v; renderLook(); } else if (id === 'gq-in' && run && run.exam) keepExam();
     if (id === 'gd-topic' || id === 'gd-text') paint();
   });
   document.addEventListener('change', function (e) {
@@ -989,7 +1046,7 @@
   }
   // Bài đang dở mở từ mục Nạp câu hỏi.
   function paused(area) { var r = read(area === 'gram' ? runKey(null) : 'runnap', null); return r && (area === 'gram' ? r.ret === 'nap' : r.ext === area) ? r : null; }
-  window.TWGrammarUi = { open: open, leave: flush, play: play, paused: paused, resume: function (area) { return resume(null, area === 'gram' ? null : 'runnap'); },
+  window.TWGrammarUi = { open: open, go: go, homeInfo: homeInfo, leave: flush, play: play, paused: paused, resume: function (area) { return resume(null, area === 'gram' ? null : 'runnap'); },
     data: async function () { await reload(); if (loadErr) throw new Error(loadErr); return { attempts: attempts, errs: errs, tops: tops(), stats: stats() }; },
-    topics: function () { showMap(); openProf(); }, topic: function (c) { openTopic(c); }, verdict: verdict };
+    topics: function () { direct = ''; showMap(); openProf(); }, topic: function (c) { direct = ''; openTopic(c); }, verdict: verdict };
 })();

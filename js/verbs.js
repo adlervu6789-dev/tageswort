@@ -286,7 +286,27 @@
     renderVerb();
   }
   function backLabel() {
-    $('vd-back').innerHTML = window.TWIcon('chevron-left') + (nav.from === 'search' ? 'Kết quả tra cứu' : 'Danh sách');
+    $('vd-back').innerHTML = window.TWIcon('chevron-left') + (nav.from === 'search' ? 'Kết quả tra cứu' : nav.from === 'realm' ? A.backName() : 'Danh sách');
+  }
+  // Động từ chưa đưa vào lịch ôn, theo thứ tự A1 → B2.
+  function unlearned(prog) {
+    var out = [];
+    LEVELS.forEach(function (lv) { VERBS.forEach(function (v) { if (v.lv === lv && !prog[v.id]) out.push(v); }); });
+    return out;
+  }
+  // Mở thẳng từ Jötunheim: động từ kế tiếp chưa học; ‹ › đi qua các động từ chưa học khác.
+  async function learnNext() {
+    A.say('realm-msg', '');
+    try { await load(); } catch (e) { return A.say('realm-msg', A.err(e)); }
+    var ids = unlearned(st.prog).map(function (v) { return v.id; });
+    if (!ids.length) return open('review');
+    openVerb(ids[0], ids);
+    nav.from = 'realm'; backLabel();
+  }
+  async function reviewDue() {
+    A.say('realm-msg', '');
+    try { await load(); } catch (e) { return A.say('realm-msg', A.err(e)); }
+    startReview('lich');
   }
   // Mở chi tiết động từ từ ô tra cứu (ở bất kỳ màn hình nào); ‹ › đi qua các động từ trong kết quả.
   async function showFromSearch(id, ids) {
@@ -383,6 +403,7 @@
   $('vd-next').onclick = function () { go(1); };
   $('vd-back').onclick = function () {
     Q = null;
+    if (nav.from === 'realm') { flushTime(); return A.home(); }
     if (nav.from === 'search' && window.TWSearch && window.TWSearch.back()) return;
     if (nav.from === 'vrv' && R) return A.show('vrv-view'); // quay lại đúng câu đang làm
     A.show('verbs-view'); setTab(nav.from === 'vrv' ? 'review' : nav.from || 'learn');
@@ -769,17 +790,21 @@
   $('vs-back').onclick = function () { open('dash'); };
   $('vrv-quit').onclick = function () { clearInterval(R && R.timer); R = null; open('review'); };
 
-  // Nút ở trang chủ: số động từ cần ôn
+  // Trang chủ và Jötunheim: số động từ cần ôn, động từ nên học tiếp
   async function homeInfo() {
     flushTime();
     try {
-      var r = await db().from('verb_progress').select('verb_id', { count: 'exact', head: true }).lte('due_date', today());
+      var r = await db().from('verb_progress').select('verb_id, due_date');
       if (r.error) return;
-      $('rl-due-3').textContent = r.count ? r.count + ' động từ cần ôn hôm nay' : 'Chia và ôn 461 động từ, A1 đến B2';
-      $('rl-due-3').classList.toggle('due', !!r.count);
-      $('verb-entry-info').textContent = r.count ? r.count + ' động từ cần ôn' : 'Chia ngôi, dùng thì';
+      var t = today(), prog = {}, n = r.data.filter(function (p) { prog[p.verb_id] = p; return p.due_date && p.due_date <= t; }).length;
+      var left = unlearned(prog), nx = left[0], name = nx && (C.info(nx).inf.refl ? 'sich ' : '') + C.info(nx).inf.verb;
+      $('rl-due-3').textContent = n ? n + ' động từ cần ôn hôm nay' : 'Chia và ôn 461 động từ, A1 đến B2';
+      $('rl-due-3').classList.toggle('due', !!n);
+      $('verb-entry-info').textContent = n ? n + ' động từ cần ôn' : 'Chia ngôi, dùng thì';
+      $('verb-next-info').textContent = nx ? 'Tiếp theo: ' + name + ' · còn ' + left.length + ' động từ' : 'Bạn đã học hết 461 động từ';
+      window.TWRealm.paint(3, { due: n, next: nx ? { v: name, m: nx.m, lv: nx.lv } : null });
     } catch (e) {}
   }
 
-  window.TWVerbs = { open: open, showFromSearch: showFromSearch, homeInfo: homeInfo, farm: farmVerbs, leave: function () { return flushTime(); } };
+  window.TWVerbs = { open: open, showFromSearch: showFromSearch, homeInfo: homeInfo, learnNext: learnNext, reviewDue: reviewDue, farm: farmVerbs, leave: function () { return flushTime(); } };
 })();

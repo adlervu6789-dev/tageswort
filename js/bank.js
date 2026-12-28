@@ -191,7 +191,7 @@
     h += '<h3 class="sec-h">Câu của bạn (' + sents.length + ')</h3>' + (sents.length ? sents.map(function (s) {
       var res = s.result === 'dung' ? '<span class="tag green">Đúng</span>' : s.result === 'sai' ? '<span class="tag red">Sai</span>' : '<span class="tag">Chưa chấm</span>';
       return '<div class="wcard' + (s.result === 'sai' ? ' bad' : '') + '"><div class="muted small">' + res + ' ' + fmtTime(s.created_at) + ' · ' +
-        (s.context === 'luyen_loi' ? 'Luyện lỗi ' + esc(s.target_code || '') : 'Phiên học') + '</div>' +
+        (s.context === 'luyen_loi' ? (s.target_code ? 'Luyện lỗi ' + esc(s.target_code) : 'Viết lại câu sai') : 'Phiên học') + '</div>' +
         '<div style="margin-top:6px">' + esc(s.sentence) + '</div>' +
         (s.result === 'sai' && s.corrected ? '<div class="ok" style="margin-top:4px">' + esc(s.corrected) + '</div>' : '') +
         (s.error_codes && s.error_codes.length ? '<div style="margin-top:6px">' + s.error_codes.map(function (c) { return '<span class="tag red">' + esc(c) + '</span>'; }).join(' ') + '</div>' : '') +

@@ -1,7 +1,7 @@
-// Sổ lỗi (bước 6): thống kê theo mã lỗi, cờ đỏ, xu hướng tuần, luyện có mục tiêu.
+// Hel – Sổ lỗi: thống kê theo mã lỗi, cờ đỏ, xu hướng tuần, luyện có mục tiêu, và lịch viết lại câu sai.
 (function () {
   'use strict';
-  var P = window.TWPrompts, A = window.TWApp;
+  var P = window.TWPrompts, A = window.TWApp, K = window.TWErrCore;
   var $ = function (id) { return document.getElementById(id); };
   var LABEL = { ART: 'Mạo từ / giống', KAS: 'Đuôi theo Kasus', PRAEP: 'Giới từ', POS: 'Vị trí động từ',
                 KONJ: 'Chia động từ', TRENN: 'Động từ tách / phản thân', WAHL: 'Dùng từ / kết hợp từ',
@@ -60,27 +60,37 @@
     return out;
   }
 
-  async function open() {
+  // Máy chủ trả tối đa 1000 dòng mỗi lần: đọc hết theo từng trang.
+  async function pages(make) {
+    var out = [], size = 1000;
+    for (var from = 0; ; from += size) {
+      var r = await make().order('created_at', { ascending: true }).order('id', { ascending: true }).range(from, from + size - 1);
+      if (r.error) throw r.error;
+      out = out.concat(r.data);
+      if (r.data.length < size) return out;
+    }
+  }
+
+  // code: mở sẵn phần luyện của lỗi đó
+  async function open(code) {
     A.show('errors-view');
     $('practice-box').hidden = true;
     current = null;
     await load();
+    if (stats[code]) pick(code);
   }
 
   async function load() {
     A.say('errors-msg', '');
     try {
-      var res = await A.db().from('sentences')
-        .select('id, word_id, sentence, result, corrected, explanation, error_codes, context, target_code, created_at, words(word)')
-        .order('created_at', { ascending: true }).limit(5000);
-      if (res.error) throw res.error;
-      rows = res.data;
+      rows = await pages(function () { return A.db().from('sentences').select('id, word_id, sentence, result, corrected, explanation, error_codes, context, target_code, created_at, words(word)'); });
       var w = await A.db().from('words').select('id, word').order('created_at', { ascending: false }).limit(500);
       if (w.error) throw w.error;
       words = w.data;
       stats = compute(rows, 0.2);
       renderTable();
       if (current) renderPractice();
+      renderPlan(await loadPlan());
     } catch (e) { A.say('errors-msg', A.err(e)); }
   }
 
@@ -112,8 +122,10 @@
 
   $('errors-table').addEventListener('click', function (e) {
     var tr = e.target.closest('[data-code]');
-    if (!tr) return;
-    current = tr.getAttribute('data-code');
+    if (tr) pick(tr.getAttribute('data-code'));
+  });
+  function pick(code) {
+    current = code;
     $('practice-sentence').value = '';
     $('practice-ai').value = '';
     $('practice-note').textContent = '';
@@ -121,7 +133,7 @@
     renderPractice();
     $('practice-box').hidden = false;
     $('practice-box').scrollIntoView({ behavior: window.TWUi.reduceMotion ? 'auto' : 'smooth', block: 'start' });
-  });
+  }
 
   function renderPractice() {
     var c = current, o = stats[c];
@@ -191,5 +203,143 @@
 
   $('errors-back').onclick = function () { A.home(); };
 
-  window.TWErrors = { open: open, compute: compute };
+  // ================= Lịch viết lại câu sai =================
+  // Câu sai được gặp lại sau 1, 3, 7 ngày; viết đúng 3 lần liên tiếp thì xong. App tự so với câu đã sửa, không cần AI.
+  async function loadPlan() {
+    var r = await Promise.all([
+      pages(function () { return A.db().from('sentences').select('id, word_id, sentence, result, context, corrected, explanation, error_codes, created_at, words(word, meaning)').eq('result', 'sai'); }),
+      pages(function () { return A.db().from('sentences').select('id, ai_raw, result, context, target_code, created_at').eq('context', 'luyen_loi'); })
+    ]);
+    return { plan: K.schedule(r[0], r[1]), stats: compute(r[0].filter(function (x) { return x.context !== 'luyen_loi'; }).concat(r[1]), 0.2) };
+  }
+  function dm(d) { return d.getDate() + '/' + (d.getMonth() + 1); }
+  function when(x) { return x.late === 0 ? 'Hôm nay' : x.late > 0 ? 'Trễ ' + x.late + ' ngày' : x.late === -1 ? 'Ngày mai' : 'Ngày ' + dm(x.due); }
+  function ic(n) { return window.TWIcon(n); }
+  function tags(s) { return (s.error_codes || []).map(function (c) { return '<span class="tag red">' + A.esc(LABEL[c] || c) + '</span>'; }).join(' '); }
+
+  // Trang chủ và đầu màn Hel
+  async function homeInfo() {
+    var r;
+    try { r = await loadPlan(); } catch (e) { return; }
+    var p = r.plan, n = p.due.length, s = r.stats;
+    var hot = P.ERROR_CODES.filter(function (c) { return s[c].last30; }).sort(function (a, b) { return (s[b].flag - s[a].flag) || (s[b].last30 - s[a].last30); }), top = hot[0];
+    $('rl-due-4').textContent = n ? n + ' câu sai cần viết lại hôm nay' : 'Xem lại và luyện đúng lỗi bạn hay mắc';
+    $('rl-due-4').classList.toggle('due', !!n);
+    $('top-error').setAttribute('data-code', top || '');
+    $('top-error-info').textContent = top ? LABEL[top] + ' · ' + s[top].last30 + ' lần trong 30 ngày qua' : 'Chưa có lỗi nào trong 30 ngày qua';
+    $('err-redo-info').textContent = n ? n + ' câu đến hạn hôm nay' : p.wait.length ? 'Lần tới: ' + when(p.wait[0]).toLowerCase() : 'Mỗi câu gặp lại sau 1, 3 và 7 ngày';
+    window.TWRealm.paint(4, { due: n, flag: top && s[top].flag ? { code: top, label: LABEL[top], n: s[top].last30 } : null,
+      wait: p.wait.length, near: p.wait.length ? when(p.wait[0]).toLowerCase() : '', all: p.done.length });
+  }
+
+  function renderPlan(r) {
+    var p = r.plan, l = p.due.concat(p.wait), n = p.due.length;
+    $('errors-plan').innerHTML = '<div class="sec-h">Lịch viết lại câu sai</div>' + (l.length
+      ? (n ? '<button type="button" class="btn" id="ep-go" style="margin-bottom:10px">' + ic('pencil') + 'Viết lại ' + n + ' câu đến hạn</button>' : '') +
+        '<div class="sp-errs">' + l.slice(0, 20).map(function (x) {
+          return '<div class="sp-err"><div class="sp-err-h"><span class="tag ' + (x.late >= 0 ? 'gold' : '') + '">' + when(x) + '</span>' + tags(x.s) + '<small class="muted">Đúng ' + x.streak + '/3</small></div>' +
+            '<p class="w" lang="de">' + A.esc(x.s.sentence) + '</p></div>';
+        }).join('') + '</div>' + (l.length > 20 ? '<p class="muted small">Còn ' + (l.length - 20) + ' câu nữa trong lịch.</p>' : '')
+      : '<p class="muted" style="margin:0 4px">Chưa có câu nào trong lịch.</p>') +
+      '<p class="set-note">Câu sai quay lại sau 1, 3 và 7 ngày. Viết đúng 3 lần liên tiếp thì câu rời khỏi lịch' + (p.done.length ? ', đến nay đã có ' + p.done.length + ' câu' : '') + '.</p>';
+    if ($('ep-go')) $('ep-go').onclick = redo;
+  }
+
+  var ROUND = 10, R = null;
+  async function redo() {
+    A.say('realm-msg', '');
+    var r;
+    try { r = await loadPlan(); } catch (e) { return A.say(A.msgId() || 'errors-msg', A.err(e)); }
+    if (!r.plan.due.length) {
+      if (!r.plan.wait.length) return window.TWUi.toast('Chưa có câu sai nào trong lịch');
+      return window.TWUi.toast('Hôm nay không có câu nào đến hạn. Lần tới: ' + when(r.plan.wait[0]).toLowerCase());
+    }
+    R = { list: r.plan.due.slice(0, ROUND).map(function (x) { return { s: x.s, streak: x.streak }; }), left: Math.max(0, r.plan.due.length - ROUND), i: 0, ok: 0, busy: false };
+    R.total = R.list.length;
+    A.show('err-run-view');
+    renderRun();
+  }
+  function renderRun() {
+    var q = R.list[R.i], s = q.s, w = s.words;
+    A.say('er-msg', '');
+    $('er-count').textContent = q.again ? 'Hỏi lại câu vừa sai' : 'Câu ' + (R.i + 1) + '/' + R.total;
+    $('er-bar').style.width = Math.round(R.i / R.list.length * 100) + '%';
+    $('er-body').innerHTML = '<div class="gr-q"><div class="sp-err-h">' + tags(s) + '</div>' +
+      '<div class="gr-src bad"><small>' + ic('x') + 'Câu bạn từng viết sai</small><p lang="de">' + A.esc(s.sentence) + '</p></div>' +
+      (w ? '<p class="gr-vi"><b>Từ đang học:</b> <span lang="de">' + A.esc(w.word) + '</span>' + (w.meaning ? ' · ' + A.esc(w.meaning) : '') + '</p>' : '') +
+      '<label class="gr-do" for="er-in" style="display:block">Sửa lại cho đúng</label>' +
+      '<textarea id="er-in" rows="3" maxlength="500" lang="de" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false">' + A.esc(s.sentence) + '</textarea></div>' +
+      '<div id="er-fb"></div><div class="gr-foot" id="er-foot"><button type="button" class="btn" data-er="check">Kiểm tra</button><button type="button" class="btn sec" data-er="show">Chưa nhớ, xem đáp án</button></div>';
+    window.scrollTo(0, 0);
+  }
+  function check(giveUp) {
+    var q = R.list[R.i], typed = $('er-in').value.trim();
+    if (!giveUp && !typed) return A.say('er-msg', 'Hãy viết lại câu trước đã.');
+    if (!giveUp && typed === q.s.sentence.trim()) return A.say('er-msg', 'Câu này vẫn như cũ. Tìm chỗ sai và sửa lại nhé.');
+    A.say('er-msg', '');
+    q.typed = typed;
+    var c = giveUp ? { ok: false, note: '' } : K.compare(typed, q.s.corrected, q.s.error_codes);
+    judge(c.ok, c.note, giveUp);
+  }
+  function judge(ok, note, giveUp) {
+    var q = R.list[R.i]; q.ok = ok;
+    $('er-in').readOnly = true;
+    $('er-fb').innerHTML = '<div class="gr-fb ' + (ok ? 'ok' : 'bad') + '" role="status"><b>' + ic(ok ? 'check' : 'x') + (ok ? 'Đúng rồi' : giveUp ? 'Đáp án' : 'Chưa đúng') + '</b>' + (note ? '<p>' + A.esc(note) + '</p>' : '') +
+      '<p class="gr-sol"><span lang="de">' + A.esc(q.s.corrected) + '</span> <button type="button" class="sp-say" data-er="say" aria-label="Nghe câu tiếng Đức">' + ic('volume-2') + '</button></p>' +
+      (q.s.explanation ? '<p>' + A.esc(q.s.explanation) + '</p>' : '') +
+      (ok || giveUp ? '' : '<button type="button" class="linkish" data-er="mine">Câu của mình cũng đúng</button>') + '</div>';
+    $('er-foot').innerHTML = '<button type="button" class="btn" data-er="next">' + (R.i + 1 < R.list.length || !ok && !q.again ? 'Câu tiếp' : 'Xem kết quả') + '</button>';
+    window.TWUi.haptic(ok ? 'ok' : 'bad');
+    $('er-foot').firstChild.focus({ preventScroll: true });
+    $('er-fb').scrollIntoView({ behavior: window.TWUi.reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
+  }
+  async function save(q) {
+    var r = await A.db().from('sentences').insert({ word_id: q.s.word_id, context: 'luyen_loi', sentence: q.typed || '(chưa nhớ)', result: q.ok ? 'dung' : 'sai', error_codes: [], ai_raw: K.MARK + q.s.id });
+    if (r.error) throw r.error;
+    q.saved = true;
+  }
+  // Chỉ lần trả lời đầu tiên trong ngày được lưu và tính vào lịch; câu sai được hỏi lại một lần ở cuối.
+  async function next() {
+    if (R.busy) return;
+    var q = R.list[R.i];
+    if (!q.again) {
+      R.busy = true;
+      try { await save(q); } catch (e) { R.busy = false; return A.say('er-msg', 'Chưa lưu được: ' + A.err(e) + ' Bấm lại để thử tiếp.'); }
+      R.busy = false;
+      if (q.ok) R.ok++; else R.list.push({ s: q.s, streak: 0, again: true });
+    }
+    R.i++;
+    if (R.i < R.list.length) return renderRun();
+    summary();
+  }
+  function summary() {
+    var first = R.list.filter(function (q) { return !q.again; }), done = first.filter(function (q) { return q.ok && q.streak + 1 >= K.STEPS.length; }).length;
+    $('er-count').textContent = 'Kết quả'; $('er-bar').style.width = '100%'; A.say('er-msg', '');
+    $('er-body').innerHTML = '<div class="stat3 card"><div><b class="ok">' + R.ok + '</b><span>viết đúng</span></div><div><b' + (R.total - R.ok ? ' class="bad"' : '') + '>' + (R.total - R.ok) + '</b><span>cần gặp lại</span></div><div><b>' + done + '</b><span>đã nhớ hẳn</span></div></div>' +
+      '<div class="sp-errs" style="margin-top:12px">' + first.map(function (q) {
+        var d = q.ok ? K.STEPS[q.streak + 1] : K.STEPS[0];
+        return '<div class="sp-err"><p class="r" lang="de" style="margin:0">' + A.esc(q.s.corrected) + '</p><small>' + (q.ok ? 'Đúng ' + (q.streak + 1) + '/3 · ' : 'Chưa đúng · ') + (d ? 'gặp lại sau ' + d + ' ngày' : 'xong, rời khỏi lịch') + '</small></div>';
+      }).join('') + '</div><div class="gr-foot">' + (R.left ? '<button type="button" class="btn" data-er="more">Viết tiếp ' + R.left + ' câu còn lại</button>' : '') +
+      '<button type="button" class="btn' + (R.left ? ' sec' : '') + '" data-er="quit">Về ' + A.esc(A.backName()) + '</button></div>';
+    window.scrollTo(0, 0);
+  }
+  // Thoát giữa chừng: câu đã trả lời mà chưa bấm Câu tiếp vẫn được lưu.
+  async function quit() {
+    var q = R && !R.busy && R.list[R.i]; R = null;
+    if (q && !q.again && !q.saved && q.ok != null) { try { await save(q); } catch (e) { window.TWUi.toast('Câu cuối chưa lưu được: ' + A.err(e)); } }
+    A.home();
+  }
+  $('er-quit').onclick = quit;
+  $('err-run-view').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-er]'); if (!b || !R) return;
+    var a = b.getAttribute('data-er');
+    if (a === 'check') check(false); else if (a === 'show') check(true); else if (a === 'mine') judge(true, 'Đã tính là đúng theo xác nhận của bạn.');
+    else if (a === 'say') window.twSpeak(R.list[R.i].s.corrected, true); else if (a === 'next') next(); else if (a === 'more') redo(); else quit();
+  });
+  $('err-run-view').addEventListener('keydown', function (e) {
+    if (e.target.id !== 'er-in' || e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+    e.preventDefault(); if (!e.target.readOnly) check(false);
+  });
+
+  window.TWErrors = { open: open, compute: compute, redo: redo, homeInfo: homeInfo };
 })();

@@ -51,22 +51,14 @@
   // ---------- Trang chủ ----------
   var DAYS_LONG = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
 
-  // Tỉ lệ nhớ 30 ngày (Midgard) + lỗi hay gặp nhất 30 ngày (Hel).
+  // Tỉ lệ nhớ 30 ngày (Midgard).
   async function loadMonth() {
     var since = new Date(); since.setHours(0, 0, 0, 0); since.setDate(since.getDate() - 29);
-    var r = await Promise.all([
-      db.from('reviews').select('correct, mode').neq('question_type', 'tra_cuu').gte('reviewed_at', since.toISOString()).limit(5000),
-      db.from('sentences').select('error_codes').eq('result', 'sai').gte('created_at', since.toISOString()).limit(2000)
-    ]);
-    if (r[0].error) throw r[0].error;
+    var r = await db.from('reviews').select('correct, mode').neq('question_type', 'tra_cuu').gte('reviewed_at', since.toISOString()).limit(5000);
+    if (r.error) throw r.error;
     // Tỉ lệ nhớ chỉ tính lượt ôn theo lịch (luyện tự do không làm sai tỉ lệ).
-    var plan = r[0].data.filter(function (x) { return x.mode !== 'tu_do'; }), ok = plan.filter(function (x) { return x.correct; }).length;
+    var plan = r.data.filter(function (x) { return x.mode !== 'tu_do'; }), ok = plan.filter(function (x) { return x.correct; }).length;
     $('stat-rate').textContent = plan.length ? Math.round(ok / plan.length * 100) + '%' : '–';
-    var codes = {};
-    (r[1].data || []).forEach(function (x) { (x.error_codes || []).forEach(function (k) { codes[k] = (codes[k] || 0) + 1; }); });
-    var top = Object.keys(codes).sort(function (a, b) { return codes[b] - codes[a]; })[0];
-    $('top-error').hidden = !top;
-    if (top) $('top-error-tag').textContent = top + ' · ' + codes[top] + ' lần';
   }
 
   // Chủ app dùng app như mọi người học, có thêm mục Quản trị ở Trang chủ. Quyền thật do máy chủ kiểm tra.
@@ -143,6 +135,7 @@
     document.querySelectorAll('[data-realm-panel]').forEach(function (el) { el.hidden = el.getAttribute('data-realm-panel') !== String(n); });
     window.TWJourney.paintRealm();
     show('realm-view');
+    if (n === 2) window.TWGrammarUi.homeInfo();
   }
   function openAdmin() { setRealm(0); show('admin-view'); return window.TWAdmin.home(); }
   $('open-admin').onclick = openAdmin;
@@ -186,9 +179,11 @@
         (done ? ' · hôm nay đã ôn ' + done + ' lượt' : '') : 'chưa có từ đến hạn';
       $('review-start').disabled = false; // Ôn tập luôn mở; chỉ có từ đến hạn theo lịch ôn mới xuất hiện
       if (window.TWVerbs) window.TWVerbs.homeInfo();
+      window.TWErrors.homeInfo();
       if (window.TWCommunity) window.TWCommunity.checkNew();
       if (window.TWProfile) window.TWProfile.loadMine().catch(function () {});
-      await loadQueue();
+      var waiting = await loadQueue();
+      window.TWRealm.paint(1, { due: n, queue: waiting, words: all.count || 0 });
       loadMonth().catch(function () {});
       window.TWJourney.load().catch(function () {});
       // Bảng đầu Trang chủ: người học xem thời gian của mình, chủ app xem số liệu người dùng.
@@ -274,6 +269,7 @@
         }).join('') + '</div></div></div>';
     }).join('');
     $('queue-note').textContent = n ? 'Từ cũ nhất chờ từ ngày ' + oldest.getDate() + '/' + (oldest.getMonth() + 1) : '';
+    return n;
   }
   $('go-learn').onclick = function () {
     if (!this.getAttribute('data-has-queue')) return openPrep();
@@ -306,7 +302,7 @@
       var r = await db.from('words').delete().eq('id', b.getAttribute('data-del-word')).eq('status', 'moi');
       if (r.error) throw r.error;
       row.classList.add('gone');
-      setTimeout(function () { loadQueue().catch(function (ex) { say('home-msg', err(ex)); }); }, 220);
+      setTimeout(refresh, 220); // việc nên làm ngay ở đầu Midgard cũng đổi theo hàng chờ
     } catch (ex) { b.disabled = false; say('home-msg', err(ex)); }
   });
 
@@ -633,9 +629,14 @@
   $('open-bank').onclick = function () { window.TWBank.open(); };
   $('open-verb-review').onclick = function () { leaving(); window.TWVerbs.open('review'); };
   $('open-feedback').onclick = function () { window.TWFeedback.open(); };
+  $('open-verb-next').onclick = function () { leaving(); window.TWVerbs.learnNext(); };
   $('open-errors').onclick = function () { window.TWErrors.open(); };
+  $('open-err-redo').onclick = function () { window.TWErrors.redo(); };
   $('open-sim').onclick = function () { window.TWSprechenUi.openTask(21); };
   $('open-grammar').onclick = function () { window.TWGrammarUi.open(); };
+  $('open-gram-prac').onclick = function () { window.TWGrammarUi.go('prac'); };
+  $('open-gram-err').onclick = function () { window.TWGrammarUi.go('err'); };
+  $('open-gram-look').onclick = function () { window.TWGrammarUi.go('look'); };
   $('open-sprechen').onclick = function () { window.TWSprechenUi.open(); };
   $('open-hoso').onclick = function () { window.TWHoSo.open(); };
   document.addEventListener('click', function (e) {
@@ -646,7 +647,7 @@
     var l = e.target.closest('[data-lesen]');
     if (l) window.TWLesenUi.open(null, l.getAttribute('data-lesen'));
   });
-  $('top-error').onclick = function () { window.TWErrors.open(); };
+  $('top-error').onclick = function () { window.TWErrors.open(this.getAttribute('data-code')); };
   $('prep-back').onclick = goBack;
   $('realm-back').onclick = loadHome;
 
@@ -669,8 +670,9 @@
       var sameUser = session && session.user.id === s.user.id;
       session = s; db = window.twDb;
       // Phiên đăng nhập tự làm mới (mỗi giờ) không được kéo người dùng về trang chủ.
-      var inApp = ['home-view', 'admin-view', 'realm-view', 'walhalla-view', 'about-view', 'settings-view', 'prep-view', 'learn-view', 'summary-view', 'errors-view', 'review-view', 'rv-summary-view', 'bank-view', 'word-view', 'verbs-view', 'verb-view', 'vrv-view', 'vrv-summary-view', 'guide-view', 'notes-view', 'note-view', 'feedback-view', 'community-view', 'notif-view', 'lesen-view', 'lesen-do-view', 'sp-view', 'sp-part-view', 'sp-result-view', 'sp-err-view', 'gr-view', 'gr-day-view', 'nap-view', 'nap-done-view', 'hs-view', 'gr-run-view', 'gr-result-view', 'gr-err-view', 'gr-rep-view', 'gr-prac-view', 'gr-prof-view', 'gr-topic-view'].some(function (v) { return !$(v).classList.contains('hidden'); });
+      var inApp = ['home-view', 'admin-view', 'realm-view', 'walhalla-view', 'about-view', 'settings-view', 'prep-view', 'learn-view', 'summary-view', 'errors-view', 'err-run-view', 'review-view', 'rv-summary-view', 'bank-view', 'word-view', 'verbs-view', 'verb-view', 'vrv-view', 'vrv-summary-view', 'guide-view', 'notes-view', 'note-view', 'feedback-view', 'community-view', 'notif-view', 'lesen-view', 'lesen-do-view', 'sp-view', 'sp-part-view', 'sp-result-view', 'sp-err-view', 'gr-view', 'gr-look-view', 'gr-day-view', 'nap-view', 'nap-done-view', 'hs-view', 'gr-run-view', 'gr-result-view', 'gr-err-view', 'gr-rep-view', 'gr-prac-view', 'gr-prof-view', 'gr-topic-view'].some(function (v) { return !$(v).classList.contains('hidden'); });
       if (sameUser && inApp) return;
+      window.TWRealm.reset();
       var known = null, uid = s.user.id;
       try { known = localStorage.getItem('tw_owner_' + uid); } catch (e) { /* bỏ qua */ }
       setOwner(known === '1');
