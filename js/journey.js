@@ -280,7 +280,7 @@
   async function openBoard(realm) {
     board = realm || 0;
     var all = !board, name = all ? 'Walhalla' : REALMS[board - 1].name, me = board, back = all ? (A().fromAdmin() ? 'Quản trị' : 'Cửu Giới') : name;
-    $('walhalla-view').classList.toggle('wh', all);
+    $('walhalla-view').classList.toggle('wh', all); document.body.classList.toggle('in-hall', all);
     $('wh-title').innerHTML = '<span>' + esc(name) + '</span>';
     $('wh-back').querySelector('span').textContent = back;
     $('wh-back').setAttribute('aria-label', 'Về ' + back);
@@ -295,6 +295,7 @@
       if (me !== board) return;
       if (all) $('wh-note').textContent = rows.length ? lead(rows.filter(function (x) { return x.pos <= 20; }).length) : '';
       $('wh-body').innerHTML = !all ? realmBoard(rows) : rows.length ? hall(rows) : emptyHall();
+      $('wh-body').classList.toggle('one', !!$('wh-body').querySelector('.wh-tb:not(.two)'));
     } catch (e) {
       if (me === board) $('wh-body').innerHTML = '<p class="muted small jw-m">Chưa tải được bảng xếp hạng: ' + esc(A().err(e)) + '</p>';
     }

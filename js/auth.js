@@ -13,6 +13,7 @@
     document.querySelectorAll('#main > section[id]').forEach(function (s) { ids.push(s.id); });
     ['auth-view', 'reset-view'].forEach(function (v) { if (ids.indexOf(v) < 0) ids.push(v); });
     ids.forEach(function (v) { var el = $(v); if (el) el.classList.toggle('hidden', v !== id); });
+    document.body.setAttribute('data-view', id); // CSS chọn theo màn đang mở; không dùng :has() vì Safari cũ chưa có
   }
   // Tra cứu mở được ở mọi màn hình sau khi đăng nhập (kể cả lúc đang học, đang ôn tập).
   var NO_SEARCH = ['auth-view', 'reset-view', 'loading'];
