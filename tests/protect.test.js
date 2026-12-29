@@ -31,6 +31,14 @@ const r = audit(all);
 assert.deepStrictEqual(r.bad, [], 'Quyền xoá/sửa quá rộng: ' + r.bad.join('; '));
 assert(r.n >= 25 && r.tables >= 25, 'Đọc thiếu migration');
 
+// Xoá tài khoản (0036) dựa vào "on delete cascade": bảng nào có user_id cũng phải nối với auth.users như vậy, nếu không dữ liệu sẽ sót lại.
+const loose = [];
+all.replace(/--.*$/gm, '').split(';').forEach(function (raw) {
+  const s = raw.replace(/\s+/g, ' ').trim().toLowerCase(), m = s.match(/^create table (?:if not exists )?(public\.\w+)/);
+  if (m && /[(,] ?user_id uuid/.test(s) && !/user_id uuid[^,]*references auth\.users ?\(id\) on delete cascade/.test(s)) loose.push(m[1]);
+});
+assert.deepStrictEqual(loose, [], 'Bảng không tự xoá theo tài khoản: ' + loose.join(', '));
+
 // Bản thân bộ kiểm tra phải bắt được lỗi.
 const T = 'create table public.exams (id int); alter table public.exams enable row level security;';
 assert.strictEqual(audit(T + 'create policy "x" on public.exams for delete to authenticated using (true)').bad.length, 1);

@@ -28,6 +28,11 @@ Kho từ vựng tiếng Đức cá nhân: chuẩn bị từ vào hàng chờ, h�
 - **Tài khoản chủ app** (`app_admins.is_owner`) (migration 0032–0034): dùng thử được mọi chức năng như người học, thêm mục Quản trị ở Cửu Giới (`js/admin.js`) và nhãn Admin cạnh ảnh đại diện (`accountType` trong `js/profile.js`, chỗ này sau hiện Premium, Trial). Bảng đầu Cửu Giới là số liệu người dùng (migration 0035). Không tính giờ, nên không nhận huy hiệu và không lên Walhalla. Cài đặt có mục Vai trò (chỉ chủ app thấy): **Admin** hiện mọi huy hiệu, Ấn, câu chuyện đã mở khóa và mục Quản trị; **Người dùng** hiện app như một người học mới. Vai trò lưu trên máy (`tw_role_<id>`), không đổi quyền trên máy chủ.
 - Ảnh huy hiệu, chương truyện, cây ở `img/rank/` được giữ lại để dùng cho cơ chế mới; tạo bằng `scripts/rank_images.py`.
 
+## Tài khoản, quyền riêng tư
+- `quyen-rieng-tu.html`: trang Quyền riêng tư và Điều khoản (mở được khi chưa đăng nhập). Thêm chỗ lưu dữ liệu mới hoặc dịch vụ mới thì sửa trang này và ngày cập nhật.
+- Xoá tài khoản: `js/account.js` (hỏi lại mật khẩu, xoá ảnh, gọi `delete_my_account`), migration `0036_delete_account.sql`. Bảng mới có `user_id` phải `references auth.users(id) on delete cascade` (có kiểm thử trong `tests/protect.test.js`).
+- Màn đăng nhập (`js/auth.js`): gửi lại email xác nhận, báo khi link trong email hết hạn.
+
 ## Chủ đề giao diện
 
 - Màu, chữ, logo theo Bộ nhận diện Tageswort 1.0 (tệp gốc trong `img/brand`, màu trong `themes.css`). Lora cho tiêu đề, từ cần học; Inter cho phần còn lại.
