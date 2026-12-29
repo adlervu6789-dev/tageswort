@@ -290,7 +290,7 @@
     });
     // Làm lại bài đọc đã biết đáp án thì không tính; bài cũ chưa ghi lần đầu thì dùng lần gần nhất.
     (d.reading || []).forEach(function (r) { var x = (r.last || {}).first || r.last; if (x && x.total) add('doc', '', (r.meta || {}).level, x.right || 0, x.total, x.at || r.created_at); });
-    (d.speaking || []).forEach(function (r) { add('noi', '', d.partLv ? d.partLv(r.part) : '', (r.score || 0) / 100, 1, r.created_at); });
+    (d.speaking || []).forEach(function (r) { if (r.input !== 'text') add('noi', '', d.partLv ? d.partLv(r.part) : '', (r.score || 0) / 100, 1, r.created_at); });
     (d.sentences || []).forEach(function (r) { if (r.result === 'dung' || r.result === 'sai') add('viet', '', '', r.result === 'dung' ? 1 : 0, 1, r.created_at); });
     // Câu AI của Ngữ Pháp đã nằm trong attempts nên không tính lại ở đây.
     (d.answers || []).forEach(function (r) {

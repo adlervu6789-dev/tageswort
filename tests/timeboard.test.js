@@ -33,6 +33,6 @@ assert.strictEqual(T.fmt(7200), '2 giờ');
 const R = require('../js/realm-time.js');
 assert.strictEqual(R.credit(0, 20 * 60e3), 1200); assert.strictEqual(R.credit(0, 30 * 60e3), 1800);
 assert.strictEqual(R.credit(0, 30 * 60e3 + 1000), 0); assert.strictEqual(R.credit(5000, 1000), 0);
-[['home-view', 1, 0], ['realm-view', 6, 6], ['gr-run-view', 4, 4], ['gr-run-view', 0, 2], ['vrv-view', 1, 3], ['lesen-do-view', 9, 9], ['lesen-do-view', 0, 5], ['sp-part-view', 9, 9], ['sp-view', 0, 8], ['word-view', 0, 1], ['nap-view', 0, 0], ['settings-view', 2, 0]]
+[['home-view', 1, 0], ['realm-view', 6, 0], ['realm-view', 7, 0], ['realm-view', 5, 5], ['gr-run-view', 4, 4], ['gr-run-view', 0, 2], ['vrv-view', 1, 3], ['lesen-do-view', 9, 9], ['lesen-do-view', 0, 5], ['sp-part-view', 9, 9], ['sp-view', 0, 8], ['word-view', 0, 1], ['nap-view', 0, 0], ['settings-view', 2, 0]]
   .forEach(x => assert.strictEqual(R.realmOf(x[0], x[1]), x[2], x.join()));
 console.log('timeboard ok');

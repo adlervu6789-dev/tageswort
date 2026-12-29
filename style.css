@@ -284,6 +284,9 @@ body:not(.has-tabbar) .tabbar { display: none; }
   font-size: 12px; max-height: 260px; overflow: auto; }
 .wcard-h { display: flex; align-items: center; gap: 8px; }
 .wcard-h b { font-size: 16px; }
+.wc-sum { margin: 6px 0 0; font-size: 14.5px; line-height: 1.45; } .wc-sum span, .wc-sum span + small { display: block; margin-top: 2px; }
+.probs:empty { display: none; }
+.wc-ed > summary { display: inline-flex; align-items: center; min-height: 40px; color: var(--c-blue); font-size: 14px; font-weight: 600; cursor: pointer; }
 .wcard-h .del { margin-left: auto; width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--surface2); color: var(--muted); cursor: pointer; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
 .grid2 .full { grid-column: 1 / -1; }
@@ -404,7 +407,11 @@ body:not(.has-tabbar) .tabbar { display: none; }
 .etable .n { text-align: center; }
 .etable-wrap { border: var(--card-bd); border-radius: var(--r-card); overflow: hidden; }
 .past { border-left: 3px solid var(--bad); padding: 8px 12px; margin: 8px 0; font-size: 14px; background: var(--surface); border-radius: 0 10px 10px 0; }
-.past s { color: var(--muted); }
+.past s, .sp-err .w s, .sum-d s { color: var(--bad); text-decoration-thickness: 1px; }
+.sum-it > details > summary { list-style: none; cursor: pointer; }
+.sum-it > details > summary::-webkit-details-marker { display: none; }
+.sum-it details[open] .chev { transform: rotate(180deg); }
+.sum-d { padding: 0 14px 14px 36px; } .sum-d p { margin: 2px 0 8px; } .sum-d small { color: var(--muted); }
 .step select { margin-bottom: 8px; }
 
 /* ---------- Cài đặt ---------- */
@@ -501,7 +508,7 @@ body:not(.has-tabbar) .vd-foot { bottom: calc(env(safe-area-inset-bottom) + 10px
 .qz-q { font-size: 28px; font-weight: 700; margin: 8px 0 4px; }
 .qz-tip { color: var(--muted); font-size: 13px; margin-bottom: 8px; }
 .qz-ans { margin-top: 10px; }
-.qz-card #qz-next { margin-top: 10px; }
+.qz-card #qz-next { margin-top: 10px; scroll-margin-bottom: calc(env(safe-area-inset-bottom) + var(--tabbar-h) + 24px); }
 .qz-score { font-size: 17px; }
 .qz-score b { font-size: 28px; }
 .vq-inf { font-weight: 700; }
@@ -1153,7 +1160,7 @@ html[data-theme="dark"] .ls-basket { background: #2C2C2E; }
 .sp-err { background: var(--surface); border: var(--card-bd); border-radius: 12px; padding: 10px 12px; }
 .sp-err.fixed { opacity: .6; }
 .sp-err-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.sp-err .w { margin: 6px 0 2px; color: var(--bad); text-decoration: line-through; text-decoration-thickness: 1px; font-size: 14.5px; }
+.sp-err .w { margin: 6px 0 2px; color: var(--text); font-size: 14.5px; }
 .sp-err .r { margin: 0; color: var(--ok); font-weight: 600; font-size: 14.5px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .sp-err > small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 4px; line-height: 1.45; }
 .sp-fix { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line-strong); background: none; color: var(--muted); border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 12px; cursor: pointer; }
@@ -1192,6 +1199,12 @@ a.btn { text-decoration: none; }
 .gr-t .w { white-space: normal; min-width: 170px; } .gr-t small { display: block; color: var(--muted); font-weight: 400; font-size: 12.5px; }
 .gr-t th { font-weight: 600; color: var(--muted); font-size: 12.5px; background: var(--surface2); }
 .gr-t td:first-child { font-weight: 600; }
+/* Cuộn ngang vẫn thấy cột đầu */
+.gr-t th:first-child, .gr-t td:first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); }
+.gr-t th:first-child { background: var(--surface2); }
+.gr-t td:first-child { white-space: normal; min-width: 84px; max-width: 150px; }
+.gr-cmp { margin: 4px 0; } .gr-cmp small { display: block; color: var(--muted); font-size: 12.5px; }
+.gr-own { margin: 4px 0 0; font-size: 14.5px; }
 .gr-t tr:last-child td { border-bottom: 0; }
 .gr-rep td:first-child { white-space: normal; min-width: 150px; }
 .gr-rep b.ok { color: var(--ok); } .gr-rep b.lo { color: var(--warn); }

@@ -23,11 +23,12 @@
   function openDetail(kind, id, ids) {
     var v = curView();
     // Đang xem chi tiết mở từ tra cứu rồi lại tra tiếp: giữ nguyên chỗ quay về ban đầu.
-    if (!(ret && (v === 'word-view' || v === 'verb-view'))) {
+    if (!(ret && (v === 'word-view' || v === 'verb-view' || v === 'gr-look-view'))) {
       ret = { view: v, y: window.scrollY, tabbar: document.body.classList.contains('has-tabbar') };
     }
     close();
     if (kind === 'verb') window.TWVerbs.showFromSearch(id, ids);
+    else if (kind === 'gram') window.TWGrammarUi.look(id);
     else window.TWBank.detail(id, 'search');
     // Đang ở màn không có thanh tab (phiên học, ôn tập…) thì giữ ẩn, tránh lỡ tay thoát ra.
     if (!ret.tabbar) document.body.classList.remove('has-tabbar');
@@ -50,6 +51,8 @@
       var ids = Array.prototype.map.call($('search-results').querySelectorAll('[data-sverb]'), function (b) { return b.getAttribute('data-sverb'); });
       return openDetail('verb', sv.getAttribute('data-sverb'), ids);
     }
+    var sg = e.target.closest('[data-sgram]');
+    if (sg) return openDetail('gram', sg.getAttribute('data-sgram'));
     if (e.target.id === 'search-modal') close();
     var sp = e.target.getAttribute && e.target.getAttribute('data-say');
     if (sp) window.twSpeak(sp, true);
@@ -79,11 +82,17 @@
     lastQ = q;
     var box = $('search-results');
     if (q.length < 2) { box.innerHTML = '<p class="muted">Gõ ít nhất 2 ký tự.</p>'; return; }
+    var COLS = 'id, word, word_type, ipa, meaning, prep_kasus, example, example_vi, status, due_date, lapses, reviews(correct, question_type, reviewed_at)';
     var like = '%' + q + '%', today = window.TWSrs.localDate(0);
     var res = await A.db().from('words')
-      .select('id, word, word_type, ipa, meaning, prep_kasus, example, example_vi, status, due_date, lapses, reviews(correct, question_type, reviewed_at)')
+      .select(COLS)
       .or('word.ilike.' + like + ',meaning.ilike.' + like + ',example.ilike.' + like + ',example_vi.ilike.' + like + ',prep_kasus.ilike.' + like)
       .order('word').limit(30);
+    // Gõ nghĩa không dấu ("nha") mà không ra gì: tìm lại với nguyên âm bất kỳ rồi lọc lại cho đúng.
+    if (!res.error && !res.data.length && q === lastQ && /^[\x20-\x7e]+$/.test(q) && q.replace(/[aeiouyd\s]/gi, '').length >= 2) {
+      var G = window.TWGrammar, r2 = await A.db().from('words').select(COLS).ilike('meaning', '%' + q.replace(/[aeiouyd]/gi, '_') + '%').order('word').limit(200);
+      if (!r2.error) res.data = r2.data.filter(function (w) { return G.finds(G.findText(w.meaning), q); }).slice(0, 30);
+    }
     if (q !== lastQ) return; // đã gõ tiếp
     if (res.error) { box.innerHTML = '<p class="msg err" style="display:block">' + A.esc(A.err(res.error)) + '</p>'; return; }
     // Chỉ coi là "đã có" khi trùng đúng từ (bỏ mạo từ/sich); trùng một phần (Haus ⊂ Haushalt) vẫn cho thêm.
@@ -91,7 +100,8 @@
     var exact = res.data.some(function (w) { return window.TWPrompts.wordKey(w.word) === key; });
     var add = exact ? '' : A.addBox(q);
     var verbs = window.TWVerb && window.TW_VERBS ? window.TWVerb.search(window.TW_VERBS, q, 20) : [];
-    if (!res.data.length && !verbs.length) { box.innerHTML = '<p class="muted">Không tìm thấy "' + A.esc(q) + '".</p>' + add; return; }
+    var gram = window.TWGrammarUi ? window.TWGrammarUi.find(q) : { hit: [], more: [] };
+    if (!res.data.length && !verbs.length && !gram.hit.length && !gram.more.length) { box.innerHTML = '<p class="muted">Không tìm thấy "' + A.esc(q) + '".</p>' + add; return; }
     box.innerHTML = add + '<h3 class="sr-sec">Kho từ <span class="muted small">' + (res.data.length ? res.data.length + ' kết quả' + (res.data.length === 30 ? ' (hiện tối đa 30)' : '') : 'không có') + '</span></h3>' +
       res.data.map(function (w) {
         return '<div class="wcard"><div class="sr-head"><b>' + A.esc(w.word) + '</b>' +
@@ -108,7 +118,18 @@
           '<div class="sr-actions"><button type="button" class="btn ghost sm" data-sword="' + w.id + '">Chi tiết & lịch sử</button>' +
           (w.status !== 'moi' && w.due_date > today ? '<button type="button" class="btn sm" data-relearn="' + w.id + '">' + window.TWIcon('repeat-2') + 'Vẫn phải tra, ôn lại</button>' : '') +
           '</div></div>';
-      }).join('') + verbHtml(verbs);
+      }).join('') + (gram.hit.length ? gramHtml(gram) + verbHtml(verbs) : verbHtml(verbs) + gramHtml(gram));
+  }
+
+  // Bài ngữ pháp: khớp tên bài trước; bài chỉ nhắc đến chữ này thì hiện tối đa 5 bài.
+  function gramHtml(g) {
+    var list = g.hit.slice(0, 8).concat(g.more.slice(0, g.hit.length ? 2 : 5));
+    if (!list.length) return '';
+    return '<h3 class="sr-sec">Ngữ pháp <span class="muted small">' + list.length + ' bài</span></h3>' + list.map(function (c) {
+      var t = window.TWGrammar.topic(c);
+      return '<div class="wcard"><div class="sr-head"><b>' + A.esc(t.vi) + '</b><span class="tag c-blue">' + t.lv + '</span></div><div class="muted" lang="de">' + A.esc(t.de) + '</div>' +
+        '<div class="sr-actions"><button type="button" class="btn ghost sm" data-sgram="' + c + '">Đọc bài này</button></div></div>';
+    }).join('');
   }
 
   function verbHtml(verbs) {

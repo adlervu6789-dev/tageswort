@@ -286,7 +286,7 @@
     renderVerb();
   }
   function backLabel() {
-    $('vd-back').innerHTML = window.TWIcon('chevron-left') + (nav.from === 'search' ? 'Kết quả tra cứu' : nav.from === 'realm' ? A.backName() : 'Danh sách');
+    $('vd-back').innerHTML = window.TWIcon('chevron-left') + (nav.from === 'search' ? 'Kết quả tra cứu' : nav.from === 'vrv' ? 'Quay lại câu đang ôn' : nav.from === 'realm' ? A.backName() : 'Danh sách');
   }
   // Động từ chưa đưa vào lịch ôn, theo thứ tự A1 → B2.
   function unlearned(prog) {
@@ -349,7 +349,7 @@
       (hasIrr ? '<div class="vb-f"><span class="dot"></span> ngôi đổi nguyên âm / bất quy tắc, cần nhớ riêng</div>' : '') + '</div>';
     h += '<div class="vblock praet"><div class="vb-h">Präteritum <span>quá khứ · văn viết, kể chuyện</span></div>' +
       personCells(I.praet.map(function (a) { return a.join(' / '); })) +
-      '<div class="vb-f">Dạng gốc: <b>' + esc(v.pt) + '</b> (ich và er giống nhau). Các ngôi còn lại thêm đuôi: du +st · wir/sie +en · ihr +t.</div></div>';
+      '<div class="vb-f">Dạng gốc: <b>' + esc(v.pt) + '</b> (ich và er giống nhau). Các ngôi còn lại thêm đuôi: ' + esc(C.praetNote(v)) + '.</div></div>';
     h += '<div class="vblock perf"><div class="vb-h">Perfekt <span>quá khứ · văn nói, hằng ngày</span></div>' +
       personCells(I.perf.map(function (a) { return a.join(' / '); }), {
         fmt: function (f) {
@@ -417,15 +417,7 @@
     if (e.target.closest('#qz-quit') || e.target.closest('#qz-table')) { Q = null; return renderVerb(); }
     if (Q) return quickClick(e);
     var v = st.cur;
-    if (e.target.id === 'vd-learned') {
-      e.target.disabled = true;
-      var row = { verb_id: v.id, due_date: S.localDate(1), status: 'dang_hoc' };
-      var r = await db().from('verb_progress').upsert(row, { onConflict: 'user_id,verb_id' }).select().maybeSingle();
-      if (r.error) { e.target.disabled = false; return A.say('vd-msg', A.err(r.error)); }
-      st.prog[v.id] = r.data || Object.assign({ correct_count: 0, wrong_count: 0, interval_days: 0, ease: 2.5, reps: 0, lapses: 0 }, row);
-      renderVerb();
-      return A.say('vd-msg', 'Đã đưa "' + v.v + '" vào lịch ôn, bắt đầu từ ngày mai.', true);
-    }
+    if (e.target.closest('#vd-learned')) return addToPlan(v, e.target.closest('#vd-learned'), renderVerb);
     if (e.target.id === 'vd-unlearn') {
       if (!window.confirm('Bỏ "' + v.v + '" khỏi lịch ôn? Lịch sử trả lời vẫn được giữ.')) return;
       var d = await db().from('verb_progress').delete().eq('verb_id', v.id);
@@ -434,6 +426,17 @@
       renderVerb();
     }
   });
+
+  // Đưa động từ vào lịch ôn (từ bảng chia hoặc màn kết quả Học nhanh).
+  async function addToPlan(v, btn, done) {
+    btn.disabled = true;
+    var row = { verb_id: v.id, due_date: S.localDate(1), status: 'dang_hoc' };
+    var r = await db().from('verb_progress').upsert(row, { onConflict: 'user_id,verb_id' }).select().maybeSingle();
+    if (r.error) { btn.disabled = false; return A.say('vd-msg', A.err(r.error)); }
+    st.prog[v.id] = r.data || Object.assign({ correct_count: 0, wrong_count: 0, interval_days: 0, ease: 2.5, reps: 0, lapses: 0 }, row);
+    done();
+    A.say('vd-msg', 'Đã đưa "' + v.v + '" vào lịch ôn, bắt đầu từ ngày mai.', true);
+  }
 
   // ================= Học nhanh: bài tập ngắn chia ngôi + thì cho 1 động từ =================
   // Chỉ để ghi nhớ nhanh: không lưu vào lịch ôn. Sai thì hỏi lại 1 lần ở cuối.
@@ -467,10 +470,7 @@
     var it = Q.queue[Q.i], v = Q.v, q = it.q, I = C.info(v), pr = C.PERSONS[q.person];
     Q.answered = false;
     var tn = { praesens: 'Präsens · hiện tại', praeteritum: 'Präteritum · quá khứ viết', perfekt: 'Perfekt · quá khứ nói' }[q.tense];
-    var tip = [];
-    if (I.inf.prefix && q.type !== 'ngoi_tn' && q.type !== 'thi_tro') tip.push('động từ tách: gõ cả tiền tố, vd. "fahre ab"');
-    if (I.inf.refl && q.type !== 'ngoi_tn' && q.type !== 'thi_tro') tip.push('gõ cả đại từ phản thân (mich, dich…)');
-    if (q.type === 'thi_perfekt') tip.unshift('gõ trợ động từ + Partizip II, vd. "bin gefahren"');
+    var tip = C.tips(v, q);
     var body;
     if (q.type === 'ngoi_tn' || q.type === 'thi_tro') {
       body = '<div class="opts' + (q.type === 'thi_tro' ? ' two' : '') + '">' + q.options.map(function (o, i) {
@@ -497,6 +497,7 @@
     if (e.target.closest('#qz-check') && !Q.answered) { var val = ($('qz-input').value || '').trim(); if (val) quickJudge(val); return; }
     if (e.target.closest('#qz-dunno') && !Q.answered) return quickJudge('');
     if (e.target.closest('#qz-next')) return quickNext();
+    if (e.target.closest('#qz-plan')) return addToPlan(Q.v, e.target.closest('#qz-plan'), quickSummary);
   }
   function quickJudge(given, btn) {
     Q.answered = true;
@@ -510,7 +511,7 @@
     if ($('qz-input')) $('qz-input').disabled = true;
     var expected = q.type === 'thi_tro' ? q.answer + ' ' + q.rest : q.answer;
     Q.log.push({ q: q, ok: res.ok, code: res.code, given: given, expected: pr + ' ' + expected, retry: it.retry });
-    if (!res.ok && !it.retry) Q.queue.push({ q: C.build(v, q.type, 3), retry: true });
+    if (!res.ok && !it.retry) Q.queue.push({ q: C.again(v, q), retry: true });
     var fb = $('qz-fb');
     fb.innerHTML = '<b>' + (res.ok ? '<span class="ok">' + window.TWIcon('circle-check') + ' Đúng</span>' : '<span class="bad">' + window.TWIcon('circle-x') + ' Chưa đúng</span>') + '</b>' +
       (!res.ok ? '<br>Đáp án: <b>' + esc(pr + ' ' + expected) + '</b>' + (res.code ? '<br><span class="up">Lỗi: ' + esc(C.ERRORS[res.code]) + '</span>' : '') : '') +
@@ -524,6 +525,7 @@
     window.twSpeak((pr.split('/')[0] + ' ' + expected).replace(/\.\.\./g, ''));
     $('qz-next').hidden = false;
     $('qz-next').focus({ preventScroll: true });
+    $('qz-next').scrollIntoView({ behavior: window.TWUi.reduceMotion ? 'auto' : 'smooth', block: 'nearest' }); // không để nút nằm dưới thanh tab
   }
   function quickNext() {
     if (!Q || !Q.answered) return;
@@ -541,6 +543,9 @@
           (l.code ? ' <span class="muted">(' + esc(C.ERRORS[l.code]) + ')</span>' : '') + '</li>';
       }).join('') + '</ul>' : '<p class="ok" style="margin:8px 0 0">' + window.TWIcon('circle-check') + ' Không sai câu nào.</p>') +
       '</div><div class="vblock act">' +
+      (st.prog[v.id] ? '<p class="muted vnote">' + window.TWIcon('circle-check', 'ok') + ' Động từ này đang có trong lịch ôn.</p>'
+        : '<button type="button" class="btn" id="qz-plan">' + window.TWIcon('check') + 'Đưa vào lịch ôn</button>') +
+      '<p class="muted vnote">Học nhanh là để thử trí nhớ: kết quả này không tính vào Tổng quan.</p>' +
       (inBank ? '<p class="muted vnote">' + BANK_TAG[inBank] + ' ' + esc(BANK_NOTE[inBank]) + '</p>'
         : '<div class="add-prep" data-add-box><div class="muted" style="font-size:.85rem">Đưa vào danh sách chuẩn bị để đặt câu riêng và cho vào Kho từ.</div>' +
           '<button type="button" class="btn sm" data-add-prep="' + esc(name) + '">' + window.TWIcon('plus') + 'Đưa vào danh sách chuẩn bị</button></div>') +
@@ -567,7 +572,10 @@
     $('vr-info').textContent = !learned ? 'Chưa có động từ nào trong lịch ôn. Vào tab Học, mở một động từ và bấm "Đã học xong".'
       : due ? 'Có ' + due + ' động từ đến hạn hôm nay.' : 'Hôm nay không có động từ nào đến hạn. Có thể luyện tự do bên dưới.';
     $('vr-start').disabled = !due;
-    $('vf-scope').textContent = scopeText() + ' (' + filtered(true).length + ' động từ)';
+    var n = filtered(true).length;
+    $('vf-scope').textContent = scopeText() + ' (' + n + ' động từ)';
+    $('vf-start').textContent = n ? 'Luyện ' + Math.min(ROUND, n) + ' câu' : 'Không có động từ nào';
+    $('vf-start').disabled = !n;
   }
   document.querySelector('#vtab-review .timer-pick').addEventListener('click', function (e) {
     var b = e.target.closest('[data-vlevel]'); if (!b) return;
@@ -639,9 +647,7 @@
     $('vrv-kind').textContent = C.KINDS[q.type] + (it.retry ? ' · làm lại' : '');
     $('vrv-feedback').hidden = true; $('vrv-next').hidden = true;
     var pr = C.PERSONS[q.person], infTxt = '<span class="vq-inf">' + esc(I.inf.plain) + '</span> <span class="muted">(' + esc(v.m) + ')</span>';
-    var tip = [];
-    if (I.inf.prefix) tip.push('động từ tách: gõ cả tiền tố, vd. "fahre ab"');
-    if (I.inf.refl) tip.push('gõ cả đại từ phản thân (mich, dich…)');
+    var tip = C.tips(v, q);
     var qh = '', ah = '';
     if (q.type === 'ngoi_tn') {
       qh = '<span class="hint">Präsens · chọn dạng đúng</span><span class="big">' + esc(pr) + ' <span class="gap">?</span></span><span class="hint">' + infTxt + '</span>';
@@ -660,11 +666,10 @@
       ah = inputBox('Gõ dạng đúng của động từ');
     } else {
       var tn = { ngoi_go: 'Präsens', thi_praet: 'Präteritum', thi_perfekt: 'Perfekt' }[q.type];
-      if (q.type === 'thi_perfekt') tip.unshift('gõ trợ động từ + Partizip II, vd. "bin gefahren"');
       qh = '<span class="hint">' + tn + '</span><span class="big">' + esc(pr) + ' <span class="gap">?</span></span><span class="hint">' + infTxt + '</span>';
       ah = inputBox('Nói to, rồi gõ…');
     }
-    if (tip.length && q.type !== 'ngoi_tn' && q.type !== 'thi_tro') qh += '<span class="hint">' + esc(tip.join(' · ')) + '</span>';
+    if (tip.length) qh += '<span class="hint">' + esc(tip.join(' · ')) + '</span>';
     $('vrv-q').innerHTML = qh;
     $('vrv-answer').innerHTML = ah;
     var inp = $('vrv-input'); if (inp) inp.focus();
@@ -719,7 +724,7 @@
 
     if (!res.ok && !it.retry && !R.retried[v.id]) {
       R.retried[v.id] = 1;
-      R.queue.push({ v: v, q: C.build(v, q.type === 'dien_cau' ? 'ngoi_go' : q.type, q.stage), retry: true });
+      R.queue.push({ v: v, q: C.again(v, q), retry: true });
     }
 
     // Lưu: lượt trả lời; SM-2 chỉ khi ôn theo lịch (lần đầu); đếm đúng/sai cho động từ đã có trong lịch.
@@ -767,7 +772,7 @@
   });
   $('vrv-feedback').addEventListener('click', function (e) {
     var b = e.target.closest('[data-open-verb]');
-    if (b) { openVerb(b.getAttribute('data-open-verb')); nav.from = 'vrv'; }
+    if (b) { openVerb(b.getAttribute('data-open-verb')); nav.from = 'vrv'; backLabel(); }
   });
 
   function summary() {

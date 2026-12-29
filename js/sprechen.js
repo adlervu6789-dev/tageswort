@@ -113,12 +113,13 @@
         '<div class="sp-kpi"><b>' + st.passed + '<small>/21</small></b><span>phần đã đạt ≥ 60%</span></div>' +
         '<div class="sp-kpi"><b>' + (st.week == null ? '–' : st.week + '%') + ' ' + delta(st.week, st.prevWeek) + '</b><span>điểm TB 7 ngày qua</span></div>' +
         '<div class="sp-kpi"><b>' + st.streak + ' <svg class="ic fire"><use href="#i-flame"/></svg></b><span>ngày luyện liên tiếp</span></div>' +
-        '<div class="sp-kpi"><b>' + st.total + '</b><span>lượt đã chấm</span></div>' +
+        '<div class="sp-kpi"><b>' + st.total + '</b><span>lượt ghi âm đã chấm</span></div>' +
       '</div>' +
+      (st.typed ? '<p class="muted small" style="margin:8px 0 0">Thêm ' + st.typed + ' lượt gõ chữ. Các lượt này không chấm phát âm nên không tính vào điểm và phần đã đạt.</p>' : '') +
       '<div class="sp-chart-h"><small>Điểm trung bình mỗi ngày (14 ngày)</small><small class="muted"><i class="dot ok"></i>đạt <i class="dot lo"></i>chưa đạt</small></div>' +
       '<div class="sp-bars">' + bars + '</div>' +
       '<div class="sp-chart-h" style="margin-top:12px"><small>Lỗi chưa sửa theo loại · ' + etotal + ' lỗi</small><button type="button" class="linkish" data-sp-errors>Mở Sổ lỗi nói ›</button></div>' + errs +
-      (st.total ? '' : '<p class="sp-hello">Bắt đầu từ <b>Phần 1 · Giới thiệu bản thân</b>. Mỗi phần có khung câu và Redemittel sẵn, bạn chỉ cần điền thông tin của mình và nói to.</p>') +
+      (st.total || st.typed ? '' : '<p class="sp-hello">Bắt đầu từ <b>Phần 1 · Giới thiệu bản thân</b>. Mỗi phần có khung câu và Redemittel sẵn, bạn chỉ cần điền thông tin của mình và nói to.</p>') +
       '</div>';
   }
   function spark(scores, w, h) {
@@ -133,7 +134,7 @@
     var ps = st.parts[p.n], open = S.unlocked(p.n, st), passed = ps && ps.best >= S.PASS, isNext = st.next === p.n && !passed;
     var cls = !open ? 'lock' : passed ? 'ok' : ps ? 'tried' : 'new';
     var badge = !open ? ic('lock') : passed ? ic('check') : p.final ? ic('trophy') : p.n;
-    var right = ps ? '<span class="sp-best ' + (passed ? 'ok' : '') + '">' + ps.best + '%</span><small>' + ps.tries + ' lượt</small>' : (open ? '<small class="muted">chưa luyện</small>' : '');
+    var right = ps && !ps.spoken ? '<span class="sp-best">' + ps.typedBest + '%</span><small>chỉ gõ chữ</small>' : ps ? '<span class="sp-best ' + (passed ? 'ok' : '') + '">' + ps.best + '%</span><small>' + ps.spoken + ' lượt nói</small>' : (open ? '<small class="muted">chưa luyện</small>' : '');
     return '<button type="button" class="sp-node ' + cls + (isNext ? ' next' : '') + (p.final ? ' final' : '') + '" data-sp-part="' + p.n + '"' + (open ? '' : ' aria-disabled="true"') + '>' +
       '<span class="sp-dot">' + badge + '</span>' +
       '<span class="sp-nt"><small>Phần ' + p.n + ' · ' + esc(p.teil) + ' · ' + KIND[p.kind] + (isNext ? ' <em>Tiếp theo</em>' : '') + '</small><b>' + esc(p.de) + '</b><small>' + esc(p.vi) + '</small></span>' +
@@ -235,13 +236,13 @@
       '<p class="muted small" style="margin:4px 0 0">Nếu có nội dung ở đây, prompt sẽ gửi chữ thay cho file ghi âm.</p></details></div>';
     // Bước 3: chấm
     html += '<div class="step"><div class="step-h"><span class="num">3</span> AI giám khảo chấm</div>' +
-      '<ol class="sp-howto"><li>Bấm <b>Copy Prompt Giám khảo</b>.</li><li>Mở Gemini, <b>đính kèm file ghi âm</b> (nút + hoặc Chia sẻ ở trên) và dán prompt, rồi gửi.</li><li>Copy cả khung code AI trả về, dán vào ô dưới.</li></ol>' +
+      '<ol class="sp-howto" id="spp-howto"></ol>' +
       '<div class="sp-prow"><button type="button" class="btn soft" id="spp-copy">' + ic('clipboard-copy') + 'Copy Prompt Giám khảo</button><a class="btn sec" href="https://gemini.google.com/app" target="_blank" rel="noopener">Mở Gemini ' + ic('chevron-right') + '</a></div>' +
       '<details class="prompt-box"><summary>Xem nội dung prompt</summary><pre id="spp-prompt"></pre></details>' +
       '<textarea id="spp-result" data-no-umlaut rows="5" placeholder="Dán kết quả AI (có ###SPRECHEN### … ###ENDE###)">' + esc(pref.result[dk()] || '') + '</textarea>' +
       '<button type="button" class="btn" id="spp-grade">' + ic('check') + 'Chấm điểm và lưu</button><div class="msg" id="spp-msg"></div></div>';
     // Lịch sử
-    html += '<div class="sec-h">Lịch sử chấm phần này <small class="muted">' + (ps ? ps.tries + ' lượt · cao nhất ' + ps.best + '%' : 'chưa có') + '</small></div>';
+    html += '<div class="sec-h">Lịch sử chấm phần này <small class="muted">' + (ps ? [ps.spoken ? ps.spoken + ' lượt nói · cao nhất ' + ps.best + '%' : '', ps.typed ? ps.typed + ' lượt gõ chữ' : ''].filter(Boolean).join(' · ') : 'chưa có') + '</small></div>';
     if (ps && ps.scores.length > 1) html += '<div class="sp-hchart">' + spark(ps.scores, 300, 56) + '<small class="muted">Đường mờ = mốc đạt 60%</small></div>';
     html += hist.length ? '<div class="sp-hist">' + hist.slice(0, 30).map(function (a, i) {
       var prev = hist[i + 1];
@@ -262,9 +263,15 @@
   }
   function curPrompt() {
     var typed = ($('spp-typed') && $('spp-typed').value.trim()) || '';
-    return S.prompt(cur.n, { support: supportOf(cur.n), seconds: rec.blob ? rec.sec : 0, text: typed, part: thePart(cur.n) });
+    return S.prompt(cur.n, { support: supportOf(cur.n), seconds: rec.blob && !typed ? rec.sec : 0, text: typed, part: thePart(cur.n) });
   }
-  function paintPrompt() { if ($('spp-prompt')) $('spp-prompt').textContent = curPrompt(); }
+  function paintPrompt() {
+    if (!$('spp-prompt')) return;
+    $('spp-prompt').textContent = curPrompt();
+    // Đã gõ chữ thì prompt chứa sẵn lời nói, không cần gửi file.
+    var typed = !!$('spp-typed').value.trim();
+    $('spp-howto').innerHTML = '<li>Bấm <b>Copy Prompt Giám khảo</b>.</li><li>' + (typed ? 'Mở Gemini, ChatGPT hoặc Claude, dán prompt rồi gửi. <b>Không cần file ghi âm</b>, lời bạn gõ đã nằm trong prompt.' : 'Mở Gemini, <b>đính kèm file ghi âm</b> (nút + hoặc Chia sẻ ở trên) và dán prompt, rồi gửi.') + '</li><li>Copy cả khung code AI trả về, dán vào ô dưới.</li>';
+  }
   function paintPartner() {
     var p = thePart(cur.n); if (!p.partner.length || !$('spp-pline')) return;
     var i = Math.min(partnerIdx, p.partner.length);
@@ -432,8 +439,9 @@
         if (er.error) toast('Đã lưu điểm, nhưng chưa lưu được Sổ lỗi nói: ' + A().err(er.error));
       }
       if (rec.blob && !typed) { recPut({ id: att.id, part: n, blob: rec.blob, mime: rec.mime, sec: rec.sec, at: Date.now() }); recDel('draft-' + dk()); }
-      var prevBest = (S.stats(attempts).parts[n] || {}).best;
-      var prevLast = (S.stats(attempts).parts[n] || {}).last;
+      var same = attempts.filter(function (a) { return a.part === n && (a.input === 'text') === !!typed; }); // so với lượt cùng cách làm
+      var prevBest = same.length ? Math.max.apply(null, same.map(function (a) { return a.score; })) : undefined;
+      var prevLast = same.length ? same[same.length - 1].score : undefined;
       attempts.push(att);
       errCounts = null;
       delete pref.result[dk()]; delete pref.typed[dk()]; savePref();
@@ -449,7 +457,7 @@
     var r = await db().from('sprechen_attempts').select('*').eq('id', id).single();
     if (r.error) return toast(A().err(r.error));
     var e = await db().from('sprechen_errors').select('*').eq('attempt_id', id).order('created_at');
-    var hist = attempts.filter(function (a) { return a.part === r.data.part && new Date(a.created_at) < new Date(r.data.created_at); });
+    var hist = attempts.filter(function (a) { return a.part === r.data.part && (a.input === 'text') === (r.data.input === 'text') && new Date(a.created_at) < new Date(r.data.created_at); });
     showResult(r.data, e.data || [], { prevLast: hist.length ? hist[hist.length - 1].score : undefined });
   }
   async function showResult(att, errors, ctx) {
@@ -466,7 +474,7 @@
     var html = '<div class="sp-score ' + (pass ? 'ok' : 'lo') + '"><div class="sp-ring" style="--p:' + att.score + '"><b>' + att.score + '%</b></div>' +
       '<div><b class="sp-pass">' + (pass ? 'Đạt' : 'Chưa đạt') + ' <small>(mốc ' + S.PASS + '%)</small></b>' +
       (ctx.prevLast != null ? '<p class="small" style="margin:2px 0">So với lần trước: ' + delta(att.score, ctx.prevLast) + '</p>' : '') +
-      (function () { var ep = S.examPoints(p.lv, att.score); return ep ? '<p class="small" style="margin:2px 0">≈ <b>' + String(ep.pts).replace('.', ',') + '/' + ep.max + ' điểm</b> theo thang ' + esc(p.exam) + '</p>' : ''; })() +
+      (function () { var ep = att.input === 'text' ? null : S.examPoints(p, att.score); return ep ? '<p class="small" style="margin:2px 0">≈ <b>' + String(ep.pts).replace('.', ',') + '/' + ep.max + ' điểm</b> ' + (ep.whole ? 'theo thang ' + esc(p.exam) : 'của ' + esc(p.teil) + ', ' + esc(p.exam)) + '</p>' : ''; })() +
       '<p class="muted small" style="margin:2px 0">' + S.SUPPORT[att.support].vi + (att.seconds ? ' · ' + S.fmtSec(att.seconds) : '') + ' · ' + errors.length + ' lỗi</p>' +
       (head ? '<p class="sp-cheer">' + esc(head) + '</p>' : '') + '</div></div>';
     if (ctx.fresh && att.score >= 75 && att.support !== 'thi') html += '<p class="set-note">Điểm tốt! Lần sau thử mức <b>' + (att.support === 'khung' ? 'Chỉ từ khóa' : 'Như thi thật') + '</b> để gần với phòng thi hơn.</p>';
@@ -492,7 +500,7 @@
   function errHtml(e, grouped) {
     return '<div class="sp-err' + (e.fixed ? ' fixed' : '') + '"><div class="sp-err-h">' + (grouped === true ? '<small class="muted">Phần ' + e.part + ' · ' + esc(S.part(e.part).de) + '</small>' : '<span class="tag">' + esc(e.code) + '</span><small class="muted">' + esc(S.CODES[e.code] || '') + (e.part ? ' · Phần ' + e.part : '') + '</small>') +
       (e.id ? '<button type="button" class="sp-fix' + (e.fixed ? ' on' : '') + '" data-sp-fix="' + e.id + '">' + ic('check') + (e.fixed ? 'Đã sửa' : 'Đánh dấu đã sửa') + '</button>' : '') + '</div>' +
-      '<p class="w">' + esc(e.wrong) + '</p>' + (e.correct ? '<p class="r">' + esc(e.correct) + ' ' + say(e.correct) + '</p>' : '') + (e.note ? '<small>' + esc(e.note) + '</small>' : '') + '</div>';
+      '<p class="w">' + window.TWErrCore.mark(esc, e.wrong, e.correct) + '</p>' + (e.correct ? '<p class="r">' + esc(e.correct) + ' ' + say(e.correct) + '</p>' : '') + (e.note ? '<small>' + esc(e.note) + '</small>' : '') + '</div>';
   }
   async function delAttempt(btn) {
     if (!btn.classList.contains('armed')) { btn.classList.add('armed'); btn.innerHTML = ic('trash-2') + 'Bấm lần nữa để xoá'; return; }

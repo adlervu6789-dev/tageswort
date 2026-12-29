@@ -71,7 +71,7 @@
     if (st.teil !== 'ALL' && !lv.teile.some(function (t) { return t.k === st.teil; })) st.teil = lv.teile[0].k;
     $('ls-exam-name').textContent = lv.exam + ' · Lesen ' + lv.min + ' phút';
     $('ls-note').hidden = !(lv.note || lv.unsure);
-    $('ls-note').textContent = (lv.note || '') + (lv.unsure ? (lv.note ? ' ' : '') + 'Dạng đề trình độ này em soạn theo mô tả chung, chưa đối chiếu được đề mẫu gốc.' : '');
+    $('ls-note').textContent = (lv.note || '') + (lv.unsure ? (lv.note ? ' ' : '') + 'Dạng đề trình độ này app soạn theo mô tả chung, chưa đối chiếu được đề mẫu gốc.' : '');
     var sumN = 0, sumM = 0;
     $('ls-teile').innerHTML = lv.teile.map(function (t) {
       sumN += t.n; sumM += t.min;
@@ -163,11 +163,12 @@
   function renderLib() {
     $('ls-lib-h').hidden = !list.length && !listErr;
     if (listErr) { $('ls-lib').innerHTML = '<div class="msg err" style="display:block">Chưa tải được bài đã làm: ' + esc(listErr) + '</div>'; return; }
+    var going = runs();
     $('ls-lib').innerHTML = list.map(function (x) {
       var d = new Date(x.created_at), m = x.meta || {};
       return '<div class="ls-li"><button type="button" class="ls-li-open" data-ls-open="' + x.id + '"><span class="li-t"><b>' + esc(x.title) + '</b>' +
         '<small>' + esc(m.label || '') + (x.tries ? ' · đã làm ' + x.tries + ' lần' : '') + ' · ' + d.getDate() + '/' + (d.getMonth() + 1) +
-        (x.best != null ? ' · cao nhất <b>' + x.best + '%</b>' : ' · chưa làm') + '</small></span></button>' +
+        (going[x.id] ? ' · <b>đang làm dở ' + going[x.id].n + '/' + going[x.id].t + '</b>' : '') + (x.best != null ? ' · cao nhất <b>' + x.best + '%</b>' : going[x.id] ? '' : ' · chưa làm') + '</small></span></button>' +
         '<button type="button" class="qw-del" data-ls-del="' + x.id + '" aria-label="Xoá bài"><svg class="ic"><use href="#i-trash-2"/></svg><span>Xoá</span></button></div>';
     }).join('');
   }
@@ -181,12 +182,34 @@
     d.disabled = true;
     db().from('reading_sets').delete().eq('id', id).then(function (r) {
       if (r.error) { d.disabled = false; return window.TWUi.toast('Chưa xoá được: ' + A().err(r.error)); }
-      list = list.filter(function (x) { return x.id !== id; });
+      dropRun(id); list = list.filter(function (x) { return x.id !== id; });
       renderLib();
     });
   });
 
   // ---------- Làm bài ----------
+  // Câu trả lời đang làm dở, giữ trên máy theo tài khoản: { id bài: { m, a, n, s, at } }, tối đa 12 bài.
+  var spent = 0;
+  function runKey() { return 'tw_lesen_run_' + A().session().user.id; }
+  function runs() { return readJSON(runKey(), {}); }
+  function keepRun() {
+    var o = runs(), n = Object.keys(answers).filter(function (k) { return answers[k] !== ''; }).length;
+    if (done || !n) delete o[cur.id];
+    else o[cur.id] = { m: mode, a: answers, n: n, t: count(cur.data), s: Math.round((Date.now() - t0) / 1000), at: Date.now() };
+    Object.keys(o).sort(function (a, b) { return o[b].at - o[a].at; }).slice(12).forEach(function (k) { delete o[k]; });
+    writeJSON(runKey(), o);
+  }
+  function dropRun(id) { var o = runs(); delete o[id]; writeJSON(runKey(), o); }
+  // Mở lại bài dở: hiện lại từng câu đã trả lời.
+  function restore() {
+    Object.keys(answers).forEach(function (nr) {
+      var card = document.querySelector('.ls-q[data-q="' + cssEsc(nr) + '"]'); if (!card) return;
+      var inp = card.querySelector('[data-lw]'); if (inp) inp.value = answers[nr];
+      if (mode === 'practice') return reveal(nr);
+      card.classList.add('answered');
+      card.querySelectorAll('.ls-op').forEach(function (b) { b.classList.toggle('on', String(b.getAttribute('data-a')).toLowerCase() === String(answers[nr]).toLowerCase()); });
+    });
+  }
   var cur = null, mode = 'practice', answers = {}, done = false, picked = {}, timer = null, t0 = 0;
 
   async function start(id, m) {
@@ -195,12 +218,14 @@
     show(r.data, m);
   }
   function show(item, m) {
-    cur = item; cur.meta = cur.meta || {}; mode = m; answers = {}; done = false; picked = {};
+    cur = item; cur.meta = cur.meta || {}; done = false; picked = {};
+    var r = runs()[item.id]; mode = r ? r.m : m; answers = r ? r.a : {}; spent = r ? r.s : 0;
     A().show('lesen-do-view');
     render();
+    if (r) { restore(); window.TWUi.toast('Đã mở lại bài đang làm dở: ' + r.n + '/' + r.t + ' câu'); }
   }
   function setMode(m) {
-    mode = m; answers = {}; done = false;
+    mode = m; answers = {}; done = false; spent = 0; dropRun(cur.id);
     render();
   }
   function render() {
@@ -329,7 +354,7 @@
 
   function answer(nr, val) {
     if (done) return;
-    answers[nr] = val;
+    answers[nr] = val; keepRun();
     var card = document.querySelector('.ls-q[data-q="' + cssEsc(nr) + '"]');
     if (mode === 'practice') { reveal(nr); if (allAnswered()) finish(); return; }
     card.classList.add('answered');
@@ -369,7 +394,7 @@
     if (e.key === 'Enter' && e.target.hasAttribute('data-lw')) { e.preventDefault(); var b = document.querySelector('[data-lw-ok="' + cssEsc(e.target.getAttribute('data-lw')) + '"]'); if (b) b.click(); }
   });
   $('ld-body').addEventListener('input', function (e) {
-    if (mode === 'exam' && e.target.hasAttribute('data-lw')) answers[e.target.getAttribute('data-lw')] = e.target.value.trim();
+    if (mode === 'exam' && e.target.hasAttribute('data-lw')) { answers[e.target.getAttribute('data-lw')] = e.target.value.trim(); keepRun(); }
   });
   document.querySelectorAll('[data-ld-mode]').forEach(function (b) {
     b.onclick = function () {
@@ -388,7 +413,7 @@
 
   function finish() {
     if (done) return;
-    done = true;
+    done = true; dropRun(cur.id);
     stopTimer();
     cur.data.sections.forEach(function (s) { s.questions.forEach(function (q) { reveal(q.nr); }); });
     var sc = L.score(cur.data, answers);
@@ -463,7 +488,7 @@
   function fmt(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
   function startTimer() {
     stopTimer();
-    t0 = Date.now();
+    t0 = Date.now() - spent * 1000;
     var pill = $('ld-clock');
     pill.hidden = mode !== 'exam';
     if (mode !== 'exam') return;

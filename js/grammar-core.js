@@ -28,6 +28,10 @@
   function strict(s) { return squash(squash(s).replace(/[.,!?;:„“”"«»]/g, ' ').replace(/[’`´]/g, "'")); }
   // Thêm: không phân biệt hoa/thường, ä = ae, ß = ss (gõ bàn phím không có ký tự Đức).
   function loose(s) { return strict(s).toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss'); }
+  // Tìm kiếm: gõ có dấu hay không dấu đều ra ("qua khu" = "quá khứ", "fur" = "fuer" = "für").
+  function bare(s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'); }
+  function findText(s) { var a = bare(loose(s)), b = bare(strict(s).toLowerCase()); return a === b ? a : a + ' | ' + b; }
+  function finds(text, q) { var a = bare(loose(q)), b = bare(strict(q).toLowerCase()); return text.indexOf(a) >= 0 || text.indexOf(b) >= 0; }
   var FORMAL = /^(Sie|Ihnen|Ihr(e[mnrs]?)?)$/;
   function commas(s) { return (String(s).match(/,/g) || []).length; }
   // Câu gốc của bài viết lại / sửa lỗi: phần sau dấu hai chấm đầu tiên.
@@ -650,7 +654,7 @@
 
   var api = { VERSION: V, DAYS: D.DAYS, PHASES: D.PHASES, SOURCES: D.SOURCES, TOPICS: TOPICS, N: N, PASS: PASS, PASS_FINAL: PASS_FINAL, MIN_USES: MIN_USES, MIN_GROUPS: MIN_GROUPS, MIN_SAMPLE: MIN_SAMPLE, SET: SET,
     HELP: HELP, SEEN: SEEN, SELF: SELF, USE: USE, TYPES: TYPES, KINDS: KINDS, CODES: CODES, STATE: STATE, TSTATE: TSTATE,
-    day: day, topic: topic, level: level, passOf: passOf, check: check, full: full, source: source, builtin: builtin, checks: checks, item: item, idOf: idOf, pick: pick, exam: exam, shuffle: shuffle, chips: chips, ask: ask, key: key, invalid: invalid, loose: loose, strict: strict,
+    day: day, topic: topic, level: level, passOf: passOf, check: check, full: full, source: source, builtin: builtin, checks: checks, item: item, idOf: idOf, pick: pick, exam: exam, shuffle: shuffle, chips: chips, ask: ask, key: key, invalid: invalid, findText: findText, finds: finds, loose: loose, strict: strict,
     DIFFS: DIFFS, diffLines: diffLines, diffOf: diffOf, RULES: RULES, TYP_NAME: TYP_NAME, tidy: tidy, squash: squash, hash: hash, prep: prep, isPrompt: isPrompt, PASTED: PASTED, fields: fields, VI: VI,
     promptExercise: promptExercise, promptGrade: promptGrade, promptCheck: promptCheck, parseExercise: parseExercise, parseGrade: parseGrade, parseCheck: parseCheck, json: json, quoted: quoted, bodyWords: bodyWords,
     pct: pct, trace: trace, seenIds: seenIds, counts: counts, groups: groups, independent: independent, reached: reached, isWork: isWork, isText: isText, topics: topics, due: due, focus: focus, stats: stats, byLevel: byLevel, dateKey: dateKey, addDays: addDays, diffDays: diffDays, csv: csv };

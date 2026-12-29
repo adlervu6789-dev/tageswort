@@ -255,10 +255,35 @@
     ].join('\n');
   }
 
+  // So hai câu bỏ qua dấu câu, hoa thường, khoảng trắng và cách gõ ae/ä: AI hay chép lại câu hơi khác ở những chỗ này.
+  function sentKey(s) {
+    return String(s || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+      .replace(/[^a-z0-9à-ỹ]+/g, ' ').trim();
+  }
+  function sameSentence(a, b) { return sentKey(a) === sentKey(b); }
+  function fits(b, want) {
+    var mine = b['MEIN SATZ'];
+    if (mine) return sameSentence(mine, want.sentence);
+    return !b.WORT || !want.word || wordKey(b.WORT) === wordKey(want.word); // AI bỏ trống câu: chỉ so được từ
+  }
+
   // Kết quả Prompt 2 → {result:'dung'|'sai'|'', corrected, explanation, error_codes[], unknownCodes[], problems[]}
-  function parseResult(text) {
-    var b = parseBlocks(text, 'KETQUA')[0];
-    if (!b) return null;
+  // want { word, sentence }: từ và câu đang làm. Dán cả đoạn trò chuyện có nhiều khối thì lấy đúng khối chấm câu này;
+  // không khối nào khớp thì trả về mismatch (lời báo) và không có kết quả, để không ghi nhầm điểm của câu khác.
+  function parseResult(text, want) {
+    var all = parseBlocks(text, 'KETQUA');
+    if (!all.length) return null;
+    var b = all[0], miss = '';
+    if (want) {
+      var fit = all.filter(function (x) { return fits(x, want); });
+      if (fit.length) b = fit[fit.length - 1];
+      else if (/RICHTIG|FALSCH/i.test(b.ERGEBNIS || '')) {
+        b = all[all.length - 1];
+        miss = b['MEIN SATZ'] ? 'Kết quả này chấm một câu khác: "' + b['MEIN SATZ'].slice(0, 120) + '". Hãy copy lại Prompt 2 và nhờ AI chấm câu hiện tại.'
+          : 'Kết quả này chấm cho từ khác: "' + String(b.WORT || '').slice(0, 60) + '". Hãy copy lại Prompt 2 và nhờ AI chấm câu hiện tại.';
+      }
+    }
+    if (miss) return { result: '', sentence: b['MEIN SATZ'] || '', corrected: '', explanation: '', error_codes: [], unknownCodes: [], problems: [miss], mismatch: miss };
     var erg = (b.ERGEBNIS || '').toUpperCase();
     var result = /FALSCH/.test(erg) ? 'sai' : /RICHTIG/.test(erg) ? 'dung' : '';
     var codes = [], unknown = [];
@@ -283,7 +308,7 @@
     return r;
   }
 
-  var api = { ERROR_CODES: ERROR_CODES, WORD_TYPES: WORD_TYPES, prompt1: prompt1, prompt2: prompt2, parseResult: parseResult,
+  var api = { ERROR_CODES: ERROR_CODES, WORD_TYPES: WORD_TYPES, prompt1: prompt1, prompt2: prompt2, parseResult: parseResult, sameSentence: sameSentence, sentKey: sentKey,
               parseBlocks: parseBlocks, parseWords: parseWords, checkWord: checkWord, wordKey: wordKey, sameWord: sameWord, dedupe: dedupe,
               looksGerman: looksGerman, addToList: addToList, hintList: hintList, packSuggest: packSuggest, unpackSuggest: unpackSuggest };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

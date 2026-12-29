@@ -68,10 +68,12 @@
       de: 'Goethe-Zertifikat B1, Modul Sprechen: maximal 100 Punkte, bestanden ab 60 Punkten. Das Einführungsgespräch wird nicht bewertet. Aussprache wird für die gesamte Leistung bewertet.',
       focus: 'Alle Punkte bzw. alle 5 Folien behandelt, Planen/Präsentieren/Rückmeldung mit passenden Redemitteln, Konnektoren und klare Struktur, Wortschatz und Strukturen auf B1-Niveau, flexible Interaktion.' }
   };
-  function examPoints(lv, pct) {
-    var L = LEVEL[lv]; if (!L || pct == null) return null;
-    var v = Math.round(pct / 100 * L.max / L.step) * L.step;
-    return { pts: v, max: L.max };
+  // Điểm theo thang đề thi. Bài thi thử đủ các Teil: thang cả bài. Một Teil riêng: chỉ A1 có mức điểm từng Teil đã đối chiếu, còn lại chỉ hiện %.
+  var TEIL_MAX = { A1: { 'Teil 1': 3, 'Teil 2': 6, 'Teil 3': 6 } };
+  function examPoints(n, pct) {
+    var p = typeof n === 'number' ? part(n) : n, L = p && LEVEL[p.lv]; if (!L || pct == null) return null;
+    var max = p.kind === 'sim' ? L.max : (TEIL_MAX[p.lv] || {})[p.teil]; if (!max) return null;
+    return { pts: Math.round(pct / 100 * max / L.step) * L.step, max: max, whole: p.kind === 'sim' };
   }
   var SUPPORT = {
     khung: { vi: 'Có khung câu', sub: 'Khung câu, gợi ý và Redemittel hiện sẵn' },
@@ -243,11 +245,13 @@
   function dayKey(d) { d = new Date(d); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function stats(attempts, now) {
     now = now ? new Date(now) : new Date();
-    var parts = {}, days = {};
+    var parts = {}, days = {}, active = {}; // days: điểm các lượt có ghi âm, active: ngày có luyện
     var list = (attempts || []).slice().sort(function (a, b) { return new Date(a.created_at) - new Date(b.created_at); });
     list.forEach(function (a) {
-      var p = parts[a.part] = parts[a.part] || { tries: 0, best: 0, last: null, prev: null, scores: [] };
-      p.tries++; p.prev = p.last; p.last = a.score; p.best = Math.max(p.best, a.score); p.scores.push(a.score);
+      var p = parts[a.part] = parts[a.part] || { tries: 0, spoken: 0, typed: 0, typedBest: 0, best: 0, last: null, prev: null, scores: [] };
+      p.tries++; active[dayKey(a.created_at)] = 1;
+      if (a.input === 'text') { p.typed++; p.typedBest = Math.max(p.typedBest, a.score); return; } // gõ chữ: không chấm phát âm, đếm riêng
+      p.spoken++; p.prev = p.last; p.last = a.score; p.best = Math.max(p.best, a.score); p.scores.push(a.score);
       var k = dayKey(a.created_at);
       var d = days[k] = days[k] || { n: 0, sum: 0 };
       d.n++; d.sum += a.score;
@@ -256,22 +260,23 @@
     D.PARTS.forEach(function (x) { var p = parts[x.n]; if (p) { tried++; if (p.best >= PASS) passed++; } });
     // Chuỗi ngày luyện liên tiếp tính đến hôm nay (hoặc hôm qua nếu hôm nay chưa luyện).
     var streak = 0, cur = new Date(now);
-    if (!days[dayKey(cur)]) cur.setDate(cur.getDate() - 1);
-    while (days[dayKey(cur)]) { streak++; cur.setDate(cur.getDate() - 1); }
+    if (!active[dayKey(cur)]) cur.setDate(cur.getDate() - 1);
+    while (active[dayKey(cur)]) { streak++; cur.setDate(cur.getDate() - 1); }
     var series = [];
     for (var i = 13; i >= 0; i--) {
       var t = new Date(now); t.setDate(t.getDate() - i);
       var dd = days[dayKey(t)];
       series.push({ day: dayKey(t), n: dd ? dd.n : 0, avg: dd ? Math.round(dd.sum / dd.n) : null });
     }
+    var spoken = list.filter(function (a) { return a.input !== 'text'; });
     function avgRange(from, to) {
       var s = 0, c = 0;
-      list.forEach(function (a) { var age = (now - new Date(a.created_at)) / 864e5; if (age >= from && age < to) { s += a.score; c++; } });
+      spoken.forEach(function (a) { var age = (now - new Date(a.created_at)) / 864e5; if (age >= from && age < to) { s += a.score; c++; } });
       return c ? Math.round(s / c) : null;
     }
     var nextPart = 1;
     for (var j = 1; j <= D.PARTS.length; j++) { if (!parts[j] || parts[j].best < PASS) { nextPart = j; break; } if (j === D.PARTS.length) nextPart = j; }
-    return { parts: parts, passed: passed, tried: tried, streak: streak, series: series, week: avgRange(0, 7), prevWeek: avgRange(7, 14), total: list.length, next: nextPart };
+    return { parts: parts, passed: passed, tried: tried, streak: streak, series: series, week: avgRange(0, 7), prevWeek: avgRange(7, 14), total: spoken.length, typed: list.length - spoken.length, next: nextPart };
   }
   // Phần n mở khi phần trước đã được chấm ít nhất 1 lần.
   function unlocked(n, st) { return n === 1 || !!(st.parts[n - 1] && st.parts[n - 1].tries); }

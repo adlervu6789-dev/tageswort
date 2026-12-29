@@ -49,7 +49,44 @@
     return { ok: false, note: '' };
   }
 
-  var api = { STEPS: STEPS, MARK: MARK, schedule: schedule, compare: compare };
+  // Luyện lỗi chỉ tính câu mới: khác câu mẫu (câu đã sửa) và khác mọi câu đã luyện trước đó.
+  function plain(s) { return squash(s).toLowerCase(); }
+  function isCopy(sentence, others) {
+    var k = plain(sentence);
+    return !!k && others.some(function (o) { return o && plain(o) === k; });
+  }
+  // Tách câu sai thành từng từ, đánh dấu từ nào khác với câu đúng: [{ t, bad }].
+  function diff(wrong, right) {
+    var a = String(wrong || '').split(/\s+/).filter(Boolean), b = String(right || '').split(/\s+/).filter(Boolean);
+    var k = function (s) { return s.replace(/[.,!?;:"„“”()]/g, '') || s; }, x = a.map(k), y = b.map(k), t = [], i, j, out = [];
+    for (i = x.length; i >= 0; i--) { t[i] = []; for (j = y.length; j >= 0; j--) t[i][j] = i === x.length || j === y.length ? 0 : x[i] === y[j] ? t[i + 1][j + 1] + 1 : Math.max(t[i + 1][j], t[i][j + 1]); }
+    for (i = 0, j = 0; i < a.length; i++) {
+      while (j < y.length && x[i] !== y[j] && t[i][j + 1] === t[i][j]) j++;
+      if (j < y.length && x[i] === y[j] && t[i][j] === t[i + 1][j + 1] + 1) { out.push({ t: a[i], bad: false }); j++; }
+      else out.push({ t: a[i], bad: true });
+    }
+    return out;
+  }
+
+  // Câu sai dưới dạng HTML, chỉ gạch những từ khác câu đúng.
+  function mark(esc, wrong, right) {
+    if (!right) return esc(wrong);
+    return diff(wrong, right).map(function (x) { return x.bad ? '<s>' + esc(x.t) + '</s>' : esc(x.t); }).join(' ');
+  }
+  // Các lần luyện được tính vào chuỗi đúng: bỏ câu đúng nhưng chỉ chép lại câu mẫu hoặc câu đã luyện trước đó.
+  // Trả về { mã lỗi: [{ t, ok }] } theo thứ tự thời gian.
+  function practice(list) {
+    var known = {}, out = {};
+    list.slice().sort(function (a, b) { return new Date(a.created_at) - new Date(b.created_at); }).forEach(function (r) {
+      var k = plain(r.sentence), mine = r.context === 'luyen_loi', ok = r.result === 'dung';
+      if (mine && r.target_code && !(ok && k && known[k])) (out[r.target_code] = out[r.target_code] || []).push({ t: +new Date(r.created_at), ok: ok });
+      if (mine && k) known[k] = 1;
+      if (r.corrected) known[plain(r.corrected)] = 1;
+    });
+    return out;
+  }
+
+  var api = { mark: mark, practice: practice,  isCopy: isCopy, plain: plain, diff: diff, STEPS: STEPS, MARK: MARK, schedule: schedule, compare: compare };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.TWErrCore = api;
 })(this);
