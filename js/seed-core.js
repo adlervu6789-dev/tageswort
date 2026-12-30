@@ -76,7 +76,7 @@
   function filter(list, o) {
     var q = fold(clean(o.q).replace(/^(der|die|das)\s+/i, ''));
     return list.filter(function (s) {
-      return (!o.topic || s.topic === o.topic) && (!o.fresh || !s.has) && (!q || fold([s.word, s.meaning].concat(s.meanings || []).join(' ')).indexOf(q) >= 0);
+      return (!o.topic || s.topic === o.topic) && (!o.type || s.word_type === o.type) && (!o.fresh || !s.has) && (!q || fold([s.word, s.meaning].concat(s.meanings || []).join(' ')).indexOf(q) >= 0);
     });
   }
 

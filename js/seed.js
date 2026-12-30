@@ -6,7 +6,7 @@
   var OPEN = ['A1', 'A2', 'B1'];
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return A.esc(s); }, ic = function (n) { return window.TWIcon(n); };
-  var byLevel = {}, mine = [], picked = {}, level = 'A1', topic = '', shown = 60, run = 0, busy = false, ready = null;
+  var byLevel = {}, mine = [], picked = {}, level = 'A1', topic = '', type = '', shown = 60, run = 0, busy = false, ready = null;
   try { var l0 = localStorage.getItem(KEY); if (OPEN.indexOf(l0) >= 0) level = l0; } catch (e) { /* không đọc được bộ nhớ máy: dùng A1 */ }
 
   async function pages(make) { // Supabase trả tối đa 1000 dòng/lần
@@ -16,7 +16,7 @@
     }
   }
   function ids() { return Object.keys(picked); }
-  function list() { return C.filter(byLevel[level] || [], { q: $('sd-q').value, topic: topic, fresh: $('sd-fresh').checked }); }
+  function list() { return C.filter(byLevel[level] || [], { q: $('sd-q').value, topic: topic, type: type, fresh: $('sd-fresh').checked }); }
 
   // Đánh dấu từ đã có trong Kho từ hoặc túi hạt giống (so như màn Chuẩn bị: der See khác die See).
   async function loadMine() { mine = await pages(function () { return A.db().from('words').select('id, word, status').order('id'); }); }
@@ -40,7 +40,7 @@
 
   async function open() {
     A.show('seed-view');
-    byLevel = {}; picked = {}; topic = ''; shown = 60; ready = null;
+    byLevel = {}; picked = {}; topic = ''; type = ''; shown = 60; ready = null;
     $('sd-q').value = ''; $('sd-done').hidden = true; $('sd-admin').hidden = true; A.say('sd-msg', '');
     A.isAdmin().then(function (on) { $('sd-admin').hidden = !on; }).catch(function () { /* mất mạng: không hiện ô nạp */ });
     return load(true);
@@ -62,6 +62,9 @@
     $('sd-count').textContent = ready && all.length ? all.length + ' từ ' + level : '';
     $('sd-topics').hidden = topics.length < 2;
     $('sd-topics').innerHTML = [''].concat(topics).map(function (t) { return '<button type="button" class="chip' + (t === topic ? ' on' : '') + '" data-sd-topic="' + esc(t) + '" aria-pressed="' + (t === topic) + '">' + esc(t || 'Mọi chủ đề') + '</button>'; }).join('');
+    var types = ['Nomen', 'Verb', 'Adjektiv', 'Adverb', 'Präposition', 'Konjunktion', 'Andere'].filter(function (t) { return all.some(function (s) { return s.word_type === t; }); });
+    $('sd-types').hidden = types.length < 2;
+    $('sd-types').innerHTML = [''].concat(types).map(function (t) { return '<button type="button" class="chip' + (t === type ? ' on' : '') + '" data-sd-type="' + t + '" aria-pressed="' + (t === type) + '">' + (t || 'Mọi loại từ') + '</button>'; }).join('');
     paintList();
   }
   function paintList() {
@@ -162,11 +165,12 @@
     }
     if ((v = b.getAttribute('data-sd-level'))) {
       if (busy || v === level) return;
-      level = v; topic = ''; shown = 60; A.say('sd-msg', '');
+      level = v; topic = ''; type = ''; shown = 60; A.say('sd-msg', '');
       try { localStorage.setItem(KEY, v); } catch (x) { /* bộ nhớ máy đầy: chỉ mất phần nhớ bậc */ }
       return load(false);
     }
     if ((v = b.getAttribute('data-sd-topic')) !== null) { topic = v; shown = 60; return paint(); }
+    if ((v = b.getAttribute('data-sd-type')) !== null) { type = v; shown = 60; return paint(); }
     v = b.getAttribute('data-sd');
     if (v === 'more') { shown += 60; paintList(); }
     if (v === 'retry') { A.say('sd-msg', ''); load(true); }
