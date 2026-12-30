@@ -34,4 +34,5 @@ const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8'), src
 const ways = html.split('class="mg-ways"')[1].split('</section>')[0], names = [...ways.matchAll(/<\/span><b>([^<]+)</g)].map(m => m[1]);
 assert.deepStrictEqual([...src('first.js').matchAll(/\{ name: '([^']+)', icon/g)].map(m => m[1]), names); assert.strictEqual(names.length, 6);
 [...ways.matchAll(/data-way="(\w+)"/g)].forEach(m => assert(new RegExp('\\b' + m[1] + ': function').test(src('garden.js').split('var WAY = {')[1].split('};')[0]), m[1]));
+assert(/box\.addEventListener\('click', function \(e\) \{\s*e\.stopPropagation\(\)/.test(src('first.js')), 'cú bấm trong phần làm quen không được lọt xuống app bên dưới');
 console.log('first ok');

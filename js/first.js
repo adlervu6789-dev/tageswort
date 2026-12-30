@@ -149,7 +149,7 @@
     },
     pick: function () {
       return bar() + page('<h1 tabindex="-1">Mỗi từ là một hạt giống</h1><p class="muted">Muốn gieo một hạt, bạn đặt một câu với từ đó. Chọn hạt đầu tiên của bạn:</p>' +
-        WORDS.map(function (w, i) { return '<button type="button" class="card fe-seed" data-word="' + i + '">' + pl('seed') + '<span><b lang="de">' + w.w + '</b><span class="muted">' + w.vi + '</span></span></button>'; }).join(''));
+        WORDS.map(function (w, i) { return '<button type="button" class="card fe-seed" data-first-word="' + i + '">' + pl('seed') + '<span><b lang="de">' + w.w + '</b><span class="muted">' + w.vi + '</span></span></button>'; }).join(''));
     },
     write: function () {
       var w = WORDS[S.word];
@@ -370,13 +370,14 @@
     sow: function (b) { task(b, sow, function () { S.sown = true; show('sown'); }); }
   };
   box.addEventListener('click', function (e) {
+    e.stopPropagation(); // các màn bên dưới cũng nghe cú bấm trên cả trang (js/bank.js mở từ khi gặp data-word), không để lọt xuống
     var b = e.target.closest('button'); if (!b || b.disabled || !S || busy) return;
     var g = function (k) { return b.getAttribute('data-' + k); };
     if (g('go')) return show(g('go'));
     if (g('av')) { drop(); S.av = +g('av'); return paintAv(); }
     if (g('bg')) { drop(); S.bg = +g('bg'); if (S.av < 0) S.av = dice(ANIMALS.length); return paintAv(); }
     if (g('seed')) { S.way = +g('seed'); show('seeds', true); return box.querySelector('[data-seed="' + S.way + '"]').focus({ preventScroll: true }); }
-    if (g('word')) { S.word = +g('word'); S.text = ''; return show('write'); }
+    if (g('first-word')) { S.word = +g('first-word'); S.text = ''; return show('write'); }
     if (g('use')) { S.name = $('fe-nm').value = g('use'); return mean('Tên này còn trống.'); }
     if (g('fe')) DO[g('fe')](b);
   });
