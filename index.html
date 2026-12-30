@@ -19,7 +19,7 @@
   <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/lora-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=1f33c45f30">
+  <link rel="stylesheet" href="style.css?v=16bdf90a45">
   <link rel="stylesheet" href="glass.css?v=3b3ee305b8">
   <link rel="stylesheet" href="themes.css?v=ade6d8588e">
 </head>
@@ -48,11 +48,13 @@
           <label for="password">Mật khẩu</label>
           <input id="password" type="password" autocomplete="current-password" minlength="8" required>
         </div>
+        <p class="auth-agree" id="auth-agree" hidden>Khi tạo tài khoản, bạn đồng ý với <a href="quyen-rieng-tu.html#dieu-khoan" target="_blank">Điều khoản</a> và xác nhận đã đọc <a href="quyen-rieng-tu.html" target="_blank">Quyền riêng tư</a>.</p>
         <button class="btn" id="auth-submit" type="submit">Đăng nhập</button>
       </form>
       <div style="text-align:center"><button type="button" class="link" id="forgot">Quên mật khẩu?</button></div>
-      <div id="auth-msg" class="msg"></div>
-      <p class="auth-foot">Dữ liệu của bạn chỉ bạn xem được. Không quảng cáo.</p>
+      <div id="auth-msg" class="msg" role="status"></div>
+      <div style="text-align:center"><button type="button" class="link" id="auth-resend" hidden>Gửi lại email xác nhận</button></div>
+      <p class="auth-foot">Từ và câu của bạn không hiện cho người học khác. Không quảng cáo.<br><a href="quyen-rieng-tu.html" target="_blank">Quyền riêng tư</a> · <a href="quyen-rieng-tu.html#dieu-khoan" target="_blank">Điều khoản</a></p>
     </section>
 
     <!-- Đặt mật khẩu mới (sau khi bấm link trong email) -->
@@ -416,6 +418,7 @@
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-keyboard"/></svg></span><div><b>Gõ ä ö ü ß</b><ul><li>Chạm vào ô gõ chữ bất kỳ, hàng phím ä ö ü ß hiện ngay trên bàn phím. ⇧ để gõ chữ hoa.</li></ul></div></div>
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-clipboard-copy"/></svg></span><div><b>Dùng AI nào cũng được</b><ul><li>Prompt chạy với Gemini, ChatGPT, Claude… Luôn bấm nút <b>Copy</b> ở góc khung code của AI để copy đủ.</li><li>AI có thể sai: đọc lướt lại câu ví dụ và phần chấm.</li></ul></div></div>
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-rotate-ccw"/></svg></span><div><b>App vừa cập nhật?</b><ul><li>Tải lại trang để dùng bản mới. Phiên học đang dở được lưu, không mất.</li></ul></div></div>
+        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-settings"/></svg></span><div><b>Tài khoản và quyền riêng tư</b><ul><li>Không thấy email xác nhận: xem mục Thư rác, rồi bấm <b>Gửi lại email xác nhận</b> ở màn đăng nhập.</li><li>Xoá tài khoản: Cài đặt → Tài khoản → <b>Xoá tài khoản</b>. Mọi dữ liệu của bạn bị xoá hẳn.</li><li>Tageswort lưu gì và ai xem được: đọc trang <a href="quyen-rieng-tu.html" target="_blank">Quyền riêng tư và Điều khoản</a>.</li></ul></div></div>
       </div>
     </section>
 
@@ -559,7 +562,7 @@
         <div class="set-group">
           <div class="set-row col">
             <div class="row"><svg class="ic"><use href="#i-download"/></svg><b class="sp">Tải file Excel</b></div>
-            <p class="timer-hint">Tải toàn bộ dữ liệu về máy: kho từ, câu bạn đã đặt (câu sửa, mã lỗi), lịch sử ôn, các phiên học, tổng hợp lỗi. Nên tải 1 lần/tuần vì gói miễn phí không tự sao lưu.</p>
+            <p class="timer-hint">Tải dữ liệu từ vựng về máy: kho từ, câu bạn đã đặt (câu sửa, mã lỗi), lịch sử ôn, các phiên học, tổng hợp lỗi. Nên tải định kỳ để có bản của riêng bạn.</p>
             <button class="btn soft" id="export-btn" type="button" style="margin-top:10px"><svg class="ic"><use href="#i-download"/></svg>Tải file Excel</button>
             <div id="export-msg" class="msg"></div>
           </div>
@@ -600,6 +603,21 @@
           <div class="set-row"><span class="lbl">Đang đăng nhập<small id="who-email"></small></span></div>
           <button type="button" class="li" id="logout"><svg class="ic"><use href="#i-log-out"/></svg><span class="li-t">Đăng xuất</span></button>
         </div>
+        <details class="danger-box" id="del-box">
+          <summary><svg class="ic" style="margin-right:8px"><use href="#i-trash-2"/></svg>Xoá tài khoản</summary>
+          <p class="muted small" id="del-owner" hidden>Đây là tài khoản chủ app nên không xoá được ở đây.</p>
+          <form id="del-form" novalidate>
+            <p class="muted small">Xoá hẳn tài khoản và mọi thứ của bạn: từ, câu, lịch ôn, kết quả luyện tập, sổ tay, bài viết, bình luận, ảnh (cả ảnh bạn chụp cho từ), góp ý, huy hiệu. Bản ghi âm và bản nháp trên máy này cũng bị xoá. <b>Không khôi phục được.</b></p>
+            <p class="muted small">Muốn giữ lại từ vựng thì tải file Excel ở mục Dữ liệu của bạn trước.</p>
+            <label for="del-pw">Mật khẩu của bạn</label>
+            <input id="del-pw" type="password" autocomplete="current-password">
+            <label for="del-confirm">Gõ <b>XOA TAI KHOAN</b> để xác nhận</label>
+            <input id="del-confirm" data-no-umlaut autocomplete="off" autocapitalize="characters">
+            <button class="btn danger" id="del-btn" type="submit">Xoá tài khoản vĩnh viễn</button>
+            <div id="del-msg" class="msg" role="status"></div>
+          </form>
+        </details>
+        <p class="legal-links"><a href="quyen-rieng-tu.html" target="_blank">Quyền riêng tư</a> · <a href="quyen-rieng-tu.html#dieu-khoan" target="_blank">Điều khoản</a></p>
       </div>
     </section>
 
@@ -1348,12 +1366,13 @@
   <script src="js/community.js?v=8cc56f1837"></script>
   <script src="js/profile.js?v=a8e05a0d24"></script>
   <script src="js/admin.js?v=5d08dc815b"></script>
+  <script src="js/account.js?v=e6be68efd3"></script>
   <script src="js/lesen.js?v=faac12b365"></script>
   <script src="js/mp3.js?v=6302b4635e"></script>
   <script src="js/sprechen.js?v=0d294d0124"></script>
   <script src="js/grammar.js?v=aea7719d57"></script>
   <script src="js/nap.js?v=d37cbff140"></script>
   <script src="js/hoso.js?v=e8bb218b6a"></script>
-  <script src="js/auth.js?v=c0f55d33fd"></script>
+  <script src="js/auth.js?v=ca3eadbf88"></script>
 </body>
 </html>

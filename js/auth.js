@@ -1,6 +1,9 @@
 (function () {
   'use strict';
   var cfg = window.TW_CONFIG;
+  // Link trong email hết hạn hoặc đã dùng: Supabase đưa về trang kèm #error_code=…; đọc trước khi thư viện dọn địa chỉ.
+  var linkError = /[#&?]error_code=([^&]+)/.exec(location.hash + '&' + location.search);
+  var pending = ''; // email vừa đăng ký, đang chờ xác nhận
   var db = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey);
   window.twDb = db; // dùng lại ở các bước sau
 
@@ -32,6 +35,7 @@
     var el = $(boxId);
     el.textContent = text || '';
     el.className = 'msg' + (text ? (ok ? ' ok' : ' err') : '');
+    if (text) el.scrollIntoView({ block: 'nearest' }); // điện thoại nhỏ: thông báo nằm dưới nút, phải kéo vào tầm nhìn
   }
 
   // Dịch các lỗi hay gặp của Supabase sang tiếng Việt.
@@ -43,6 +47,7 @@
     if (m.indexOf('already registered') >= 0) return 'Email này đã có tài khoản. Hãy chuyển sang Đăng nhập.';
     if (m.indexOf('password should be') >= 0 || m.indexOf('at least') >= 0) return 'Mật khẩu cần ít nhất 8 ký tự.';
     if (m.indexOf('rate limit') >= 0 || m.indexOf('security purposes') >= 0) return 'Gửi quá nhiều lần. Chờ vài phút rồi thử lại.';
+    if (m.indexOf('not authorized') >= 0 || m.indexOf('error sending') >= 0) return 'Chưa gửi được email tới địa chỉ này. Bạn thử lại sau ít phút nhé.';
     if (m.indexOf('failed to fetch') >= 0) return 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.';
     return 'Có lỗi: ' + (err && err.message || 'không rõ');
   }
@@ -55,8 +60,20 @@
     $('password').autocomplete = mode === 'signup' ? 'new-password' : 'current-password';
     $('auth-submit').textContent = mode === 'login' ? 'Đăng nhập' : mode === 'signup' ? 'Tạo tài khoản' : 'Gửi link đặt lại mật khẩu';
     $('forgot').textContent = mode === 'forgot' ? 'Quay lại đăng nhập' : 'Quên mật khẩu?';
+    $('auth-agree').hidden = mode !== 'signup';
+    $('auth-resend').hidden = true;
     say('auth-msg', '');
   }
+  function askResend(email) { pending = email; $('auth-resend').hidden = false; }
+  $('auth-resend').onclick = async function () {
+    var btn = this;
+    btn.disabled = true;
+    try {
+      var r = await db.auth.resend({ type: 'signup', email: pending, options: { emailRedirectTo: location.origin } });
+      if (r.error) throw r.error;
+      say('auth-msg', 'Đã gửi lại email xác nhận tới ' + pending + '. Bạn xem cả mục Thư rác nhé.', true);
+    } catch (err) { say('auth-msg', viError(err)); } finally { btn.disabled = false; }
+  };
 
   $('tab-login').onclick = function () { setMode('login'); };
   $('tab-signup').onclick = function () { setMode('signup'); };
@@ -80,8 +97,11 @@
         res = await db.auth.signUp({ email: email, password: password,
           options: { emailRedirectTo: location.origin } });
         if (res.error) throw res.error;
+        // Email đã có tài khoản: Supabase không báo lỗi và cũng không gửi thư, chỉ trả về danh sách identities trống.
+        if (res.data.user && res.data.user.identities && !res.data.user.identities.length) throw new Error('already registered');
         if (!res.data.session) {
-          say('auth-msg', 'Đã tạo tài khoản. Mở email ' + email + ' và bấm link xác nhận, sau đó quay lại đăng nhập.', true);
+          say('auth-msg', 'Đã tạo tài khoản. Mở email ' + email + ' và bấm link xác nhận, sau đó quay lại đăng nhập. Chưa thấy thư thì xem mục Thư rác.', true);
+          askResend(email);
         }
       } else {
         res = await db.auth.resetPasswordForEmail(email, { redirectTo: location.origin });
@@ -90,6 +110,7 @@
       }
     } catch (err) {
       say('auth-msg', viError(err));
+      if (/email not confirmed/i.test(err && err.message || '')) askResend(email);
     } finally {
       btn.disabled = false;
     }
@@ -118,7 +139,14 @@
     if (recovering) return;
     // Gọi ra ngoài callback để tránh khoá phiên của thư viện.
     setTimeout(function () {
-      if (session) loadHome(session); else { window.twShow('auth-view'); }
+      if (session) loadHome(session); else {
+        window.twShow('auth-view');
+        if (linkError) {
+          say('auth-msg', 'Link trong email đã hết hạn hoặc đã được dùng. Nếu bạn vừa xác nhận email, hãy thử đăng nhập.');
+          linkError = null;
+          history.replaceState(null, '', location.pathname);
+        }
+      }
     }, 0);
   });
 })();
