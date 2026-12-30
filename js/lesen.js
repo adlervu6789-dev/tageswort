@@ -42,7 +42,10 @@
   // ---------- Màn chọn ----------
   // raw: kết quả AI dán ở mục Bài tập thêm, đưa thẳng vào ô dán của Luyện đọc.
   // mode: 'exam' (mở từ Asgard) hoặc 'free' (mở từ Alfheim); bỏ trống thì giữ lựa chọn lần trước.
+  var REALM = { free: 5, exam: 9 };
   async function open(raw, mode) {
+    if (!mode && !window.TWOpen.is(REALM[st.mode])) mode = st.mode === 'exam' ? 'free' : 'exam';
+    if (!window.TWOpen.guard(REALM[mode || st.mode])) return;
     if (mode && mode !== st.mode) { st.mode = mode; saveDraft(); }
     if (typeof raw === 'string') { st.result = raw; saveDraft(); }
     A().show('lesen-view');
@@ -60,7 +63,7 @@
   }
   function curLevel() { return L.level(st.org, st.level); }
   function paint() {
-    document.querySelectorAll('[data-ls-mode]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-ls-mode') === st.mode); });
+    document.querySelectorAll('[data-ls-mode]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-ls-mode') === st.mode); b.hidden = !window.TWOpen.is(REALM[b.getAttribute('data-ls-mode')]); });
     $('ls-exam').hidden = st.mode !== 'exam';
     $('ls-free').hidden = st.mode !== 'free';
     document.querySelectorAll('[data-ls-org]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-ls-org') === st.org); });

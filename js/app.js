@@ -131,6 +131,7 @@
     document.querySelectorAll('[data-back-label]').forEach(function (el) { el.setAttribute('aria-label', 'Về ' + name); });
   }
   function openRealm(n) {
+    if (!window.TWOpen.guard(n)) return;
     setRealm(n);
     $('realm-name').textContent = backName();
     $('realm-func').textContent = realmTile().querySelector('em').textContent;

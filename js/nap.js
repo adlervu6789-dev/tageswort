@@ -125,7 +125,8 @@
   // ---------- Màn chính ----------
   async function open(ar, preset) {
     if (ar === 'lesen') return window.TWLesenUi.open();
-    if (ar) area = ar; else if (N.AREAS[P('_').area] && P('_').area !== 'lesen') area = P('_').area;
+    if (ar === 'noi' && !window.TWOpen.guard(8)) return;
+    if (ar) area = ar; else if (N.AREAS[P('_').area] && P('_').area !== 'lesen' && (P('_').area !== 'noi' || window.TWOpen.is(8))) area = P('_').area;
     setP('_', { area: area }); ctx = {}; memo.k = ''; last = null;
     // Mở để luyện đúng một chỗ yếu: chỉ áp dụng cho lần này, lần sau mở từ Menu thì trở lại "App chọn giúp".
     if (preset && preset.codes && preset.codes.length) setP(area, { mode: 'tu', codes: preset.codes.slice(), kind: 'mix', diff: 'mix', pre: 1 });
@@ -224,6 +225,7 @@
     if (G.isPrompt(raw)) return say(false, esc(G.PASTED));
     var ar = N.detect(raw) || area;
     if (ar === 'lesen') return window.TWLesenUi.open(raw);
+    if (ar === 'noi' && !window.TWOpen.is(8)) return say(false, 'Đây là đề luyện nói. Phần luyện nói sắp mở.');
     busy = true; say(true, 'Đang kiểm tra…');
     try { if (ar === 'noi') await takeSpeak(raw); else await takeQs(ar, raw); }
     catch (e) { say(false, 'Chưa lưu được vào kho: ' + esc(A().err(e)) + ' Câu trả lời của AI vẫn còn trong ô, hãy thử lại.'); $('nap-raw').value = raw; }

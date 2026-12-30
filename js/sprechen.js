@@ -70,6 +70,7 @@
   // ---------- Màn lộ trình + bảng tiến bộ ----------
   var cur = { n: 1, att: null, from: 'part' };
   async function open() {
+    if (!window.TWOpen.guard(8)) return;
     stopAll();
     A().show('sp-view');
     $('sp-dash').innerHTML = '<p class="muted small" style="margin:0 6px">Đang tải tiến độ…</p>';
@@ -166,6 +167,7 @@
     }).join('') + '<button type="button" class="add" data-nap="open:noi::' + n + '">' + ic('plus') + 'Đề mới bằng AI</button></div></div>';
   }
   async function openTask(n, id) {
+    if (!(n === 21 && window.TWOpen.is(9)) && !window.TWOpen.guard(n === 21 && !window.TWOpen.is(8) ? 9 : 8)) return; // phần 21 là thi thử, mở được từ Asgard
     if (!loaded) { try { await loadAttempts(); } catch (e) { return toast('Chưa tải được tiến độ: ' + A().err(e)); } }
     if (!S.unlocked(n, S.stats(attempts))) return toast('Hãy chấm Phần ' + (n - 1) + ' ít nhất 1 lần để mở phần này');
     openPart(n, id);

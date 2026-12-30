@@ -43,7 +43,8 @@
   var GROUPS = [{ k: 'f', name: 'Nền tảng', r: [1, 2, 3, 4] }, { k: 's', name: 'Kỹ năng', r: [5, 6, 7, 8] }, { k: 'e', name: 'Luyện thi', r: [9] }];
   // Tổng huy hiệu cần có cho từng danh hiệu, giống hàm journey_needs trên máy chủ (máy chủ quyết định, đây chỉ để hiện).
   var NEEDS = [[0, 0, 0, 0], [4, 0, 0, 0], [8, 4, 0, 0], [12, 8, 0, 0], [16, 12, 2, 1], [20, 16, 4, 4], [20, 20, 5, 4, true]].map(function (x) { return { f: x[0], s: x[1], e: x[2], weeks: x[3], final: !!x[4] }; });
-  var SOON = [6, 7]; // Giới chưa có phần học.
+  var OPEN = typeof module !== 'undefined' && module.exports ? require('./open.js') : root.TWOpen; // giới nào đang mở
+  function soon(k) { return OPEN.any(GROUPS.filter(function (g) { return g.k === k; })[0].r) ? '' : ' (sắp mở)'; } // cả nhóm còn khoá
   function title(n) { return TITLES[n - 1] || TITLES[0]; }
   function start(n) { return MEANS[n - 1][1]; }
   function reached(n) { return MEANS[n - 1][2]; }
@@ -53,7 +54,7 @@
   function pick(j) {
     var need = GROUPS.filter(function (g) { return j.next && j.next[g.k]; });
     function best(gs) {
-      var rs = [].concat.apply([], gs.map(function (g) { return g.r; })).filter(function (n) { return SOON.indexOf(n) < 0 && mine(j, n).length < 5; });
+      var rs = [].concat.apply([], gs.map(function (g) { return g.r; })).filter(function (n) { return OPEN.is(n) && mine(j, n).length < 5; });
       return rs.sort(function (a, b) { return mine(j, b).length - mine(j, a).length || a - b; })[0] || 0;
     }
     return need.reduce(function (got, g) { return got || best([g]); }, 0) || best(GROUPS);
@@ -63,8 +64,8 @@
     if (!next) return '';
     var out = [];
     if (next.f) out.push(next.f + ' huy hiệu nền tảng');
-    if (next.s) out.push(next.s + ' huy hiệu kỹ năng');
-    if (next.e) out.push(next.e + ' huy hiệu luyện thi');
+    if (next.s) out.push(next.s + ' huy hiệu kỹ năng' + soon('s'));
+    if (next.e) out.push(next.e + ' huy hiệu luyện thi' + soon('e'));
     if (next.weeks_done < next.weeks) out.push(next.weeks === 1 ? 'một tuần học đủ 5 ngày' : next.weeks + ' tuần liền học đủ 5 ngày (đang có ' + next.weeks_done + ')');
     if (next.final) out.push('trận cuối (sắp mở)');
     var last = out.pop();
@@ -189,7 +190,7 @@
     return '<div class="jm-g"><span>' + label + '</span><b>' + have + '/' + all + '</b><i aria-hidden="true"><i style="width:' + Math.round(have / all * 100) + '%"></i></i></div>';
   }
   function goals() {
-    var next = J.next, all = NEEDS[next.title - 1], out = GROUPS.map(function (g) { return all[g.k] ? bar(all[g.k] - next[g.k], all[g.k], 'Huy hiệu ' + g.name.toLowerCase()) : ''; }).join('');
+    var next = J.next, all = NEEDS[next.title - 1], out = GROUPS.map(function (g) { return all[g.k] ? bar(all[g.k] - next[g.k], all[g.k], 'Huy hiệu ' + g.name.toLowerCase() + soon(g.k)) : ''; }).join('');
     if (next.weeks) out += bar(next.weeks_done, next.weeks, next.weeks > 1 ? 'Tuần liền học đủ 5 ngày' : 'Tuần học đủ 5 ngày');
     return out;
   }
@@ -206,20 +207,20 @@
   }
   function realmRow(n) {
     var R = REALMS[n - 1], got = mine(J, n), wait = R.b.filter(function (x, i) { return got.indexOf(i + 1) < 0; })[0];
-    return '<button type="button" class="jm-r" data-to-realm="' + n + '"><span class="tile art"><img src="img/cuu-gioi/gioi-' + n + '-144.webp" width="52" height="52" alt="" loading="lazy"></span><span class="h-t"><b>' + R.name + ' <em>' + fn(n) + '</em></b><small>' +
-      (!wait ? 'Đủ 5 huy hiệu, đã nhận Ấn' : SOON.indexOf(n) >= 0 ? 'Phần học này sắp có' : got.length + '/5 huy hiệu · Kế tiếp: ' + esc(wait)) + '</small>' +
+    return '<button type="button" class="jm-r' + (OPEN.is(n) ? '' : ' soon" aria-disabled="true') + '" data-to-realm="' + n + '"><span class="tile art"><img src="img/cuu-gioi/gioi-' + n + '-144.webp" width="52" height="52" alt="" loading="lazy"></span><span class="h-t"><b>' + R.name + ' <em>' + fn(n) + '</em></b><small>' +
+      (!wait ? 'Đủ 5 huy hiệu, đã nhận Ấn' : !OPEN.is(n) ? 'Sắp mở' : got.length + '/5 huy hiệu · Kế tiếp: ' + esc(wait)) + '</small>' +
       '<span class="jm-b" aria-hidden="true">' + R.b.map(function (x, i) { return mini(n, i + 1, got.indexOf(i + 1) >= 0); }).join('') + ic('chevron-right') + seal(n, !wait, 34) + '</span></span>' + ic('chevron-right').replace('"ic"', '"ic chev"') + '</button>';
   }
   function group(g) {
     var need = J.next ? J.next[g.k] : 0, all = J.next && NEEDS[J.next.title - 1][g.k];
-    return '<div class="jm-h"><h3>' + g.name + '</h3>' + (!J.next ? '' : need ? '<span class="need">Cần thêm ' + need + ' huy hiệu</span>' : '<span>' + (all ? ic('check') + 'Đủ cho mức kế tiếp' : 'Mức kế tiếp chưa cần') + '</span>') + '</div>' +
+    return '<div class="jm-h"><h3>' + g.name + '</h3>' + (!J.next ? '' : need ? '<span class="need">Cần thêm ' + need + ' huy hiệu' + soon(g.k) + '</span>' : '<span>' + (all ? ic('check') + 'Đủ cho mức kế tiếp' : 'Mức kế tiếp chưa cần') + '</span>') + '</div>' +
       '<div class="card jm-l' + (need ? ' need' : '') + '">' + g.r.map(realmRow).join('') + '</div>';
   }
   // Bảy mức danh hiệu với điều kiện cộng dồn.
   function levels() {
     return '<ol class="card jm-s">' + TITLES.map(function (name, i) {
       var t = i + 1, x = NEEDS[i], c = t < J.title ? 'on' : t === J.title ? 'now' : t === J.title + 1 ? 'next' : '';
-      var ask = GROUPS.filter(function (g) { return x[g.k]; }).map(function (g) { return (x[g.k] + ' ' + g.name.toLowerCase()).replace(/ /g, '\u00a0'); }).join(' · ') || 'Bắt đầu từ đây';
+      var ask = GROUPS.filter(function (g) { return x[g.k]; }).map(function (g) { return (x[g.k] + ' ' + g.name.toLowerCase() + soon(g.k)).replace(/ /g, '\u00a0'); }).join(' · ') || 'Bắt đầu từ đây';
       if (x.weeks) ask += '<br>' + (x.weeks > 1 ? x.weeks + ' tuần liền' : 'Một tuần') + ' học đủ 5 ngày';
       if (x.final) ask += '<br>Trận cuối (sắp mở)';
       return '<li class="' + c + '"' + (c === 'now' ? ' aria-current="step"' : '') + '>' + (t <= J.title ? '<button type="button" class="jm-o" data-tale="m-' + t + (t < J.title || t === TITLES.length ? ' t-' + t : '') + '" aria-label="Đọc câu chuyện của ' + name + '"></button>' : '') + medal(t, 46) + '<span class="h-t"><b>' + name + '</b><small class="jm-y">' + MEANS[i][0] + '</small><small>' + ask + '</small></span>' +

@@ -361,8 +361,9 @@
     return { k: s.k, vi: s.vi, lv: x.k, why: why, pct: x.pct };
   }
 
+  // d.skip: mã các kỹ năng đang khoá, không đưa vào trình độ chung và việc nên luyện.
   function profile(d, now) {
-    now = now || Date.now();
+    now = now || Date.now(); var skip = d.skip || [];
     var ev = evidence(d), pickBy = function (k, v) { return ev.filter(function (e) { return e[k] === v; }); };
     var skills = SKILLS.map(function (s) {
       var l = pickBy('sk', s[0]);
@@ -373,9 +374,9 @@
       return Object.assign({ k: g[0], vi: g[1], area: 'gram', codes: weakest(l, g[2]).slice(0, 5) }, measure(l, { now: now }));
     });
     // Trình độ chung: theo kỹ năng thấp nhất trong các kỹ năng đã đo được.
-    var known = skills.filter(function (s) { return s.cap !== null; }), low = known.slice().sort(function (a, b) { return a.cap - b.cap; })[0], enough = known.length >= ENOUGH;
+    var known = skills.filter(function (s) { return s.cap !== null && skip.indexOf(s.k) < 0; }), low = known.slice().sort(function (a, b) { return a.cap - b.cap; })[0], enough = known.length >= ENOUGH;
     var level = enough && low.cap >= 0 ? LEVELS[low.cap] : '', base = enough ? Math.max(0, low.cap) : 0;
-    var steps = skills.map(function (s) {
+    var steps = skills.filter(function (s) { return skip.indexOf(s.k) < 0; }).map(function (s) {
       var x = nextStep(s, base);
       if (x && s.k === 'gram') x.codes = weakest(pickBy('sk', 'gram'), Object.keys(G.TOPICS).filter(function (c) { return G.level(c) === x.lv; })).slice(0, 5);
       return x;
