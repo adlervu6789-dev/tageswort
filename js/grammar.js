@@ -450,7 +450,7 @@
       '<ol class="sp-howto"><li>Bấm <b>Copy Prompt Bài tập</b>, dán vào Gemini, ChatGPT hoặc Claude.</li><li>Copy cả khung code AI trả về, dán vào ô dưới.</li></ol>' +
       '<div class="sp-prow">' + btn('excopy', ic('clipboard-copy') + 'Copy Prompt Bài tập', 'btn soft') + gem() + '</div>' +
       '<details class="prompt-box"><summary>Xem nội dung prompt</summary><pre id="gd-prompt"></pre></details>' +
-      '<label class="sr-only" for="gd-exres">Kết quả AI</label><textarea id="gd-exres" data-no-umlaut rows="4" placeholder="Dán kết quả AI (có ###UEBUNG### … ###ENDE###)">' + esc(dr.exres || '') + '</textarea>' +
+      '<label class="sr-only" for="gd-exres">Kết quả AI</label><div class="clr"><textarea id="gd-exres" data-no-umlaut rows="4" placeholder="Dán kết quả AI (có ###UEBUNG### … ###ENDE###)">' + esc(dr.exres || '') + '</textarea><button type="button" class="clr-b" data-clr>Xoá</button></div>' +
       btn('exparse', ic('check') + 'Kiểm tra đề và bắt đầu') + '<div class="msg" id="gd-exmsg"></div></details></div>';
   }
   function ctxCount() { var c = cur.ctx; return c.n ? c.count : draft(c.slot).cnt || c.count; } // bài của ngày giữ đúng số câu để tính là đã nộp
@@ -657,7 +657,7 @@
       (u.secKey ? btn('hand', 'Nộp bài, chấm sau', 'btn sec sm') + (sent ? '<p class="muted small">Đã nộp ' + fmtDate(sec.at) + (sec.graded ? '.' : ', chưa chấm.') + '</p>' : '') : '') + '</div>' +
       '<div class="step"><div class="step-h"><span class="num">2</span> Nhờ AI chấm</div><div class="sp-prow">' + btn('gcopy', ic('clipboard-copy') + 'Copy Prompt Chấm', 'btn soft') + gem() + '</div>' +
       '<details class="prompt-box"><summary>Xem nội dung prompt</summary><pre id="gd-gprompt"></pre></details>' +
-      '<label class="sr-only" for="gd-gres">Kết quả chấm của AI</label><textarea id="gd-gres" data-no-umlaut rows="4" placeholder="Dán khối JSON AI trả về { … }">' + esc(dr[u.resKey] || '') + '</textarea>' +
+      '<label class="sr-only" for="gd-gres">Kết quả chấm của AI</label><div class="clr"><textarea id="gd-gres" data-no-umlaut rows="4" placeholder="Dán khối JSON AI trả về { … }">' + esc(dr[u.resKey] || '') + '</textarea><button type="button" class="clr-b" data-clr>Xoá</button></div>' +
       btn('grade', ic('check') + 'Tính điểm và lưu') + '<div class="msg" id="gd-gmsg"></div></div>';
     // Không dùng AI: tự chấm, mỗi lượt phải có trích dẫn thật trong bài.
     html += '<details class="sp-help" id="gd-self"' + (self.uses.length ? ' open' : '') + '><summary>' + ic('square-pen') + 'Không dùng AI? Tự chấm có trích dẫn</summary><p class="muted small" style="margin:8px 0">Chép một đoạn trong bài có dùng cấu trúc, chọn chủ điểm rồi đánh dấu đúng hay sai.</p>' +
@@ -759,7 +759,7 @@
     if (ex) {
       var by = function (v) { return a.items.map(function (x, i) { return [x, i]; }).filter(function (p) { return p[0].st === v; }); }, wait = by(2), bad = by(0), right = by(1);
       if (wait.length) html += '<div class="sec-h">Chờ xác nhận</div><div class="sp-errs">' + wait.map(function (p) { return itemHtml(p[0], btn('set:' + p[1] + ':1', 'Đúng', 'btn soft sm') + btn('set:' + p[1] + ':0', 'Sai', 'btn sec sm')); }).join('') + '</div>' +
-        '<details class="sp-help"><summary>' + ic('zap') + 'Nhờ AI chấm ' + wait.length + ' câu này</summary><div class="sp-prow" style="margin-top:8px">' + btn('ccopy', ic('clipboard-copy') + 'Copy Prompt', 'btn soft') + gem() + '</div><label class="sr-only" for="gx-cres">Kết quả AI</label><textarea id="gx-cres" data-no-umlaut rows="3" placeholder="Dán khối JSON AI trả về { … }"></textarea>' + btn('cgrade', 'Ghi kết quả') + '<div class="msg" id="gx-cmsg"></div></details>';
+        '<details class="sp-help"><summary>' + ic('zap') + 'Nhờ AI chấm ' + wait.length + ' câu này</summary><div class="sp-prow" style="margin-top:8px">' + btn('ccopy', ic('clipboard-copy') + 'Copy Prompt', 'btn soft') + gem() + '</div><label class="sr-only" for="gx-cres">Kết quả AI</label><div class="clr"><textarea id="gx-cres" data-no-umlaut rows="3" placeholder="Dán khối JSON AI trả về { … }"></textarea><button type="button" class="clr-b" data-clr>Xoá</button></div>' + btn('cgrade', 'Ghi kết quả') + '<div class="msg" id="gx-cmsg"></div></details>';
       if (bad.length) html += '<div class="sec-h">Câu cần xem lại <small class="muted">' + (a.mode === 'check' ? '' : 'đã có trong Sổ lỗi') + '</small></div><div class="sp-errs">' + bad.map(function (p) { return itemHtml(p[0]); }).join('') + '</div>';
       if (right.length) html += '<details class="sp-help"><summary>' + ic('circle-check') + 'Câu đúng (' + right.length + ')</summary><div class="sp-errs" style="margin-top:8px">' + right.map(function (p) { return itemHtml(p[0]); }).join('') + '</div></details>';
       var codes = uniq(bad.map(function (p) { return p[0].c; }).filter(Boolean));

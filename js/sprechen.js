@@ -239,7 +239,7 @@
       '<ol class="sp-howto" id="spp-howto"></ol>' +
       '<div class="sp-prow"><button type="button" class="btn soft" id="spp-copy">' + ic('clipboard-copy') + 'Copy Prompt Giám khảo</button><a class="btn sec" href="https://gemini.google.com/app" target="_blank" rel="noopener">Mở Gemini ' + ic('chevron-right') + '</a></div>' +
       '<details class="prompt-box"><summary>Xem nội dung prompt</summary><pre id="spp-prompt"></pre></details>' +
-      '<textarea id="spp-result" data-no-umlaut rows="5" placeholder="Dán kết quả AI (có ###SPRECHEN### … ###ENDE###)">' + esc(pref.result[dk()] || '') + '</textarea>' +
+      '<div class="clr"><textarea id="spp-result" data-no-umlaut rows="5" placeholder="Dán kết quả AI (có ###SPRECHEN### … ###ENDE###)">' + esc(pref.result[dk()] || '') + '</textarea><button type="button" class="clr-b" data-clr>Xoá</button></div>' +
       '<button type="button" class="btn" id="spp-grade">' + ic('check') + 'Chấm điểm và lưu</button><div class="msg" id="spp-msg"></div></div>';
     // Lịch sử
     html += '<div class="sec-h">Lịch sử chấm phần này <small class="muted">' + (ps ? [ps.spoken ? ps.spoken + ' lượt nói · cao nhất ' + ps.best + '%' : '', ps.typed ? ps.typed + ' lượt gõ chữ' : ''].filter(Boolean).join(' · ') : 'chưa có') + '</small></div>';
