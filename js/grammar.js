@@ -1062,7 +1062,7 @@
     if (!o.ext && !attempts.length) await reload();
     startRun(items, { ext: o.ext, title: o.title, source: 'ai', kind: 'loi', mode: 'mix', ret: 'nap' });
   }
-  // Bài đang dở mở từ mục Nạp câu hỏi.
+  // Bài đang dở mở từ mục Bài tập thêm.
   function paused(area) { var r = read(area === 'gram' ? runKey(null) : 'runnap', null); return r && (area === 'gram' ? r.ret === 'nap' : r.ext === area) ? r : null; }
   window.TWGrammarUi = { open: open, go: go, homeInfo: homeInfo, leave: flush, play: play, paused: paused, resume: function (area) { return resume(null, area === 'gram' ? null : 'runnap'); },
     data: async function () { await reload(); if (loadErr) throw new Error(loadErr); return { attempts: attempts, errs: errs, tops: tops(), stats: stats() }; },

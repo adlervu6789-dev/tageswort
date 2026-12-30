@@ -114,6 +114,7 @@
     $('mg-n-seed').textContent = queue ? queue + ' hạt chờ gieo' : 'Thêm từ bạn vừa gặp';
     $('mg-n-sow').textContent = queue ? 'Đặt câu với ' + queue + ' từ' : 'Chưa có hạt nào chờ';
     $('mg-n-care').textContent = dueNow ? dueNow + ' từ cần ôn' : trees.length ? trees.length + ' cây trong vườn' : 'Ôn lại cho cây lớn';
+    $('mg-nap').hidden = !trees.length; // vườn trống thì chưa có gì để soạn bài
     var fr = fruits(), hoa = count(C.FLOWER);
     $('mg-n-ket').textContent = hoa ? hoa + ' hoa chờ kết trái' : 'Luyện phản xạ 3 giây';
     $('mg-n-hai').textContent = fr.ripe.length ? fr.ripe.length + ' quả đã chín' : fr.check.length ? fr.check.length + ' quả cần kiểm tra' : fr.basket.length ? fr.basket.length + ' quả trong giỏ' : 'Khi từ đã thuộc lòng';

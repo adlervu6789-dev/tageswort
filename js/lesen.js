@@ -40,7 +40,7 @@
   }
 
   // ---------- Màn chọn ----------
-  // raw: kết quả AI dán ở mục Nạp câu hỏi, đưa thẳng vào ô dán của Luyện đọc.
+  // raw: kết quả AI dán ở mục Bài tập thêm, đưa thẳng vào ô dán của Luyện đọc.
   // mode: 'exam' (mở từ Asgard) hoặc 'free' (mở từ Alfheim); bỏ trống thì giữ lựa chọn lần trước.
   async function open(raw, mode) {
     if (mode && mode !== st.mode) { st.mode = mode; saveDraft(); }

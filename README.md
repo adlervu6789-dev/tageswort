@@ -36,10 +36,10 @@ Kho từ vựng tiếng Đức cá nhân: chuẩn bị từ vào hàng chờ, h�
 - `js/theme.js` đặt `html[data-skin]`; màu nằm trong `themes.css`, mỗi chủ đề một khối token.
 - Hình cây của Bình minh và Cực quang ở `img/rank/v2/`, tạo bằng `python3 scripts/rank_images.py --trees <thư mục 8 ảnh gốc>`. Chữ Lora theo giấy phép OFL (`fonts/LICENSE-Lora.txt`).
 
-## Nạp câu hỏi bằng AI và Hồ sơ năng lực
+## Bài tập thêm (AI soạn) và Hồ sơ năng lực
 
 - App không gọi AI: soạn prompt theo tuỳ chỉnh, người học copy sang AI, dán câu trả lời về, app kiểm tra rồi cất vào kho.
-- `js/nap-core.js`: prompt, tách kết quả, chọn câu trong kho, cách tính Hồ sơ năng lực (chỉ logic). `js/nap.js`: màn Nạp câu hỏi. `js/hoso.js`: màn Hồ sơ năng lực. Màn làm bài dùng chung với Ngữ Pháp (`js/grammar.js`, `play`).
+- `js/nap-core.js`: prompt, tách kết quả, chọn câu trong kho, cách tính Hồ sơ năng lực (chỉ logic). `js/nap.js`: màn Bài tập thêm. `js/hoso.js`: màn Hồ sơ năng lực. Màn làm bài dùng chung với Ngữ Pháp (`js/grammar.js`, `play`).
 - DB: migration `0026_ai_questions.sql` (ai_questions: câu đã nạp và lịch ôn; ai_answers: từng câu trả lời; hàm ai_save_run ghi cả lượt, gọi lại không ghi trùng).
 - Hồ sơ, trình độ (`skillLevel`, `profile`): mỗi kỹ năng đo riêng ở từng mức bằng 60 câu mới nhất trong 120 ngày, cần 20 câu trong 3 ngày (Nói: 3 lượt chấm trong 2 ngày), vững từ 80%. Trình độ chung = kỹ năng thấp nhất trong các kỹ năng đã đo, cần ít nhất 3 kỹ năng. `RULES.top` là mức cao nhất app có đủ bài để đo; thêm bài ở mức mới thì sửa ở đây. Thời gian và huy hiệu không ảnh hưởng trình độ. Bài đọc chỉ tính lần làm đầu (`last.first`), câu có xem gợi ý không tính.
 - Hồ sơ, nhóm ngữ pháp (`measure`): tỉ lệ đúng của 40 câu gần nhất, dưới 10 câu ghi "Chưa đủ mẫu".
