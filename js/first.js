@@ -60,7 +60,7 @@
     for (n = 0; out.length < 3; n++) { k = n < 40 ? 10 + Math.floor((rnd || Math.random)() * 90) : k + 1; if (free(plus(k))) out.push(plus(k)); }
     return out;
   }
-  var GUIDE = ['map', 'pick', 'write', 'sown', 'ai', 'where'];
+  var GUIDE = ['map', 'pick', 'write', 'sown', 'seeds', 'ai', 'where'];
   // Mở phần đầu hay không, và mở ở bước nào. st: dấu đã lưu trên máy, name: tên hiển thị trên máy chủ.
   function entry(st, name) {
     if (!name) return 'name';
@@ -91,6 +91,18 @@
       return '<button type="button" class="fe-pick" data-av="' + (a + k) + '" aria-label="' + x + '" aria-pressed="' + (!S.photo && a + k === S.av) + '">' + pic(a + k) + '<span>' + x.split(', ')[0] + '</span></button>';
     }).join('') + '</div>';
   }
+
+  // ---------- Các cách thu thập hạt giống: cùng tên và thứ tự với các nút ở đầu Midgard ----------
+  function chips(list, on) { return list.map(function (x, i) { return '<span' + (on.indexOf(i) >= 0 ? ' class="on"' : '') + ' lang="de">' + x + '</span>'; }).join(''); }
+  var ARROW = '<i aria-hidden="true">' + ic('arrow-down') + '</i>';
+  var WAYS = [
+    { name: 'Gõ từ', icon: 'keyboard', tone: 'b', how: 'Gõ mỗi từ một dòng, tiếng Đức hay tiếng Việt đều được.', eg: '<span lang="de">Antrag</span><span lang="de">anrufen</span><span>cái cửa sổ</span>' },
+    { name: 'Chụp chữ', icon: 'scan-text', tone: 'o', how: 'Chụp thực đơn, biển báo hoặc trang sách. App đọc chữ, bạn chạm vào từ muốn học.', eg: chips(['Suppe', 'mit', 'Brot', 'und', 'Käse'], [0, 2]) },
+    { name: 'Chụp đồ vật', icon: 'camera', tone: 'o', how: 'Chụp một món đồ quanh bạn rồi gõ tên tiếng Việt. AI cho bạn từ tiếng Đức.', eg: '<span>cái đèn</span>' + ARROW + '<span class="on" lang="de">die Lampe, -n</span>' },
+    { name: 'Tra cứu', icon: 'search', tone: 'g', how: 'Tra một từ bạn vừa gặp. Từ chưa có trong kho thì bấm thêm là xong.', eg: '<span lang="de">Quittung</span>' + ARROW + '<span class="on">Thêm vào danh sách chuẩn bị</span>' },
+    { name: 'Động từ', icon: 'zap', tone: 'p', how: 'Có sẵn 461 động từ với cách chia. Mở một động từ rồi đưa vào Kho từ.', eg: '<span lang="de">sprechen</span>' + ARROW + '<span class="on">Đưa vào Kho từ</span>' },
+    { name: 'Kho Tageswort', icon: 'book-a', tone: 'b', soon: true, how: 'Từ có sẵn theo từng bậc. Chưa biết học từ gì thì chọn ở đây.', eg: chips(['A1', 'A2', 'B1'], [0]) }
+  ];
 
   // ---------- Các màn ----------
   var FOUR = [[1, 'Midgard', 'Từ vựng: gieo từ mới, chăm cho từ lớn'], [2, 'Svartalfheim', 'Ngữ pháp: lộ trình 14 ngày, A1 đến B1'], [3, 'Jötunheim', 'Động từ: chia và ôn 461 động từ'], [4, 'Hel', 'Sổ lỗi: sửa đúng lỗi bạn hay mắc']];
@@ -149,10 +161,17 @@
     sown: function () {
       return bar() + page('<div class="fe-c"><div class="fe-halo">' + pl('sown') + '</div><h1 tabindex="-1">Hạt đầu tiên đã nằm trong vườn</h1><p class="muted">Bạn vừa làm xong việc quan trọng nhất ở Tageswort: học một từ và dùng ngay trong câu của mình.</p>' +
         '<div class="card"><b>Chăm cây là ôn lại từ</b><div class="fe-st">' + [['sown', 'Hạt'], ['sprout', 'Mầm'], ['flower', 'Hoa'], ['ripe', 'Quả chín']].map(function (x, i) { return '<span class="' + (i ? '' : 'on') + '">' + pl(x[0]) + x[1] + '</span>'; }).join('') +
-        '</div><p class="muted small">Mai quay lại, app sẽ hỏi bạn từ này. Trả lời sai cũng không mất cây.</p></div></div>', S.mode === 'sow' ? btn('data-fe="leave"', 'Về Cửu Giới') : btn('data-go="ai"', 'Tiếp tục'));
+        '</div><p class="muted small">Mai quay lại, app sẽ hỏi bạn từ này. Trả lời sai cũng không mất cây.</p></div></div>', S.mode === 'sow' ? btn('data-fe="leave"', 'Về Cửu Giới') : btn('data-go="seeds"', 'Tiếp tục'));
+    },
+    seeds: function () {
+      var w = WAYS[S.way];
+      return bar() + page('<h1 tabindex="-1">Thu thập hạt giống</h1><p class="muted">Có nhiều cách lấy từ mới. Chạm vào từng cách để xem thử:</p><div class="mg-fs fe-ways" role="group" aria-label="Các cách thu thập">' + WAYS.map(function (x, i) {
+        return '<button type="button" class="mg-f" data-seed="' + i + '" aria-pressed="' + (i === S.way) + '"><span class="tile hc-' + x.tone + '">' + ic(x.icon) + '</span><b>' + x.name + '</b></button>';
+      }).join('') + '</div><div class="card fe-way" aria-live="polite"><h2>' + w.name + (w.soon ? '<span class="tag">Sắp mở</span>' : '') + '</h2><p>' + w.how + '</p><div class="fe-eg">' + w.eg + '</div></div>' +
+        '<p class="muted small fe-c">Các nút này nằm ngay đầu Midgard.</p>', btn('data-go="ai"', 'Tiếp tục'));
     },
     ai: function () {
-      return bar() + page('<h1 tabindex="-1">Gieo từ của riêng bạn</h1><p class="muted">Gặp từ nào ngoài đời, gieo từ đó. Một AI như Gemini hoặc ChatGPT tra giúp bạn. Bấm thử ba bước:</p><ol class="fe-steps">' +
+      return bar() + page('<h1 tabindex="-1">Gieo từ của riêng bạn</h1><p class="muted">Có từ trong danh sách rồi, một AI như Gemini hoặc ChatGPT tra giúp bạn. Bấm thử ba bước:</p><ol class="fe-steps">' +
         ['Copy', 'Hỏi AI', 'Dán về'].map(function (x, i) { return '<li class="' + (S.sim === i ? 'on' : S.sim > i ? 'ok' : '') + '"' + (S.sim === i ? ' aria-current="step"' : '') + '>' + x + '</li>'; }).join('') + '</ol>' + sim(), S.sim > 2 ? btn('data-go="where"', 'Tôi hiểu rồi') : '');
     },
     where: function () {
@@ -191,7 +210,7 @@
   }
   function fresh(mode) {
     var m = root.TWProfile.mine();
-    return { uid: uid(), mode: mode, name: m.name || '', mean: '', av: m.path && mode !== 'pick' ? -1 : dice(ANIMALS.length), bg: dice(COLORS.length), photo: '', blob: null, word: 0, text: '', sown: false, sim: 0 };
+    return { uid: uid(), mode: mode, name: m.name || '', mean: '', av: m.path && mode !== 'pick' ? -1 : dice(ANIMALS.length), bg: dice(COLORS.length), photo: '', blob: null, word: 0, text: '', sown: false, way: 0, sim: 0 };
   }
   function open(mode) {
     if (held || !uid()) return;
@@ -356,6 +375,7 @@
     if (g('go')) return show(g('go'));
     if (g('av')) { drop(); S.av = +g('av'); return paintAv(); }
     if (g('bg')) { drop(); S.bg = +g('bg'); if (S.av < 0) S.av = dice(ANIMALS.length); return paintAv(); }
+    if (g('seed')) { S.way = +g('seed'); show('seeds', true); return box.querySelector('[data-seed="' + S.way + '"]').focus({ preventScroll: true }); }
     if (g('word')) { S.word = +g('word'); S.text = ''; return show('write'); }
     if (g('use')) { S.name = $('fe-nm').value = g('use'); return mean('Tên này còn trống.'); }
     if (g('fe')) DO[g('fe')](b);

@@ -29,4 +29,9 @@ assert.strictEqual(F.entry({}, ''), 'name'); assert.strictEqual(F.entry({}, 'Lan
 assert.strictEqual(F.entry({ at: 'write' }, 'Lan'), 'pick'); assert.strictEqual(F.entry({ at: 'gate' }, 'Lan'), 'cover'); assert.strictEqual(F.entry({ at: 'ai' }, 'Lan'), 'ai');
 assert.strictEqual(F.ANIMALS.length, 30); assert.strictEqual(F.COLORS.length, 8);
 assert(/MIT License/i.test(fs.readFileSync(path.join(__dirname, '../img/cuu-gioi/con-vat-LICENSE.txt'), 'utf8')), 'phải giữ giấy phép của bộ hình');
+// Các cách thu thập trong phần làm quen khớp với các nút ở đầu Midgard, và nút nào cũng có việc để làm.
+const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8'), src = f => fs.readFileSync(path.join(__dirname, '../js', f), 'utf8');
+const ways = html.split('class="mg-ways"')[1].split('</section>')[0], names = [...ways.matchAll(/<\/span><b>([^<]+)</g)].map(m => m[1]);
+assert.deepStrictEqual([...src('first.js').matchAll(/\{ name: '([^']+)', icon/g)].map(m => m[1]), names); assert.strictEqual(names.length, 6);
+[...ways.matchAll(/data-way="(\w+)"/g)].forEach(m => assert(new RegExp('\\b' + m[1] + ': function').test(src('garden.js').split('var WAY = {')[1].split('};')[0]), m[1]));
 console.log('first ok');
