@@ -132,5 +132,5 @@
     } finally { btn.disabled = false; }
   };
 
-  window.TWExport = { build: build };
+  window.TWExport = { build: build, lib: loadLib };
 })();

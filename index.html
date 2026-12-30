@@ -21,7 +21,7 @@
   <link rel="preload" href="fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css?v=16bdf90a45">
   <link rel="stylesheet" href="glass.css?v=bab67f7b14">
-  <link rel="stylesheet" href="themes.css?v=4ac3548b86">
+  <link rel="stylesheet" href="themes.css?v=5ee208aa45">
   <link rel="stylesheet" href="first.css?v=fa2afa29c8">
 </head>
 <body>
@@ -205,14 +205,14 @@
       <div data-realm-panel="1" hidden>
         <section class="mg-ways" aria-labelledby="mg-ways-h">
           <h2 class="h-sec" id="mg-ways-h">Thu thập hạt giống</h2>
-          <p class="muted small">Gặp từ mới ở đâu, thêm từ ở đó. Từ nào cũng vào cùng một danh sách chuẩn bị.</p>
+          <p class="muted small">Gặp từ mới ở đâu, thêm từ ở đó. Chưa biết học từ gì thì mở Kho Tageswort.</p>
           <div class="mg-fs">
             <button type="button" class="mg-f" data-way="type"><span class="tile hc-b"><svg class="ic"><use href="#i-keyboard"/></svg></span><b>Gõ từ</b><small>Mỗi từ một dòng</small></button>
             <button type="button" class="mg-f" data-way="text"><span class="tile hc-o"><svg class="ic"><use href="#i-scan-text"/></svg></span><b>Chụp chữ</b><small>Thực đơn, biển báo</small></button>
             <button type="button" class="mg-f" data-way="thing"><span class="tile hc-o"><svg class="ic"><use href="#i-camera"/></svg></span><b>Chụp đồ vật</b><small>Cái bàn, cái đèn</small></button>
             <button type="button" class="mg-f" data-way="search"><span class="tile hc-g"><svg class="ic"><use href="#i-search"/></svg></span><b>Tra cứu</b><small>Chưa có thì thêm</small></button>
             <button type="button" class="mg-f" data-way="verb"><span class="tile hc-p"><svg class="ic"><use href="#i-zap"/></svg></span><b>Động từ</b><small>461 động từ có sẵn</small></button>
-            <button type="button" class="mg-f soon" data-soon aria-disabled="true"><span class="tile hc-b"><svg class="ic"><use href="#i-book-a"/></svg></span><b>Kho Tageswort</b><small>Sắp mở</small></button>
+            <button type="button" class="mg-f" data-way="seed"><span class="tile hc-b"><svg class="ic"><use href="#i-book-a"/></svg></span><b>Kho Tageswort</b><small>Từ có sẵn A1 đến B1</small></button>
           </div>
         </section>
         <div class="card mg-intro" id="mg-intro" hidden>
@@ -408,10 +408,10 @@
       <div class="sec-h" id="guide-midgard">Midgard: trồng từ như trồng cây</div>
       <div class="card gd-list">
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-list-filter"/></svg></span><div><b>Hôm nay làm gì?</b><ul><li>Ô đầu tiên trong Midgard. Bấm <b>Bắt đầu</b> để gieo hạt, xong thì sang chăm cây.</li><li>Bấm <b>Chỉnh</b> để kéo số hạt gieo và số câu chăm cây theo ý bạn. App nhớ lựa chọn này trên máy.</li></ul></div></div>
-        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-plus"/></svg></span><div><b>1 · Chuẩn bị hạt giống</b><ul><li>Các nút <b>Thu thập hạt giống</b> nằm ngay đầu Midgard. Có 5 cách thêm từ, dùng chung một danh sách (gợi ý khoảng 12 từ mỗi lần). <b>Gõ từ</b>: mỗi dòng một từ.</li><li><b>Tra cứu</b>: tra một từ, chưa có trong kho thì bấm <b>Thêm vào danh sách chuẩn bị</b>.</li><li><b>Động từ</b>: mở một động từ trong Jötunheim rồi bấm <b>Đưa vào Kho từ</b>.</li><li><b>Chụp chữ</b>: chụp thực đơn, biển báo, trang sách. App đọc chữ in tiếng Đức, Việt, Anh ngay trên máy bạn, bạn chạm vào từ muốn học và sửa nếu máy đọc sai. Ảnh này không được lưu. Chữ viết tay thường khó đọc.</li><li><b>Chụp đồ vật</b>: chụp một món đồ rồi viết tên bằng tiếng Việt, ví dụ "cái bàn". AI sẽ đưa ra từ tiếng Đức. Ảnh được lưu riêng cho bạn và hiện khi bạn gieo từ hoặc xem lại từ trong vườn.</li><li>Bấm <b>Copy Prompt 1</b>, dán vào AI bất kỳ (Gemini, ChatGPT…).</li><li>Mỗi từ AI sẽ kèm một <b>câu gợi ý tiếng Việt</b> (tình huống đời thường, ngữ pháp A1–B1). Khi học, câu này hiện ngay trên ô Câu của bạn, kèm <b>từ gợi ý</b>: các từ chính trong câu (danh từ có mạo từ và số nhiều, động từ có sẵn dạng chia đúng ngôi và thì của câu). Bạn dựa vào đó dịch sang tiếng Đức, khỏi mất thời gian nghĩ câu và tra từ. Từ đã nạp trước bản này chỉ có câu, không có từ gợi ý.</li><li>Ô dán nào đã có chữ đều có nút <b>Xoá</b> ở góc phải. Lỡ tay thì bấm <b>Hoàn tác</b> ngay sau đó.</li><li>Bấm nút <b>Copy</b> ở góc khung code của AI, dán lại vào app, bấm <b>Tách dữ liệu</b> rồi Lưu. Từ vào <b>túi hạt giống</b>.</li><li>App tự loại từ trùng, không cần bạn bấm gì: từ đã có trong Kho từ hoặc túi hạt giống, hay từ gõ lặp lại, sẽ bị bỏ khỏi danh sách và kết quả AI, kèm thông báo đã loại bao nhiêu từ. Túi hạt giống cũng tự dọn từ trùng (giữ bản cũ nhất). "der See" và "die See" được tính là 2 từ khác nhau.</li><li>Túi hạt giống ở Midgard chia thành từng khối theo ngày nạp (Hôm nay, Hôm qua, Thứ …), mỗi khối ghi số từ đang chờ. Bấm vào khối để xem danh sách từ; muốn bỏ từ nào thì bấm biểu tượng thùng rác, rồi bấm <b>Xoá</b> lần nữa để xác nhận. Khối chờ quá 3 ngày hiện màu đỏ để bạn học từ cũ trước.</li></ul></div></div>
+        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-plus"/></svg></span><div><b>1 · Chuẩn bị hạt giống</b><ul><li>Các nút <b>Thu thập hạt giống</b> nằm ngay đầu Midgard. Năm cách đầu dùng chung một danh sách chuẩn bị (gợi ý khoảng 12 từ mỗi lần). <b>Gõ từ</b>: mỗi dòng một từ.</li><li><b>Tra cứu</b>: tra một từ, chưa có trong kho thì bấm <b>Thêm vào danh sách chuẩn bị</b>.</li><li><b>Động từ</b>: mở một động từ trong Jötunheim rồi bấm <b>Đưa vào Kho từ</b>.</li><li><b>Kho Tageswort</b>: từ có sẵn nghĩa và câu ví dụ, xếp theo bậc A1, A2, B1 và chủ đề. Chạm để chọn, hoặc bấm <b>Chọn giúp 5 từ</b>, rồi <b>Thêm vào túi</b>. Từ vào thẳng túi hạt giống, không cần nhờ AI tra. Bạn vẫn tự đặt câu để gieo.</li><li><b>Chụp chữ</b>: chụp thực đơn, biển báo, trang sách. App đọc chữ in tiếng Đức, Việt, Anh ngay trên máy bạn, bạn chạm vào từ muốn học và sửa nếu máy đọc sai. Ảnh này không được lưu. Chữ viết tay thường khó đọc.</li><li><b>Chụp đồ vật</b>: chụp một món đồ rồi viết tên bằng tiếng Việt, ví dụ "cái bàn". AI sẽ đưa ra từ tiếng Đức. Ảnh được lưu riêng cho bạn và hiện khi bạn gieo từ hoặc xem lại từ trong vườn.</li><li>Bấm <b>Copy Prompt 1</b>, dán vào AI bất kỳ (Gemini, ChatGPT…).</li><li>Mỗi từ AI sẽ kèm một <b>câu gợi ý tiếng Việt</b> (tình huống đời thường, ngữ pháp A1–B1). Khi học, câu này hiện ngay trên ô Câu của bạn, kèm <b>từ gợi ý</b>: các từ chính trong câu (danh từ có mạo từ và số nhiều, động từ có sẵn dạng chia đúng ngôi và thì của câu). Bạn dựa vào đó dịch sang tiếng Đức, khỏi mất thời gian nghĩ câu và tra từ. Từ đã nạp trước bản này chỉ có câu, không có từ gợi ý.</li><li>Ô dán nào đã có chữ đều có nút <b>Xoá</b> ở góc phải. Lỡ tay thì bấm <b>Hoàn tác</b> ngay sau đó.</li><li>Bấm nút <b>Copy</b> ở góc khung code của AI, dán lại vào app, bấm <b>Tách dữ liệu</b> rồi Lưu. Từ vào <b>túi hạt giống</b>.</li><li>App tự loại từ trùng, không cần bạn bấm gì: từ đã có trong Kho từ hoặc túi hạt giống, hay từ gõ lặp lại, sẽ bị bỏ khỏi danh sách và kết quả AI, kèm thông báo đã loại bao nhiêu từ. Túi hạt giống cũng tự dọn từ trùng (giữ bản cũ nhất). "der See" và "die See" được tính là 2 từ khác nhau.</li><li>Túi hạt giống ở Midgard chia thành từng khối theo ngày nạp (Hôm nay, Hôm qua, Thứ …), mỗi khối ghi số từ đang chờ. Bấm vào khối để xem danh sách từ; muốn bỏ từ nào thì bấm biểu tượng thùng rác, rồi bấm <b>Xoá</b> lần nữa để xác nhận. Khối chờ quá 3 ngày hiện màu đỏ để bạn học từ cũ trước.</li></ul></div></div>
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-sprout"/></svg></span><div><b>2 · Gieo hạt</b><ul><li>Mỗi từ: đọc nghĩa và ví dụ, nghe phát âm, viết 1 câu của bạn.</li><li>Copy Prompt 2 → dán vào AI → dán kết quả về app → chọn Đúng/Sai → <b>Ghi nhận</b>. Lúc đó hạt mới được gieo vào vườn.</li><li>Gieo xong có thể chăm cây ngay, không cần đợi đến mai.</li></ul></div></div>
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-droplets"/></svg></span><div><b>3 · Chăm cây</b><ul><li>Chọn cách ôn trước mỗi lượt. <b>Chủ động</b>: nhìn nghĩa Việt, nhớ ra từ Đức. <b>Bị động</b>: nghe và đọc tiếng Đức, nhớ ra nghĩa. <b>Hỗn hợp</b>: nửa này, nửa kia.</li><li>App hỏi trước những từ đang cần ôn và những từ bạn hay sai. Không giới hạn số lượt mỗi ngày.</li><li>Càng gặp nhiều, câu hỏi càng khó: chọn đáp án → gõ từ → điền vào câu của bạn.</li></ul></div></div>
-        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-sun"/></svg></span><div><b>4 · Cây lớn lên</b><ul><li>Mỗi lần trả lời là một lần chăm. Dưới mỗi từ có ghi còn mấy lần đúng nữa thì nảy mầm hoặc ra hoa.</li><li>Trả lời sai thì cây lớn chậm hơn, nhưng mầm và hoa đã có thì <b>không mất đi</b>.</li><li><b>Xem vườn</b> cho biết từng từ đang ở bậc nào.</li><li>Tình huống thật, Thách đấu, kho Tageswort và kho cộng đồng <b>sắp mở</b>.</li></ul></div></div>
+        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-sun"/></svg></span><div><b>4 · Cây lớn lên</b><ul><li>Mỗi lần trả lời là một lần chăm. Dưới mỗi từ có ghi còn mấy lần đúng nữa thì nảy mầm hoặc ra hoa.</li><li>Trả lời sai thì cây lớn chậm hơn, nhưng mầm và hoa đã có thì <b>không mất đi</b>.</li><li><b>Xem vườn</b> cho biết từng từ đang ở bậc nào.</li><li>Tình huống thật, Thách đấu và kho cộng đồng <b>sắp mở</b>.</li></ul></div></div>
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-zap"/></svg></span><div><b>Kết trái và Hái quả</b><ul><li><b>Phản xạ nhanh</b>: từ hiện ra, bạn có 3 giây để nhớ nghĩa, rồi 3 giây để chọn. App đo tới từng mili giây.</li><li>Hoa được ôn đủ và phản xạ tốt thì kết thành <b>quả xanh</b>.</li><li>Quả xanh có 5 nấc chín. Đến ngày, app hỏi lại: đúng thì chín thêm một nấc, sai thì hôm sau thử lại nấc đó.</li><li>Đủ 5 nấc là <b>quả chín</b>. Bạn tự tay hái vào giỏ: từ đó đã thuộc lòng.</li></ul></div></div>
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-library-big"/></svg></span><div><b>5 · Kho từ của bạn</b><ul><li>Tất cả từ bạn đã gieo, lọc theo bậc của cây, loại từ, mã lỗi, ngày nhập.</li><li>Mở một từ để xem lịch sử ôn, các câu đã viết, sửa nội dung.</li><li><b>↺ Ôn lại</b>: đưa từ vào lịch ôn hôm nay nếu bạn thấy đã quên.</li></ul></div></div>
       </div>
@@ -1143,6 +1143,27 @@
     </section>
 
     <!-- Kho từ -->
+    <section id="seed-view" class="hidden">
+      <button type="button" class="link back" id="sd-back"><svg class="ic"><use href="#i-chevron-left"/></svg><span data-back>Cửu Giới</span></button>
+      <div class="page-h"><h1 class="lt">Kho Tageswort</h1><span class="muted" id="sd-count"></span></div>
+      <p class="muted small">Chọn từ bạn muốn học rồi bỏ vào túi hạt giống. Đặt câu với từ nào thì từ đó mới được gieo vào vườn.</p>
+      <div id="sd-msg" class="msg" role="status"></div>
+      <div class="card" id="sd-done" role="status" hidden><p id="sd-done-t"></p><button type="button" class="btn" id="sd-sow"><svg class="ic"><use href="#i-sprout"/></svg>Gieo hạt</button></div>
+      <div class="segc" id="sd-levels" role="group" aria-label="Bậc"></div>
+      <div id="sd-tools">
+        <div class="search-field"><svg class="ic"><use href="#i-search"/></svg><input id="sd-q" type="search" placeholder="Tìm từ Đức hoặc nghĩa Việt" aria-label="Tìm trong kho" autocomplete="off"></div>
+        <div class="chips scroll" id="sd-topics" role="group" aria-label="Chủ đề"></div>
+        <div class="sd-row"><label><input type="checkbox" id="sd-fresh">Ẩn từ đã có</label><button type="button" class="btn sec sm" id="sd-random"><svg class="ic"><use href="#i-dices"/></svg>Chọn giúp 5 từ</button></div>
+      </div>
+      <div id="sd-list"></div>
+      <div class="sd-bar" id="sd-bar" hidden><button type="button" class="btn" id="sd-add"></button></div>
+      <details class="card sd-admin" id="sd-admin" hidden><summary>Nạp file từ (chỉ quản trị viên thấy)</summary>
+        <p class="muted small">Chọn file Excel 15 cột. App kiểm tra trước, chưa ghi gì cho đến khi bạn bấm nạp.</p>
+        <input type="file" id="sd-file" accept=".xlsx,.csv" multiple aria-label="File từ">
+        <div id="sd-ad-msg" class="msg" role="status"></div><div id="sd-report"></div>
+        <button type="button" class="btn" id="sd-load" hidden></button></details>
+    </section>
+
     <section id="bank-view" class="hidden">
       <button type="button" class="link back" id="bank-back"><svg class="ic"><use href="#i-chevron-left"/></svg><span data-back>Cửu Giới</span></button>
       <div class="page-h"><h1 class="lt">Kho từ</h1><span class="muted" id="bank-count"></span><span class="sp"></span><button type="button" class="btn sm" id="bank-farm" style="width:auto"><svg class="ic"><use href="#i-droplets"/></svg>Chăm cây</button></div>
@@ -1350,7 +1371,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script src="js/config.js?v=503a201883"></script>
-  <script src="js/ui.js?v=dfab46e048"></script>
+  <script src="js/ui.js?v=683adebd85"></script>
   <script src="js/open.js?v=d4f454f01b"></script>
   <script src="js/motion.js?v=5a575eab80"></script>
   <script src="js/clear.js?v=bd59ff2dc4"></script>
@@ -1368,24 +1389,26 @@
   <script src="js/nap-core.js?v=631808a001"></script>
   <script src="js/speech.js?v=245186e21b"></script>
   <script src="js/active.js?v=9c4d1042d1"></script>
-  <script src="js/realm-time.js?v=36b2ff6772"></script>
+  <script src="js/realm-time.js?v=8890b30e8f"></script>
   <script src="js/timeboard.js?v=4fd361b1c4"></script>
   <script src="js/stories.js?v=109c4a3364"></script>
   <script src="js/tale.js?v=20dc895a4f"></script>
   <script src="js/journey.js?v=41036379cd"></script>
   <script src="js/garden-core.js?v=81ffb99847"></script>
   <script src="js/realm.js?v=de5d8a73ab"></script>
-  <script src="js/app.js?v=377ebd1438"></script>
-  <script src="js/srs.js?v=d959ca10c6"></script>
+  <script src="js/app.js?v=049158333b"></script>
+  <script src="js/srs.js?v=a6c0db6199"></script>
   <script src="js/photo-core.js?v=12e5db32c5"></script>
   <script src="js/photo.js?v=82418e02f6"></script>
   <script src="js/learn.js?v=aadc4dd162"></script>
-  <script src="js/garden.js?v=93108d4344"></script>
+  <script src="js/garden.js?v=d1c3e0e23f"></script>
   <script src="js/fruit.js?v=7eb9bfb5f7"></script>
   <script src="js/review.js?v=31c58afd23"></script>
   <script src="js/search.js?v=d91ba23b35"></script>
   <script src="js/bank.js?v=07315356e7"></script>
-  <script src="js/export.js?v=8a9b9d7623"></script>
+  <script src="js/export.js?v=3213917ba5"></script>
+  <script src="js/seed-core.js?v=c9d1cd01d3"></script>
+  <script src="js/seed.js?v=3ada04addd"></script>
   <script src="js/errors-core.js?v=e4071886cf"></script>
   <script src="js/errors.js?v=959d4a1a63"></script>
   <script src="js/verbs-data.js?v=552d7fa4de"></script>
@@ -1395,7 +1418,7 @@
   <script src="js/feedback.js?v=d7509b115f"></script>
   <script src="js/community.js?v=8cc56f1837"></script>
   <script src="js/profile.js?v=828bbeeeca"></script>
-  <script src="js/first.js?v=6792ef40a8"></script>
+  <script src="js/first.js?v=d5382b8213"></script>
   <script src="js/admin.js?v=5d08dc815b"></script>
   <script src="js/account.js?v=e6be68efd3"></script>
   <script src="js/lesen.js?v=09b18c8e72"></script>
