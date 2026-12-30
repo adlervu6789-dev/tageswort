@@ -197,8 +197,8 @@
   function paintAsk() {
     var w = S && S.words[S.index]; if (!w) return;
     var n = asks(w).length, a = askNow(w), on = !!a && askMode() === 'goi_y';
-    $('l-ask').hidden = !a;
-    $('l-ask').querySelectorAll('button').forEach(function (b) { var me = b.getAttribute('data-ask') === askMode(); b.classList.toggle('on', me); b.setAttribute('aria-pressed', me); });
+    $('l-ask-soon').hidden = !!a; // từ chưa có gợi ý: nút vẫn hiện, ghi "Sắp có"
+    $('l-ask').querySelectorAll('button').forEach(function (b) { var me = b.getAttribute('data-ask') === (on ? 'goi_y' : 'rieng'); b.classList.toggle('soon', !a && !me); b.classList.toggle('on', me); b.setAttribute('aria-pressed', me); });
     $('l-suggest').hidden = !on;
     var self = on && a.de && a.de.length && !form.viaAi; // app tự so, không cần AI
     ['learn-guide', 'l-lv', 'copy-p2', 'open-result'].forEach(function (id) { $(id).hidden = !!self; });
@@ -214,6 +214,7 @@
   }
   $('l-ask').addEventListener('click', function (e) {
     var b = e.target.closest('[data-ask]'); if (!b) return;
+    if (b.getAttribute('data-ask') === 'goi_y' && !askNow(cur())) return UI.toast('Từ này chưa có gợi ý. Bạn tự đặt câu nhé');
     try { localStorage.setItem(ASK, b.getAttribute('data-ask')); } catch (x) { /* bộ nhớ máy đầy: không đổi được */ }
     paintAsk();
   });
