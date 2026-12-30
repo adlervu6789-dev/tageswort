@@ -1,17 +1,10 @@
-// Việc nên làm ngay ở đầu mỗi giới nền tảng (Midgard, Svartalfheim, Jötunheim, Hel).
+// Việc nên làm ngay ở đầu Svartalfheim, Jötunheim, Hel. Midgard có ô riêng "Hôm nay làm gì?" ở js/garden.js.
 // suggest() chọn một việc duy nhất từ số liệu của giới, kiểm thử được bằng Node.
 (function (root) {
   'use strict';
 
   function one(title, sub, btn, icon, act) { return { title: title, sub: sub, btn: btn, icon: icon, act: act }; }
   var PICK = {
-    // d: due = từ đến hạn, queue = từ trong hàng chờ, words = từ trong kho
-    1: function (d) {
-      if (d.due) return one('Ôn ' + d.due + ' từ sắp quên', 'Khoảng ' + Math.max(1, Math.round(d.due / 3)) + ' phút. Ôn đúng lúc này thì nhớ lâu nhất.', 'Ôn ngay', 'rotate-ccw', 'review');
-      if (d.queue) return one('Đặt câu với ' + d.queue + ' từ đang chờ', 'Từ chỉ vào Kho từ khi bạn đã tự đặt câu với nó.', 'Học ngay', 'book-open', 'learn');
-      if (d.words) return one('Thêm từ mới', 'Hôm nay không còn từ nào cần ôn.', 'Chuẩn bị từ', 'feather', 'prep');
-      return one('Nạp những từ đầu tiên', 'Gõ các từ bạn vừa gặp, nhờ AI tra cứu rồi dán kết quả vào đây.', 'Chuẩn bị từ', 'feather', 'prep');
-    },
     // d: due = chủ điểm đến hạn, next = ngày kế tiếp { n, vi, going }, err = không tải được
     2: function (d) {
       if (d.err) return one('Lộ trình 14 ngày', 'Chưa tải được tiến độ của bạn. Bạn vẫn mở được bài học.', 'Mở lộ trình', 'play', 'gram');
@@ -42,7 +35,6 @@
   function A() { return root.TWApp; }
   function id(x) { return document.getElementById(x); }
   var GO = {
-    review: function () { id('review-start').click(); }, learn: function () { id('go-learn').click(); }, prep: function () { A().openPrep(); },
     gram: function () { root.TWGrammarUi.open(); }, 'gram-prac': function () { root.TWGrammarUi.go('prac'); }, 'gram-day': function () { root.TWGrammarUi.go('day', data[2].next.n); },
     'verb-review': function () { root.TWVerbs.reviewDue(); }, 'verb-next': function () { root.TWVerbs.learnNext(); }, 'verb-tab': function () { root.TWVerbs.open('review'); },
     'err-run': function () { root.TWErrors.redo(); }, 'err-top': function () { root.TWErrors.open(data[4].flag.code); }, err: function () { root.TWErrors.open(); }, midgard: function () { A().openRealm(1); }
@@ -55,7 +47,7 @@
   // Đổi tài khoản: không để lại số liệu của người trước.
   function reset() {
     data = {};
-    [1, 2, 3, 4].forEach(function (n) { id('rl-now-' + n).innerHTML = '<div class="rl-now-t"><small>Nên làm ngay</small><p>Đang tải…</p></div>'; });
+    [2, 3, 4].forEach(function (n) { id('rl-now-' + n).innerHTML = '<div class="rl-now-t"><small>Nên làm ngay</small><p>Đang tải…</p></div>'; });
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-now]'); if (b) GO[b.getAttribute('data-now')]();

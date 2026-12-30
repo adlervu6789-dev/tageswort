@@ -1,8 +1,8 @@
-// Phiên học từ trong hàng chờ.
-//  - Hàng chờ = các từ đã chuẩn bị nhưng chưa được ghi nhận câu (words.status = 'moi').
-//  - Bắt đầu học: gom toàn bộ hàng chờ (từ cũ trước) vào phiên đang học (hoặc phiên mới).
+// Phiên học từ trong túi hạt giống.
+//  - Túi hạt giống = các từ đã chuẩn bị nhưng chưa được ghi nhận câu (words.status = 'moi').
+//  - Bắt đầu học: gom toàn bộ túi hạt giống (từ cũ trước) vào phiên đang học (hoặc phiên mới).
 //  - Một từ chỉ vào Kho từ (status 'dang_hoc', ôn từ ngày mai) khi câu của bạn đã được chấm Đúng/Sai và Ghi nhận.
-//  - Được bỏ qua từ, từ đó quay lại hàng chờ.
+//  - Được bỏ qua từ, từ đó quay lại túi hạt giống.
 //  - Đồng hồ đếm lên, chỉ chạy khi trang mở và có thao tác trong 2 phút (TWActive).
 //    Ghi: words.learn_seconds (cộng dồn) và learn_sessions.total_seconds (cả phiên).
 (function () {
@@ -49,7 +49,7 @@
     return { sentence: '', ai: '', result: '', corrected: '', explanation: '', codes: [], sentenceId: null, saved: false };
   }
 
-  // Tìm phiên đang học dở (mới nhất) hoặc tạo phiên mới, rồi gom cả hàng chờ vào đó.
+  // Tìm phiên đang học dở (mới nhất) hoặc tạo phiên mới, rồi gom cả túi hạt giống vào đó.
   // Các phiên cũ khác: không còn từ thì xoá, còn từ đã học thì đóng lại (xong).
   async function openSession() {
     var r = await db().from('learn_sessions').select('id, status, created_at, total_seconds')
@@ -80,7 +80,8 @@
   }
 
   // ---------- Bắt đầu / tiếp tục ----------
-  async function start() {
+  // most: số hạt muốn gieo lần này (bỏ trống = cả túi). Từ đang viết dở luôn được giữ lại.
+  async function start(most) {
     if (busy) return;
     busy = true;
     try {
@@ -106,10 +107,14 @@
           if (res.data.length) await db().from('learn_sessions').update({ status: 'xong', ended_at: new Date().toISOString(), total_seconds: sess.data.total_seconds == null ? learnedSec : sess.data.total_seconds }).eq('id', sid);
           else await db().from('learn_sessions').delete().eq('id', sid);
           clearLive();
-          return A.say('home-msg', 'Hàng chờ đang trống. Hãy chuẩn bị từ mới trước.');
+          return A.say('home-msg', 'Túi hạt giống đang trống. Hãy chuẩn bị từ mới trước.');
         }
         skipped = {}; // đã bỏ qua hết: học lại các từ đã bỏ qua
         queue = res.data.filter(function (w) { return w.status === 'moi'; });
+      }
+      if (most > 0 && queue.length > most) {
+        var half = queue.filter(function (w) { return live && w.id === live.wordId; });
+        queue = half.concat(queue.filter(function (w) { return half.indexOf(w) < 0; })).slice(0, most);
       }
       S = { sessionId: sid, words: queue, index: 0, elapsed: 0,
             paused: false, skipped: skipped,
@@ -393,18 +398,18 @@
       UI.haptic(form.result === 'dung' ? 'ok' : 'bad');
       closeResult();
       paintPeek();
-      UI.toast('Đã ghi nhận vào Kho từ · ôn tiếp đến khi thuộc');
+      UI.toast('Đã gieo hạt này');
     } catch (e) { $('check-note').textContent = A.err(e); }
     finally { btn.disabled = false; }
   };
 
-  // Sang từ sau. Chưa ghi nhận: hỏi lại một lần rồi để từ ở hàng chờ.
+  // Sang từ sau. Chưa ghi nhận: hỏi lại một lần rồi để từ ở túi hạt giống.
   $('next-btn').onclick = function () {
     if (!S || busy) return;
     if (!recorded()) {
       if (!nextArmed) {
         nextArmed = true;
-        return A.say('next-msg', cur().status !== 'moi' ? 'Câu vừa sửa chưa được chấm. Bấm lần nữa để sang từ sau và giữ câu đã ghi nhận trước đó.' : 'Từ này chưa được ghi nhận câu nên sẽ quay lại hàng chờ, chưa vào Kho từ. Bấm lần nữa để vẫn sang từ sau.');
+        return A.say('next-msg', cur().status !== 'moi' ? 'Câu vừa sửa chưa được chấm. Bấm lần nữa để sang từ sau và giữ câu đã ghi nhận trước đó.' : 'Từ này chưa được ghi nhận câu nên sẽ quay lại túi hạt giống, chưa vào Kho từ. Bấm lần nữa để vẫn sang từ sau.');
       }
     }
     nextWord();
@@ -455,7 +460,7 @@
       if (up.error) throw up.error;
       // Từ chưa ghi nhận ra khỏi phiên này, chờ phiên sau.
       var back = ids.filter(function (id) { return stat[id] === 'moi'; });
-      if (back.length) await db().from('words').update({ session_id: null }).in('id', back);
+      await db().from('words').update({ session_id: null }).eq('session_id', S.sessionId).eq('status', 'moi');
 
       var res = await db().from('sentences').select('id, word_id, sentence, result, corrected, explanation, error_codes').in('word_id', ids).eq('context', 'nap').order('created_at', { ascending: true });
       if (res.error) throw res.error;
@@ -470,8 +475,8 @@
       $('sum-ok').textContent = okN;
       $('sum-bad').textContent = bad;
       $('sum-none').textContent = back.length;
-      $('sum-sub').textContent = inBank ? inBank + ' từ đã vào Kho từ, ôn từ ngày mai.' + (left.count ? ' Hàng chờ còn ' + left.count + ' từ.' : '')
-        : 'Chưa từ nào được ghi nhận. Các từ vẫn ở hàng chờ.';
+      $('sum-sub').textContent = inBank ? inBank + ' hạt đã vào vườn. Chăm cây để hạt nảy mầm, chăm ngay bây giờ cũng được.' + (left.count ? ' Còn ' + left.count + ' hạt chờ gieo.' : '')
+        : 'Chưa hạt nào được gieo. Các từ vẫn ở túi hạt giống.';
       $('sum-time').innerHTML = 'Thời gian học cả phiên: <b>' + human(S.doneSec) + '</b>' +
         ' <span class="muted">(chỉ tính lúc bạn đang thao tác)</span>';
       var codeTxt = Object.keys(codes).sort(function (a, b) { return codes[b] - codes[a]; })
@@ -482,7 +487,7 @@
         var r = byWord[w.id], q = stat[w.id] === 'moi';
         var col = r === 'dung' ? 'var(--ok)' : r === 'sai' ? 'var(--bad)' : 'var(--muted)';
         var head = '<span class="dot" style="background:' + col + '"></span><span class="li-t"><b>' + A.esc(w.word) + '</b><small>' + A.esc(w.meaning) +
-          (q ? ' · về hàng chờ' : '') + '</small></span>' +
+          (q ? ' · chưa gieo' : '') + '</small></span>' +
           (w.learn_seconds ? '<span class="muted small mono">' + mmssDown(w.learn_seconds) + '</span>' : ''), s = sentOf[w.id];
         if (!s || !s.sentence) return '<li class="li" style="cursor:default">' + head + '</li>';
         // Chạm để xem lại câu của mình, câu đúng và lý do.
@@ -498,6 +503,7 @@
         b.onclick = function () { var id = b.getAttribute('data-sum-redo'); window.TWErrors.practiceOne(Object.assign({ words: wordOf[id] }, sentOf[id]), 'summary-view'); };
       });
       S = null;
+      window.TWGarden.stale(); // vườn vừa có thêm cây
       A.show('summary-view');
     } catch (e) {
       S = null;
