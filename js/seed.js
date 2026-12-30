@@ -126,7 +126,7 @@
   // ---------- Quản trị viên: nạp file từ ----------
   var file = null;
   // Trùng = giống từ, loại từ và mạo từ. Mặc định chỉ thêm từ mới, từ đã có trong kho giữ nguyên.
-  function key(w) { return [w.word, w.word_type, w.article || ''].join('|'); }
+  var key = C.seedKey;
   function toLoad() { return $('sd-over').checked ? file.words : file.words.filter(function (w) { return !file.have[key(w)]; }); }
   function paintLoad() {
     if (!file) return;
@@ -136,21 +136,27 @@
     $('sd-over-row').hidden = !old;
     $('sd-load').hidden = !n; $('sd-load').textContent = 'Nạp ' + n + ' từ vào kho';
   }
+  async function sheetsOf(input) {
+    await window.TWExport.lib();
+    for (var out = [], i = 0; i < input.files.length; i++) {
+      var f = input.files[i], wb = window.XLSX.read(await f.arrayBuffer(), { type: 'array' });
+      wb.SheetNames.forEach(function (n) { out.push({ name: (input.files.length > 1 ? f.name + ', ' : '') + n, rows: window.XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false, defval: '', blankrows: true }) }); });
+    }
+    return out;
+  }
+  function badLines(bad) { return bad.map(function (b) { return b.at + (b.word ? ' (' + b.word + ')' : '') + ': ' + b.why; }); }
+  function report(bad) {
+    return bad.length ? '<ul class="probs">' + badLines(bad.slice(0, 100)).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + (bad.length > 100 ? '<li>… và ' + (bad.length - 100) + ' dòng nữa</li>' : '') + '</ul>' : '';
+  }
   async function pickFile(input) {
     file = null; $('sd-load').hidden = $('sd-over-row').hidden = true; $('sd-report').innerHTML = '';
     if (!input.files.length) return;
     A.say('sd-ad-msg', 'Đang đọc file…', true);
     try {
-      await window.TWExport.lib();
-      var sheets = [];
-      for (var i = 0; i < input.files.length; i++) {
-        var f = input.files[i], wb = window.XLSX.read(await f.arrayBuffer(), { type: 'array' });
-        wb.SheetNames.forEach(function (n) { sheets.push({ name: (input.files.length > 1 ? f.name + ', ' : '') + n, rows: window.XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false, defval: '', blankrows: true }) }); });
-      }
-      var got = C.read(sheets); got.have = {};
+      var got = C.read(await sheetsOf(input)); got.have = {};
       (await pages(function () { return A.db().from('seed_words').select('id, word, word_type, article').order('id'); })).forEach(function (w) { got.have[key(w)] = 1; });
       file = got; $('sd-over').checked = false; paintLoad();
-      $('sd-report').innerHTML = file.bad.length ? '<ul class="probs">' + file.bad.slice(0, 100).map(function (b) { return '<li>' + esc(b.at + (b.word ? ' (' + b.word + ')' : '') + ': ' + b.why) + '</li>'; }).join('') + (file.bad.length > 100 ? '<li>… và ' + (file.bad.length - 100) + ' dòng nữa</li>' : '') + '</ul>' : '';
+      $('sd-report').innerHTML = report(file.bad);
     } catch (e) { A.say('sd-ad-msg', e && e.message && !e.code ? e.message : A.err(e)); }
   }
   async function loadFile() {
@@ -167,6 +173,54 @@
       await load(true);
     } catch (e) { A.say('sd-ad-msg', 'Mới nạp được ' + at + '/' + rows.length + ' từ. Bấm nạp lại để tiếp tục, không bị trùng. ' + A.err(e)); }
     busy = false; $('sd-load').disabled = false; paintBar();
+  }
+
+  // ---------- Quản trị viên: nạp file gợi ý đặt câu (cột suggests, migration 0042) ----------
+  var hint = null;
+  function hintLoad() { return hint.words.filter(function (w) { return $('sd-h-over').checked || !hint.by[w.key].suggests.length; }); }
+  function paintHint() {
+    if (!hint) return;
+    var l = hintLoad(), old = hint.words.filter(function (w) { return hint.by[w.key].suggests.length; }).length, k = l.reduce(function (a, w) { return a + w.suggests.length; }, 0);
+    A.say('sd-h-msg', 'Sẽ nạp ' + k + ' gợi ý cho ' + l.length + ' từ.' + (old ? ' ' + old + ' từ đã có gợi ý, ' + ($('sd-h-over').checked ? 'sẽ thay theo file.' : 'giữ nguyên.') : '') + (hint.bad.length ? ' ' + hint.bad.length + ' chỗ có vấn đề, sẽ không được nạp.' : ''), true);
+    $('sd-h-over-row').hidden = !old; $('sd-h-copy').hidden = !hint.bad.length;
+    $('sd-h-load').hidden = !l.length; $('sd-h-load').textContent = 'Nạp gợi ý cho ' + l.length + ' từ';
+  }
+  function hintReset() { hint = null; ['sd-h-load', 'sd-h-over-row', 'sd-h-copy'].forEach(function (x) { $(x).hidden = true; }); $('sd-h-over').checked = false; $('sd-h-report').innerHTML = ''; }
+  // Đọc cả dòng để ghi lại nguyên vẹn, chỉ thay cột gợi ý.
+  function whole() { return pages(function () { return A.db().from('seed_words').select('word, word_type, article, plural, verb_forms, prep_kasus, ipa, level, meaning, meanings, example, example_vi, topic, source, note, suggests').order('id'); }); }
+  async function pickHint(input) {
+    hintReset(); if (!input.files.length) return;
+    A.say('sd-h-msg', 'Đang đọc file…', true);
+    try {
+      var sheets = await sheetsOf(input), all = await whole(), got = C.readSuggests(sheets, all);
+      got.by = {}; got.left = 0; all.forEach(function (w) { w.suggests = w.suggests || []; got.by[key(w)] = w; if (!w.suggests.length) got.left++; });
+      hint = got; paintHint(); $('sd-h-report').innerHTML = report(got.bad);
+    } catch (e) { A.say('sd-h-msg', e && e.message && !e.code ? e.message : A.err(e)); }
+  }
+  async function loadHint() {
+    if (!hint || busy) return;
+    var rows = hintLoad(), at = 0, now = new Date().toISOString(), left = hint.left - rows.filter(function (w) { return !hint.by[w.key].suggests.length; }).length; busy = true; $('sd-h-load').disabled = true;
+    try {
+      for (; at < rows.length; at += 200) {
+        A.say('sd-h-msg', 'Đang nạp ' + at + '/' + rows.length + '…', true);
+        var r = await A.db().from('seed_words').upsert(rows.slice(at, at + 200).map(function (w) { return Object.assign({}, hint.by[w.key], { suggests: w.suggests, updated_at: now }); }), { onConflict: 'word,word_type,article' });
+        if (r.error) throw r.error;
+      }
+      hintReset(); $('sd-h-file').value = '';
+      A.say('sd-h-msg', 'Đã nạp xong gợi ý cho ' + rows.length + ' từ. ' + (left ? 'Còn ' + left + ' từ trong kho chưa có gợi ý.' : 'Cả kho đã có gợi ý.'), true);
+    } catch (e) { A.say('sd-h-msg', 'Mới nạp được ' + at + '/' + rows.length + ' từ. Bấm nạp lại để tiếp tục, không bị trùng. ' + A.err(e)); }
+    busy = false; $('sd-h-load').disabled = false; paintBar();
+  }
+  $('sd-h-file').addEventListener('change', function () { pickHint(this); });
+  $('sd-h-over').addEventListener('change', paintHint);
+  $('sd-h-load').onclick = loadHint;
+  $('sd-h-copy').onclick = function () { navigator.clipboard.writeText(badLines(hint.bad).join('\n')).then(function () { window.TWUi.toast('Đã copy danh sách lỗi'); }, function () { window.TWUi.toast('Máy không cho copy, bạn chép từ danh sách bên dưới'); }); };
+
+  // Gợi ý của kho cho các từ sắp gieo: { id từ: [{ vi, hints, de }] }. Chỉ lấy khi từ khớp với kho (cùng mạo từ, cùng nghĩa).
+  async function suggests(list) {
+    var seeds = await near(list, COLS + ', suggests'), out = {};
+    list.forEach(function (w) { var v = C.verdict(w, seeds); out[w.id] = v.state === 'ok' && v.hit.suggests || []; });
+    return out;
   }
 
   // ---------- Bấm ----------
@@ -270,19 +324,20 @@
   }
 
   // ---------- Đối chiếu từ của người học với kho ----------
-  async function check(list) {
+  async function near(list, cols) {
     var want = []; list.forEach(function (w) { C.spellings(w.word).forEach(function (x) { if (want.indexOf(x) < 0) want.push(x); }); });
     var seeds = [];
     for (var i = 0; i < want.length; i += 80) {
-      var r = await A.db().from('seed_words').select(COLS).in('word', want.slice(i, i + 80)); if (r.error) throw r.error;
+      var r = await A.db().from('seed_words').select(cols).in('word', want.slice(i, i + 80)); if (r.error) throw r.error;
       seeds = seeds.concat(r.data || []);
     }
-    return list.map(function (w) { return C.verdict(w, seeds); });
+    return seeds;
   }
+  async function check(list) { var seeds = await near(list, COLS); return list.map(function (w) { return C.verdict(w, seeds); }); }
   function badge(v) {
     if (v.state === 'ok') return '<span class="tag c-blue sd-ok">' + ic('badge-check') + 'Đã xác thực</span>';
     return v.state === 'diff' ? '<span class="sd-diff"><b>Khác Kho Tageswort.</b> ' + esc(v.why.join('. ')) + '. Bạn tra lại từ này nhé.</span>' : '';
   }
 
-  window.TWSeed = { open: open, check: check, badge: badge, contribute: contribute, review: review, PAGE: PAGE };
+  window.TWSeed = { open: open, suggests: suggests, check: check, badge: badge, contribute: contribute, review: review, PAGE: PAGE };
 })();

@@ -132,6 +132,7 @@
       A.show('learn-view');
       $('next-btn').hidden = false;
       busy = false;
+      loadAsks();
       renderWord();
       run();
     } catch (e) {
@@ -177,6 +178,67 @@
     $('paused-box').hidden = false;
   }
 
+  // ---------- Hai cách đặt câu ----------
+  // 'goi_y': viết lại một câu tiếng Việt bằng tiếng Đức. Câu lấy từ AI (Prompt 1) và từ Kho Tageswort; từ chưa có gợi ý thì chỉ tự đặt.
+  // 'rieng' (mặc định): tự viết câu của mình. App nhớ lựa chọn trên máy này. 
+  // Tự đặt: AI chấm (Prompt 2). Gợi ý của kho có sẵn câu mẫu: app tự so, đúng thì vào thẳng Kho từ; khác thì sửa lại hoặc vẫn nhờ AI.
+  var ASK = 'tw_ask', askAt = 0, store = {};
+  function askMode() { try { return localStorage.getItem(ASK) === 'goi_y' ? 'goi_y' : 'rieng'; } catch (e) { return 'rieng'; } }
+  function asks(w) {
+    var own = window.TWPrompts.unpackSuggest(w.suggest_vi);
+    return (store[w.id] || []).map(function (x) { return { sentence: x.vi, hints: x.hints || [], de: x.de || [] }; }).concat(own.sentence ? [own] : []);
+  }
+  function askNow(w) { var l = asks(w); return l.length ? l[askAt % l.length] : null; }
+  function suggestion(w) { var a = askMode() === 'goi_y' && askNow(w); return a ? a.sentence : ''; } // câu đang được giao để dịch
+  function loadAsks() {
+    var my = S; store = {};
+    window.TWSeed.suggests(S.words).then(function (got) { if (S !== my) return; store = got; paintAsk(); }).catch(function () { /* mất mạng: vẫn tự đặt câu được */ });
+  }
+  function paintAsk() {
+    var w = S && S.words[S.index]; if (!w) return;
+    var n = asks(w).length, a = askNow(w), on = !!a && askMode() === 'goi_y';
+    $('l-ask').hidden = !a;
+    $('l-ask').querySelectorAll('button').forEach(function (b) { var me = b.getAttribute('data-ask') === askMode(); b.classList.toggle('on', me); b.setAttribute('aria-pressed', me); });
+    $('l-suggest').hidden = !on;
+    var self = on && a.de && a.de.length && !form.viaAi; // app tự so, không cần AI
+    ['learn-guide', 'l-lv', 'copy-p2', 'open-result'].forEach(function (id) { $(id).hidden = !!self; });
+    $('l-check').hidden = !self || recorded(); $('l-judge').innerHTML = '';
+    if (on) {
+      $('l-suggest-t').textContent = a.sentence;
+      $('l-hints').hidden = !a.hints.length;
+      $('l-hints').innerHTML = a.hints.map(function (h) { var d = document.createElement('li'); d.textContent = h; return d.outerHTML; }).join('');
+      $('l-ask-next').hidden = n < 2 || recorded(); $('l-ask-n').textContent = 'Gợi ý khác (' + (askAt % n + 1) + '/' + n + ')';
+    }
+    $('my-sentence').placeholder = on ? 'Viết câu tiếng Đức của bạn' : 'Viết xuống tất cả những gì bạn nghĩ về từ này để thành 1 câu hoàn chỉnh. Đừng sợ sai bạn nhé. Sai thì sửa mới nhớ lâu được!';
+    $('my-sentence').rows = on ? 2 : innerWidth < 360 ? 6 : innerWidth < 600 ? 5 : 3; // đủ chỗ cho lời nhắn dài
+  }
+  $('l-ask').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ask]'); if (!b) return;
+    try { localStorage.setItem(ASK, b.getAttribute('data-ask')); } catch (x) { /* bộ nhớ máy đầy: không đổi được */ }
+    paintAsk();
+  });
+  $('l-ask-next').onclick = function () { askAt++; form.viaAi = false; persist(); paintAsk(); };
+  $('l-check').onclick = async function () {
+    var a = askNow(cur()), mine = $('my-sentence').value.trim(), btn = this;
+    if (!mine) return A.say('record-msg', 'Viết câu của bạn trước rồi mới kiểm tra.');
+    A.say('record-msg', '');
+    var hit = a.de.filter(function (d) { return P.sameSentence(d, mine); })[0];
+    if (!hit) {
+      $('l-judge').innerHTML = '<div class="l-j"><small>Một cách nói đúng là</small><b lang="de">' + A.esc(a.de[0]) + '</b><p class="small">Câu của bạn khác câu này. Bạn sửa lại rồi kiểm tra lần nữa nhé.</p><button type="button" class="link small" id="l-via-ai">Câu của bạn vẫn đúng? Nhờ AI chấm</button></div>';
+      $('l-via-ai').onclick = function () { form.viaAi = true; persist(); paintAsk(); paintGuide(); };
+      $('l-judge').scrollIntoView({ block: 'center' });
+      return UI.haptic('bad');
+    }
+    btn.disabled = true;
+    try {
+      form.sentence = hit; clearGrade(); form.ai = ''; form.result = 'dung'; $('my-sentence').value = hit; $('ai-check').value = '';
+      await record();
+      btn.hidden = $('l-ask-next').hidden = true;
+      $('l-judge').innerHTML = '<div class="l-j ok"><b>Đúng rồi!</b><p class="small">' + (mine.replace(/[.!?]+$/, '') === hit.replace(/[.!?]+$/, '') ? 'Từ này đã vào Kho từ của bạn.' : 'Từ này đã vào Kho từ. Bạn nhớ chữ hoa và dấu câu như câu trên nhé.') + '</p></div>';
+    } catch (e) { form.result = ''; persist(); A.say('record-msg', A.err(e)); }
+    btn.disabled = false;
+  };
+
   // ---------- Hiển thị từ ----------
   function renderWord() {
     var w = S.words[S.index];
@@ -192,14 +254,7 @@
     $('l-prep-row').hidden = !w.prep_kasus;
     $('l-ex').textContent = w.example || '';
     $('l-exvi').textContent = w.example_vi || '';
-    var sg = window.TWPrompts.unpackSuggest(w.suggest_vi);
-    $('l-suggest').hidden = !sg.sentence;
-    $('l-suggest-t').textContent = sg.sentence;
-    $('l-hints').hidden = !sg.hints.length;
-    $('l-hints').innerHTML = sg.hints.map(function (h) {
-      var d = document.createElement('li'); d.textContent = h; return d.outerHTML;
-    }).join('');
-    $('my-sentence').placeholder = w.suggest_vi ? 'Dịch câu gợi ý sang tiếng Đức, hoặc viết câu của riêng bạn' : 'Viết 1 câu đơn giản dựa theo câu mẫu';
+    askAt = 0; paintAsk();
     $('learn-body').querySelector('.learn-card').classList.remove('hidden-de');
     paintHide(false);
 
@@ -236,7 +291,7 @@
     form.sentence = this.value; form.copied = false;
     if (had && changed) { clearGrade(); $('ai-check').value = form.ai = ''; $('check-note').textContent = ''; }
     markDirty();
-    if (had && changed) A.say('record-msg', 'Câu đã đổi nên kết quả chấm cũ được xoá. Copy Prompt 2 để chấm lại câu này.');
+    if (had && changed) { paintAsk(); A.say('record-msg', 'Câu đã đổi nên kết quả cũ được xoá. ' + ($('l-check').hidden ? 'Copy Prompt 2 để chấm lại câu này.' : 'Bấm Kiểm tra câu lần nữa.')); }
   });
   function clearGrade() {
     form.result = ''; form.corrected = ''; form.explanation = ''; form.codes = [];
@@ -283,7 +338,7 @@
   $('copy-p2').onclick = async function () {
     var sent = $('my-sentence').value.trim();
     if (!sent) return A.say('record-msg', 'Viết câu của bạn trước rồi mới copy prompt.');
-    var ok = await A.copyText(P.prompt2(S.words[S.index].word, sent, { lv: window.TWLevel.get(), meaning: S.words[S.index].meaning, suggest: P.unpackSuggest(S.words[S.index].suggest_vi).sentence }));
+    var ok = await A.copyText(P.prompt2(S.words[S.index].word, sent, { lv: window.TWLevel.get(), meaning: S.words[S.index].meaning, suggest: suggestion(S.words[S.index]) }));
     A.say('record-msg', ok ? 'Đã copy. Dán vào AI, rồi dán câu trả lời vào ô số 2.' : 'Không copy được, thử lại.', ok);
     if (ok) { form.copied = true; persist(); paintGuide(); }
   };
@@ -383,24 +438,24 @@
   function recorded() { return form.saved && (form.result === 'dung' || form.result === 'sai'); }
 
   // Ghi nhận câu đã chấm = từ vào Kho từ (ôn từ ngày mai).
+  async function record() {
+    await saveSentence();
+    var w = cur();
+    if (w.status === 'moi') {
+      var up = await db().from('words').update({ status: 'dang_hoc', due_date: localDate(1) }).eq('id', w.id);
+      if (up.error) throw up.error;
+      w.status = 'dang_hoc';
+    }
+    UI.haptic(form.result === 'dung' ? 'ok' : 'bad');
+    paintPeek();
+    UI.toast('Đã gieo hạt này');
+  }
   $('record-btn').onclick = async function () {
     if (!form.sentence.trim()) { closeResult(); return A.say('record-msg', 'Viết câu của bạn ở ô số 1 trước.'); }
     if (!form.result) return $('check-note').textContent = 'Chọn Đúng hoặc Sai trước.';
     if (form.result === 'sai' && !form.corrected.trim()) return $('check-note').textContent = 'Câu sai: nhập câu đúng trước khi ghi nhận.';
     var btn = this; btn.disabled = true;
-    try {
-      await saveSentence();
-      var w = cur();
-      if (w.status === 'moi') {
-        var up = await db().from('words').update({ status: 'dang_hoc', due_date: localDate(1) }).eq('id', w.id);
-        if (up.error) throw up.error;
-        w.status = 'dang_hoc';
-      }
-      UI.haptic(form.result === 'dung' ? 'ok' : 'bad');
-      closeResult();
-      paintPeek();
-      UI.toast('Đã gieo hạt này');
-    } catch (e) { $('check-note').textContent = A.err(e); }
+    try { await record(); closeResult(); } catch (e) { $('check-note').textContent = A.err(e); }
     finally { btn.disabled = false; }
   };
 

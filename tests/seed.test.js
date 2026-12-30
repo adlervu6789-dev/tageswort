@@ -53,4 +53,22 @@ assert.strictEqual(V('der Termin, -e', 'một cuộc hẹn').state, 'ok'); asser
 assert(/Mạo từ/.test(V('die Termin', 'cuộc hẹn').why[0])); assert(/Số nhiều/.test(V('der Termin, -en', 'cuộc hẹn').why[0])); assert(/Nghĩa/.test(V('der Termin', 'con mèo').why[0]));
 assert.deepStrictEqual(C.spellings('sich an|melden'), ['anmelden', 'Anmelden', 'sich anmelden']);
 assert.strictEqual(C.verdict(C.toRow(seed), [seed]).state, 'ok');
+// File gợi ý đặt câu: ghép đúng từ, bỏ riêng gợi ý hỏng, chặn ngữ pháp vượt trình độ.
+{
+  const H = ['tu', 'loai_tu', 'mao_tu', 'goi_y_1', 'tu_goi_y_1', 'cau_mau_1', 'goi_y_2', 'tu_goi_y_2', 'cau_mau_2', 'goi_y_3', 'tu_goi_y_3', 'cau_mau_3'];
+  const ok = ['Ngày mai tôi có hẹn.', 'ngày mai = morgen; có = haben', 'Ich habe morgen einen Termin. | Morgen habe ich einen Termin.'];
+  const rs = (cells, stored) => C.readSuggests([{ name: 'A1', rows: [H].concat(cells) }], stored || [seed]);
+  let x = rs([['Termin', 'Nomen', 'der', ...ok]]);
+  assert.deepStrictEqual(x.bad, []); assert.strictEqual(x.words[0].key, 'Termin|Nomen|der');
+  assert.deepStrictEqual(x.words[0].suggests, [{ vi: ok[0], hints: ['ngày mai = morgen', 'có = haben'], de: ['Ich habe morgen einen Termin.', 'Morgen habe ich einen Termin.'] }]);
+  const bad = (g, why) => { const y = rs([['Termin', 'Nomen', 'der', ...ok, ...g]]); assert.strictEqual(y.words[0].suggests.length, 1, why); assert(y.bad[0].why.includes(why), y.bad[0].why); };
+  bad(['Tôi vui vì có hẹn.', 'vui = froh', 'Ich bin froh, weil ich einen Termin habe.'], 'vượt trình độ A1');
+  bad(['Đây là cuộc hẹn mà tôi cần.', 'cần = brauchen', 'Das ist der Termin, den ich brauche.'], 'vượt trình độ A1');
+  bad(['Tôi có hẹn.', 'có = haben', 'Heute ist der Termin.'], 'trùng câu ví dụ'); bad([ok[0], 'có = haben', 'Heute ist der Termin.'], 'trùng gợi ý');
+  bad(['Tôi ngủ.', 'ngủ = schlafen', 'Ich schlafe.'], 'không chứa từ này'); bad(['Hẹn hôm nay.', 'hôm nay', 'Heute ist der Termin.'], 'từ gợi ý'); bad(['Hẹn hôm nay.', 'hôm nay = heute', ''], 'thiếu câu mẫu');
+  assert.strictEqual(rs([['Termin', 'Nomen', 'der', 'Có bàn, đèn và lịch hẹn.', 'bàn = der Tisch', 'Da sind der Tisch, die Lampe und der Termin.']]).bad.length, 0); // liệt kê không phải mệnh đề quan hệ
+  assert.strictEqual(rs([['Termin', 'Nomen', 'die', ...ok]]).words.length, 0); assert(C.readSuggests([{ name: 'x', rows: [['tu']] }], []).bad[0].why.includes('goi_y_1'));
+  const weil = { word: 'weil', word_type: 'Konjunktion', article: '', level: 'A1', example: 'a', example_vi: 'b' };
+  assert.strictEqual(rs([['weil', 'Konjunktion', '', 'Tôi ở nhà vì tôi ốm.', 'ốm = krank', 'Ich bin zu Hause, weil ich krank bin.']], [weil]).bad.length, 0); // chính từ đang học thì được
+}
 console.log('seed: OK');
