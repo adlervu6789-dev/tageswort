@@ -118,6 +118,57 @@
     return { state: why.length ? 'diff' : 'ok', why: why, hit: s0 };
   }
 
-  var api = { spellings: spellings, verdict: verdict, TYPES: TYPES, COLS: COLS, LEVELS: LEVELS, read: read, show: show, toRow: toRow, filter: filter, pluralEnd: pluralEnd };
+  // ---------- File gợi ý đặt câu: mỗi từ một dòng, tối đa 3 gợi ý ----------
+  var MAX = { A1: 9, A2: 13, B1: 18 }; // số từ tối đa của câu mẫu tiếng Đức
+  // Dấu hiệu ngữ pháp cao hơn trình độ của từ. Chỉ bắt những thứ nhận ra chắc bằng máy; phần còn lại nằm trong prompt.
+  var OVER = {
+    A1: [/(^|[^a-zäöüß])(weil|dass|wenn|obwohl|deshalb|deswegen|trotzdem|nachdem|bevor|während|wegen|trotz|falls|sodass|seitdem|wurden?|würden?|würdest|hätten?|wären?)(?![a-zäöüß])/i, /, (ob|als|damit|um) /, /, (der|die|das|den|dem|denen|dessen|deren) (?![A-ZÄÖÜ])/],
+    A2: [/(^|[^a-zäöüß])(obwohl|nachdem|bevor|während|trotz|falls|sodass|seitdem|indem|wurden?|worden)(?![a-zäöüß])/i, /, (damit|um) /, /, (denen|dessen|deren) /],
+    B1: [/(^|[^a-zäöüß])(sofern|infolge|hinsichtlich|angesichts|mittels|zwecks|demzufolge|wobei|wodurch)(?![a-zäöüß])/i]
+  };
+  function tooHard(level, de, word) {
+    var n = de.split(' ').length, hit = '';
+    if (MAX[level] && n > MAX[level]) return 'câu mẫu dài ' + n + ' từ, ' + level + ' tối đa ' + MAX[level];
+    (OVER[level] || []).some(function (re) { var m = re.exec(de); hit = m ? clean(m[0].replace(/[^a-zäöüß ]/gi, '')) : ''; return hit && hit.toLowerCase() !== word.toLowerCase(); });
+    return hit && hit.toLowerCase() !== word.toLowerCase() ? 'câu mẫu dùng "' + hit + '", vượt trình độ ' + level : '';
+  }
+  function seedKey(w) { return [w.word, w.word_type, w.article || ''].join('|'); }
+  // stored: các từ đang có trong kho. Trả về { words: [{ key, suggests }], bad: [{ at, word, why }] }.
+  // Gợi ý hỏng thì bỏ riêng gợi ý đó, các gợi ý khác của từ vẫn dùng được.
+  function readSuggests(sheets, stored) {
+    var by = {}, words = [], bad = [], seen = {}, found = false; stored.forEach(function (w) { by[seedKey(w)] = w; });
+    sheets.forEach(function (sh) {
+      var head = (sh.rows[0] || []).map(function (x) { return clean(x).toLowerCase(); });
+      if (head.indexOf('tu') < 0 || head.indexOf('goi_y_1') < 0) return;
+      found = true;
+      sh.rows.slice(1).forEach(function (r, i) {
+        var g = function (c) { var k = head.indexOf(c); return k < 0 ? '' : clean(r[k]); }, tu = g('tu'), at = sh.name + ', dòng ' + (i + 2), out = [];
+        if (!tu) return;
+        var type = g('loai_tu'), art = type === 'Nomen' ? dash(g('mao_tu').toLowerCase().replace(/\s*\/\s*/g, '/')) : '', key = [tu, type, art].join('|'), w = by[key];
+        var no = function (why) { bad.push({ at: at, word: tu, why: why }); };
+        if (!w) return no('kho không có từ này (so cả loại từ và mạo từ)');
+        if (seen[key]) return no('trùng với ' + seen[key]);
+        [1, 2, 3].forEach(function (n) {
+          var vi = g('goi_y_' + n), de = g('cau_mau_' + n).split('|').map(clean).filter(Boolean), raw = g('tu_goi_y_' + n), why = [];
+          if (!vi && !de.length && !raw) return;
+          var hints = raw.split(';').map(clean).filter(Boolean).map(function (h) { var p = h.split('=').map(clean); return p.length === 2 && p[0] && p[1] ? p.join(' = ') : ''; });
+          if (!vi) why.push('thiếu câu tiếng Việt'); if (!de.length) why.push('thiếu câu mẫu');
+          if (vi.length > 200 || de.some(function (d) { return d.length > 200; }) || de.length > 5) why.push('câu quá dài hoặc quá 5 cách viết');
+          if (!hints.length || hints.length > 5 || hints.indexOf('') >= 0) why.push('từ gợi ý phải có 1 đến 5 cặp dạng "này = dieser", ngăn bằng ;');
+          if (vi && (same(vi, w.example_vi) || de.some(function (d) { return same(d, w.example); }))) why.push('trùng câu ví dụ của từ');
+          if (out.some(function (o) { return same(o.vi, vi); })) why.push('trùng gợi ý khác của từ');
+          if (type === 'Nomen' && de.some(function (d) { return flat(d).toLowerCase().indexOf(flat(tu).toLowerCase().slice(0, 3)) < 0; })) why.push('câu mẫu không chứa từ này');
+          var hard = de.map(function (d) { return tooHard(w.level, d, tu); }).filter(Boolean)[0]; if (hard) why.push(hard);
+          if (why.length) no('gợi ý ' + n + ': ' + why.join('; ')); else out.push({ vi: vi, hints: hints, de: de });
+        });
+        if (out.length) { seen[key] = at; words.push({ key: key, suggests: out }); }
+      });
+    });
+    if (!found) bad.push({ at: 'File', word: '', why: 'không có trang nào có cột tu và goi_y_1' });
+    return { words: words, bad: bad };
+  }
+  function same(a, b) { var f = function (s) { return clean(s).toLowerCase().replace(/[.,!?"„“”]/g, ''); }; return f(a) === f(b); }
+
+  var api = { readSuggests: readSuggests, seedKey: seedKey, spellings: spellings, verdict: verdict, TYPES: TYPES, COLS: COLS, LEVELS: LEVELS, read: read, show: show, toRow: toRow, filter: filter, pluralEnd: pluralEnd };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.TWSeedCore = api;
 })(typeof window !== 'undefined' ? window : this);
