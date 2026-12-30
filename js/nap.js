@@ -206,7 +206,7 @@
   }
   function step3(n) {
     return '<div class="step" id="nap-s3"><div class="step-h"><span class="num">' + n + '</span> Dán câu trả lời của AI</div>' + btn('paste', ic('clipboard-copy') + 'Dán và nạp vào kho') + '<p class="muted small" style="margin:10px 0 6px">Trên AI, bấm nút Copy ở góc khung code trước. Nếu nút trên không chạy, dán vào ô này:</p>' +
-      '<label class="sr-only" for="nap-raw">Câu trả lời của AI</label><textarea id="nap-raw" data-no-umlaut rows="4" placeholder="Có ### … ### ở đầu và ###ENDE### ở cuối"></textarea><div id="nap-msg" class="msg" role="status"></div></div>';
+      '<label class="sr-only" for="nap-raw">Câu trả lời của AI</label><div class="clr"><textarea id="nap-raw" data-no-umlaut rows="4" placeholder="Có ### … ### ở đầu và ###ENDE### ở cuối"></textarea><button type="button" class="clr-b" data-clr>Xoá</button></div><div id="nap-msg" class="msg" role="status"></div></div>';
   }
   function say(ok, html) { var m = $('nap-msg'); if (!m) return; m.className = 'msg' + (ok ? ' ok' : ' err'); m.innerHTML = html; }
 
