@@ -35,4 +35,7 @@ const ways = html.split('class="mg-ways"')[1].split('</section>')[0], names = [.
 assert.deepStrictEqual([...src('first.js').matchAll(/\{ name: '([^']+)', icon/g)].map(m => m[1]), names); assert.strictEqual(names.length, 6);
 [...ways.matchAll(/data-way="(\w+)"/g)].forEach(m => assert(new RegExp('\\b' + m[1] + ': function').test(src('garden.js').split('var WAY = {')[1].split('};')[0]), m[1]));
 assert(/box\.addEventListener\('click', function \(e\) \{\s*e\.stopPropagation\(\)/.test(src('first.js')), 'cú bấm trong phần làm quen không được lọt xuống app bên dưới');
+// Bước tập với AI phải dùng đúng tên bước và tên nút của màn Chuẩn bị hạt giống.
+const prep = src('../index.html').split('id="prep-view"')[1].split('</section>')[0], guide = src('first.js').split('function sim()')[1];
+['Từ đang chuẩn bị', 'Copy prompt, dán vào AI', 'Dán câu trả lời của AI', 'Copy Prompt 1', 'Dán kết quả'].forEach(x => assert(prep.includes(x) && guide.includes(x), 'lệch với màn thật: ' + x));
 console.log('first ok');

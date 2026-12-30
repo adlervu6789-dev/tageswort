@@ -171,8 +171,7 @@
         '<p class="muted small fe-c">Các nút này nằm ngay đầu Midgard.</p>', btn('data-go="ai"', 'Tiếp tục'));
     },
     ai: function () {
-      return bar() + page('<h1 tabindex="-1">Gieo từ của riêng bạn</h1><p class="muted">Có từ trong danh sách rồi, một AI như Gemini hoặc ChatGPT tra giúp bạn. Bấm thử ba bước:</p><ol class="fe-steps">' +
-        ['Copy', 'Hỏi AI', 'Dán về'].map(function (x, i) { return '<li class="' + (S.sim === i ? 'on' : S.sim > i ? 'ok' : '') + '"' + (S.sim === i ? ' aria-current="step"' : '') + '>' + x + '</li>'; }).join('') + '</ol>' + sim(), S.sim > 2 ? btn('data-go="where"', 'Tôi hiểu rồi') : '');
+      return bar() + page('<h1 tabindex="-1">Nhờ AI tra từ giúp bạn</h1><p class="muted">Tageswort soạn sẵn câu hỏi, Gemini hoặc ChatGPT trả lời. Bạn chỉ copy và dán. Làm thử với hai từ nhé:</p>' + sim(), S.sim > 2 ? btn('data-go="where"', 'Tôi hiểu rồi') : '');
     },
     where: function () {
       return bar() + page('<h1 tabindex="-1">Mỗi ngày chỉ cần hai việc</h1>' + rows([[pl('sown'), 'Gieo hạt', 'Đặt câu với vài từ mới'], [pl('sprout'), 'Chăm cây', 'Ôn lại những từ đã gieo']]) + '<p class="fe-lab fe-gap">Khi cần, bạn tìm ở đây</p>' +
@@ -186,12 +185,19 @@
       return page('<img class="fe-medal" src="' + J.rankSrc(1, 384) + '" width="176" height="176" alt=""><p class="fe-k">Mức 1 trên 7</p><h1 tabindex="-1">' + esc(J.title(1)) + '</h1><p>' + esc(t[0]) + '</p><div class="fe-who">' + av() + '<span>' + esc(S.name) + '</span></div><p class="fe-q">' + esc(t[1]) + '</p>', btn('data-fe="end"', 'Lên đường'));
     }
   };
+  // Tập với AI: ba khung đánh số, cùng thứ tự và cùng tên nút với màn Chuẩn bị hạt giống (#prep-view).
   function sim() {
-    function card(cls, icon, head, body) { return '<div class="card fe-sim ' + cls + '"><div class="fe-sh">' + ic(icon) + head + '</div><div class="fe-si">' + body + '</div></div>'; }
-    if (S.sim === 0) return card('', 'feather', 'Trong Tageswort', '<p class="fe-lab">Từ bạn vừa gặp</p><div class="fe-list" lang="de">Bahnhof<br>Fahrkarte</div>' + btn('data-fe="sim"', 'Copy prompt', 'clipboard-copy'));
-    if (S.sim === 1) return card('ai', 'message-circle', 'Trong Gemini hoặc ChatGPT', '<span class="fe-bub">Prompt vừa dán, có Bahnhof, Fahrkarte</span><div class="fe-code" lang="de">WORT: der Bahnhof, -¨e<br>BEDEUTUNG: nhà ga<br>WORT: die Fahrkarte, -n<br>BEDEUTUNG: vé tàu xe …</div>' + btn('data-fe="sim"', 'Copy câu trả lời', 'clipboard-copy'));
-    if (S.sim === 2) return card('', 'feather', 'Quay lại Tageswort', '<p class="muted fe-mid">Câu trả lời đã nằm trong bộ nhớ tạm của máy. Giờ chỉ cần dán vào đây.</p>' + btn('data-fe="sim"', 'Dán kết quả', 'clipboard-paste'));
-    return card('done', 'circle-check', 'Hai hạt mới, sẵn sàng để gieo', [['der Bahnhof, -¨e', 'nhà ga'], ['die Fahrkarte, -n', 'vé tàu xe']].map(function (x) { return '<div class="fe-w">' + pl('seed') + '<span><b lang="de">' + x[0] + '</b><small class="muted">' + x[1] + '</small></span></div>'; }).join('') + '<p class="muted small fe-mid">Đây chỉ là tập thử. Lúc gieo từ của bạn, AI cũng chấm câu theo cách này.</p>');
+    function step(n, title, state, body) {
+      return '<div class="step fe-step ' + state + '"' + (state === 'on' ? ' aria-current="step"' : '') + '><div class="step-h"><span class="num">' + n + '</span>' + title + (state === 'ok' ? ic('check') : '') + '</div>' + (body ? '<div class="fe-si">' + body + '</div>' : '') + '</div>';
+    }
+    var k = S.sim, two, three = '';
+    if (k === 0) two = '<p>Prompt là lời nhắn soạn sẵn, nhờ AI tra hai từ ở trên. Bạn không phải tự viết gì.</p>' + btn('data-fe="sim"', 'Copy Prompt 1', 'clipboard-copy');
+    if (k === 1) two = '<p>Mở Gemini hoặc ChatGPT, dán vào ô chat rồi gửi. AI sẽ trả lời như thế này:</p><div class="fe-ai"><small>' + ic('message-circle') + 'Gemini, ChatGPT…</small><span class="fe-bub">Prompt 1 bạn vừa dán</span><div class="fe-code" lang="de">WORT: der Bahnhof, -¨e<br>BEDEUTUNG: nhà ga<br>WORT: die Fahrkarte, -n<br>BEDEUTUNG: vé tàu xe …</div></div>' + btn('data-fe="sim"', 'Copy câu trả lời', 'clipboard-copy');
+    if (k === 2) three = '<p>Quay lại Tageswort rồi bấm nút này. App tự đọc câu trả lời.</p>' + btn('data-fe="sim"', 'Dán kết quả', 'clipboard-paste');
+    if (k > 2) three = '<p><b>Xong! Hai hạt mới đã sẵn sàng để gieo.</b></p>' + [['der Bahnhof, -¨e', 'nhà ga'], ['die Fahrkarte, -n', 'vé tàu xe']].map(function (x) { return '<div class="fe-w">' + pl('seed') + '<span><b lang="de">' + x[0] + '</b><small class="muted">' + x[1] + '</small></span></div>'; }).join('') + '<p class="muted small">Đây chỉ là tập thử, hai từ này chưa vào vườn của bạn.</p>';
+    return step(1, 'Từ đang chuẩn bị <span class="count">2 từ</span>', 'ok', '<div class="fe-eg" lang="de"><span>Bahnhof</span><span>Fahrkarte</span></div>') +
+      step(2, 'Copy prompt, dán vào AI', k < 2 ? 'on' : 'ok', two) +
+      step(3, 'Dán câu trả lời của AI', k < 2 ? 'off' : k > 2 ? 'ok' : 'on', three);
   }
 
   // ---------- Mở, đóng, chuyển bước ----------
@@ -345,7 +351,7 @@
   var DO = {
     leave: leave, end: end, check: check1,
     say: function () { root.twSpeak(WORDS[S.word].say); },
-    sim: function () { S.sim += 1; show('ai', true); },
+    sim: function () { S.sim += 1; show('ai', true); var e = box.querySelectorAll('.fe-step')[S.sim < 2 ? 1 : 2]; e.scrollIntoView({ block: 'nearest' }); var b = box.querySelector(S.sim > 2 ? '.fe-foot .btn' : '.fe-si .btn'); if (b) b.focus({ preventScroll: true }); },
     fix: function () { S.text = $('fe-sen').value = WORDS[S.word].ok[0]; check1(); },
     roll: function (b) {
       var n; do n = NAMES[dice(NAMES.length)]; while (n[0] === S.name);
