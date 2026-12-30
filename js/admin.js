@@ -68,7 +68,7 @@
       'Sổ lỗi là dữ liệu riêng của từng người học, không có nội dung chung.', 'Bài đọc do người học tạo với AI theo chủ đề và trình độ, chưa có kho bài chung.', 'Chưa có bài học.', 'Chưa có bài học.',
       (S ? S.PARTS.length : 21) + ' phần nói có sẵn trong app.', 'Người học luyện đề đọc theo dạng Goethe, ÖSD, telc với AI.'][n - 1] + (n === 1 || n === 4 ? '' : ' Giới này chưa có chức năng nạp file.');
   }
-  var V = null, F = null, K = null; // số liệu chung, góp ý chưa xong, số từ trong kho
+  var V = null, F = null, K = null, S = null; // số liệu chung, góp ý chưa xong, số từ trong kho, chuỗi ngày học
   function num(n, label, note) { return '<div><b>' + n + '</b><span>' + label + '</span>' + (note ? '<small>' + note + '</small>' : '') + '</div>'; }
   function hours(sec) { return sec < 3600 ? Math.round(sec / 60) + ' phút' : (Math.round(sec / 360) / 10).toLocaleString('vi-VN') + ' giờ'; }
   function todo(el, n, unit) {
@@ -81,15 +81,16 @@
   }
   function waiting(k) { return F && F.filter(function (f) { return window.TWFeedback.fits(f, k); }).length; }
   async function loadAll() {
-    var out = await Promise.all([db().rpc('admin_overview'), db().from('feedback').select('id, kind, page, status').neq('status', 'xong').order('created_at', { ascending: false }).limit(1000)]);
+    var out = await Promise.all([db().rpc('admin_overview'), db().from('feedback').select('id, kind, page, status').neq('status', 'xong').order('created_at', { ascending: false }).limit(1000), db().rpc('admin_streaks')]);
     if (out[0].error) throw out[0].error; if (out[1].error) throw out[1].error;
-    V = out[0].data; F = out[1].data || [];
+    V = out[0].data; F = out[1].data || []; S = out[2].error ? null : out[2].data; // thiếu chuỗi ngày thì các số khác vẫn hiện
   }
   function paintHome() {
     var d = new Date(), days = V.days_7d || [], max = Math.max.apply(null, days.map(function (x) { return x.users; }).concat(1));
     $('ad-date').textContent = LONG[d.getDay()] + ', ' + d.getDate() + '/' + (d.getMonth() + 1);
     $('ad-nums').innerHTML = num(V.users, 'người học', V.new_7d ? '+' + V.new_7d + ' trong 7 ngày' : 'chưa có người mới') + num(V.active_today, 'học hôm nay') +
       num(V.active_7d, 'học trong 7 ngày') + num(hours(V.seconds_7d), 'tổng giờ học, 7 ngày');
+    $('ad-streaks').innerHTML = '<p>Người đang học liên tục</p><div class="ad-nums">' + [3, 7, 14, 30].map(function (d) { return num(S ? S['d' + d] : '–', 'từ ' + d + ' ngày'); }).join('') + '</div>';
     todo($('ad-n-tu'), waiting('tu'), 'từ'); todo($('ad-n-loi'), waiting('loi'), 'lỗi'); todo($('ad-n-gop-y'), waiting('gop-y'), 'góp ý'); todo($('ad-n-bao-cao'), V.reports, 'báo cáo');
     $('ad-posts-n').textContent = V.posts ? V.posts + ' bài đang hiện. Đăng bài, xoá bài vi phạm' : 'Chưa có bài nào';
     $('ad-days').innerHTML = '<div class="bars">' + days.map(function (x, i) { return '<i class="' + (i === 6 ? 'now' : '') + '" style="height:' + Math.max(4, Math.round(x.users / max * 100)) + '%" title="' + x.users + ' người"></i>'; }).join('') + '</div>' +
