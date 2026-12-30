@@ -142,19 +142,22 @@
     var list = news(old || { b: [], t: 1 }, J);
     // Máy mới của người đã có nhiều huy hiệu: không mở lại từng truyện cũ.
     if (!old && list.length > 2) list = [];
-    list = list.concat(openings(old, J));
+    list = list.concat(openings(old, J)).filter(function (k) { return !seen[owner + k]; });
     queue(keep(old, J).concat(list));
     unlock();
-    if (list.length && !root.TWTale.isOpen()) root.TWUi.toast('Có câu chuyện mới đang chờ bạn ở Cửu Giới');
+    if (list.length && !root.TWTale.isOpen() && !root.TWFirst.isOpen()) root.TWUi.toast('Có câu chuyện mới đang chờ bạn ở Cửu Giới');
   }
   // Túi hạt giống những truyện chưa xem (q), lưu trên máy để không mất khi đang học dở.
   function queue(q) {
     try { localStorage.setItem('tw_journey_' + owner, JSON.stringify({ b: J.badges.map(function (b) { return b.realm + '-' + b.n; }), t: J.title, v: 2, q: q })); } catch (e) { /* trình duyệt chặn lưu tạm: bỏ qua */ }
   }
   function waiting() { try { return JSON.parse(localStorage.getItem('tw_journey_' + owner)).q || []; } catch (e) { return []; } }
+  // Truyện vừa xem ở nơi khác (Lữ Khách trong js/first.js): không mở lại, kể cả khi danh sách tải xong sau.
+  var seen = {};
+  function met(key) { seen[uid() + key] = 1; if (ready()) queue(waiting().filter(function (k) { return k !== key; })); }
   // Mở truyện đang chờ. Chỉ mở ở màn nghỉ (Cửu Giới, trong một giới, Hồ sơ), không cắt ngang lúc học.
   function unlock() {
-    if (!ready() || root.TWTale.isOpen() || document.querySelector('.modal:not([hidden])')) return;
+    if (!ready() || root.TWFirst.isOpen() || root.TWTale.isOpen() || document.querySelector('.modal:not([hidden])')) return;
     var el = document.querySelector('#main > section:not(.hidden)');
     if (!el || !/^(home|realm|hs)-view$/.test(el.id)) return;
     root.TWTale.open(waiting(), { seen: function (key) { queue(waiting().filter(function (k) { return k !== key; })); } });
@@ -327,6 +330,6 @@
     var q = waiting(), left = q.slice(q.indexOf(key) + 1).filter(function (k) { return /^\d-\d$/.test(k) && +k[0] === n; }).length;
     return A().isOwner() ? +key[2] : mine(J, n).length - (q.indexOf(key) < 0 ? 0 : left);
   };
-  api.load = load; api.view = view; api.unlock = unlock; api.paintRealm = paintRealm; api.paintHoso = paintHoso;
+  api.load = load; api.view = view; api.unlock = unlock; api.met = met; api.paintRealm = paintRealm; api.paintHoso = paintHoso;
   root.TWJourney = api;
 })(typeof window !== 'undefined' ? window : globalThis);

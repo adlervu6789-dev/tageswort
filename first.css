@@ -1,0 +1,78 @@
+/* Lần đầu vào Cửu Giới (js/first.js): lớp phủ toàn màn hình, dùng màu của chủ đề đang chọn. */
+.fe-lock, .fe-lock body { overflow: hidden; }
+.fe { position: fixed; inset: 0; z-index: 55; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: var(--amb), var(--bg); background-color: var(--bg); color: var(--text); }
+.fe[hidden] { display: none; }
+.fe-in { max-width: 480px; min-height: 100%; margin: 0 auto; display: flex; flex-direction: column; padding-top: env(safe-area-inset-top); animation: fe-in .35s ease; }
+@keyframes fe-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.fe h1, .fe-ct, .fe-q, .fe-seed b, .fe-word b, .fe-de, .fe-w b { font-family: "Lora", Georgia, serif; font-weight: 700; letter-spacing: -.01em; }
+.fe h1 { font-size: 29px; line-height: 1.16; margin: 0 0 8px; outline: none; text-wrap: balance; overflow-wrap: anywhere; }
+.fe p { margin: 0 0 12px; font-size: 16px; line-height: 1.5; } .fe p.small { font-size: 14px; line-height: 1.45; }
+.fe .btn { margin: 0; }
+.fe-body { flex: 1; padding: 18px 20px 12px; }
+.fe-foot { position: sticky; bottom: 0; z-index: 3; padding: 14px 20px calc(env(safe-area-inset-bottom) + 18px); background: linear-gradient(transparent, var(--bg) 26%); } .fe-foot .msg { margin: 0 0 10px; }
+body.uml-on .fe-foot { position: static; padding-bottom: calc(var(--uml-h, 58px) + 18px); }
+.fe-link { display: block; min-height: 44px; margin: 4px auto -8px; padding: 0 16px; border: 0; background: none; font: inherit; font-size: 15px; color: var(--muted); cursor: pointer; }
+.fe-c { text-align: center; } .fe-gap { margin-top: 20px !important; } .fe-mid { margin: 0 !important; }
+.fe .fe-lab { display: block; margin: 0 0 8px; font-size: 15px; font-weight: 600; color: var(--text); }
+.fe-wait { flex: 1; display: grid; place-items: center; }
+.fe-top { display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding: 8px 20px 0; } .fe-top button { min-height: 44px; border: 0; background: none; padding: 0 0 0 8px; font: inherit; font-size: 15px; color: var(--muted); cursor: pointer; }
+.fe-over { margin-bottom: -52px; position: relative; z-index: 2; } .fe-over button { padding: 0 14px; border-radius: 22px; background: var(--surface); color: var(--text); }
+.fe-bar { flex: 1; display: flex; gap: 5px; } .fe-bar i { flex: 1; height: 5px; border-radius: 3px; background: var(--line-strong); } .fe-bar i.on { background: var(--amber, var(--accent)); }
+
+/* Đặt tên */
+.fe-hero { height: clamp(140px, 27vh, 230px); margin-bottom: -14px; background: url(img/brand/lu-khach-rung-thieng.webp) 22% 40% / cover; -webkit-mask: linear-gradient(#000 60%, transparent); mask: linear-gradient(#000 60%, transparent); }
+html[data-skin="binh-minh"] .fe-hero { background-image: url(img/brand/lu-khach-binh-minh.webp); } html[data-skin="cuc-quang"] .fe-hero { background-image: url(img/brand/lu-khach-cuc-quang.webp); }
+.fe input:not([type="file"]) { width: 100%; height: 58px; margin: 0; padding: 0 18px; border: 1.5px solid var(--line-strong); border-radius: 18px; background: var(--input-bg); color: var(--text); font: inherit; font-size: 18px; font-weight: 600; } .fe input::placeholder { color: var(--muted); font-weight: 400; opacity: .85; }
+.fe-nm { position: relative; } .fe .fe-nm input { padding-right: 66px; }
+.fe-nm button { position: absolute; right: 6px; top: 6px; width: 46px; height: 46px; display: grid; place-items: center; border: 0; border-radius: 14px; background: var(--surface2); color: var(--accent); cursor: pointer; } .fe-nm .ic { width: 26px; height: 26px; }
+.fe-nm .spin .ic { animation: fe-roll .45s cubic-bezier(.22, 1, .36, 1); } @keyframes fe-roll { from { transform: rotate(-200deg) scale(.8); } to { transform: none; } }
+.fe p.fe-mean { min-height: 44px; margin: 8px 4px 6px; font-size: 15px; color: var(--accent); } .fe p.fe-mean.bad { color: var(--bad); }
+.fe-sug { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; } .fe-sug:empty { display: none; }
+.fe-sug button { min-height: 44px; max-width: 100%; padding: 6px 15px; border: 1.5px solid var(--accent); border-radius: 22px; background: var(--surface2); color: var(--text); font: inherit; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; cursor: pointer; }
+#pf-sug { margin: 10px 0 0; }
+
+/* Avatar */
+.fa { position: relative; display: block; flex: none; width: var(--s, 76px); height: var(--s, 76px); border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 28%, rgba(255,255,255,.26), transparent 62%), var(--c, #2F7D5B); }
+.fa img, .fa i { position: absolute; inset: 0; width: 100%; height: 100%; } .fa img { object-fit: cover; } .fa i { background: url(img/cuu-gioi/con-vat.webp) 0 0 / 600% 500% no-repeat; }
+.fe-pre { position: sticky; top: 0; z-index: 4; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 14px 18px; margin: -18px -20px 14px; padding: 20px 20px 14px; background: linear-gradient(var(--bg) 90%, transparent); }
+.fe-pre .fa { --s: 104px; box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--amber, var(--accent)); } .fe-pre h1 { font-size: 23px; }
+.fe-mini { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 16px; border: 1px solid var(--line-strong); border-radius: 22px; background: var(--surface2); color: var(--text); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.fe-sw { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.fe-sw button { height: 44px; border: 0; padding: 0; background: none; display: grid; place-items: center; cursor: pointer; }
+.fe-sw button::before { content: ""; width: 32px; height: 32px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 1px rgba(128,128,128,.4); } .fe-sw button[aria-pressed="true"]::before { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--amber, var(--accent)); }
+.fe-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px 4px; }
+.fe-pick { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 4px 0; border: 0; background: none; font: inherit; font-size: 13px; line-height: 1.2; color: var(--muted); cursor: pointer; } .fe-pick .fa { --s: min(50px, 13vw); }
+.fe-pick[aria-pressed="true"] { color: var(--text); font-weight: 600; } .fe-pick[aria-pressed="true"] .fa { box-shadow: 0 0 0 2px var(--bg), 0 0 0 5px var(--amber, var(--accent)); }
+.fe-own { position: relative; display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; margin: 18px 0 12px; border: 1.5px dashed var(--muted); border-radius: 24px; font-size: 15px; font-weight: 600; cursor: pointer; }
+.fe-own input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; } .fe-own:focus-within { outline: 3px solid var(--accent); }
+
+/* Hướng dẫn */
+.fe-rl { padding: 4px 14px; } .fe-rl > div, .fe-rl > button { display: flex; align-items: center; gap: 13px; width: 100%; padding: 11px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
+.fe-rl > * + * { border-top: 1px solid var(--line); } .fe-rl img { flex: none; border-radius: 14px; } .fe-rl b { display: block; font-size: 17px; line-height: 1.25; } .fe-rl small { display: block; font-size: 14px; line-height: 1.35; color: var(--muted); } .fe-rl button { cursor: pointer; } .fe-rl button .ic { margin-left: auto; width: 24px; height: 24px; color: var(--accent); } .fe-rl .pl { width: 38px; height: 38px; margin: 0 3px; } .fe-rl .tile { width: 44px; height: 44px; }
+.fe-first { border-radius: 14px; animation: fe-glow 1.8s ease-in-out infinite; } @keyframes fe-glow { 50% { background: var(--accent-bg); } }
+.fe-lock-g { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; text-align: center; font-size: 13px; line-height: 1.3; color: var(--muted); } .fe-lock-g img { width: 44px; height: 44px; display: block; margin: 0 auto 5px; border-radius: 13px; filter: grayscale(.8) brightness(.8); } .fe-lock-g .on img { filter: none; } .fe-lock-g b { display: block; font-weight: 600; color: var(--text); }
+.fe-seed { display: flex; align-items: center; gap: 14px; width: 100%; margin: 0 0 12px; padding: 16px; color: inherit; font: inherit; text-align: left; cursor: pointer; } .fe-seed .pl { width: 48px; height: 48px; } .fe-seed b { display: block; font-size: 22px; line-height: 1.2; }
+.fe-word { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px; } .fe-word > div { flex: 1; } .fe-word b { font-size: 26px; line-height: 1.2; margin-right: 10px; } .fe-word p { margin: 4px 0 0; } .fe-word .icon-round { width: 46px; height: 46px; flex: none; }
+.fe p.fe-k { margin: 0 0 2px; font-size: 14px; font-weight: 600; color: var(--accent); } .fe h1.fe-ask { font-size: 21px; line-height: 1.35; margin-bottom: 10px; }
+.fe-hints { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 14px; padding: 0; list-style: none; } .fe-hints li { padding: 5px 11px; border-radius: 14px; background: var(--surface2); font-size: 14px; } .fe-hints b { color: var(--accent); }
+.fe-r { margin-top: 14px; padding: 14px 16px; border-radius: 18px; background: var(--ok-bg); animation: fe-in .3s; } .fe-r.no { background: var(--gold-bg); } .fe-r .fe-de { display: block; margin: 3px 0; font-size: 18px; line-height: 1.35; } .fe-r p:last-child { margin: 0; }
+.fe-halo { display: grid; place-items: center; height: 200px; background: radial-gradient(closest-side, var(--accent-bg), transparent); } .fe-halo .pl { width: 150px; height: 150px; animation: fe-pop .7s cubic-bezier(.22, 1, .36, 1); } @keyframes fe-pop { from { opacity: 0; transform: translateY(-50px) scale(.6); } to { opacity: 1; transform: none; } }
+.fe-c .card { padding: 16px; } .fe-st { display: grid; grid-template-columns: repeat(4, 1fr); margin: 14px 0; font-size: 14px; color: var(--muted); } .fe-st .pl { width: 44px; height: 44px; margin: 0 auto 4px; } .fe-st .on { color: var(--accent); font-weight: 600; }
+.fe-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; text-align: center; font-size: 14px; color: var(--muted); } .fe-steps li { padding: 7px 2px; border-radius: 13px; background: var(--surface); } .fe-steps li.on { background: var(--primary); color: var(--on-primary); font-weight: 700; } .fe-steps li.ok { color: var(--accent); }
+.fe-sim { padding: 0; overflow: hidden; } .fe-sh { display: flex; align-items: center; gap: 8px; padding: 11px 16px; border-bottom: 1px solid var(--line); font-size: 14px; font-weight: 600; } .fe-si { min-height: 236px; display: flex; flex-direction: column; gap: 12px; padding: 16px; animation: fe-in .35s; } .fe-si .btn { margin-top: auto; } .fe-si .fe-lab { margin: 0; } .fe-list { font-size: 17px; line-height: 1.6; }
+.fe .fe-sim.ai { background: #F6F6F4; color: #20211F; } .fe-sim.ai .fe-sh { border-color: #DEDED8; } .fe-bub { align-self: flex-end; max-width: 85%; padding: 9px 14px; border-radius: 18px; background: #E3E8E4; font-size: 14px; } .fe-code { padding: 12px 14px; border-radius: 14px; background: #22282A; color: #EDF1EE; font: 13px/1.55 ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
+.fe-w { display: flex; align-items: center; gap: 11px; padding: 8px 12px; border-radius: 14px; background: var(--surface2); } .fe-w .pl { width: 32px; height: 32px; } .fe-w b { display: block; font-size: 17px; line-height: 1.2; } .fe-w small { font-size: 14px; }
+
+/* Lữ Khách */
+.fe-cover-b { position: relative; flex: 1; width: 100%; min-height: 480px; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 24px calc(env(safe-area-inset-bottom) + 34px); border: 0; text-align: center; color: var(--text); font: inherit; cursor: pointer; background: linear-gradient(transparent 40%, var(--bg) 73%), url(img/brand/lu-khach-rung-thieng.webp) 27% 0 / auto 74% no-repeat; }
+html[data-skin="binh-minh"] .fe-cover-b { background-image: linear-gradient(transparent 40%, var(--bg) 73%), url(img/brand/lu-khach-binh-minh.webp); } html[data-skin="cuc-quang"] .fe-cover-b { background-image: linear-gradient(transparent 40%, var(--bg) 73%), url(img/brand/lu-khach-cuc-quang.webp); }
+.fe-ct { font-size: 27px; line-height: 1.25; overflow-wrap: anywhere; } .fe-cover-b small { margin-top: 14px; font-size: 15px; color: var(--muted); }
+.at-gate .fe-in { justify-content: center; text-align: center; } .at-gate .fe-body { flex: none; padding-top: 38px; } .at-gate h1 { font-size: 34px; } .at-gate p { max-width: 34ch; margin-left: auto; margin-right: auto; } .at-gate p.fe-k { margin: 14px auto 2px; }
+.fe-medal { width: 176px; height: 176px; animation: fe-pop2 .9s cubic-bezier(.22, 1, .36, 1); } @keyframes fe-pop2 { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+.fe-who { display: inline-flex; align-items: center; gap: 10px; max-width: 100%; margin: 4px 0 0; padding: 6px 16px 6px 6px; border-radius: 30px; background: var(--surface2); font-weight: 600; text-align: left; overflow-wrap: anywhere; } .fe-who .fa { --s: 42px; } .fe p.fe-q { margin-top: 16px; font-size: 20px; line-height: 1.35; }
+
+/* Ô gợi ý việc đầu tiên ở Cửu Giới */
+#fe-next { margin-bottom: 14px; padding: 18px; border-color: var(--amber, var(--accent)); } #fe-next h2 { margin: 0; font: 700 21px/1.2 "Lora", Georgia, serif; } #fe-next .btn { margin: 0; }
+@media (max-width: 350px) { .fe h1 { font-size: 26px; } .fe-body, .fe-foot { padding-left: 16px; padding-right: 16px; } .fe-pre { margin-inline: -16px; padding-inline: 16px; } .fe-pre .fa { --s: 84px; } }
+@media (min-width: 700px) { .fe-in { min-height: min(100%, 900px); } .fe-hero { border-radius: 0 0 26px 26px; background-position: 22% 30%; } }
+@media (prefers-reduced-motion: reduce) { .fe *, .fe-in { animation: none !important; } }

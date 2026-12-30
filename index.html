@@ -22,9 +22,10 @@
   <link rel="stylesheet" href="style.css?v=16bdf90a45">
   <link rel="stylesheet" href="glass.css?v=bab67f7b14">
   <link rel="stylesheet" href="themes.css?v=561cb9d196">
+  <link rel="stylesheet" href="first.css?v=9ec4f68d7c">
 </head>
 <body>
-  <script src="js/icons.js?v=26cca35f1e"></script>
+  <script src="js/icons.js?v=adee471c3d"></script>
   <div class="home-art" aria-hidden="true"></div>
   <main id="main">
     <button type="button" class="icon-round hdr-search" id="hdr-search" data-open-search aria-label="Tra cứu từ đã nạp" hidden><svg class="ic"><use href="#i-search"/></svg></button>
@@ -78,6 +79,7 @@
       <div class="home-grid">
         <div class="home-a">
           <div id="home-msg" class="msg"></div>
+          <div class="card" id="fe-next" hidden></div>
           <div class="card tb-card" id="time-board"><p class="muted small" style="margin:0">Đang tính thời gian học…</p></div>
           <div class="card hlist" id="home-admin" hidden>
             <button type="button" class="hrow" id="open-admin"><span class="tile hc-b"><svg class="ic"><use href="#i-shield"/></svg></span><span class="h-t"><b>Quản trị</b><small id="open-admin-n">Số liệu, góp ý, báo cáo, phân quyền</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
@@ -192,6 +194,7 @@
         <li><b>Thực dụng</b><span>Học là để dùng. Một từ chỉ vào Kho từ khi bạn đã tự đặt câu với nó.</span></li>
         <li><b>Mỗi ngày vun đắp, tạo nên kết quả lớn</b><span>Mỗi từ học được là một chiếc lá. Ngày nối ngày, lá thành tán cây.</span></li>
       </ol></div>
+      <p class="muted small">Hình con vật ở avatar: Microsoft Fluent Emoji, <a href="img/cuu-gioi/con-vat-LICENSE.txt" target="_blank" rel="noopener">giấy phép MIT</a>.</p>
     </section>
 
     <!-- Bên trong một giới: menu con. Tên giới lấy từ ô ở Trang chủ (js/app.js). -->
@@ -373,6 +376,12 @@
           <li><span>3</span><div><b>Chăm cây</b><small>Ôn lại để hạt nảy mầm rồi ra hoa. Muốn ôn bao nhiêu cũng được.</small></div></li>
         </ol>
         <p class="muted small">Hạt chỉ được gieo khi bạn đã tự đặt câu với từ đó. Học đến đâu, dùng ngay đến đó.</p>
+        <button type="button" class="btn sec" id="guide-again"><svg class="ic"><use href="#i-play"/></svg>Xem lại phần làm quen</button>
+      </div>
+
+      <div class="sec-h">Tên và avatar</div>
+      <div class="card gd-list">
+        <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-dices"/></svg></span><div><b>Nhân vật của bạn</b><ul><li>Lần đầu vào Cửu Giới, bạn đặt tên hoặc bấm <b>xúc sắc</b> để nhận một tên gợi ý, rồi chọn avatar: 30 con vật với 8 màu nền, hoặc ảnh của bạn.</li><li>Mỗi người một tên. Tên đã có người dùng thì app gợi ý tên còn trống có thêm số.</li><li>Đổi tên và avatar bất cứ lúc nào trong <b>Cài đặt</b>, mục Hồ sơ.</li></ul></div></div>
       </div>
 
       <div id="guide-plan" data-plan hidden>
@@ -530,11 +539,13 @@
         <div class="set-group mode-box pf-box">
           <div class="pf-row"><span id="pf-av"></span>
             <div class="pf-acts"><button type="button" class="btn sec sm" id="pf-pick"><svg class="ic"><use href="#i-image"/></svg>Đổi ảnh đại diện</button>
+              <button type="button" class="btn sec sm" id="pf-animal"><svg class="ic"><use href="#i-dices"/></svg>Chọn con vật</button>
               <button type="button" class="link small" id="pf-remove" hidden>Xoá ảnh</button>
               <input type="file" id="pf-file" accept="image/*" hidden></div></div>
           <p class="timer-hint">Ảnh và tên hiện ở Cửu Giới và Valkyrie.</p>
           <div class="mode-h">Tên hiển thị</div>
           <div class="row" style="gap:8px"><input id="pf-nick" maxlength="24" placeholder="VD: Adler" autocomplete="nickname" style="flex:1"><button type="button" class="btn sec" id="pf-nick-save" style="width:auto">Lưu</button></div>
+          <div class="fe-sug" id="pf-sug"></div>
           <div id="pf-msg" class="msg"></div>
         </div>
         <div class="sec-h">Giao diện</div>
@@ -1322,6 +1333,8 @@
     </div>
     <div class="tb-me"><button type="button" class="me-av" data-me aria-label="Hồ sơ và cài đặt"></button></div>
   </nav>
+  <!-- Lần đầu vào Cửu Giới (js/first.js) -->
+  <div class="fe" id="first" role="dialog" aria-modal="true" aria-label="Làm quen với Tageswort" hidden></div>
   <div class="toast" id="toast" role="status" aria-live="polite"><svg class="ic"><use href="#i-circle-check"/></svg><span id="toast-text"></span></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -1348,10 +1361,10 @@
   <script src="js/timeboard.js?v=4fd361b1c4"></script>
   <script src="js/stories.js?v=109c4a3364"></script>
   <script src="js/tale.js?v=20dc895a4f"></script>
-  <script src="js/journey.js?v=5aa1b1ee72"></script>
+  <script src="js/journey.js?v=41036379cd"></script>
   <script src="js/garden-core.js?v=81ffb99847"></script>
   <script src="js/realm.js?v=de5d8a73ab"></script>
-  <script src="js/app.js?v=c59c500e94"></script>
+  <script src="js/app.js?v=377ebd1438"></script>
   <script src="js/srs.js?v=d959ca10c6"></script>
   <script src="js/photo-core.js?v=12e5db32c5"></script>
   <script src="js/photo.js?v=82418e02f6"></script>
@@ -1370,7 +1383,8 @@
   <script src="js/notes.js?v=a61f62d16a"></script>
   <script src="js/feedback.js?v=d7509b115f"></script>
   <script src="js/community.js?v=8cc56f1837"></script>
-  <script src="js/profile.js?v=a8e05a0d24"></script>
+  <script src="js/profile.js?v=828bbeeeca"></script>
+  <script src="js/first.js?v=66ecde2ec7"></script>
   <script src="js/admin.js?v=5d08dc815b"></script>
   <script src="js/account.js?v=e6be68efd3"></script>
   <script src="js/lesen.js?v=09b18c8e72"></script>
@@ -1379,6 +1393,6 @@
   <script src="js/grammar.js?v=aea7719d57"></script>
   <script src="js/nap.js?v=e87ca61f75"></script>
   <script src="js/hoso.js?v=fbd868bd28"></script>
-  <script src="js/auth.js?v=ca3eadbf88"></script>
+  <script src="js/auth.js?v=96b4692c54"></script>
 </body>
 </html>
