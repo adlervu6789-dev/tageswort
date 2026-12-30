@@ -9,6 +9,10 @@ const src = f => fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8');
  ['sprechen.js', /async function open\(\) \{\n\s*if \(!window\.TWOpen\.guard\(8\)\) return;/],
  ['sprechen.js', /async function openTask\(n, id\) \{\n.*TWOpen\.guard/],
  ['nap.js', /ar === 'noi' && !window\.TWOpen\.guard\(8\)/]].forEach(x => assert(x[1].test(src(x[0])), x[0] + ' thiếu kiểm tra khoá'));
+// Chủ app ở vai trò Admin vào được mọi giới, vai trò Người dùng thì không.
+globalThis.TWApp = { isOwner: () => true }; assert(O.is(5) && O.is(9));
+globalThis.TWApp = { isOwner: () => false }; assert(!O.is(5));
+delete globalThis.TWApp;
 // Trình độ chung và việc nên luyện bỏ qua kỹ năng đang khoá.
 const N = require('../js/nap-core.js');
 assert(!N.profile({ skip: ['doc', 'noi'] }).steps.some(s => s.k === 'doc' || s.k === 'noi'));
