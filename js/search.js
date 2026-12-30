@@ -82,7 +82,7 @@
     lastQ = q;
     var box = $('search-results');
     if (q.length < 2) { box.innerHTML = '<p class="muted">Gõ ít nhất 2 ký tự.</p>'; return; }
-    var COLS = 'id, word, word_type, ipa, meaning, prep_kasus, example, example_vi, status, due_date, lapses, reviews(correct, question_type, reviewed_at)';
+    var COLS = 'id, word, word_type, ipa, meaning, prep_kasus, example, example_vi, status, due_date, lapses, reflex_answers(correct, created_at), fruits(step, due_date, picked_at), reviews(correct, question_type, reviewed_at)';
     var like = '%' + q + '%', today = window.TWSrs.localDate(0);
     var res = await A.db().from('words')
       .select(COLS)

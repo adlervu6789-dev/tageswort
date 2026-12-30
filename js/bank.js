@@ -17,7 +17,7 @@
     var lookups = reviews.length - real.length;
     var last = reviews.reduce(function (m, r) { return !m || r.reviewed_at > m ? r.reviewed_at : m; }, '');
     var today = S.localDate(0);
-    var g = G.grow(real.slice().sort(function (a, b) { return a.reviewed_at < b.reviewed_at ? -1 : a.reviewed_at > b.reviewed_at ? 1 : 0; }).map(function (r) { return r.correct; }));
+    var g = G.fromRow({ reviews: reviews, reflex_answers: w.reflex_answers, fruits: w.fruits }).g;
     var label = STATUS[w.status] || G.STAGES[g.stage].name;
     if (w.status !== 'moi' && w.due_date && w.due_date <= today) label += ' · cần ôn';
     return { g: g, total: real.length, ok: ok, bad: real.length - ok, lookups: lookups, last: last,
@@ -34,7 +34,7 @@
   }
   function verdict(w, st) {
     if (w.status === 'moi') return 'Từ này đang ở túi hạt giống: chưa đặt câu nên chưa được gieo và chưa có lịch ôn.';
-    return st.g.left == null ? 'Từ này đã ra hoa. Ôn tiếp để nhớ lâu.' : G.leftText(st.g) + '.';
+    return G.leftText(st.g, S.localDate(0)) + '.';
   }
 
   // ---------- Danh sách ----------
@@ -46,7 +46,7 @@
     var all = [];
     for (var from = 0; ; from += 1000) { // Supabase trả tối đa 1000 dòng/lần
       var res = await A.db().from('words')
-        .select('id, word, word_type, meaning, prep_kasus, status, due_date, interval_days, lapses, created_at, reviews(correct, question_type, reviewed_at), sentences(error_codes)')
+        .select('id, word, word_type, meaning, prep_kasus, status, due_date, interval_days, lapses, created_at, reviews(correct, question_type, reviewed_at), reflex_answers(correct, created_at), fruits(step, due_date, picked_at), sentences(error_codes)')
         .neq('status', 'moi') // từ ở túi hạt giống (chưa đặt câu) chưa thuộc Kho từ
         .order('created_at', { ascending: false }).range(from, from + 999);
       if (res.error) { $('bank-list').innerHTML = ''; return A.say('bank-msg', A.err(res.error)); }
@@ -113,7 +113,7 @@
   function memory(w) {
     if (w.status === 'moi') return { pct: 0, cls: '' };
     if (w.st.g.left == null) return { pct: 100, cls: 'ok' };
-    var top = G.STAGES[G.STAGES.length - 1].meets, pct = Math.max(6, Math.min(96, Math.round(w.st.g.meets * 100 / top)));
+    var top = G.STAGES[G.GREEN].meets, pct = Math.max(6, Math.min(96, Math.round(w.st.g.meets * 100 / top)));
     return { pct: pct, cls: w.st.g.stage ? 'ok' : 'warn' };
   }
   function shortDate(d) { return d ? d.slice(8, 10) + '/' + d.slice(5, 7) : '–'; }
@@ -127,7 +127,7 @@
       (w.word_type ? ' ' + window.TWUi.tag(w.word_type) : '') +
       (w.st.lookups ? ' <span class="tag gold" title="Số lần tra cứu lại">tra lại ' + w.st.lookups + '</span>' : '') +
       '<small>' + esc(sub) + '</small></div>' +
-      '<div class="mem" aria-label="Đường tới lúc ra hoa ' + m.pct + '%"><div class="prog"><b class="' + m.cls + '" style="width:' + m.pct + '%"></b></div></div>' +
+      '<div class="mem" aria-label="Đường tới lúc kết trái ' + m.pct + '%"><div class="prog"><b class="' + m.cls + '" style="width:' + m.pct + '%"></b></div></div>' +
       '<div class="due' + (due === 'Hôm nay' ? ' today' : '') + (w.status === 'moi' ? ' muted' : '') + '">' + due + '</div></div></div>';
   }
 
@@ -139,7 +139,7 @@
     $('wd-body').innerHTML = '<p class="muted">Đang tải…</p>';
     $('wd-back').innerHTML = window.TWIcon('chevron-left') + (from === 'bank' ? 'Kho từ' : from === 'search' ? 'Kết quả tra cứu' : from === 'garden' ? 'Vườn của bạn' : A.backName());
     var r = await Promise.all([
-      A.db().from('words').select('*').eq('id', id).maybeSingle(),
+      A.db().from('words').select('*, reflex_answers(correct, created_at), fruits(step, due_date, picked_at)').eq('id', id).maybeSingle(),
       A.db().from('reviews').select('question_type, answer, correct, interval_before, interval_after, reviewed_at')
         .eq('word_id', id).order('reviewed_at', { ascending: false }).limit(500),
       A.db().from('sentences').select('context, sentence, result, corrected, explanation, error_codes, target_code, created_at')

@@ -415,3 +415,17 @@ button.li { background: none; color: var(--text); font: inherit; text-align: lef
 @media (min-width: 600px) { body.realm-1 .rl-head { height: 280px; } }
 @media (prefers-reduced-motion: reduce) { .rv-grow.up .pl { animation: none; } }
 @media (max-width: 359px) { .mg-h h2, .mg-today h2 { font-size: 18px; } }
+
+/* Kết trái, phản xạ, hái quả (js/fruit.js) */
+.mg-f .tile .pl { width: 30px; height: 30px; }
+.mg-tabs { grid-template-columns: repeat(3, 1fr); } @media (min-width: 600px) { .mg-tabs { grid-template-columns: repeat(6, 1fr); } }
+.fr-mid { text-align: center; padding: 28px 8px 20px; } .fr-mid .pl { width: 96px; height: 96px; margin: 0 auto 10px; } .fr-mid p { margin: 8px 0 0; font-size: 16px; line-height: 1.5; }
+.fr-bar { height: 8px; margin: 4px 0 14px; border-radius: 4px; background: var(--line-strong); overflow: hidden; } .fr-bar i { display: block; height: 100%; border-radius: 4px; background: var(--amber); transform-origin: left; animation: fr-run linear forwards; }
+@keyframes fr-run { to { transform: scaleX(0); } }
+.fr-q { padding: 26px 16px; margin-bottom: 14px; text-align: center; } .fr-q small { font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; } .fr-q small.ok { color: var(--ok); font-weight: 700; } .fr-q small.bad { color: var(--bad); font-weight: 700; }
+.fr-q .big { margin-top: 6px; font: 700 32px/1.25 "Lora", Georgia, serif; overflow-wrap: anywhere; } .fr-q .fr-dots { margin-top: 14px; justify-content: center; }
+#fr-opts { min-height: 264px; touch-action: none; } #fr-form input { font-size: 18px; }
+.fr-foot { margin-top: 14px; } .fr-side { flex: none; text-align: right; } .fr-side small { display: block; margin-top: 4px; font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.fr-dots { display: inline-flex; gap: 5px; flex: none; } .fr-dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line-strong); } .fr-dots i.on { background: #E5483B; }
+.fr-check { display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin-bottom: 12px; } .fr-check .pl { width: 54px; height: 54px; } .fr-check p { margin: 0; } .fr-check b, .fr-check small { display: block; } .li .btn.sm { width: auto; margin: 0; flex: none; }
+.mg-mix > .tile { flex: none; } .mg-mix.soon { cursor: default; } .mg-mix.soon .tile { filter: grayscale(.7); opacity: .6; } .mg-mix .tag { flex: none; }

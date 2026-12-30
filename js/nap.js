@@ -1,4 +1,4 @@
-// Nạp câu hỏi bằng AI: một màn dùng chung cho Ngữ Pháp, Kho từ, Động từ, Sổ lỗi, Luyện nói, Luyện đọc.
+// Bài tập thêm (câu hỏi do AI soạn) cho Ngữ Pháp, Từ vựng, Động từ, Sổ lỗi, Luyện nói. Mỗi giới chỉ mở phần của mình; bài đọc nạp ở Luyện đọc.
 // App soạn prompt theo tuỳ chỉnh → người học copy sang AI → dán kết quả về → app kiểm tra, cất vào kho và cho làm.
 (function () {
   'use strict';
@@ -16,7 +16,6 @@
     var b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128;
     return Array.prototype.map.call(b, function (x, i) { return (i === 4 || i === 6 || i === 8 || i === 10 ? '-' : '') + ('0' + x.toString(16)).slice(-2); }).join('');
   }
-  var ICON = { gram: 'square-pen', vocab: 'library-big', verb: 'languages', loi: 'notebook-pen', noi: 'mic', lesen: 'newspaper' };
 
   // ---------- Tuỳ chỉnh nhớ trên máy, theo tài khoản ----------
   function key() { return 'tw_nap_' + A().session().user.id; }
@@ -82,8 +81,6 @@
     if (ar === 'gram') {
       var d = await window.TWGrammarUi.data(), st = d.stats, due = G.due(d.tops);
       c.weak = G.focus(d.tops).concat(due).filter(function (x, i, a) { return a.indexOf(x) === i; }); c.acc = st.week == null ? st.acc : st.week; c.errs = d.errs.filter(function (e) { return !e.fixed; }); c.none = !c.weak.length;
-    } else if (ar === 'lesen') {
-      r = await db().from('reading_sets').select('id, tries').limit(1000); if (r.error) throw r.error; c.sets = r.data || [];
     } else if (ar !== 'noi') {
       r = await db().from('ai_answers').select('area, topic, correct, helped, created_at').eq('area', ar).order('created_at', { ascending: false }).limit(200); if (r.error) throw r.error;
       var own = (r.data || []).filter(function (x) { return !x.helped; }).slice(0, 40), ok = own.filter(function (x) { return x.correct; }).length;
@@ -127,7 +124,8 @@
 
   // ---------- Màn chính ----------
   async function open(ar, preset) {
-    if (ar) area = ar; else if (P('_').area) area = P('_').area;
+    if (ar === 'lesen') return window.TWLesenUi.open();
+    if (ar) area = ar; else if (N.AREAS[P('_').area] && P('_').area !== 'lesen') area = P('_').area;
     setP('_', { area: area }); ctx = {}; memo.k = ''; last = null;
     // Mở để luyện đúng một chỗ yếu: chỉ áp dụng cho lần này, lần sau mở từ Menu thì trở lại "App chọn giúp".
     if (preset && preset.codes && preset.codes.length) setP(area, { mode: 'tu', codes: preset.codes.slice(), kind: 'mix', diff: 'mix', pre: 1 });
@@ -150,22 +148,12 @@
     }).join('') + '</div>';
   }
   function obj(list, f) { var o = {}; list.forEach(function (x) { o[x] = f ? f(x) : x; }); return o; }
-  function info(ar) {
-    if (ar === 'lesen') return ctx.lesen ? ctx.lesen.sets.filter(function (x) { return !x.tries; }).length + ' bài chưa làm' : 'bài đọc mới';
-    if (ar === 'noi') { var n = rows.filter(function (r) { return r.area === 'noi' && !r.hidden; }).length; return n ? n + ' đề AI' : 'đề mới'; }
-    var b = N.bank(rows, ar, today()); return b.fresh ? b.fresh + ' câu mới' : b.all ? 'hết câu mới' : 'chưa nạp';
-  }
-  function tiles() {
-    return '<div class="nap-areas" role="group" aria-label="Chọn phần">' + Object.keys(N.AREAS).map(function (k) {
-      var on = k === area; return '<button type="button" data-nap="area:' + k + '" aria-pressed="' + on + '" class="' + (on ? 'on' : '') + '">' + ic(ICON[k]) + '<b>' + N.AREAS[k].vi + '</b><small' + (info(k) === 'hết câu mới' ? ' class="low"' : '') + '>' + info(k) + '</small></button>';
-    }).join('') + '</div>';
-  }
   function bankCard() {
     var b = N.bank(rows, area, today()), pz = window.TWGrammarUi.paused(area), h = '';
     if (pz) h += btn('resume', ic('play') + 'Làm tiếp bài đang dở (' + pz.items.filter(function (x) { return x.st != null; }).length + '/' + pz.items.length + ')', 'btn');
     if (b.fresh) h += btn('do:fresh', ic('play') + 'Làm ' + Math.min(20, b.fresh) + ' câu mới', pz ? 'btn sec' : 'btn');
     if (b.due) h += btn('do:due', ic('repeat-2') + 'Ôn lại ' + Math.min(20, b.due) + ' câu đến hạn', b.fresh || pz ? 'btn sec' : 'btn');
-    return '<div class="card gr-card nap-bank"><h3>Kho câu hỏi AI · ' + N.AREAS[area].vi + '</h3><div class="gr-psum"><span><b>' + b.fresh + '</b>câu mới</span><span><b>' + b.due + '</b>đến hạn ôn</span><span><b>' + b.done + '</b>đã làm</span></div>' +
+    return '<div class="card gr-card nap-bank"><h3>Câu hỏi đã nạp</h3><div class="gr-psum"><span><b>' + b.fresh + '</b>câu mới</span><span><b>' + b.due + '</b>đến hạn ôn</span><span><b>' + b.done + '</b>đã làm</span></div>' +
       (!b.all ? '<p>Kho chưa có câu nào. Làm 3 bước dưới đây để nạp bộ đầu tiên.</p>' : !b.fresh ? '<p><b>Bạn đã làm hết câu mới.</b> Nạp bộ tiếp theo ở dưới, app đã soạn sẵn prompt cho bạn.</p>' : b.low ? '<p>Sắp hết câu mới. Bạn có thể nạp thêm ngay bây giờ.</p>' : '') + h + '</div>';
   }
   var DL = { mix: 'dễ đến khó', de: 'dễ', tb: 'trung bình', kho: 'khó' };
@@ -191,21 +179,19 @@
   }
   function links() { return '<div class="nap-ai">' + [['Gemini', 'https://gemini.google.com/app'], ['ChatGPT', 'https://chatgpt.com/'], ['Claude', 'https://claude.ai/new']].map(function (x) { return '<a class="btn sec sm" href="' + x[1] + '" target="_blank" rel="noopener">' + x[0] + '</a>'; }).join('') + '</div>'; }
   function render(loading, err) {
-    var p = P(area), c = ctx[area], y = window.scrollY, h = tiles();
+    var p = P(area), c = ctx[area], y = window.scrollY, h = '';
+    $('nap-sub').textContent = N.AREAS[area].sub;
     if (loading) { $('nap-body').innerHTML = h + '<p class="muted small" style="margin:14px 6px">Đang tải kho câu hỏi…</p>'; return; }
     if (err || !c) { $('nap-body').innerHTML = h + '<div class="msg err" style="display:block">Chưa tải được dữ liệu: ' + esc(err || 'mất kết nối') + '</div>' + btn('retry', ic('rotate-ccw') + 'Thử lại', 'btn sec'); return; }
-    if (area === 'lesen') {
-      var fresh = c.sets.filter(function (x) { return !x.tries; }).length;
-      h += '<div class="card gr-card"><h3>Luyện đọc</h3><p>Phần này vốn đã nạp bài không giới hạn: chọn kỳ thi hoặc trình độ, độ khó, dạng và số câu, rồi copy prompt.</p><p>Bạn có <b>' + fresh + '</b> bài chưa làm, <b>' + (c.sets.length - fresh) + '</b> bài đã làm.</p>' + btn('lesen', 'Mở Luyện đọc' + ic('chevron-right')) + '</div>' + step3(1);
-    } else if (area === 'noi') {
+    if (area === 'noi') {
       var list = rows.filter(function (r) { return r.area === 'noi' && !r.hidden; });
       if (list.length) h += '<div class="card gr-card"><h3>Đề nói AI đã nạp</h3>' + list.slice(0, 30).map(function (r) { return '<div class="nap-sp"><button type="button" data-nap="speak:' + r.topic + ':' + r.id + '"><b lang="de">' + esc(r.data.de) + '</b><small>Phần ' + r.topic + ' · ' + DL[r.diff] + (r.data.vi ? ' · ' + esc(r.data.vi) : '') + '</small></button>' + btn('hide:' + r.id, ic('trash-2') + '<span>Xoá</span>', 'qw-del') + '</div>'; }).join('') + '</div>';
       h += '<div class="step"><div class="step-h"><span class="num">1</span> Tuỳ chỉnh đề nói</div><label class="small muted" for="nap-part">Phần muốn luyện</label><select id="nap-part">' + window.TWSprechenData.PARTS.map(function (x) { return '<option value="' + x.n + '"' + (x.n === p.part ? ' selected' : '') + '>Phần ' + x.n + ' · ' + x.lv + ' · ' + esc(x.vi) + '</option>'; }).join('') + '</select>' +
         chips('diff', { de: 'Dễ', tb: 'Trung bình', kho: 'Khó' }, p.diff === 'mix' ? 'tb' : p.diff, 'Độ khó') + sits(p) + '<p class="muted small">Đề mới giữ đúng cấu trúc và tiêu chí chấm của phần gốc, chỉ đổi chủ đề. Điểm vẫn vào Bảng tiến bộ nói.</p></div>' + step2(2) + step3(3);
     } else {
       var o = plan(area), nowords = area === 'vocab' && !c.words.length;
-      h += bankCard();
-      if (nowords) h += '<div class="card gr-card"><p>Kho từ của bạn chưa có từ nào, nên chưa soạn được câu hỏi. Hãy nạp vài từ, đặt câu với chúng, rồi quay lại đây.</p>' + btn('prep', ic('feather') + 'Chuẩn bị từ mới') + '</div>';
+      if (!nowords || rows.some(function (r) { return r.area === area && !r.hidden; })) h += bankCard();
+      if (nowords) h += '<div class="card gr-card"><p>Vườn của bạn chưa có từ nào, nên chưa soạn được bài tập. Hãy gieo vài hạt trước, rồi quay lại đây.</p>' + btn('prep', ic('feather') + 'Chuẩn bị hạt giống') + '</div>';
       else h += '<div class="step"><div class="step-h"><span class="num">1</span> Tuỳ chỉnh bộ câu</div><div class="segc" role="group" aria-label="Cách chọn">' + [['auto', 'App chọn giúp'], ['tu', 'Tự chọn']].map(function (m) { var on = (p.mode === 'auto') === (m[0] === 'auto'); return '<button type="button" data-nap="mode:' + m[0] + '" aria-pressed="' + on + '" class="' + (on ? 'on' : '') + '">' + m[1] + '</button>'; }).join('') + '</div>' +
         (p.mode === 'auto' ? autoText(o, c) : manual(p)) + chips('count', obj(N.COUNTS), p.count, 'Số câu muốn tạo thêm') + sits(p) + '</div>' + step2(2) + step3(3);
     }
@@ -245,7 +231,7 @@
     var got = await store(r.items.map(function (x) { return N.toRow(ar, x, { level: o.level }); }));
     $('nap-raw').value = ''; ctx = {}; ctx[ar] = c; area = ar; setP('_', { area: ar }); last = got.map(function (x) { return x.id; });
     window.TWUi.haptic('ok'); render();
-    say(true, '<b>Đã nạp ' + got.length + ' câu vào kho ' + N.AREAS[ar].vi + '.</b> ' + esc(r.problems.join(' ')) + btn('do:last', ic('play') + 'Làm ngay ' + got.length + ' câu này'));
+    say(true, '<b>Đã nạp ' + got.length + ' câu ' + N.AREAS[ar].vi + '.</b> ' + esc(r.problems.join(' ')) + btn('do:last', ic('play') + 'Làm ngay ' + got.length + ' câu này'));
     $('nap-s3').scrollIntoView({ block: 'center' });
   }
   async function takeSpeak(raw) {
@@ -293,7 +279,7 @@
     var h = '<div class="stat3 card"><div><b class="ok">' + ok + '</b><span>đúng</span></div><div><b class="bad">' + bad.length + '</b><span>sai</span></div><div><b>' + (ok + bad.length ? Math.round(ok / (ok + bad.length) * 100) + '%' : '–') + '</b><span>tỉ lệ đúng</span></div></div>';
     if (wait.length) h += '<div class="sec-h">Chờ bạn xác nhận <small class="muted">' + wait.length + ' câu</small></div>' + wait.map(function (x) { var i = l.indexOf(x); return '<div class="card gr-card"><p>Bạn viết: <span lang="de">' + esc(x.u) + '</span></p>' + window.TWGrammarUi.verdict(x, x, btn('ok:' + i + ':1', 'Câu của tôi đúng', 'btn soft sm') + btn('ok:' + i + ':0', 'Câu của tôi sai', 'btn sec sm')) + '</div>'; }).join('');
     h += '<div class="nap-next">' + (b.fresh ? btn('do:fresh', ic('play') + 'Làm tiếp ' + Math.min(20, b.fresh) + ' câu mới') : btn('more:' + wrong.slice(0, 5).join(','), ic('plus') + (wrong.length ? 'Nạp bộ mới nhắm vào chỗ vừa sai' : 'Nạp bộ câu mới'))) +
-      (!b.fresh ? '<p class="muted small">Kho đã hết câu mới của ' + N.AREAS[area].vi + '.</p>' : '') + btn('hoso', 'Xem Hồ sơ năng lực', 'btn sec') + btn('open:' + area, 'Về Nạp câu hỏi', 'btn sec') + '</div>';
+      (!b.fresh ? '<p class="muted small">Kho đã hết câu mới của ' + N.AREAS[area].vi + '.</p>' : '') + btn('hoso', 'Xem Hồ sơ năng lực', 'btn sec') + btn('open:' + area, 'Về Bài tập thêm', 'btn sec') + '</div>';
     h += '<div class="sec-h">Theo nội dung</div><div class="card gr-card">' + Object.keys(by).map(function (c) { var t = by[c], p = Math.round(t.ok / t.n * 100); return '<div class="hs-row"><div class="hs-l"><span>' + esc(N.topicName(area, c) || 'Khác') + '</span><b>' + t.ok + '/' + t.n + '</b></div><div class="hs-bar"><i class="' + N.tone(p) + '" style="width:' + Math.max(3, p) + '%"></i></div></div>'; }).join('') + '</div>';
     if (bad.length) h += '<div class="sec-h">Câu sai <small class="muted">sẽ được hỏi lại từ ngày mai</small></div>' + bad.map(function (x) { return '<div class="card gr-card">' + (x.u ? '<p>Bạn trả lời: <span lang="de">' + esc(x.u) + '</span></p>' : '') + window.TWGrammarUi.verdict(x, x) + '</div>'; }).join('');
     $('nd-body').innerHTML = h;
@@ -315,13 +301,13 @@
   function toggle(list, add, on) { return on ? list.filter(function (x) { return add.indexOf(x) < 0; }) : list.concat(add.filter(function (x) { return list.indexOf(x) < 0; })); }
   var ACT = {
     prep: function () { A().openPrep(); }, home: function () { A().home(); }, open: function (v) { open(v[0], { codes: v[1] ? v[1].split(',') : null, part: v[2] ? +v[2] : 0 }); }, more: function (v) { open(area, { codes: v[0] ? v[0].split(',') : null }); },
-    area: function (v) { area = v[0]; setP('_', { area: area }); memo.k = ''; last = null; if (ctx[area]) render(); else { render(true); ready(); } }, retry: function () { open(area); },
+    retry: function () { open(area); },
     mode: function (v) { if (v[0] === 'tu') { var o = plan(area); if (P(area).mode === 'auto') return upd({ mode: 'tu', codes: o.codes, kind: o.kind, diff: o.diff, src: o.src }); } upd({ mode: v[0] }); },
     grp: function (v) { var g = N.GROUPS.filter(function (x) { return x[0] === v[0]; })[0][2].filter(function (c) { return G.TOPICS[c]; }), l = P('gram').codes; upd({ codes: toggle(l, g, g.every(function (c) { return l.indexOf(c) >= 0; })) }); },
     code: function (v) { var l = P(area).codes; upd({ codes: toggle(l, [v[0]], l.indexOf(v[0]) >= 0) }); },
     kind: function (v) { upd({ kind: v[0] }); }, diff: function (v) { upd({ diff: v[0] }); }, level: function (v) { upd({ level: v[0] }); }, src: function (v) { upd({ src: v[0] }); }, count: function (v) { upd({ count: +v[0] }); }, sit: function (v) { upd({ sit: v[0] }); },
     copy: async function () { var ok = await A().copyText(build().p); toast(ok ? 'Đã copy prompt. Mở AI, dán vào và gửi' : 'Không copy được, hãy mở "Xem nội dung prompt"'); },
-    paste: pasteBtn, 'do': function (v) { go(v[0]); }, resume: function () { if (!window.TWGrammarUi.resume(area)) render(); }, lesen: function () { window.TWLesenUi.open(); }, hoso: function () { window.TWHoSo.open(); },
+    paste: pasteBtn, 'do': function (v) { go(v[0]); }, resume: function () { if (!window.TWGrammarUi.resume(area)) render(); }, hoso: function () { window.TWHoSo.open(); },
     speak: function (v) { window.TWSprechenUi.openTask(+v[0], v[1]); }, ok: function (v, t) { settle(+v[0], v[1] === '1', t); },
     hide: async function (v, t) { if (!t.classList.contains('armed')) return t.classList.add('armed'); t.disabled = true; if (await hide(v[0])) render(); else t.disabled = false; }
   };

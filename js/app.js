@@ -539,6 +539,8 @@
       var r;
       r = await db.from('reviews').delete().eq('user_id', uid); if (r.error) throw r.error;
       r = await db.from('sentences').delete().eq('user_id', uid); if (r.error) throw r.error;
+      r = await db.from('reflex_answers').delete().eq('user_id', uid); if (r.error) throw r.error;
+      r = await db.from('fruits').delete().eq('user_id', uid); if (r.error) throw r.error;
       if (kind === 'all') {
         r = await db.from('ai_answers').delete().eq('user_id', uid).eq('area', 'vocab'); if (r.error) throw r.error;
         r = await db.from('ai_questions').delete().eq('user_id', uid).eq('area', 'vocab'); if (r.error) throw r.error;
@@ -661,7 +663,7 @@
       var sameUser = session && session.user.id === s.user.id;
       session = s; db = window.twDb;
       // Phiên đăng nhập tự làm mới (mỗi giờ) không được kéo người dùng về trang chủ.
-      var inApp = ['home-view', 'admin-view', 'realm-view', 'walhalla-view', 'about-view', 'settings-view', 'prep-view', 'learn-view', 'summary-view', 'errors-view', 'err-run-view', 'review-view', 'rv-summary-view', 'bank-view', 'word-view', 'garden-view', 'care-view', 'verbs-view', 'verb-view', 'vrv-view', 'vrv-summary-view', 'guide-view', 'notes-view', 'note-view', 'feedback-view', 'community-view', 'notif-view', 'lesen-view', 'lesen-do-view', 'sp-view', 'sp-part-view', 'sp-result-view', 'sp-err-view', 'gr-view', 'gr-look-view', 'gr-day-view', 'nap-view', 'nap-done-view', 'hs-view', 'gr-run-view', 'gr-result-view', 'gr-err-view', 'gr-rep-view', 'gr-prac-view', 'gr-prof-view', 'gr-topic-view'].some(function (v) { return !$(v).classList.contains('hidden'); });
+      var inApp = ['home-view', 'admin-view', 'realm-view', 'walhalla-view', 'about-view', 'settings-view', 'prep-view', 'learn-view', 'summary-view', 'errors-view', 'err-run-view', 'review-view', 'rv-summary-view', 'bank-view', 'word-view', 'garden-view', 'care-view', 'ket-view', 'reflex-view', 'hai-view', 'verbs-view', 'verb-view', 'vrv-view', 'vrv-summary-view', 'guide-view', 'notes-view', 'note-view', 'feedback-view', 'community-view', 'notif-view', 'lesen-view', 'lesen-do-view', 'sp-view', 'sp-part-view', 'sp-result-view', 'sp-err-view', 'gr-view', 'gr-look-view', 'gr-day-view', 'nap-view', 'nap-done-view', 'hs-view', 'gr-run-view', 'gr-result-view', 'gr-err-view', 'gr-rep-view', 'gr-prac-view', 'gr-prof-view', 'gr-topic-view'].some(function (v) { return !$(v).classList.contains('hidden'); });
       if (sameUser && inApp) return;
       window.TWRealm.reset(); window.TWGarden.reset();
       var known = null, uid = s.user.id;
