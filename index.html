@@ -21,7 +21,7 @@
   <link rel="preload" href="fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css?v=eb4b00de30">
   <link rel="stylesheet" href="glass.css?v=bab67f7b14">
-  <link rel="stylesheet" href="themes.css?v=1c47d94953">
+  <link rel="stylesheet" href="themes.css?v=3cd2009e7a">
   <link rel="stylesheet" href="first.css?v=fa2afa29c8">
 </head>
 <body>
@@ -162,6 +162,19 @@
         </div>
         </div>
       </div>
+    </section>
+
+    <!-- Sổ tay quản trị: ghi ý tưởng, việc cần đổi rồi copy cho agent -->
+    <section id="ad-notes-view" class="hidden">
+      <div class="page-h"><h1 class="lt">Sổ tay quản trị</h1></div>
+      <div class="card an-new">
+        <label for="an-body" class="sr-only">Nội dung ghi chú</label>
+        <textarea id="an-body" rows="4" maxlength="20000" placeholder="Ghi ý tưởng hoặc điều cần đổi trong app"></textarea>
+        <div class="an-row"><button type="button" class="btn" id="an-save" disabled>Lưu ghi chú</button><button type="button" class="btn sec" id="an-cancel" hidden>Huỷ</button></div>
+        <div id="an-msg" class="msg" role="status"></div>
+      </div>
+      <div class="an-h"><h2 class="h-sec">Đã ghi <span class="muted" id="an-n"></span></h2><button type="button" class="btn soft sm" id="an-all" hidden><svg class="ic"><use href="#i-clipboard-copy"/></svg>Copy tất cả</button></div>
+      <div id="an-list"></div>
     </section>
 
     <!-- Một giới theo góc quản trị -->
@@ -1396,6 +1409,7 @@
       <button type="button" class="tab" data-tab="home"><svg class="ic"><use href="#i-house"/></svg><span id="tab-home">Cửu Giới</span></button>
       <button type="button" class="tab" data-tab="community"><svg class="ic"><use href="#i-users"/></svg>Valkyrie</button>
       <button type="button" class="tab no-admin" data-tab="guide"><svg class="ic"><use href="#i-circle-help"/></svg>Hướng dẫn</button>
+      <button type="button" class="tab only-admin" data-tab="ad-notes"><svg class="ic"><use href="#i-sticky-note"/></svg>Sổ tay</button>
       <button type="button" class="tab" data-tab="settings"><svg class="ic"><use href="#i-settings"/></svg>Cài đặt</button>
     </div>
     <div class="tb-me"><button type="button" class="me-av" data-me aria-label="Hồ sơ và cài đặt"></button></div>
@@ -1406,7 +1420,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script src="js/config.js?v=503a201883"></script>
-  <script src="js/ui.js?v=310546d15a"></script>
+  <script src="js/ui.js?v=bbac20e251"></script>
   <script src="js/open.js?v=d318014811"></script>
   <script src="js/motion.js?v=5a575eab80"></script>
   <script src="js/clear.js?v=bd59ff2dc4"></script>
@@ -1431,7 +1445,7 @@
   <script src="js/journey.js?v=8d3bf66c6c"></script>
   <script src="js/garden-core.js?v=81ffb99847"></script>
   <script src="js/realm.js?v=de5d8a73ab"></script>
-  <script src="js/app.js?v=3de1ebb9d1"></script>
+  <script src="js/app.js?v=31e2299e3d"></script>
   <script src="js/srs.js?v=a6c0db6199"></script>
   <script src="js/photo-core.js?v=12e5db32c5"></script>
   <script src="js/photo.js?v=82418e02f6"></script>
@@ -1454,7 +1468,7 @@
   <script src="js/community.js?v=8cc56f1837"></script>
   <script src="js/profile.js?v=828bbeeeca"></script>
   <script src="js/first.js?v=d5382b8213"></script>
-  <script src="js/admin.js?v=d5a058a878"></script>
+  <script src="js/admin.js?v=da5e88e55b"></script>
   <script src="js/account.js?v=e6be68efd3"></script>
   <script src="js/lesen.js?v=09b18c8e72"></script>
   <script src="js/mp3.js?v=6302b4635e"></script>
