@@ -205,7 +205,7 @@
     } else {
       var o = plan(area), nowords = area === 'vocab' && !c.words.length;
       h += bankCard();
-      if (nowords) h += '<div class="card gr-card"><p>Kho từ của bạn chưa có từ nào, nên chưa soạn được câu hỏi. Hãy học một phiên từ mới trước.</p></div>';
+      if (nowords) h += '<div class="card gr-card"><p>Kho từ của bạn chưa có từ nào, nên chưa soạn được câu hỏi. Hãy nạp vài từ, đặt câu với chúng, rồi quay lại đây.</p>' + btn('prep', ic('feather') + 'Chuẩn bị từ mới') + '</div>';
       else h += '<div class="step"><div class="step-h"><span class="num">1</span> Tuỳ chỉnh bộ câu</div><div class="segc" role="group" aria-label="Cách chọn">' + [['auto', 'App chọn giúp'], ['tu', 'Tự chọn']].map(function (m) { var on = (p.mode === 'auto') === (m[0] === 'auto'); return '<button type="button" data-nap="mode:' + m[0] + '" aria-pressed="' + on + '" class="' + (on ? 'on' : '') + '">' + m[1] + '</button>'; }).join('') + '</div>' +
         (p.mode === 'auto' ? autoText(o, c) : manual(p)) + chips('count', obj(N.COUNTS), p.count, 'Số câu muốn tạo thêm') + sits(p) + '</div>' + step2(2) + step3(3);
     }
@@ -314,7 +314,7 @@
   function upd(o) { setP(area, Object.assign({ pre: 0 }, o)); render(); }
   function toggle(list, add, on) { return on ? list.filter(function (x) { return add.indexOf(x) < 0; }) : list.concat(add.filter(function (x) { return list.indexOf(x) < 0; })); }
   var ACT = {
-    home: function () { A().home(); }, open: function (v) { open(v[0], { codes: v[1] ? v[1].split(',') : null, part: v[2] ? +v[2] : 0 }); }, more: function (v) { open(area, { codes: v[0] ? v[0].split(',') : null }); },
+    prep: function () { A().openPrep(); }, home: function () { A().home(); }, open: function (v) { open(v[0], { codes: v[1] ? v[1].split(',') : null, part: v[2] ? +v[2] : 0 }); }, more: function (v) { open(area, { codes: v[0] ? v[0].split(',') : null }); },
     area: function (v) { area = v[0]; setP('_', { area: area }); memo.k = ''; last = null; if (ctx[area]) render(); else { render(true); ready(); } }, retry: function () { open(area); },
     mode: function (v) { if (v[0] === 'tu') { var o = plan(area); if (P(area).mode === 'auto') return upd({ mode: 'tu', codes: o.codes, kind: o.kind, diff: o.diff, src: o.src }); } upd({ mode: v[0] }); },
     grp: function (v) { var g = N.GROUPS.filter(function (x) { return x[0] === v[0]; })[0][2].filter(function (c) { return G.TOPICS[c]; }), l = P('gram').codes; upd({ codes: toggle(l, g, g.every(function (c) { return l.indexOf(c) >= 0; })) }); },

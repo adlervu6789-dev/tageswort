@@ -142,3 +142,14 @@ console.log('dedupe OK');
   if (P.prompt1(['spannend']).indexOf('HILFE:') < 0) throw new Error('prompt HILFE');
   console.log('hint ok');
 }
+// Kết quả chấm của từ hoặc câu khác không được nhận
+{
+  const block = (w, s) => '###KETQUA###\nWORT: ' + w + '\nMEIN SATZ: ' + s + '\nERGEBNIS: RICHTIG\nKORREKTUR: ' + s + '\nFEHLER: KEINE\nERKLAERUNG: Tốt.\n###ENDE###';
+  const P = require('../js/prompts.js');
+  const want = { word: 'die Angst, ¨-e', sentence: 'Ich habe Angst.' };
+  const bad = P.parseResult(block('der Hund', 'Der Hund schläft.'), want);
+  if (bad.result || !bad.mismatch) throw new Error('nhận nhầm câu khác: ' + JSON.stringify(bad));
+  const good = P.parseResult(block('Angst', 'ich habe  Angst'), want);
+  if (!good.result || good.mismatch) throw new Error('từ chối nhầm câu đúng: ' + JSON.stringify(good));
+  console.log('mismatch ok');
+}

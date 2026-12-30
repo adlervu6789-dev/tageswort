@@ -17,10 +17,10 @@
       taskVi: 'Giới thiệu 7 ý trên thẻ, sau đó đánh vần tên và đọc số điện thoại.',
       prep: 2, target: [45, 60], goal: 'Nói liền mạch 45–60 giây, chia đúng động từ ngôi ich.', focus: ['KONJ'],
       cards: ['Name?', 'Alter?', 'Land?', 'Wohnort?', 'Sprachen?', 'Beruf?', 'Hobby?'],
-      partner: ['Wie heißen Sie?', 'Können Sie Ihren Namen bitte buchstabieren?', 'Wie ist Ihre Telefonnummer?'],
+      partner: ['Bitte stellen Sie sich vor.', 'Können Sie Ihren Namen bitte buchstabieren?', 'Wie ist Ihre Telefonnummer?'],
       frame: ['Hallo, ich heiße ___.', 'Ich bin ___ Jahre alt.', 'Ich komme aus ___.', 'Ich wohne in ___.', 'Ich spreche ___ und ein bisschen Deutsch.', 'Ich bin ___ von Beruf.', 'Mein Hobby ist ___. / In meiner Freizeit ___ ich gern.', 'Mein Name: A – D – L – E – R.', 'Meine Telefonnummer ist ___.'],
       red: [['Ich heiße …', 'Tôi tên là …'], ['Ich komme aus Vietnam.', 'Tôi đến từ Việt Nam.'], ['Ich wohne in …', 'Tôi sống ở …'], ['Ich bin … von Beruf.', 'Nghề của tôi là …'], ['Ich spiele gern …', 'Tôi thích chơi …'], ['Das schreibt man so: …', 'Viết như sau: …']],
-      tips: ['Ngôi ich: động từ gần như luôn tận cùng -e (ich wohne, ich spreche, ich komme). Ngoại lệ: ich bin, ich habe.', 'Nghề không cần mạo từ: Ich bin Koch (không nói "ein Koch").', 'Luyện trước bảng chữ cái: A (a), E (ê), I (i), J (jot), V (fau), W (vê), Y (üpsilon), Z (tset).'] },
+      tips: ['Ngôi ich: động từ gần như luôn tận cùng -e (ich wohne, ich spreche, ich komme). Cả ich habe cũng vậy. Ngoại lệ: ich bin, ich weiß và động từ khuyết thiếu (ich kann, ich muss, ich will).', 'Nghề không cần mạo từ: Ich bin Koch (không nói "ein Koch").', 'Luyện trước bảng chữ cái: A (a), E (ê), I (i), J (jot), V (fau), W (vê), Y (üpsilon), Z (tset).'] },
 
     { n: 2, lv: 'A1', exam: 'Start Deutsch 1', teil: 'Teil 2', kind: 'qa', crit: 'A1',
       de: 'Alltag & Freizeit', vi: 'Đời sống & thời gian rảnh',

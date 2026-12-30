@@ -27,7 +27,14 @@
     document.documentElement.style.setProperty('--uml-h', (bar.offsetHeight || 58) + 'px');
   }
   function show(el) { clearTimeout(hideT); target = el; bar.hidden = false; place(); document.body.classList.add('uml-on'); }
-  function hide() { bar.hidden = true; target = null; document.body.classList.remove('uml-on'); }
+  // Đang bấm chuột hoặc chạm: chờ bấm xong mới ẩn. Ẩn ngay thì trang ngắn lại, nút bên dưới con trỏ chạy đi và cú bấm bị trượt.
+  var down = false, later = false;
+  ['pointerup', 'pointercancel'].forEach(function (ev) { document.addEventListener(ev, function () { setTimeout(function () { down = false; if (later && !ok(document.activeElement)) hide(); later = false; }, 60); }, true); });
+  document.addEventListener('pointerdown', function () { down = true; }, true);
+  function hide() {
+    if (down && !bar.hidden) { later = true; return; }
+    bar.hidden = true; target = null; document.body.classList.remove('uml-on');
+  }
 
   document.addEventListener('focusin', function (e) { if (ok(e.target)) show(e.target); else hide(); });
   document.addEventListener('focusout', function () {

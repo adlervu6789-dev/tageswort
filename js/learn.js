@@ -224,15 +224,28 @@
   // ---------- Nhập liệu ----------
   function markDirty() { form.saved = false; A.say('record-msg', ''); persist(); paintPeek(); }
 
-  $('my-sentence').addEventListener('input', function () { form.sentence = this.value; form.copied = false; markDirty(); });
+  // Đổi câu thì kết quả chấm của câu cũ không còn đúng nữa: xoá đi để chấm lại.
+  $('my-sentence').addEventListener('input', function () {
+    var had = form.result || form.ai, changed = !P.sameSentence(form.sentence, this.value);
+    form.sentence = this.value; form.copied = false;
+    if (had && changed) { clearGrade(); $('ai-check').value = form.ai = ''; $('check-note').textContent = ''; }
+    markDirty();
+    if (had && changed) A.say('record-msg', 'Câu đã đổi nên kết quả chấm cũ được xoá. Copy Prompt 2 để chấm lại câu này.');
+  });
+  function clearGrade() {
+    form.result = ''; form.corrected = ''; form.explanation = ''; form.codes = [];
+    $('corrected').value = ''; $('explanation').value = '';
+    renderChoice();
+  }
   $('corrected').addEventListener('input', function () { form.corrected = this.value; markDirty(); });
   $('explanation').addEventListener('input', function () { form.explanation = this.value; markDirty(); });
 
   $('ai-check').addEventListener('input', function () {
     form.ai = this.value;
     markDirty();
-    var r = P.parseResult(this.value);
+    var r = P.parseResult(this.value, { word: cur().word, sentence: form.sentence });
     if (!r) { $('check-note').textContent = this.value.trim() ? 'Chưa thấy khối ###KETQUA### … ###ENDE###.' : ''; return; }
+    if (r.mismatch) { clearGrade(); $('check-note').textContent = r.mismatch; persist(); return; }
     if (r.result) form.result = r.result;
     form.corrected = r.corrected || '';
     form.explanation = r.explanation || '';
@@ -337,6 +350,7 @@
   $('resume-btn').onclick = run;
 
   // ---------- Lưu ----------
+  function aiFits() { var r = P.parseResult(form.ai, { word: cur().word, sentence: form.sentence }); return !(r && r.mismatch); }
   function sentenceRow(w) {
     var result = form.result || 'chua_cham';
     return {
@@ -344,7 +358,7 @@
       corrected: result === 'sai' ? (form.corrected.trim() || null) : null,
       explanation: result === 'sai' ? (form.explanation.trim() || null) : null,
       error_codes: result === 'sai' ? form.codes : [],
-      ai_raw: form.ai.trim() || null
+      ai_raw: aiFits() ? form.ai.trim() || null : null
     };
   }
 
@@ -390,7 +404,7 @@
     if (!recorded()) {
       if (!nextArmed) {
         nextArmed = true;
-        return A.say('next-msg', 'Từ này chưa được ghi nhận câu nên sẽ quay lại hàng chờ, chưa vào Kho từ. Bấm lần nữa để vẫn sang từ sau.');
+        return A.say('next-msg', cur().status !== 'moi' ? 'Câu vừa sửa chưa được chấm. Bấm lần nữa để sang từ sau và giữ câu đã ghi nhận trước đó.' : 'Từ này chưa được ghi nhận câu nên sẽ quay lại hàng chờ, chưa vào Kho từ. Bấm lần nữa để vẫn sang từ sau.');
       }
     }
     nextWord();
@@ -402,7 +416,7 @@
     busy = true;
     stop();
     var w = cur(), spent = Math.round(S.elapsed);
-    var ok = recorded();
+    var ok = recorded() || w.status !== 'moi'; // từ đã vào Kho từ: sửa câu mà chưa chấm lại thì giữ câu đã ghi nhận
     try {
       if (!ok && form.sentence.trim() && !form.saved) await saveSentence(); // giữ câu viết dở (chưa chấm)
       var upd = { learn_seconds: (w.learn_seconds || 0) + spent };
@@ -443,12 +457,12 @@
       var back = ids.filter(function (id) { return stat[id] === 'moi'; });
       if (back.length) await db().from('words').update({ session_id: null }).in('id', back);
 
-      var res = await db().from('sentences').select('word_id, result, error_codes').in('word_id', ids).eq('context', 'nap');
+      var res = await db().from('sentences').select('id, word_id, sentence, result, corrected, explanation, error_codes').in('word_id', ids).eq('context', 'nap').order('created_at', { ascending: true });
       if (res.error) throw res.error;
-      var byWord = {}, okN = 0, bad = 0, codes = {};
+      var LB = window.TWErrors.LABEL, sentOf = {}, byWord = {}, okN = 0, bad = 0, codes = {};
       res.data.forEach(function (r) {
         if (stat[r.word_id] === 'moi') return;
-        byWord[r.word_id] = r.result;
+        byWord[r.word_id] = r.result; sentOf[r.word_id] = r;
         (r.error_codes || []).forEach(function (c) { codes[c] = (codes[c] || 0) + 1; });
       });
       Object.keys(byWord).forEach(function (id) { if (byWord[id] === 'dung') okN++; else if (byWord[id] === 'sai') bad++; });
@@ -461,16 +475,28 @@
       $('sum-time').innerHTML = 'Thời gian học cả phiên: <b>' + human(S.doneSec) + '</b>' +
         ' <span class="muted">(chỉ tính lúc bạn đang thao tác)</span>';
       var codeTxt = Object.keys(codes).sort(function (a, b) { return codes[b] - codes[a]; })
-        .map(function (c) { return c + ' ×' + codes[c]; }).join(' · ');
+        .map(function (c) { return (LB[c] || c) + ' ×' + codes[c]; }).join(' · ');
       $('sum-codes').textContent = codeTxt ? 'Lỗi trong phiên: ' + codeTxt : '';
       $('sum-list').className = 'list';
       $('sum-list').innerHTML = S.words.map(function (w) {
         var r = byWord[w.id], q = stat[w.id] === 'moi';
         var col = r === 'dung' ? 'var(--ok)' : r === 'sai' ? 'var(--bad)' : 'var(--muted)';
-        return '<li class="li" style="cursor:default"><span class="dot" style="background:' + col + '"></span><span class="li-t"><b>' + A.esc(w.word) + '</b><small>' + A.esc(w.meaning) +
+        var head = '<span class="dot" style="background:' + col + '"></span><span class="li-t"><b>' + A.esc(w.word) + '</b><small>' + A.esc(w.meaning) +
           (q ? ' · về hàng chờ' : '') + '</small></span>' +
-          (w.learn_seconds ? '<span class="muted small mono">' + mmssDown(w.learn_seconds) + '</span>' : '') + '</li>';
+          (w.learn_seconds ? '<span class="muted small mono">' + mmssDown(w.learn_seconds) + '</span>' : ''), s = sentOf[w.id];
+        if (!s || !s.sentence) return '<li class="li" style="cursor:default">' + head + '</li>';
+        // Chạm để xem lại câu của mình, câu đúng và lý do.
+        return '<li class="sum-it"><details><summary class="li">' + head + window.TWIcon('chevron-down', 'chev') + '</summary><div class="sum-d">' +
+          '<small>Câu của bạn</small><p lang="de">' + (r === 'sai' ? window.TWErrCore.mark(A.esc, s.sentence, s.corrected) : A.esc(s.sentence)) + '</p>' +
+          (r === 'sai' ? '<small>Câu đúng</small><p class="ok" lang="de">' + A.esc(s.corrected || '') + '</p>' +
+            '<p class="small">' + (s.error_codes || []).map(function (c) { return '<span class="tag red">' + A.esc(LB[c] || c) + '</span>'; }).join(' ') + '</p>' +
+            (s.explanation ? '<p class="small">' + A.esc(s.explanation) + '</p>' : '') +
+            (s.corrected ? '<button type="button" class="btn soft sm" data-sum-redo="' + w.id + '">' + window.TWIcon('pencil') + 'Viết lại câu này</button>' : '') : '') + '</div></details></li>';
       }).join('');
+      var wordOf = {}; S.words.forEach(function (w) { wordOf[w.id] = { word: w.word, meaning: w.meaning }; });
+      $('sum-list').querySelectorAll('[data-sum-redo]').forEach(function (b) {
+        b.onclick = function () { var id = b.getAttribute('data-sum-redo'); window.TWErrors.practiceOne(Object.assign({ words: wordOf[id] }, sentOf[id]), 'summary-view'); };
+      });
       S = null;
       A.show('summary-view');
     } catch (e) {

@@ -317,7 +317,7 @@
   }
 
   async function openPrep() {
-    show('prep-view');
+    show('prep-view'); $('prep-done').hidden = true;
     say('prep-msg', '');
     loadDraft();
     updateCount();
@@ -469,6 +469,12 @@
   ];
 
 
+  // Mỗi từ thu gọn thành từ + nghĩa + câu mẫu; bấm Sửa mới mở các ô. Từ còn thiếu thông tin thì mở sẵn.
+  var editing = new Set();
+  $('preview').addEventListener('toggle', function (e) {
+    var c = e.target.closest('.wcard'), w = c && parsed[+c.getAttribute('data-i')]; if (!w) return;
+    if (e.target.open) editing.add(w); else editing.delete(w);
+  }, true);
   function renderPreview() {
     $('preview-step').hidden = !parsed.length;
     if (!parsed.length) return;
@@ -483,16 +489,20 @@
       return '<div class="wcard' + (w.problems.length ? ' bad' : '') + '" data-i="' + i + '">' +
         '<div class="wcard-h"><span class="num">' + (i + 1) + '</span><b>' + esc(w.word || '(chưa có từ)') + '</b>' +
         '<button class="del" title="Bỏ từ này" aria-label="Bỏ từ này" data-remove="' + i + '">' + window.TWIcon('x') + '</button></div>' +
-        '<div class="grid2"><div class="full"><label>Loại từ</label><select data-f="word_type">' + typeOpts + '</select></div>' +
+        '<p class="wc-sum">' + sumHtml(w) + '</p>' +
+        '<details class="wc-ed"' + (w.problems.length || editing.has(w) ? ' open' : '') + '><summary>Sửa</summary><div class="grid2"><div class="full"><label>Loại từ</label><select data-f="word_type">' + typeOpts + '</select></div>' +
         FIELDS.map(function (f) {
           return '<div class="' + f[2] + '"><label>' + f[1] + '</label><input data-f="' + f[0] + '" value="' + esc(w[f[0]]) + '"></div>';
-        }).join('') + '</div>' +
-        (w.problems.length ? '<ul class="probs">' + w.problems.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' : '') +
-        '</div>';
+        }).join('') + '</div></details>' +
+        '<ul class="probs">' + probHtml(w) + '</ul></div>';
     }).join('');
   }
+  function sumHtml(w) {
+    return '<b>' + esc(w.meaning || '(chưa có nghĩa)') + '</b>' + (w.word_type ? ' <small class="muted">' + esc(w.word_type) + '</small>' : '') + (w.example ? '<span lang="de">' + esc(w.example) + '</span>' : '') + (w.example_vi ? '<small class="muted">' + esc(w.example_vi) + '</small>' : '');
+  }
+  function probHtml(w) { return w.problems.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join(''); }
 
-  // Sửa tay: cập nhật dữ liệu, chỉ vẽ lại khi rời ô (để không mất con trỏ khi gõ).
+  // Sửa tay: cập nhật dữ liệu ngay khi gõ.
   $('preview').addEventListener('input', function (e) {
     var f = e.target.getAttribute('data-f');
     var card = e.target.closest('.wcard');
@@ -500,7 +510,15 @@
     parsed[+card.getAttribute('data-i')][f] = e.target.value.trim();
     saveDraft();
   });
-  $('preview').addEventListener('change', function () { renderPreview(); });
+  // Rời ô: chỉ cập nhật đúng thẻ đó. Vẽ lại cả danh sách sẽ làm trang nhảy và cú chạm vào nút Lưu bị trượt.
+  $('preview').addEventListener('change', function (e) {
+    var card = e.target.closest('.wcard'), w = card && parsed[+card.getAttribute('data-i')]; if (!w) return;
+    w.problems = P.checkWord(w);
+    card.classList.toggle('bad', !!w.problems.length);
+    card.querySelector('.wcard-h b').textContent = w.word || '(chưa có từ)';
+    card.querySelector('.wc-sum').innerHTML = sumHtml(w);
+    card.querySelector('.probs').innerHTML = probHtml(w);
+  });
   $('preview').addEventListener('click', function (e) {
     var i = e.target.getAttribute('data-remove');
     if (i == null) return;
@@ -532,7 +550,13 @@
       queueChecked = false;
       parsed = []; $('word-list').value = ''; $('ai-result').value = '';
       clearDraft();
-      await loadHome();
+      renderPreview(); updateCount(); say('prep-msg', '');
+      // Ở lại màn này và mời học luôn; phiên học lấy mọi từ đang ở hàng chờ.
+      var wait = await db.from('words').select('id', { count: 'exact', head: true }).eq('status', 'moi'), all = wait.error ? n : Math.max(n, wait.count || 0);
+      $('prep-done-t').textContent = 'Đã lưu ' + n + ' từ' + (all > n ? '. Hàng chờ đang có ' + all + ' từ' : '');
+      $('prep-now').textContent = 'Học ngay ' + all + ' từ';
+      $('prep-done').hidden = false; window.scrollTo(0, 0);
+      refresh();
       window.TWUi.toast('Đã thêm ' + n + ' từ vào hàng chờ' + (t ? ' · ' + t.split(' (')[0].split(':')[0].replace('Đã tự loại', 'đã loại') : ''));
     } catch (e) {
       say('prep-msg', err(e));
@@ -648,7 +672,8 @@
     if (l) window.TWLesenUi.open(null, l.getAttribute('data-lesen'));
   });
   $('top-error').onclick = function () { window.TWErrors.open(this.getAttribute('data-code')); };
-  $('prep-back').onclick = goBack;
+  $('prep-back').onclick = goBack; $('prep-later').onclick = goBack;
+  $('prep-now').onclick = function () { window.TWLearn.start(); };
   $('realm-back').onclick = loadHome;
 
   window.TWApp = {

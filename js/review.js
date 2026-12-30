@@ -208,7 +208,7 @@
       var c = clozeFor(w); q.cloze = c;
       answerText = c.answer;
       qh = esc(c.before) + '<span class="gap">' + esc(c.answer[0]) + '…</span>' + esc(c.after) +
-        '<span class="hint">Từ cần điền: ' + esc(w.meaning) + ' (' + esc(baseWord(w)) + ' – chia đúng dạng trong câu)</span>';
+        '<span class="hint">Từ cần điền: ' + esc(w.meaning) + ' · gõ đúng dạng trong câu</span><button type="button" class="linkish" id="rv-base">Gợi ý: hiện từ gốc</button>';
       ah = '<input id="rv-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ đúng dạng của từ trong câu">' +
         '<div class="choice" style="margin-top:8px"><button type="button" class="btn" id="rv-check">Kiểm tra</button>' +
         '<button type="button" class="btn ghost" id="rv-dunno">Không nhớ</button></div>';
@@ -230,6 +230,13 @@
   }
 
   // ---------- Chấm ----------
+  // Từ gốc thường trùng đáp án (danh từ, tính từ không đổi dạng) nên chỉ hiện khi được hỏi, và câu đó không còn tính là nhớ chắc.
+  $('rv-q').addEventListener('click', function (e) {
+    if (e.target.id !== 'rv-base' || R.answered) return;
+    var q = R.queue[R.i]; q.hinted = true;
+    e.target.outerHTML = '<span class="hint">Từ gốc: <b lang="de">' + esc(baseWord(q.w)) + '</b> (có dùng gợi ý)</span>';
+    $('rv-input').focus();
+  });
   $('rv-answer').addEventListener('click', function (e) {
     var b = e.target.closest('.opt');
     if (b && !R.answered) return judgeOption(b.getAttribute('data-opt'));
@@ -267,7 +274,7 @@
       if (near) note = 'Gần đúng: kiểm tra lại chính tả.';
     }
     $('rv-input').disabled = true;
-    finish(!dunno && res.ok, !!res.nearly, val, note);
+    finish(!dunno && res.ok, !!res.nearly || !!q.hinted, val, note);
   }
 
   async function finish(ok, nearly, given, note) {
