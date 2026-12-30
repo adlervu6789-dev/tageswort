@@ -454,6 +454,7 @@ button.li { background: none; color: var(--text); font: inherit; text-align: lef
 .segc.ai-lv button { min-width: 0; min-height: 44px; padding: 6px 2px; } .segc button.soon { opacity: .5; font-weight: 400; }
 
 .rl-plan { margin: -4px 4px 10px; } .rl-plan .linkish { font-size: inherit; }
+#l-ask { margin: 2px 0 10px; } #l-ex-row[hidden] { display: none; }
 /* Kho Tageswort */
 #seed-view > p.muted { margin-bottom: 14px; }
 #sd-tools { margin: 12px 0; } #sd-topics, #sd-types { margin-top: 10px; } #sd-topics .chip.on, #sd-types .chip.on { background: var(--primary); border-color: var(--primary); color: var(--on-primary); } #sd-done { padding: 14px 16px; margin-bottom: 12px; } #sd-done p { margin: 0 0 10px; }

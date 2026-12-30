@@ -177,6 +177,36 @@
     $('paused-box').hidden = false;
   }
 
+  // ---------- Hai cách đặt câu ----------
+  // 'goi_y': dịch một câu tiếng Việt. Câu lấy từ gợi ý của AI; từ không có gợi ý (như từ Kho Tageswort) thì dùng bản dịch câu ví dụ và che câu tiếng Đức.
+  // 'rieng': tự viết câu của mình. App nhớ lựa chọn trên máy này.
+  var ASK = 'tw_ask', exOpen = false;
+  function askMode() { try { return localStorage.getItem(ASK) === 'rieng' ? 'rieng' : 'goi_y'; } catch (e) { return 'goi_y'; } }
+  function askOf(w) {
+    var sg = window.TWPrompts.unpackSuggest(w.suggest_vi), ex = !sg.sentence && !!w.example && !!w.example_vi;
+    return { sentence: sg.sentence || (ex ? w.example_vi : ''), hints: sg.hints, ex: ex };
+  }
+  function suggestion(w) { return askMode() === 'goi_y' ? askOf(w).sentence : ''; } // câu đang được giao để dịch
+  function paintAsk() {
+    var w = S.words[S.index], a = askOf(w), on = !!a.sentence && askMode() === 'goi_y', cover = on && a.ex && !exOpen;
+    $('l-ask').hidden = !a.sentence;
+    $('l-ask').querySelectorAll('button').forEach(function (b) { var me = b.getAttribute('data-ask') === askMode(); b.classList.toggle('on', me); b.setAttribute('aria-pressed', me); });
+    $('l-suggest').hidden = !on;
+    $('l-suggest-t').textContent = a.sentence;
+    $('l-hints').hidden = !a.hints.length;
+    $('l-hints').innerHTML = a.hints.map(function (h) { var d = document.createElement('li'); d.textContent = h; return d.outerHTML; }).join('');
+    $('l-ex-row').hidden = cover;
+    $('l-ex-show').hidden = !cover;
+    $('l-cmp').hidden = !(on && a.ex && exOpen); $('l-cmp').textContent = w.example || '';
+    $('my-sentence').placeholder = on ? 'Viết câu tiếng Đức của bạn' : 'Viết một câu về chính bạn, có dùng từ này';
+  }
+  $('l-ask').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ask]'); if (!b) return;
+    try { localStorage.setItem(ASK, b.getAttribute('data-ask')); } catch (x) { /* bộ nhớ máy đầy: không đổi được */ }
+    paintAsk();
+  });
+  $('l-ex-show').onclick = function () { exOpen = true; paintAsk(); };
+
   // ---------- Hiển thị từ ----------
   function renderWord() {
     var w = S.words[S.index];
@@ -192,14 +222,7 @@
     $('l-prep-row').hidden = !w.prep_kasus;
     $('l-ex').textContent = w.example || '';
     $('l-exvi').textContent = w.example_vi || '';
-    var sg = window.TWPrompts.unpackSuggest(w.suggest_vi);
-    $('l-suggest').hidden = !sg.sentence;
-    $('l-suggest-t').textContent = sg.sentence;
-    $('l-hints').hidden = !sg.hints.length;
-    $('l-hints').innerHTML = sg.hints.map(function (h) {
-      var d = document.createElement('li'); d.textContent = h; return d.outerHTML;
-    }).join('');
-    $('my-sentence').placeholder = w.suggest_vi ? 'Dịch câu gợi ý sang tiếng Đức, hoặc viết câu của riêng bạn' : 'Viết 1 câu đơn giản dựa theo câu mẫu';
+    exOpen = false; paintAsk();
     $('learn-body').querySelector('.learn-card').classList.remove('hidden-de');
     paintHide(false);
 
@@ -283,7 +306,7 @@
   $('copy-p2').onclick = async function () {
     var sent = $('my-sentence').value.trim();
     if (!sent) return A.say('record-msg', 'Viết câu của bạn trước rồi mới copy prompt.');
-    var ok = await A.copyText(P.prompt2(S.words[S.index].word, sent, { lv: window.TWLevel.get(), meaning: S.words[S.index].meaning, suggest: P.unpackSuggest(S.words[S.index].suggest_vi).sentence }));
+    var ok = await A.copyText(P.prompt2(S.words[S.index].word, sent, { lv: window.TWLevel.get(), meaning: S.words[S.index].meaning, suggest: suggestion(S.words[S.index]) }));
     A.say('record-msg', ok ? 'Đã copy. Dán vào AI, rồi dán câu trả lời vào ô số 2.' : 'Không copy được, thử lại.', ok);
     if (ok) { form.copied = true; persist(); paintGuide(); }
   };
