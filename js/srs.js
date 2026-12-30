@@ -35,7 +35,7 @@
 
   // Bỏ phần số nhiều, dấu |, khoảng trắng thừa; chữ thường.
   function norm(s) {
-    return String(s || '').toLowerCase().split(',')[0].replace(/\|/g, '').replace(/[.!?;:"„“]/g, '')
+    return String(s || '').toLowerCase().split(',')[0].replace(/\|/g, '').replace(/…/g, ' ').replace(/[.!?;:"„“]/g, '')
       .replace(/\s+/g, ' ').trim();
   }
   function umlautFold(s) {

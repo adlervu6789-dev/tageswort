@@ -24,7 +24,7 @@
     window.TWRealmTime.enter(view, realm);
     window.TWTale.close();
     setTimeout(window.TWJourney.unlock, 450); // vào Cửu Giới hoặc một giới: mở câu chuyện đang chờ, sau khi màn đã trượt xong
-    $('main').classList.toggle('wide', view === 'prep-view' || view === 'learn-view' || view === 'review-view' || view === 'bank-view' || view === 'word-view' || /^(verbs|verb|vrv|lesen|lesen-do|sp|sp-part|sp-result|sp-err|gr|gr-day|gr-run|gr-result|gr-err|gr-rep|nap|nap-done|hs)-view$/.test(view));
+    $('main').classList.toggle('wide', view === 'prep-view' || view === 'learn-view' || view === 'review-view' || view === 'bank-view' || view === 'seed-view' || view === 'word-view' || /^(verbs|verb|vrv|lesen|lesen-do|sp|sp-part|sp-result|sp-err|gr|gr-day|gr-run|gr-result|gr-err|gr-rep|nap|nap-done|hs)-view$/.test(view));
     window.scrollTo(0, window.TWMotion ? window.TWMotion.scrollFor(view) : 0);
   }
   function err(e) { return window.twError(e); }
@@ -688,6 +688,7 @@
   window.TWApp = {
     esc: esc, say: say, show: show, copyText: copyText, err: err, addBox: addBox, cleanQuery: cleanQuery, addToPrep: addToPrep, openPrep: function () { return openPrep(); }, prepChanged: function () { updateCount(); saveDraft(); }, prepWords: allWords, showPrep: function () { show('prep-view'); updateCount(); },
     setLines: function (list) { list.forEach(function (w) { $('word-list').value = P.addToList($('word-list').value, w).text; }); updateCount(); saveDraft(); },
+    recheck: function () { queueChecked = false; }, // vừa thêm từ: lần mở sau lọc trùng lại túi hạt giống
     home: function () { return goBack(); }, realm: function () { return realm; }, openRealm: openRealm, backName: backName,
     // Ô báo của màn đang mở: trong một giới, ở Trang chủ, hoặc '' nếu đang ở màn khác.
     msgId: function () { return !$('realm-view').classList.contains('hidden') ? 'realm-msg' : !$('home-view').classList.contains('hidden') ? 'home-msg' : ''; },
@@ -705,7 +706,7 @@
       var sameUser = session && session.user.id === s.user.id;
       session = s; db = window.twDb;
       // Phiên đăng nhập tự làm mới (mỗi giờ) không được kéo người dùng về trang chủ.
-      var inApp = ['home-view', 'admin-view', 'realm-view', 'walhalla-view', 'about-view', 'settings-view', 'prep-view', 'photo-view', 'learn-view', 'summary-view', 'errors-view', 'err-run-view', 'review-view', 'rv-summary-view', 'bank-view', 'word-view', 'garden-view', 'care-view', 'ket-view', 'reflex-view', 'hai-view', 'verbs-view', 'verb-view', 'vrv-view', 'vrv-summary-view', 'guide-view', 'notes-view', 'note-view', 'feedback-view', 'community-view', 'notif-view', 'lesen-view', 'lesen-do-view', 'sp-view', 'sp-part-view', 'sp-result-view', 'sp-err-view', 'gr-view', 'gr-look-view', 'gr-day-view', 'nap-view', 'nap-done-view', 'hs-view', 'gr-run-view', 'gr-result-view', 'gr-err-view', 'gr-rep-view', 'gr-prac-view', 'gr-prof-view', 'gr-topic-view'].some(function (v) { return !$(v).classList.contains('hidden'); });
+      var inApp = ['home-view', 'admin-view', 'realm-view', 'walhalla-view', 'about-view', 'settings-view', 'prep-view', 'photo-view', 'learn-view', 'summary-view', 'errors-view', 'err-run-view', 'review-view', 'rv-summary-view', 'bank-view', 'seed-view', 'word-view', 'garden-view', 'care-view', 'ket-view', 'reflex-view', 'hai-view', 'verbs-view', 'verb-view', 'vrv-view', 'vrv-summary-view', 'guide-view', 'notes-view', 'note-view', 'feedback-view', 'community-view', 'notif-view', 'lesen-view', 'lesen-do-view', 'sp-view', 'sp-part-view', 'sp-result-view', 'sp-err-view', 'gr-view', 'gr-look-view', 'gr-day-view', 'nap-view', 'nap-done-view', 'hs-view', 'gr-run-view', 'gr-result-view', 'gr-err-view', 'gr-rep-view', 'gr-prac-view', 'gr-prof-view', 'gr-topic-view'].some(function (v) { return !$(v).classList.contains('hidden'); });
       if (sameUser && inApp) return;
       window.TWRealm.reset(); window.TWGarden.reset();
       var known = null, uid = s.user.id;

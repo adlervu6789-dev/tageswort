@@ -101,7 +101,7 @@
     { name: 'Chụp đồ vật', icon: 'camera', tone: 'o', how: 'Chụp một món đồ quanh bạn rồi gõ tên tiếng Việt. AI cho bạn từ tiếng Đức.', eg: '<span>cái đèn</span>' + ARROW + '<span class="on" lang="de">die Lampe, -n</span>' },
     { name: 'Tra cứu', icon: 'search', tone: 'g', how: 'Tra một từ bạn vừa gặp. Từ chưa có trong kho thì bấm thêm là xong.', eg: '<span lang="de">Quittung</span>' + ARROW + '<span class="on">Thêm vào danh sách chuẩn bị</span>' },
     { name: 'Động từ', icon: 'zap', tone: 'p', how: 'Có sẵn 461 động từ với cách chia. Mở một động từ rồi đưa vào Kho từ.', eg: '<span lang="de">sprechen</span>' + ARROW + '<span class="on">Đưa vào Kho từ</span>' },
-    { name: 'Kho Tageswort', icon: 'book-a', tone: 'b', soon: true, how: 'Từ có sẵn theo từng bậc. Chưa biết học từ gì thì chọn ở đây.', eg: chips(['A1', 'A2', 'B1'], [0]) }
+    { name: 'Kho Tageswort', icon: 'book-a', tone: 'b', how: 'Từ có sẵn theo từng bậc. Chưa biết học từ gì thì chọn ở đây.', eg: chips(['A1', 'A2', 'B1'], [0]) }
   ];
 
   // ---------- Các màn ----------
@@ -167,7 +167,7 @@
       var w = WAYS[S.way];
       return bar() + page('<h1 tabindex="-1">Thu thập hạt giống</h1><p class="muted">Có nhiều cách lấy từ mới. Chạm vào từng cách để xem thử:</p><div class="mg-fs fe-ways" role="group" aria-label="Các cách thu thập">' + WAYS.map(function (x, i) {
         return '<button type="button" class="mg-f" data-seed="' + i + '" aria-pressed="' + (i === S.way) + '"><span class="tile hc-' + x.tone + '">' + ic(x.icon) + '</span><b>' + x.name + '</b></button>';
-      }).join('') + '</div><div class="card fe-way" aria-live="polite"><h2>' + w.name + (w.soon ? '<span class="tag">Sắp mở</span>' : '') + '</h2><p>' + w.how + '</p><div class="fe-eg">' + w.eg + '</div></div>' +
+      }).join('') + '</div><div class="card fe-way" aria-live="polite"><h2>' + w.name + '</h2><p>' + w.how + '</p><div class="fe-eg">' + w.eg + '</div></div>' +
         '<p class="muted small fe-c">Các nút này nằm ngay đầu Midgard.</p>', btn('data-go="ai"', 'Tiếp tục'));
     },
     ai: function () {

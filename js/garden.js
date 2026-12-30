@@ -193,7 +193,7 @@
   var WAY = {
     type: function () { A.openPrep(); if ($('type-box').hidden) $('way-type').click(); else $('word-list').focus(); },
     text: function () { shoot('text'); }, thing: function () { shoot('thing'); },
-    search: function () { window.TWSearch.open(); }, verb: function () { window.TWVerbs.open('learn'); }
+    search: function () { window.TWSearch.open(); }, verb: function () { window.TWVerbs.open('learn'); }, seed: function () { window.TWSeed.open(); }
   };
   function shoot(k) { A.openPrep(); document.querySelector('.ph-ways [data-photo="' + k + '"]').click(); }
 

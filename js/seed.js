@@ -1,0 +1,188 @@
+// Màn Kho Tageswort: chọn từ có sẵn theo bậc rồi bỏ vào túi hạt giống. Từ chỉ vào Kho từ khi người học tự đặt câu (js/learn.js).
+// Quản trị viên có thêm ô nạp file từ; máy chủ tự kiểm quyền (bảng seed_words, migration 0041).
+(function () {
+  'use strict';
+  var C = window.TWSeedCore, A = window.TWApp, P = window.TWPrompts, KEY = 'tw_seed_level', COLS = 'id, word, word_type, article, plural, verb_forms, prep_kasus, ipa, level, meaning, meanings, example, example_vi, topic';
+  var OPEN = ['A1', 'A2', 'B1'];
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return A.esc(s); }, ic = function (n) { return window.TWIcon(n); };
+  var byLevel = {}, mine = [], picked = {}, level = 'A1', topic = '', type = '', shown = 60, run = 0, busy = false, ready = null;
+  try { var l0 = localStorage.getItem(KEY); if (OPEN.indexOf(l0) >= 0) level = l0; } catch (e) { /* không đọc được bộ nhớ máy: dùng A1 */ }
+
+  async function pages(make) { // Supabase trả tối đa 1000 dòng/lần
+    for (var out = [], at = 0; ; at += 1000) {
+      var r = await make().range(at, at + 999); if (r.error) throw r.error;
+      out = out.concat(r.data || []); if (!r.data || r.data.length < 1000) return out;
+    }
+  }
+  function ids() { return Object.keys(picked); }
+  function list() { return C.filter(byLevel[level] || [], { q: $('sd-q').value, topic: topic, type: type, fresh: $('sd-fresh').checked }); }
+
+  // Đánh dấu từ đã có trong Kho từ hoặc túi hạt giống (so như màn Chuẩn bị: der See khác die See).
+  async function loadMine() { mine = await pages(function () { return A.db().from('words').select('id, word, status').order('id'); }); }
+  function mark() {
+    var by = {};
+    mine.forEach(function (w) { var k = P.wordKey(w.word); (by[k] = by[k] || []).push(w); });
+    Object.keys(byLevel).forEach(function (l) {
+      byLevel[l].forEach(function (s) {
+        var hit = (by[P.wordKey(s.show)] || []).filter(function (w) { return P.sameWord(w.word, s.show); });
+        s.has = hit.some(function (w) { return w.status !== 'moi'; }) ? 'garden' : hit.length ? 'bag' : '';
+        if (s.has) delete picked[s.id];
+      });
+    });
+  }
+  async function loadLevel(l) {
+    if (byLevel[l]) return;
+    var got = await pages(function () { return A.db().from('seed_words').select(COLS).eq('level', l).order('id'); });
+    got.forEach(function (s) { s.show = C.show(s); });
+    byLevel[l] = got.sort(function (a, b) { return a.word.replace(/^sich /, '').localeCompare(b.word.replace(/^sich /, ''), 'de'); });
+  }
+
+  async function open() {
+    A.show('seed-view');
+    byLevel = {}; picked = {}; topic = ''; type = ''; shown = 60; ready = null;
+    $('sd-q').value = ''; $('sd-done').hidden = true; $('sd-admin').hidden = true; A.say('sd-msg', '');
+    A.isAdmin().then(function (on) { $('sd-admin').hidden = !on; }).catch(function () { /* mất mạng: không hiện ô nạp */ });
+    return load(true);
+  }
+  async function load(again) {
+    var my = ++run; ready = null; paint();
+    try {
+      await Promise.all([again ? loadMine() : null, loadLevel(level)]);
+      if (my !== run) return;
+      mark(); ready = true;
+    } catch (e) { if (my !== run) return; ready = false; A.say('sd-msg', A.err(e)); }
+    paint();
+  }
+
+  function paint() {
+    $('sd-levels').innerHTML = OPEN.map(function (l) { return '<button type="button" data-sd-level="' + l + '" class="' + (l === level ? 'on' : '') + '" aria-pressed="' + (l === level) + '">' + l + '</button>'; }).join('');
+    var all = byLevel[level] || [], topics = all.map(function (s) { return s.topic; }).filter(function (t, i, a) { return t && a.indexOf(t) === i; }).sort(function (a, b) { return a === 'Khác' ? 1 : b === 'Khác' ? -1 : a.localeCompare(b, 'vi'); });
+    $('sd-tools').hidden = !ready || !all.length;
+    $('sd-count').textContent = ready && all.length ? all.length + ' từ ' + level : '';
+    $('sd-topics').hidden = topics.length < 2;
+    $('sd-topics').innerHTML = [''].concat(topics).map(function (t) { return '<button type="button" class="chip' + (t === topic ? ' on' : '') + '" data-sd-topic="' + esc(t) + '" aria-pressed="' + (t === topic) + '">' + esc(t || 'Mọi chủ đề') + '</button>'; }).join('');
+    var types = ['Nomen', 'Verb', 'Adjektiv', 'Adverb', 'Präposition', 'Konjunktion', 'Andere'].filter(function (t) { return all.some(function (s) { return s.word_type === t; }); });
+    $('sd-types').hidden = types.length < 2;
+    $('sd-types').innerHTML = [''].concat(types).map(function (t) { return '<button type="button" class="chip' + (t === type ? ' on' : '') + '" data-sd-type="' + t + '" aria-pressed="' + (t === type) + '">' + (t || 'Mọi loại từ') + '</button>'; }).join('');
+    paintList();
+  }
+  function paintList() {
+    var box = $('sd-list'), all = byLevel[level] || [];
+    paintBar();
+    if (ready === null) { box.innerHTML = '<p class="muted">Đang mở kho…</p>'; return; }
+    if (!ready) { box.innerHTML = '<button type="button" class="btn sec" data-sd="retry">Thử lại</button>'; return; }
+    var l = list();
+    if (!l.length) {
+      box.innerHTML = '<div class="card mg-empty">' + window.TWGarden.plant('seed') + '<p>' + (!all.length ? 'Kho ' + level + ' đang được chuẩn bị. Bạn thử bậc khác hoặc quay lại sau nhé.' : 'Không có từ nào khớp trong bậc ' + level + '. Bạn thử bậc khác nhé.') + '</p></div>';
+      return;
+    }
+    box.innerHTML = '<div class="list sd-list">' + l.slice(0, shown).map(function (s) {
+      var on = !!picked[s.id];
+      return '<button type="button" class="li" ' + (s.has ? 'disabled' : 'data-sd-pick="' + s.id + '" aria-pressed="' + on + '"') + '><i class="sd-ck">' + ic('check') + '</i><span class="li-t"><b lang="de">' + esc(s.show.replace('|', '')) + ' ' + window.TWUi.tag(s.word_type) + '</b><small class="sd-m">' + esc(s.meaning) + '</small><small lang="de">' + esc(s.example) + '</small></span>' +
+        (s.has ? '<span class="tag' + (s.has === 'garden' ? ' green">Trong vườn' : '">Trong túi') + '</span>' : '') + '</button>';
+    }).join('') + '</div>' + (l.length > shown ? '<button type="button" class="btn sec" data-sd="more">Xem thêm ' + Math.min(60, l.length - shown) + ' từ</button>' : '');
+  }
+  function paintBar() {
+    var n = ids().length;
+    $('sd-bar').hidden = !n;
+    $('sd-add').disabled = busy;
+    $('sd-add').innerHTML = ic('plus') + 'Thêm ' + n + ' hạt vào túi';
+  }
+  function find(id) { for (var l in byLevel) { var s = byLevel[l].filter(function (x) { return String(x.id) === String(id); })[0]; if (s) return s; } return null; }
+
+  // Chọn giúp 5 từ bất kỳ trong phần đang lọc.
+  function random() {
+    var l = window.TWSrs.shuffle(list().filter(function (s) { return !s.has && !picked[s.id]; })).slice(0, 5);
+    if (!l.length) return window.TWUi.toast('Không còn từ mới nào trong phần này');
+    l.forEach(function (s) { picked[s.id] = 1; });
+    paintList();
+    window.TWUi.toast('Đã chọn: ' + l.map(function (s) { return s.word; }).join(', '));
+  }
+
+  async function add() {
+    if (busy || !ids().length) return;
+    busy = true; paintBar(); A.say('sd-msg', '');
+    try {
+      await loadMine(); // có thể vừa thêm từ ở máy khác
+      var want = ids().map(find).filter(Boolean); mark();
+      var rows = P.dedupe(want.filter(function (s) { return !s.has; }).map(C.toRow), [], function (r) { return r.word; }).keep;
+      if (rows.length) { var ins = await A.db().from('words').insert(rows); if (ins.error) throw ins.error; }
+      picked = {};
+      await loadMine(); mark();
+      var bag = mine.filter(function (w) { return w.status === 'moi'; }).length;
+      $('sd-done-t').textContent = (rows.length ? 'Đã thêm ' + rows.length + ' hạt. ' : 'Các từ này bạn đã có rồi. ') + 'Túi hạt giống đang có ' + bag + ' từ.';
+      $('sd-sow').hidden = !bag; $('sd-done').hidden = false;
+      window.TWGarden.setQueue(bag); A.recheck();
+      window.TWUi.haptic('ok'); window.scrollTo(0, 0);
+    } catch (e) { A.say('sd-msg', A.err(e)); window.scrollTo(0, 0); }
+    busy = false; paintList();
+  }
+
+  // ---------- Quản trị viên: nạp file từ ----------
+  var file = null;
+  async function pickFile(input) {
+    file = null; $('sd-load').hidden = true; $('sd-report').innerHTML = '';
+    if (!input.files.length) return;
+    A.say('sd-ad-msg', 'Đang đọc file…', true);
+    try {
+      await window.TWExport.lib();
+      var sheets = [];
+      for (var i = 0; i < input.files.length; i++) {
+        var f = input.files[i], wb = window.XLSX.read(await f.arrayBuffer(), { type: 'array' });
+        wb.SheetNames.forEach(function (n) { sheets.push({ name: (input.files.length > 1 ? f.name + ', ' : '') + n, rows: window.XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false, defval: '', blankrows: true }) }); });
+      }
+      file = C.read(sheets);
+      var per = C.LEVELS.map(function (l) { var n = file.words.filter(function (w) { return w.level === l; }).length; return n ? l + ': ' + n : ''; }).filter(Boolean).join(', ');
+      A.say('sd-ad-msg', file.words.length + ' từ sẵn sàng nạp' + (per ? ' (' + per + ')' : '') + '.' + (file.bad.length ? ' ' + file.bad.length + ' dòng có vấn đề, sẽ không được nạp.' : ''), !!file.words.length);
+      $('sd-report').innerHTML = file.bad.length ? '<ul class="probs">' + file.bad.slice(0, 100).map(function (b) { return '<li>' + esc(b.at + (b.word ? ' (' + b.word + ')' : '') + ': ' + b.why) + '</li>'; }).join('') + (file.bad.length > 100 ? '<li>… và ' + (file.bad.length - 100) + ' dòng nữa</li>' : '') + '</ul>' : '';
+      $('sd-load').hidden = !file.words.length; $('sd-load').textContent = 'Nạp ' + file.words.length + ' từ vào kho';
+    } catch (e) { A.say('sd-ad-msg', e && e.message && !e.code ? e.message : A.err(e)); }
+  }
+  async function loadFile() {
+    if (!file || busy) return;
+    var rows = file.words, at = 0, now = new Date().toISOString(); busy = true; $('sd-load').disabled = true;
+    try {
+      for (; at < rows.length; at += 200) {
+        A.say('sd-ad-msg', 'Đang nạp ' + at + '/' + rows.length + '…', true);
+        var r = await A.db().from('seed_words').upsert(rows.slice(at, at + 200).map(function (w) { return Object.assign({ updated_at: now }, w); }), { onConflict: 'word,word_type,article' });
+        if (r.error) throw r.error;
+      }
+      A.say('sd-ad-msg', 'Đã nạp xong ' + rows.length + ' từ. Từ đã có trong kho được cập nhật theo file.', true);
+      file = null; $('sd-file').value = ''; $('sd-load').hidden = true; byLevel = {}; picked = {};
+      await load(true);
+    } catch (e) { A.say('sd-ad-msg', 'Mới nạp được ' + at + '/' + rows.length + ' từ. Bấm nạp lại để tiếp tục, không bị trùng. ' + A.err(e)); }
+    busy = false; $('sd-load').disabled = false; paintBar();
+  }
+
+  // ---------- Bấm ----------
+  $('seed-view').addEventListener('click', function (e) {
+    var b = e.target.closest('button'), v; if (!b) return;
+    if ((v = b.getAttribute('data-sd-pick'))) {
+      if (busy) return;
+      if (picked[v]) delete picked[v]; else picked[v] = 1;
+      b.setAttribute('aria-pressed', !!picked[v]); return paintBar();
+    }
+    if ((v = b.getAttribute('data-sd-level'))) {
+      if (busy || v === level) return;
+      level = v; topic = ''; type = ''; shown = 60; A.say('sd-msg', '');
+      try { localStorage.setItem(KEY, v); } catch (x) { /* bộ nhớ máy đầy: chỉ mất phần nhớ bậc */ }
+      return load(false);
+    }
+    if ((v = b.getAttribute('data-sd-topic')) !== null) { topic = v; shown = 60; return paint(); }
+    if ((v = b.getAttribute('data-sd-type')) !== null) { type = v; shown = 60; return paint(); }
+    v = b.getAttribute('data-sd');
+    if (v === 'more') { shown += 60; paintList(); }
+    if (v === 'retry') { A.say('sd-msg', ''); load(true); }
+  });
+  $('sd-q').addEventListener('input', function () { shown = 60; paintList(); });
+  $('sd-fresh').addEventListener('change', function () { shown = 60; paintList(); });
+  $('sd-random').onclick = random;
+  $('sd-add').onclick = add;
+  $('sd-sow').onclick = function () { window.TWLearn.start(); };
+  $('sd-file').addEventListener('change', function () { pickFile(this); });
+  $('sd-load').onclick = loadFile;
+  $('sd-back').onclick = function () { A.home(); };
+
+  window.TWSeed = { open: open };
+})();
