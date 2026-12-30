@@ -87,7 +87,7 @@
     try {
       var sid = await openSession();
       var res = await db().from('words')
-        .select('id, word_type, word, ipa, meaning, prep_kasus, example, example_vi, suggest_vi, status, learn_seconds, created_at')
+        .select('id, word_type, word, ipa, meaning, prep_kasus, example, example_vi, suggest_vi, status, learn_seconds, created_at, photo_path')
         .eq('session_id', sid).order('created_at', { ascending: true });
       if (res.error) throw res.error;
       var sess = await db().from('learn_sessions').select('total_seconds').eq('id', sid).single();
@@ -184,6 +184,7 @@
     $('learn-bar').style.width = (S.index / S.words.length * 100) + '%';
     $('l-type').textContent = w.word_type || '—';
     $('l-type').className = 'learn-type ' + window.TWUi.tagClass(w.word_type);
+    $('l-photo').hidden = !w.photo_path; $('l-photo').innerHTML = w.photo_path ? window.TWPhoto.big(w.photo_path, w.meaning) : '';
     $('l-word').textContent = w.word;
     $('l-ipa').textContent = w.ipa || '';
     $('l-meaning').textContent = w.meaning;
