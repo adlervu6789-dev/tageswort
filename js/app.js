@@ -279,11 +279,12 @@
   function updateCount() {
     var all = allWords();
     $('list-count').textContent = all.length + ' từ';
-    $('p1-text').textContent = P.prompt1(all);
+    $('p1-text').textContent = P.prompt1(all, window.TWLevel.get());
     paintList();
   }
   // Từ gõ, từ quét trên ảnh có chữ (đều nằm trong ô danh sách) và tên đồ vật đã chụp.
   function allWords() { return P.dedupe(listWords().concat(window.TWPhoto.items().map(function (p) { return p.name; })), []).keep; }
+  window.TWLevel.on(function (lv) { $('p1-text').textContent = P.prompt1(allWords(), lv); });
   function paintList() {
     function row(pic, name, small, del) {
       return '<div class="li" style="cursor:default">' + pic + '<span class="li-t"><b>' + esc(name) + '</b>' + (small ? '<small>' + small + '</small>' : '') + '</span>' +
@@ -424,8 +425,8 @@
     var words = allWords();
     if (t && !words.length) return say('prep-msg', t + ' Không còn từ mới nào để tra.', true);
     if (!words.length) return say('prep-msg', 'Hãy gõ hoặc chụp ít nhất 1 từ trước.');
-    var ok = await copyText(P.prompt1(words));
-    say('prep-msg', (t ? t + ' ' : '') + (ok ? 'Đã copy prompt với ' + words.length + ' từ. Mở công cụ AI (Gemini, ChatGPT…) và dán vào.' : 'Không copy được. Mở "Xem nội dung prompt" và copy tay.'), ok);
+    var ok = await copyText(P.prompt1(words, window.TWLevel.get()));
+    say('prep-msg', (t ? t + ' ' : '') + (ok ? 'Đã copy prompt ' + window.TWLevel.get() + ' với ' + words.length + ' từ. Mở công cụ AI (Gemini, ChatGPT…) và dán vào.' : 'Không copy được. Mở "Xem nội dung prompt" và copy tay.'), ok);
   };
 
   $('parse-btn').onclick = function () {

@@ -2,15 +2,21 @@
 (function (root) {
   'use strict';
 
+  var LV = typeof module !== 'undefined' && module.exports ? require('./level-core.js') : root.TWLevelCore;
   var ERROR_CODES = ['ART', 'KAS', 'PRAEP', 'POS', 'KONJ', 'TRENN', 'WAHL', 'RECHT', 'ANDERE'];
   var WORD_TYPES = ['Nomen', 'Verb', 'Adjektiv', 'Adverb', 'Präposition', 'Konjunktion', 'Andere'];
 
-  function prompt1(words) {
+  // lv: trình độ người dùng chọn ngay trên nút Copy (A1–C2)
+  function prompt1(words, lv) {
+    lv = LV.ok(lv); var L = LV.of(lv);
     var list = (words && words.length) ? words.join('\n') : '[12 từ mới, mỗi từ một dòng]';
     return [
-      'Du bist mein Deutschlehrer (Niveau Goethe B1) und Muttersprachler.',
+      'Du bist mein Deutschlehrer (mein Niveau: ' + lv + ') und Muttersprachler.',
       'Aufgabe (reine Textaufgabe): Erstelle Vokabelkarten für die Wörter unten.',
       'Antworte nur mit den Blöcken im Format unten, als EIN Markdown-Codeblock, damit ich sie kopieren kann. Keine Einleitung, kein Fettdruck, jedes Feld in einer eigenen Zeile.',
+      ''
+    ].concat(LV.lines(lv), [
+      '- Nur die Wörter aus meiner Liste dürfen schwerer sein als ' + lv + '.',
       '',
       'WÖRTER:',
       list,
@@ -22,13 +28,13 @@
       '1. WORTART: Nomen, Verb, Adjektiv, Adverb, Präposition, Konjunktion oder Andere.',
       '2. WORT: korrekte Schreibweise. Nomen mit Artikel und Plural (z.B. der Antrag, -¨e). Verben: Infinitiv; trennbar mit | (an|rufen); reflexiv mit sich.',
       '3. IPA: Aussprache in IPA, in eckigen Klammern.',
-      '4. BEDEUTUNG: genau EINE Kernbedeutung auf Vietnamesisch, die häufigste auf Niveau B1.',
+      '4. BEDEUTUNG: genau EINE Kernbedeutung auf Vietnamesisch, die häufigste auf Niveau ' + lv + '.',
       '5. PRAEP: obligatorische Präposition + Kasus (Akk/Dat/Gen) oder "-" wenn keine.',
-      '6. BEISPIEL: ein kurzer Satz (unter 10 Wörtern) | vietnamesische Übersetzung. Der Satz muss so klingen, wie Muttersprachler im Alltag wirklich sprechen: idiomatisch, keine doppelte Bedeutung (z.B. NICHT "auf dem Weg unterwegs"), nur Grammatik bis B1, das Wort in der angegebenen BEDEUTUNG.',
-      '7. VORSCHLAG: ein ANDERER Satz auf VIETNAMESISCH (nicht die Übersetzung von BEISPIEL), den ich selbst ins Deutsche übersetzen soll. Eine typische, echte Alltagssituation, in der man genau dieses Wort oft benutzt (Wohnung, Arbeit, Einkaufen, Behörde, Arzt, Freunde, Familie …). 6 bis 12 Wörter, natürliches Vietnamesisch. Die deutsche Übersetzung muss das Wort in der angegebenen BEDEUTUNG enthalten und darf nur Wortschatz und Grammatik A1 bis B1 brauchen. Schreibe NUR den vietnamesischen Satz, KEINE deutsche Übersetzung.',
+      '6. BEISPIEL: ein Satz (höchstens ' + L.max + ' Wörter) | vietnamesische Übersetzung. Der Satz muss so klingen, wie Muttersprachler im Alltag wirklich sprechen: idiomatisch, keine doppelte Bedeutung (z.B. NICHT "auf dem Weg unterwegs"), nur Grammatik auf Niveau ' + lv + ' (siehe oben), das Wort in der angegebenen BEDEUTUNG.',
+      '7. VORSCHLAG: ein ANDERER Satz auf VIETNAMESISCH (nicht die Übersetzung von BEISPIEL), den ich selbst ins Deutsche übersetzen soll. Eine typische, echte Alltagssituation, in der man genau dieses Wort oft benutzt (Wohnung, Arbeit, Einkaufen, Behörde, Arzt, Freunde, Familie …). ' + L.vi + ' Wörter, natürliches Vietnamesisch. Die deutsche Übersetzung muss das Wort in der angegebenen BEDEUTUNG enthalten und darf nur Wortschatz und Grammatik bis Niveau ' + lv + ' brauchen. Schreibe NUR den vietnamesischen Satz, KEINE deutsche Übersetzung.',
       '8. HILFE: Wortschatz-Hilfe, damit ich VORSCHLAG selbst übersetzen kann. Nimm die 2 bis 5 wichtigsten Wörter aus VORSCHLAG (NICHT das gelernte WORT selbst) und schreibe für jedes: vietnamesisches Wort = deutsches Wort. Nomen mit Artikel und Plural (cuốn sách = das Buch, -¨er). Bei Verben: Infinitiv → die Form, die genau in diesem Satz gebraucht wird, mit Person und Zeit in Klammern (kể = erzählen → erzählt (es, Präsens)); trennbare Verben mit | im Infinitiv. Adjektive in der Grundform. Alles in EINER Zeile, Einträge mit " ; " trennen. Nicht den ganzen deutschen Satz verraten.',
       '',
-      'SELBSTKONTROLLE (still, nicht ausgeben): Prüfe vor der Antwort jedes Feld noch einmal: Schreibweise, Artikel, Plural, IPA, Präposition + Kasus, Grammatik und Natürlichkeit des Beispielsatzes, Übersetzung, und ob VORSCHLAG vietnamesisch ist und sich auf A1 bis B1 mit dem Wort übersetzen lässt, und ob die Verbformen in HILFE genau zum Satz passen. Korrigiere jeden Fehler, bevor du antwortest.',
+      'SELBSTKONTROLLE (still, nicht ausgeben): Prüfe vor der Antwort jedes Feld noch einmal: Schreibweise, Artikel, Plural, IPA, Präposition + Kasus, Grammatik und Natürlichkeit des Beispielsatzes, Übersetzung, und ob VORSCHLAG vietnamesisch ist und sich auf Niveau ' + lv + ' mit dem Wort übersetzen lässt, und ob die Verbformen in HILFE genau zum Satz passen. Korrigiere jeden Fehler, bevor du antwortest.',
       '',
       '###TAGESWORT###',
       'VORLAGE:',
@@ -41,7 +47,7 @@
       'VORSCHLAG:',
       'HILFE:',
       '###ENDE###'
-    ].join('\n');
+    ]).join('\n');
   }
 
   // Bỏ ký tự markdown hay gặp từ Gemini/ChatGPT: **đậm**, `code`, gạch đầu dòng.
@@ -220,20 +226,31 @@
     return { keep: keep, dropped: dropped };
   }
 
-  function prompt2(word, sentence) {
+  var CODE_DE = {
+    ART: 'Artikel/Genus', KAS: 'Kasus-Endung (auch Adjektivendung)', PRAEP: 'Präposition', POS: 'Verbposition (V2, Verb am Ende im Nebensatz)', KONJ: 'Konjugation, Zeitform, Partizip',
+    TRENN: 'trennbares oder reflexives Verb', WAHL: 'Wortwahl, Kollokation, falsche Bedeutung', RECHT: 'Rechtschreibung, Großschreibung, Umlaut', ANDERE: 'anderer Fehler'
+  };
+  function one(s) { return String(s || '').replace(/\s+/g, ' ').trim(); }
+  // o: { lv: trình độ, meaning: nghĩa của từ, suggest: câu tiếng Việt được gợi ý để dịch, focus: mã lỗi đang luyện ở Sổ lỗi }
+  function prompt2(word, sentence, o) {
+    o = o || {};
+    var lv = LV.ok(o.lv), meaning = one(o.meaning), suggest = one(o.suggest), focus = CODE_DE[o.focus] ? o.focus : '', extra = [];
+    if (suggest) extra.push('VIETNAMESISCHE VORLAGE: Meistens übersetze ich diesen Satz, ich darf aber auch einen ganz eigenen Satz schreiben. Ist MEIN SATZ erkennbar eine Übersetzung der Vorlage, muss er dasselbe aussagen (wer, was, wann, Verneinung). Eine freie, sinngemäße Übersetzung ist RICHTIG. Sagt der Satz etwas anderes aus, ist er FALSCH (Code WAHL), und ERKLAERUNG nennt den Unterschied. Ist MEIN SATZ offensichtlich ein eigener Satz zu einem anderen Thema, ignoriere die Vorlage.');
+    if (focus) extra.push('ÜBUNGSZIEL: Ich übe gerade gezielt den Fehler ' + focus + ' (' + CODE_DE[focus] + '). Prüfe diesen Punkt im Satz besonders genau. Kommt dieser Fehler vor, muss ' + focus + ' bei FEHLER an erster Stelle stehen. Melde ihn aber nur, wenn er wirklich da ist.');
     return [
-      'Du bist ein strenger, aber fairer Deutschprüfer (Goethe-Zertifikat B1).',
+      'Du bist ein strenger, aber fairer Deutschprüfer. Mein Niveau: ' + lv + ' (GER).',
       'Aufgabe (reine Textaufgabe): Korrigiere MEINEN SATZ.',
       'Antworte nur mit dem Block im Format unten, als EIN Markdown-Codeblock, damit ich ihn kopieren kann. Keine Einleitung, kein Fettdruck, jedes Feld in einer eigenen Zeile.',
       '',
-      'WORT: ' + (word || ''),
+      'WORT: ' + (word || '')
+    ].concat(meaning ? ['BEDEUTUNG DES WORTES, die ich lerne: ' + meaning] : [], suggest ? ['VIETNAMESISCHE VORLAGE: ' + suggest] : [], [
       'MEIN SATZ: ' + (sentence || ''),
       '',
       'Regeln:',
-      '1. Bewerte NUR echte Fehler: Grammatik, Wortwahl, Rechtschreibung. Stil, Eleganz oder "natürlicher klingen" sind KEINE Fehler. Ein Satz, der grammatisch korrekt und verständlich ist, ist RICHTIG.',
-      '2. Das WORT muss im Satz vorkommen und in der richtigen Bedeutung benutzt werden. Fehlt es oder ist die Bedeutung falsch, ist der Satz FALSCH (Code WAHL).',
+      '1. Bewerte NUR echte Fehler: Grammatik, Wortwahl, Rechtschreibung. Stil, Eleganz oder "natürlicher klingen" sind KEINE Fehler. Ein Satz, der grammatisch korrekt und verständlich ist, ist RICHTIG, außer Regel 2' + (suggest ? ' oder 7' : '') + ' ist verletzt.',
+      '2. Das WORT muss im Satz vorkommen und in der ' + (meaning ? 'angegebenen' : 'richtigen') + ' Bedeutung benutzt werden. Fehlt es oder ist die Bedeutung falsch, ist der Satz FALSCH (Code WAHL).',
       '3. ERGEBNIS: genau RICHTIG oder FALSCH.',
-      '4. KORREKTUR: bei FALSCH der Satz mit möglichst wenigen Änderungen korrigiert; bei RICHTIG der Satz unverändert.',
+      '4. KORREKTUR: bei FALSCH der Satz mit möglichst wenigen Änderungen korrigiert, mit Wörtern und Strukturen, die man auf Niveau ' + lv + ' versteht; bei RICHTIG der Satz unverändert.',
       '5. FEHLER: bei FALSCH 1 bis 3 Codes, durch Komma getrennt, nur aus dieser Liste:',
       '   ART = Artikel/Genus',
       '   KAS = Kasus-Endung (auch Adjektivendung)',
@@ -245,7 +262,8 @@
       '   RECHT = Rechtschreibung, Großschreibung, Umlaut',
       '   ANDERE = anderer Fehler',
       '   Bei RICHTIG: KEINE.',
-      '6. ERKLAERUNG: auf Vietnamesisch, pro Fehler 1 kurzer Satz (max. 3 Sätze insgesamt), im Format "Mã: sai → đúng, vì …". Bei RICHTIG: "-".',
+      '6. ERKLAERUNG: auf Vietnamesisch, verständlich für Niveau ' + lv + ', pro Fehler 1 kurzer Satz (max. 3 Sätze insgesamt), im Format "Mã: sai → đúng, vì …". Bei RICHTIG: "-".'
+    ], extra.map(function (x, i) { return (7 + i) + '. ' + x; }), [
       '',
       '###KETQUA###',
       'WORT:',
@@ -255,7 +273,7 @@
       'FEHLER:',
       'ERKLAERUNG:',
       '###ENDE###'
-    ].join('\n');
+    ]).join('\n');
   }
 
   // So hai câu bỏ qua dấu câu, hoa thường, khoảng trắng và cách gõ ae/ä: AI hay chép lại câu hơi khác ở những chỗ này.

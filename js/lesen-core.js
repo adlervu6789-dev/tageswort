@@ -136,6 +136,7 @@
     telc: { key: 'telc', name: 'telc', full: 'telc gGmbH', levels: TELC,
       style: 'Stil von telc (Übungstest): Alltags- und Berufstexte aus Deutschland, Arbeitsanweisungen wie im Original, Zuordnungen mit "x" für "keine passende Anzeige", Lücken nummeriert wie im Test.' }
   };
+  var LV = typeof module !== 'undefined' && module.exports ? require('./level-core.js') : root.TWLevelCore;
   var LEVELS = ['A1', 'A2', 'B1', 'B2'];
 
   // Lấy thông tin 1 trình độ của 1 tổ chức (đề chung thì lấy phần của Goethe nhưng giữ tên kỳ thi).
@@ -240,13 +241,13 @@
       'Du bist mein Deutschlehrer und Muttersprachler. Ich lerne Deutsch auf Niveau ' + lv + '.',
       'Aufgabe (reine Textaufgabe): Erstelle eine Leseübung zum Leseverständnis und Wortschatz.',
       ''
-    ];
+    ].concat(LV.lines(lv), own ? ['- Das Niveau gilt für Fragen und Wortschatzliste. Meinen Text veränderst du nicht, auch wenn er schwerer ist.', ''] : ['']);
     if (own) {
       lines.push('Verwende GENAU diesen Text als einzigen TEXT (ID 1), Wort für Wort, nicht verändern, nicht kürzen:', '<<<', own.trim(), '>>>');
     } else {
       lines.push('Schreibe zuerst einen neuen, natürlichen Text (ca. ' + words + ' Wörter) als einzigen TEXT (ID 1) mit einem passenden TITEL.',
         'Thema: ' + (topic && topic.trim() ? topic.trim() : 'eine echte Alltagssituation in Deutschland (Wohnung, Arbeit, Einkaufen, Behörde, Arzt, Freunde …)') + '.',
-        'Wortschatz und Grammatik genau auf Niveau ' + lv + '; so, wie Muttersprachler wirklich schreiben (E-Mail, Artikel, Blog oder Nachricht).');
+        'Schreibe so, wie Muttersprachler wirklich schreiben (E-Mail, Artikel, Blog oder Nachricht).');
     }
     lines.push('',
       'Dann: genau ' + (opt.count || 6) + ' Verständnisaufgaben, ' + kind + ', in der Reihenfolge des Textes. ' + (DIFF_DE[opt.diff] ? DIFF_DE[opt.diff] + ' ' : '') + ' NAME des Teils: Leseübung.',
@@ -277,6 +278,7 @@
     text = String(text || '').replace(/\r/g, '').replace(/\\#/g, '#').replace(/\*\*/g, '').replace(/ /g, ' ')
       .replace(/(#{2,}\s*(?:LESEN|TEIL|TEXT|OPTIONEN|FRAGE|WORTSCHATZ|ENDE)\s*#{2,})/gi, '\n$1\n');
     var out = { title: '', exam: '', level: '', sections: [], words: [] };
+    if (/^\s*Du bist (erfahrene\/r Prüfungsautor|mein Deutschlehrer)[\s\S]*SELBSTKONTROLLE/.test(text)) { out.problems = ['Đây là prompt, chưa phải câu trả lời của AI. Hãy gửi prompt cho AI trước.']; return out; }
     var sec = null, cur = null, kind = null, lastKey = null, started = false;
     function section() {
       if (!sec) { sec = { name: '', task: '', texts: [], options: [], questions: [] }; out.sections.push(sec); }

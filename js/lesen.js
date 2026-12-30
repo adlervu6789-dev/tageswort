@@ -12,7 +12,7 @@
   function readJSON(k, d) { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (e) { return d; } }
   function writeJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
   var st = readJSON(DRAFT_KEY, {});
-  st = Object.assign({ mode: 'exam', org: 'goethe', level: 'B1', teil: 'T1', topic: '', flevel: 'A2', ftext: '', ftopic: '', flen: 'vua', diff: 'tb', fcount: 6, fkind: 'mix', result: '' }, st);
+  st = Object.assign({ mode: 'exam', org: 'goethe', level: 'B1', teil: 'T1', topic: '', ftext: '', ftopic: '', flen: 'vua', diff: 'tb', fcount: 6, fkind: 'mix', result: '' }, st);
   function saveDraft() { writeJSON(DRAFT_KEY, st); }
   // Bài đọc lưu trong bảng reading_sets (theo tài khoản, mở được trên mọi thiết bị).
   // Danh sách chỉ tải phần tóm tắt; nội dung đề (data) tải khi mở bài.
@@ -65,7 +65,6 @@
     $('ls-free').hidden = st.mode !== 'free';
     document.querySelectorAll('[data-ls-org]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-ls-org') === st.org); });
     document.querySelectorAll('[data-ls-level]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-ls-level') === st.level); });
-    document.querySelectorAll('[data-ls-flevel]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-ls-flevel') === st.flevel); });
     document.querySelectorAll('[data-ls-len]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-ls-len') === st.flen); });
     var lv = curLevel();
     if (st.teil !== 'ALL' && !lv.teile.some(function (t) { return t.k === st.teil; })) st.teil = lv.teile[0].k;
@@ -97,11 +96,12 @@
     }).join('') + '</div>';
   }
   function prompt() {
-    return st.mode === 'exam' ? L.promptExam(st.org, st.level, st.teil, st.topic, { diff: st.diff }) : L.promptFree(st.flevel, st.ftext, st.ftopic, st.flen, { diff: st.diff, count: st.fcount, kind: st.fkind });
+    return st.mode === 'exam' ? L.promptExam(st.org, st.level, st.teil, st.topic, { diff: st.diff }) : L.promptFree(window.TWLevel.get(), st.ftext, st.ftopic, st.flen, { diff: st.diff, count: st.fcount, kind: st.fkind });
   }
+  window.TWLevel.on(function () { if (st.mode === 'free') $('ls-prompt').textContent = prompt(); });
   function meta() {
     var o = L.ORGS[st.org], lv = curLevel();
-    if (st.mode === 'free') return { mode: 'free', level: st.flevel, label: 'Luyện đọc tự do · ' + st.flevel, min: 0 };
+    if (st.mode === 'free') return { mode: 'free', level: window.TWLevel.get(), label: 'Luyện đọc tự do · ' + window.TWLevel.get(), min: 0 };
     var t = st.teil === 'ALL' ? null : lv.teile.filter(function (x) { return x.k === st.teil; })[0];
     var min = t ? t.min : lv.teile.reduce(function (a, x) { return a + x.min; }, 0);
     return { mode: 'exam', org: st.org, level: st.level, teil: st.teil, min: min,
@@ -109,13 +109,13 @@
   }
 
   $('lesen-view').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-ls-mode],[data-ls-org],[data-ls-level],[data-ls-flevel],[data-ls-len],[data-ls-teil],[data-ls-set]');
+    var b = e.target.closest('[data-ls-mode],[data-ls-org],[data-ls-level],[data-ls-len],[data-ls-teil],[data-ls-set]');
     if (!b) return;
+    if (b.classList.contains('soon')) return window.TWUi.toast('Đề thi ' + b.textContent + ' sắp mở');
     if (b.hasAttribute('data-ls-set')) { var kv = b.getAttribute('data-ls-set').split(':'); st[kv[0]] = kv[0] === 'fcount' ? +kv[1] : kv[1]; }
     if (b.hasAttribute('data-ls-mode')) st.mode = b.getAttribute('data-ls-mode');
     if (b.hasAttribute('data-ls-org')) st.org = b.getAttribute('data-ls-org');
     if (b.hasAttribute('data-ls-level')) st.level = b.getAttribute('data-ls-level');
-    if (b.hasAttribute('data-ls-flevel')) st.flevel = b.getAttribute('data-ls-flevel');
     if (b.hasAttribute('data-ls-len')) st.flen = b.getAttribute('data-ls-len');
     if (b.hasAttribute('data-ls-teil')) st.teil = b.getAttribute('data-ls-teil');
     saveDraft(); paint();
