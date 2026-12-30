@@ -450,3 +450,5 @@ button.li { background: none; color: var(--text); font: inherit; text-align: lef
 /* Hàng chọn trình độ trên nút Copy prompt */
 .ai-lv-t { margin: 10px 0 6px; } .segc.ai-lv { margin-bottom: 6px; } .ai-lv-n { margin: 0 0 12px; } .ai-lv-f { margin: 0 0 10px; }
 .segc.ai-lv button { min-width: 0; min-height: 44px; padding: 6px 2px; } .segc button.soon { opacity: .5; font-weight: 400; }
+
+.rl-plan { margin: -4px 4px 10px; } .rl-plan .linkish { font-size: inherit; }

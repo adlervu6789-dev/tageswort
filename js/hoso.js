@@ -61,9 +61,9 @@
     var txt = !l.n ? 'Chưa đo' : none ? (l.n < l.need ? l.n + '/' + l.need + ' ' + unit : l.days + '/' + l.span + ' ngày') : l.pct + '%';
     return '<span class="hv-l ' + l.tone + '"><span class="hs-bar" aria-hidden="true"><i class="' + l.tone + '" style="width:' + (l.n ? Math.max(4, p) : 0) + '%"></i></span><b>' + l.k + (l.tone === 'ok' ? ic('check') : '') + '</b><small>' + txt + '</small></span>';
   }
-  function soonRow(vi) { return '<div class="hv-row"><span class="hv-h"><b>' + vi + '</b><em>Sắp mở</em></span></div>'; }
+  function soonRow(vi, n) { return '<div class="hv-row"><span class="hv-h"><b>' + vi + '</b><em>' + window.TWOpen.label(n) + '</em></span></div>'; }
   function skillRow(s) {
-    if (locked(s.k)) return soonRow(esc(s.vi));
+    if (locked(s.k)) return soonRow(esc(s.vi), s.k === 'noi' ? 8 : 5);
     var word = s.cap === null ? 'Chưa đủ mẫu' : s.under ? 'Dưới ' + s.under : 'Vững ' + s.level;
     return '<button type="button" class="hv-row" data-hs="go:' + s.k + '"><span class="hv-h"><b>' + esc(s.vi) + '</b><em class="' + (s.level ? 'ok' : '') + '">' + word + '</em>' + ic('chevron-right') + '</span>' +
       '<span class="hv-ls n' + s.levels.length + '">' + s.levels.map(function (l) { return lvCell(l, s.k === 'noi' ? 'lượt' : 'câu'); }).join('') + '</span></button>';
@@ -92,7 +92,7 @@
     var weak = P.groups.filter(function (g) { return g.pct != null && g.pct < 80; }).length;
     $('hs-body').innerHTML = '<div class="hv-grid"><div>' + levelCard() + stepsCard() + '</div><div class="hv-s">' +
       '<h2 class="h-sec">Bảy kỹ năng</h2><div class="card hv-list">' + '<p class="muted small" style="margin:10px 0 2px"><b>Chưa đo</b> không có nghĩa là bạn chưa học. App chỉ tính câu mới do bạn tự làm, không xem gợi ý hay đáp án.</p>' + P.skills.map(skillRow).join('') +
-      soonRow('Nghe') + '</div></div><div>' +
+      soonRow('Nghe', 6) + '</div></div><div>' +
       '<details class="card gr-card hs-how"><summary>9 nhóm ngữ pháp<small>' + (weak ? weak + ' nhóm cần luyện thêm' : 'Xem từng nhóm') + '</small>' + ic('chevron-down') + '</summary><div class="hs-list">' + P.groups.map(groupRow).join('') + '</div>' + btn('topics', 'Xem 62 chủ điểm', 'btn sec') + '</details>' +
       '<details class="card gr-card hs-how"><summary>Đã học được bao nhiêu<small>Khối lượng, không nói lên trình độ</small>' + ic('chevron-down') + '</summary><div class="hs-list">' + prog.map(function (x) { var p = x[2] ? Math.min(100, Math.round(x[1] / x[2] * 100)) : 0; return '<div class="hs-row"><span class="hs-l"><span>' + x[0] + '</span><b>' + x[1] + '/' + x[2] + ' ' + x[3] + '</b></span><span class="hs-bar" aria-hidden="true"><i class="prog" style="width:' + p + '%"></i></span></div>'; }).join('') + '</div></details>' +
       '<details class="card gr-card hs-how"><summary>Trình độ được tính thế nào?' + ic('chevron-down') + '</summary><ul>' +

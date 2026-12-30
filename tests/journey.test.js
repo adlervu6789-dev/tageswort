@@ -1,6 +1,7 @@
 // Huy hiệu, Ấn, danh hiệu: lời nhắc còn thiếu gì và thông báo vừa nhận gì.
 const assert = require('assert'), fs = require('fs'), path = require('path');
 const J = require('../js/journey.js'), O = require('../js/open.js');
+Date.now = () => Date.parse('2027-01-01T11:11:00+07:00'); // giờ ra mắt, để test không đổi kết quả khi tới lịch mở
 assert.strictEqual(J.REALMS.length, 9); assert.strictEqual(J.TITLES.length, 7);
 J.REALMS.forEach(function (r) { assert.strictEqual(r.b.length, 5); assert(r.seal); });
 assert.strictEqual(new Set([].concat.apply([], J.REALMS.map(function (r) { return r.b; }))).size, 45);
