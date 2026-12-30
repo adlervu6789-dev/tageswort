@@ -18,6 +18,7 @@
       'Schreibe für JEDES Wort einen eigenen Block.',
       '',
       'Regeln:',
+      '0. VORLAGE: der Eintrag aus meiner Liste, Zeichen für Zeichen kopiert. Ein Eintrag darf auch vietnamesisch oder englisch sein: Dann ist WORT das deutsche Wort, das man im Alltag am häufigsten dafür benutzt, und BEDEUTUNG passt zu meinem Eintrag. Ist ein Eintrag schon ein deutsches Wort, nimm genau dieses Wort.',
       '1. WORTART: Nomen, Verb, Adjektiv, Adverb, Präposition, Konjunktion oder Andere.',
       '2. WORT: korrekte Schreibweise. Nomen mit Artikel und Plural (z.B. der Antrag, -¨e). Verben: Infinitiv; trennbar mit | (an|rufen); reflexiv mit sich.',
       '3. IPA: Aussprache in IPA, in eckigen Klammern.',
@@ -30,6 +31,7 @@
       'SELBSTKONTROLLE (still, nicht ausgeben): Prüfe vor der Antwort jedes Feld noch einmal: Schreibweise, Artikel, Plural, IPA, Präposition + Kasus, Grammatik und Natürlichkeit des Beispielsatzes, Übersetzung, und ob VORSCHLAG vietnamesisch ist und sich auf A1 bis B1 mit dem Wort übersetzen lässt, und ob die Verbformen in HILFE genau zum Satz passen. Korrigiere jeden Fehler, bevor du antwortest.',
       '',
       '###TAGESWORT###',
+      'VORLAGE:',
       'WORTART:',
       'WORT:',
       'IPA:',
@@ -75,7 +77,7 @@
   }
 
   var FIELDS = {
-    TAGESWORT: ['WORTART', 'WORT', 'IPA', 'BEDEUTUNG', 'PRAEP', 'BEISPIEL', 'VORSCHLAG', 'HILFE'],
+    TAGESWORT: ['VORLAGE', 'WORTART', 'WORT', 'IPA', 'BEDEUTUNG', 'PRAEP', 'BEISPIEL', 'VORSCHLAG', 'HILFE'],
     KETQUA: ['WORT', 'MEIN SATZ', 'ERGEBNIS', 'KORREKTUR', 'FEHLER', 'ERKLAERUNG']
   };
 
@@ -85,7 +87,7 @@
     // có khi thêm **đậm** hoặc \#. Chuẩn hoá trước: tách dấu mốc và tên ô ra dòng riêng.
     text = String(text || '').replace(/\r/g, '').replace(/\\#/g, '#').replace(/\*\*/g, '').replace(/\u00a0/g, ' ')
       .replace(/(#{2,}\s*(?:TAGESWORT|KETQUA|ENDE)\s*#{2,})/gi, '\n$1\n')
-      .replace(/[ \t]+(?=(?:WORTART|WORT|IPA|BEDEUTUNG|PRAEP|BEISPIEL|VORSCHLAG|HILFE|MEIN SATZ|ERGEBNIS|KORREKTUR|FEHLER|ERKLAERUNG):)/g, '\n');
+      .replace(/[ \t]+(?=(?:VORLAGE|WORTART|WORT|IPA|BEDEUTUNG|PRAEP|BEISPIEL|VORSCHLAG|HILFE|MEIN SATZ|ERGEBNIS|KORREKTUR|FEHLER|ERKLAERUNG):)/g, '\n');
     // Dòng ``` (khung code của AI) được coi như kết thúc khối đang mở.
     var lines = text.split('\n').map(function (l) {
       return /^\s*```/.test(l) ? '###ENDE###' : cleanLine(l);
@@ -144,6 +146,7 @@
       var ex = b.BEISPIEL || '';
       var cut = ex.lastIndexOf('|');
       var w = {
+        source: dashToEmpty(b.VORLAGE), // chữ người học đã nhập, để ghép ảnh đồ vật về đúng từ
         word_type: b.WORTART || '',
         word: b.WORT || '',
         ipa: dashToEmpty(b.IPA),

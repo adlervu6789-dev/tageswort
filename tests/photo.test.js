@@ -1,0 +1,23 @@
+const assert = require('assert');
+const C = require('../js/photo-core.js');
+assert.strictEqual(C.clean('„Käsekuchen“,', 90), 'Käsekuchen');
+assert.strictEqual(C.clean('E-Mail', 90), 'E-Mail');
+for (const [t, c] of [['4,50', 99], ['|', 99], ['a', 99], ['Brot', 10], ['B12x', 90]]) assert.strictEqual(C.clean(t, c), '', t);
+const box = { x0: 100, y0: 50, x1: 300, y1: 100 };
+const B = (ls) => [{ paragraphs: [{ lines: ls.map((l) => ({ words: l.split(' ').map((text) => ({ text, confidence: 90, bbox: box })) })) }] }];
+const de = C.lines(B(['Hähnchen mit Reis 9,80', '***']), 1000, 500), vi = C.lines(B(['cái bàn nhỏ', 'phòng khách']), 1000, 500);
+assert.deepStrictEqual(de.map((l) => l.map((x) => x.t)), [['Hähnchen', 'mit', 'Reis']]);
+assert.deepStrictEqual(de[0][0].box, [10, 10, 20, 10]);
+assert(!C.isVi(de) && C.isVi(vi) && !C.isVi([]));
+const t = (g) => g.map((x) => x.text);
+assert.deepStrictEqual(t(C.groups(vi, { '0.0': 1, '0.1': 1, '1.0': 1, '1.1': 1 }, true)), ['cái bàn', 'phòng khách']);
+assert.deepStrictEqual(t(C.groups(vi, { '0.0': 1, '0.2': 1 }, true)), ['cái', 'nhỏ'], 'không liền nhau thì không ghép');
+assert.deepStrictEqual(t(C.groups(de, { '0.0': 1, '0.1': 1 }, false)), ['Hähnchen', 'mit']);
+const w = C.match([{ id: 'a', name: 'Cái bàn' }, { id: 'b', name: 'cái đèn' }, { id: 'c', name: 'cái ghế' }],
+  [{ source: 'cái đèn', meaning: 'đèn' }, { source: '', meaning: 'cái bàn' }, { source: 'Reis', meaning: 'cơm' }]);
+assert.deepStrictEqual(w.map((x) => x.photo), ['b', 'a', undefined]);
+const P = require('../js/prompts.js');
+assert(P.prompt1(['cái bàn']).includes('VORLAGE:'));
+const r = P.parseWords('###TAGESWORT### VORLAGE: cái bàn WORTART: Nomen WORT: der Tisch, -e IPA: [tɪʃ] BEDEUTUNG: cái bàn PRAEP: - BEISPIEL: Der Tisch ist neu. | Cái bàn mới. ###ENDE###')[0];
+assert.deepStrictEqual([r.source, r.word, r.problems.length], ['cái bàn', 'der Tisch, -e', 0]);
+console.log('photo: OK');

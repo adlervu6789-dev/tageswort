@@ -5,6 +5,6 @@
   document.body.insertAdjacentHTML("afterbegin", SPRITE);
   // Trả về HTML một biểu tượng để chèn trong chuỗi HTML do JS tạo ra.
   window.TWIcon = function (name, cls) {
-    return "<svg class=\"ic" + (cls ? " " + cls : "") + "\" aria-hidden=\"true\"><use href=\"#i-" + name + "\"/></svg>";
+    return "<svg class=\"ic" + (cls ? " " + cls : "") + "\" aria-hidden=\"true\"><use href=\"#i-" + name + "\"/><symbol id=\"i-camera\" viewBox=\"0 0 24 24\"><path d=\"M14.500 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z\"/><circle cx=\"12\" cy=\"13\" r=\"3\"/></symbol><symbol id=\"i-scan-text\" viewBox=\"0 0 24 24\"><path d=\"M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8h8M7 12h10M7 16h6\"/></symbol></svg>";
   };
 })();

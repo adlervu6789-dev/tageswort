@@ -157,7 +157,7 @@
     var base = w.word.split(',')[0].trim();
     var canRelearn = w.status !== 'moi' && !(w.due_date && w.due_date <= S.localDate(0));
     var I = window.TWIcon;
-    var h = '<div class="card" style="padding:18px 16px"><div class="wd-head"><h1 class="lt" style="font-size:30px">' + artWord(w.word) + '</h1>' +
+    var h = '<div class="card" style="padding:18px 16px">' + (w.photo_path ? window.TWPhoto.big(w.photo_path, w.meaning) : '') + '<div class="wd-head"><h1 class="lt" style="font-size:30px">' + artWord(w.word) + '</h1>' +
       '<button type="button" class="icon-btn" data-say="' + esc(base) + '" aria-label="Nghe">' + I('volume-2') + '</button></div>' +
       '<div class="wd-tags">' + (w.word_type ? window.TWUi.tag(w.word_type) + ' ' : '') + statusTag(w, st) +
       (w.ipa ? ' <span class="muted small">' + esc(w.ipa) + '</span>' : '') + '</div>' +
