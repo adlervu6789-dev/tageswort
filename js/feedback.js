@@ -16,6 +16,12 @@
     var d = new Date(t), p2 = function (x) { return (x < 10 ? '0' : '') + x; };
     return p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
   }
+  // Lọc theo việc ở màn Quản trị: 'tu' từ đóng góp · 'loi' báo lỗi · 'gop-y' ý tưởng và việc khác · 'gioi-2' gửi từ giới 2 (từ đóng góp có dòng riêng).
+  var SCOPE = { tu: 'Từ đóng góp cho kho', loi: 'Báo lỗi', 'gop-y': 'Góp ý, ý tưởng' }, scope = '';
+  function fits(f, k) {
+    var seed = f.page === window.TWSeed.PAGE;
+    return !k || (k === 'tu' ? seed : !seed && (k === 'loi' ? f.kind === 'loi' : k === 'gop-y' ? f.kind !== 'loi' : f.page === k));
+  }
   function item(f, adm) {
     var seed = f.page === window.TWSeed.PAGE; // đóng góp từ cho Kho Tageswort
     var who = adm ? (f.user_id === me() ? 'Bạn' : 'Người dùng ' + f.user_id.slice(0, 4).toUpperCase()) + ' · ' : '';
@@ -38,12 +44,11 @@
       : '<p class="muted small" style="margin:4px 2px">Bạn chưa gửi góp ý nào.</p>';
     $('fb-admin').hidden = !admin;
     if (!admin) return;
-    var open = all.filter(function (f) { return f.status !== 'xong'; });
-    var rows = filter === 'mo' ? open : all.filter(function (f) { return f.status === 'xong'; });
-    var fresh = all.filter(function (f) { return f.status === 'moi'; }).length;
+    var mineAll = all.filter(function (f) { return fits(f, scope); }), rows = mineAll.filter(function (f) { return (f.status === 'xong') === (filter === 'xong'); });
+    var fresh = mineAll.filter(function (f) { return f.status === 'moi'; }).length;
     $('fb-admin-n').textContent = fresh ? '· ' + fresh + ' mới' : '';
     $('fb-admin-list').innerHTML = rows.length ? rows.map(function (f) { return item(f, true); }).join('')
-      : '<p class="muted small" style="margin:4px 2px">Không có góp ý nào ở đây.</p>';
+      : '<p class="muted small" style="margin:4px 2px">Không có gì ở đây.</p>';
   }
 
   async function load() {
@@ -53,8 +58,10 @@
     all = r.data || [];
   }
 
-  async function open() {
-    $('fb-back-t').textContent = A.fromAdmin() ? 'Quản trị' : A.realm() ? A.backName() : 'Cài đặt';
+  async function open(k) {
+    scope = typeof k === 'string' ? k : '';
+    $('fb-title').textContent = SCOPE[scope] || 'Góp ý' + (scope ? ' về ' + A.backName() : '');
+    $('fb-back-t').textContent = A.realm() || A.isOwner() ? A.backName() : 'Cài đặt';
     A.show('feedback-view');
     A.say('fb-msg', '');
     $('fb-mine').innerHTML = '<p class="muted small" style="margin:4px 2px">Đang tải…</p>';
@@ -81,14 +88,14 @@
     var body = $('fb-body').value.trim();
     if (body.length < 3) return;
     busy = true; count();
-    var r = await db().from('feedback').insert({ kind: kind, body: body.slice(0, 2000) }).select().single();
+    var r = await db().from('feedback').insert({ kind: kind, body: body.slice(0, 2000), page: A.realm() ? 'gioi-' + A.realm() : null }).select().single();
     busy = false;
     if (r.error) { count(); return A.say('fb-msg', A.err(r.error)); }
     $('fb-body').value = ''; count();
     A.say('fb-msg', 'Đã gửi. Cảm ơn bạn đã góp ý!', true);
     all.unshift(r.data); paint();
   };
-  $('fb-back').onclick = function () { if (A.fromAdmin()) A.openAdmin(); else if (A.realm()) A.home(); else A.settingsView(); };
+  $('fb-back').onclick = function () { if (A.realm() || A.isOwner()) A.home(); else A.settingsView(); };
   $('fb-filter').addEventListener('click', function (e) {
     var b = e.target.closest('[data-fb-f]'); if (!b) return;
     filter = b.getAttribute('data-fb-f');
@@ -117,5 +124,5 @@
     }
   });
 
-  window.TWFeedback = { open: open };
+  window.TWFeedback = { open: open, fits: fits };
 })();

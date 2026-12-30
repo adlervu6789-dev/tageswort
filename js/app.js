@@ -62,42 +62,20 @@
     $('stat-rate').textContent = plan.length ? Math.round(ok / plan.length * 100) + '%' : '–';
   }
 
-  // Chủ app dùng app như mọi người học, có thêm mục Quản trị ở Trang chủ. Quyền thật do máy chủ kiểm tra.
-  // Nhớ kết quả trên máy để lần sau mở là hiện ngay.
-  // Chủ app chọn vai trò trong Cài đặt: Admin (mở khóa hết, có Quản trị) hoặc Người dùng (app hiện như một người học thường).
-  // Vai trò chỉ đổi những gì hiện ra trên máy này, không đổi quyền trên máy chủ.
-  var owner = false, role = 'admin', fromAdmin = false, adminOf = {};
-  function asAdmin() { return owner && role === 'admin'; }
+  // Tài khoản chủ app chỉ có các màn quản trị (js/admin.js): không học, không tính giờ. Muốn dùng như người học thì đăng nhập tài khoản khác.
+  // Quyền thật do máy chủ kiểm tra. Nhớ kết quả trên máy để lần sau mở là hiện ngay.
+  var owner = false, fromAdmin = false, adminOf = {};
+  function asAdmin() { return owner; }
   function setOwner(on) {
-    owner = on; role = 'admin';
-    try { if (localStorage.getItem('tw_role_' + session.user.id) === 'user') role = 'user'; } catch (e) { /* bỏ qua */ }
-    paintRole();
-  }
-  function paintRole() {
-    $('home-admin').hidden = !asAdmin();
-    $('role-sec').hidden = !owner;
-    document.querySelectorAll('[data-role]').forEach(function (b) {
-      var on = b.getAttribute('data-role') === role;
-      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    });
-    $('role-note').textContent = role === 'admin' ? 'Mở khóa mọi huy hiệu, Ấn, câu chuyện và các giới sắp mở, có thêm mục Quản trị.'
-      : 'App hiện như một người học mới: chưa có huy hiệu, các giới sắp mở bị khoá, không có mục Quản trị. Vai trò này cũng không tính giờ học.';
+    owner = on;
+    document.body.classList.toggle('as-admin', on);
+    $('tab-home').textContent = on ? 'Quản trị' : 'Cửu Giới';
     if (window.TWProfile) window.TWProfile.paintMe();
     window.TWOpen.paint();
     if (window.TWJourney) window.TWJourney.view();
   }
-  $('role-sec').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-role]');
-    if (!b || !owner || b.getAttribute('data-role') === role) return;
-    role = b.getAttribute('data-role');
-    try { localStorage.setItem('tw_role_' + session.user.id, role); } catch (x) { /* bỏ qua */ }
-    paintRole();
-    window.TWAdmin.load();
-    refresh();
-  });
   // Quyền quản trị để hiện nút xóa, báo cáo, góp ý. Máy chủ luôn tự kiểm tra lại.
   async function isAdmin() {
-    if (owner && role === 'user') return false;
     var id = session.user.id;
     if (!(id in adminOf)) {
       var r = await db.rpc('is_admin');
@@ -114,6 +92,7 @@
   }
 
   function loadHome() {
+    if (owner) return openAdmin();
     setRealm(0);
     show('home-view');
     return refresh();
@@ -123,7 +102,7 @@
   // nhờ vậy nút quay lại ở mọi màn học đưa về đúng giới vừa mở.
   var realm = 0;
   function realmTile() { return document.querySelector('.htile[data-realm="' + realm + '"]'); }
-  function backName() { return realm ? realmTile().querySelector('b').firstChild.textContent.trim() : 'Cửu Giới'; }
+  function backName() { return realm ? realmTile().querySelector('b').firstChild.textContent.trim() : owner ? 'Quản trị' : 'Cửu Giới'; }
   function setRealm(n) {
     realm = n; fromAdmin = false;
     document.body.classList.toggle('realm-1', n === 1);
@@ -134,6 +113,7 @@
   function openRealm(n) {
     if (!window.TWOpen.guard(n)) return;
     setRealm(n);
+    if (owner) { show('ad-realm-view'); return window.TWAdmin.realm(n); }
     $('realm-name').textContent = backName();
     $('realm-func').textContent = realmTile().querySelector('em').textContent;
     document.querySelectorAll('[data-realm-panel]').forEach(function (el) { el.hidden = el.getAttribute('data-realm-panel') !== String(n); });
@@ -143,8 +123,7 @@
     if (n === 2) window.TWGrammarUi.homeInfo();
   }
   function openAdmin() { setRealm(0); show('admin-view'); return window.TWAdmin.home(); }
-  $('open-admin').onclick = openAdmin;
-  $('ad-back').onclick = loadHome;
+  $('ar-back').onclick = loadHome;
   $('open-about').onclick = function () { show('about-view'); };
   $('about-back').onclick = loadHome;
   document.querySelectorAll('[data-open-tab]').forEach(function (b) {
@@ -160,6 +139,7 @@
   }
 
   async function refresh() {
+    if (owner) return; // số liệu của màn quản trị do js/admin.js tải
     say('home-msg', '');
     var now = new Date();
     $('home-date').textContent = DAYS_LONG[now.getDay()] + ', ' + now.getDate() + '/' + (now.getMonth() + 1);
@@ -182,9 +162,8 @@
       window.TWGarden.setQueue(await loadQueue());
       loadMonth().catch(function () {});
       window.TWJourney.load().catch(function () {});
-      // Bảng đầu Trang chủ: người học xem thời gian của mình, chủ app xem số liệu người dùng.
-      (asAdmin() ? window.TWAdmin.board() : window.TWTime.load(db, $('time-board'), asAdmin))
-        .catch(function (e) { $('time-board').innerHTML = '<p class="muted small" style="margin:0">Chưa tải được ' + (asAdmin() ? 'số liệu người dùng' : 'thời gian học') + ': ' + esc(err(e)) + '</p>'; });
+      window.TWTime.load(db, $('time-board'), asAdmin)
+        .catch(function (e) { $('time-board').innerHTML = '<p class="muted small" style="margin:0">Chưa tải được thời gian học: ' + esc(err(e)) + '</p>'; });
     } catch (e) {
       say('home-msg', err(e));
     }
@@ -639,7 +618,6 @@
     show('settings-view');
     $('who-email').textContent = session.user.email;
     paintTheme();
-    if (window.TWAdmin) window.TWAdmin.load();
     if (window.TWProfile) window.TWProfile.loadMine().catch(function (e) { say('pf-msg', err(e)); });
   }
   function leaving() {
@@ -700,10 +678,8 @@
     // Ô báo của màn đang mở: trong một giới, ở Trang chủ, hoặc '' nếu đang ở màn khác.
     msgId: function () { return !$('realm-view').classList.contains('hidden') ? 'realm-msg' : !$('home-view').classList.contains('hidden') ? 'home-msg' : ''; },
     settingsView: openSettings,
-    // Chủ app đang ở vai trò Admin.
+    // Tài khoản chủ app: chỉ có màn quản trị, không tính giờ học.
     isOwner: asAdmin,
-    // Tài khoản của chủ app, dù đang ở vai trò nào: không tính giờ học.
-    ownerAccount: function () { return owner; },
     isAdmin: isAdmin,
     // Màn mở từ Quản trị (Góp ý, Walhalla) quay lại Quản trị.
     openAdmin: openAdmin, fromAdmin: function (on) { if (on) fromAdmin = true; return fromAdmin; },
@@ -713,7 +689,7 @@
       var sameUser = session && session.user.id === s.user.id;
       session = s; db = window.twDb;
       // Phiên đăng nhập tự làm mới (mỗi giờ) không được kéo người dùng về trang chủ.
-      var inApp = ['home-view', 'admin-view', 'realm-view', 'walhalla-view', 'about-view', 'settings-view', 'prep-view', 'photo-view', 'learn-view', 'summary-view', 'errors-view', 'err-run-view', 'review-view', 'rv-summary-view', 'bank-view', 'seed-view', 'word-view', 'garden-view', 'care-view', 'ket-view', 'reflex-view', 'hai-view', 'verbs-view', 'verb-view', 'vrv-view', 'vrv-summary-view', 'guide-view', 'notes-view', 'note-view', 'feedback-view', 'community-view', 'notif-view', 'lesen-view', 'lesen-do-view', 'sp-view', 'sp-part-view', 'sp-result-view', 'sp-err-view', 'gr-view', 'gr-look-view', 'gr-day-view', 'nap-view', 'nap-done-view', 'hs-view', 'gr-run-view', 'gr-result-view', 'gr-err-view', 'gr-rep-view', 'gr-prac-view', 'gr-prof-view', 'gr-topic-view'].some(function (v) { return !$(v).classList.contains('hidden'); });
+      var inApp = ['home-view', 'admin-view', 'ad-realm-view', 'realm-view', 'walhalla-view', 'about-view', 'settings-view', 'prep-view', 'photo-view', 'learn-view', 'summary-view', 'errors-view', 'err-run-view', 'review-view', 'rv-summary-view', 'bank-view', 'seed-view', 'word-view', 'garden-view', 'care-view', 'ket-view', 'reflex-view', 'hai-view', 'verbs-view', 'verb-view', 'vrv-view', 'vrv-summary-view', 'guide-view', 'notes-view', 'note-view', 'feedback-view', 'community-view', 'notif-view', 'lesen-view', 'lesen-do-view', 'sp-view', 'sp-part-view', 'sp-result-view', 'sp-err-view', 'gr-view', 'gr-look-view', 'gr-day-view', 'nap-view', 'nap-done-view', 'hs-view', 'gr-run-view', 'gr-result-view', 'gr-err-view', 'gr-rep-view', 'gr-prac-view', 'gr-prof-view', 'gr-topic-view'].some(function (v) { return !$(v).classList.contains('hidden'); });
       if (sameUser && inApp) return;
       window.TWRealm.reset(); window.TWGarden.reset();
       var known = null, uid = s.user.id;
@@ -724,8 +700,8 @@
       checkOwner().then(function (on) {
         if (!session || session.user.id !== uid || on === owner) return;
         setOwner(on);
-        if (asAdmin()) window.TWFirst.close(); // chủ app ở vai trò Admin không qua phần làm quen
-        if (!$('home-view').classList.contains('hidden')) refresh();
+        if (on) window.TWFirst.close(); // chủ app không qua phần làm quen
+        loadHome();
       }).catch(function () { /* mất mạng: giữ kết quả lần trước */ });
     }
   };
