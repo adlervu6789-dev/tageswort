@@ -26,7 +26,7 @@
     return { day: day, full: +m[4] + ':' + m[5] + ' ngày ' + day + '/' + m[1] };
   }
   function label(n, now) { var w = when(n, now); return w ? 'Mở ' + w.day : 'Sắp mở'; }
-  function admin() { return !!(root.TWApp && root.TWApp.isOwner()); } // chủ app ở vai trò Admin vào được mọi giới để thử
+  function admin() { return !!(root.TWApp && root.TWApp.isOwner()); } // chủ app quản lý cả chín giới
   function is(n) { return pub(n) || admin(); }
   function any(list) { return list.some(is); }
   // Còn khoá thì báo "sắp mở" và trả về false.
@@ -36,7 +36,7 @@
     return false;
   }
   function names(open) { return NAMES.filter(function (x, i) { return pub(i + 1) === open; }).join(', '); }
-  // Vẽ lại khi đăng nhập hoặc đổi vai trò. Ô ở Trang chủ, và các đoạn chữ gắn data-when-open="5 9" (hiện khi có giới mở) hoặc data-when-locked (hiện khi tất cả còn khoá).
+  // Vẽ lại khi đăng nhập. Ô ở Trang chủ, và các đoạn chữ gắn data-when-open="5 9" (hiện khi có giới mở) hoặc data-when-locked (hiện khi tất cả còn khoá).
   function paint() {
     document.querySelectorAll('.htile[data-realm]').forEach(function (b) {
       var n = +b.getAttribute('data-realm'), tag = b.querySelector('.tag');

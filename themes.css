@@ -353,14 +353,12 @@ html[data-skin] { --blue: var(--accent); }
 .sp-rbar i { background: var(--rk-bar); }
 
 /* Quản trị: chỉ chủ app mở được, từ Trang chủ. */
-#home-admin { margin-top: 14px; } .jt-4 { row-gap: 12px; } .jt-cap { display: block; margin-bottom: 8px; font-size: 13px; color: var(--muted); }
+.jt-4 { row-gap: 12px; } .jt-cap { display: block; margin-bottom: 8px; font-size: 13px; color: var(--muted); }
 .ad-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 16px; padding: 18px 16px; }
 .ad-nums > p { grid-column: 1 / -1; } .ad-nums b { display: block; font: 700 28px/1.1 "Lora", Georgia, serif; letter-spacing: -.02em; }
 .ad-nums span { display: block; margin-top: 4px; font-size: 14px; line-height: 1.35; } .ad-nums small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--muted); }
-.ad-realms { padding: 8px 16px; } .ad-r { display: flex; align-items: center; gap: 12px; min-height: 40px; font-size: 14.5px; }
-.ad-r > span { flex: 0 0 98px; } .ad-r > i { flex: 1; min-width: 0; height: 8px; border-radius: 999px; background: var(--surface2); overflow: hidden; } .ad-r u { display: block; height: 100%; border-radius: 999px; background: var(--ok); }
-.ad-r > b { flex: 0 0 64px; text-align: right; font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; } .ad-note { margin: 12px 2px 0; line-height: 1.5; }
-@media (min-width: 1000px) { body[data-view="admin-view"].has-tabbar #main#main { max-width: 1020px; } .ad-grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 0 28px; align-items: start; } .ad-nums { grid-template-columns: repeat(4, 1fr); } .ad-b > .h-sec { margin-top: 0; } }
+.ad-note { margin: 12px 2px 0; line-height: 1.5; }
+@media (min-width: 1000px) { body[data-view="admin-view"].has-tabbar #main#main { max-width: 1020px; } .ad-grid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 0 28px; align-items: start; } .ad-nums { grid-template-columns: repeat(4, 1fr); } .ad-b > .h-sec:first-child { margin-top: 0; } }
 
 /* ---------- iPad, iPhone đời cũ: Safari trước 16.2 chưa có color-mix() ---------- */
 @supports not (color: color-mix(in srgb, red, red)) {
@@ -465,3 +463,9 @@ button.li { background: none; color: var(--text); font: inherit; text-align: lef
 .sd-admin { margin-top: 20px; padding: 14px 16px; } .sd-admin summary { cursor: pointer; font-weight: 600; } #sd-file { max-width: 100%; } #sd-form { padding: 14px 16px; margin-bottom: 14px; } #sd-form h3 { margin: 0; } #sd-form .row { gap: 10px; margin-top: 12px; } #sd-form .row .btn { flex: 1; margin: 0; } .sd-tog { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14.5px; } .sd-tog input { width: 20px; height: 20px; margin: 0; } .li[data-sd-edit] .sd-ck { border-color: transparent; } .li[data-sd-edit] .sd-ck .ic { opacity: 1; }
 .sd-ok .ic { width: 14px; height: 14px; } .sd-diff { display: block; margin: 8px 0; padding: 8px 12px; border-radius: 10px; background: var(--gold-bg); color: var(--gold-fg); font-size: 13.5px; } .sd-v:empty { display: none; }
 #sd-over-row { align-items: center; gap: 8px; min-height: 44px; margin: 8px 0; font-size: 14.5px; } #sd-over-row:not([hidden]) { display: flex; } #sd-over-row input { width: 20px; height: 20px; margin: 0; }
+
+/* Tài khoản chủ app: chỉ còn chức năng quản trị */
+body.as-admin .no-admin, body.as-admin [data-open-search] { display: none !important; } #ad-realms .due { color: var(--ok); font-weight: 600; white-space: nowrap; }
+.ad-days { padding: 16px; } .ad-days .bar-days b { color: var(--text); } #ar-nums { grid-template-columns: 1fr 1fr; } #ar-nums b { font-size: 24px; }
+.ad-kho { padding: 16px; } .ad-kho > b { font-size: 17px; } .ad-kho table { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; } .ad-kho th, .ad-kho td { padding: 8px 0; text-align: right; border-top: 1px solid var(--line); } .ad-kho th { font-size: 13px; font-weight: 500; color: var(--muted); border-top: 0; } .ad-kho th:first-child, .ad-kho td:first-child { text-align: left; } .ad-kho tr:last-child td { font-weight: 700; }
+.ad-text { margin: 0; padding: 16px; line-height: 1.5; } .sd-modes button { min-width: 0; padding: 6px 4px; } #sd-admin .sd-admin { margin: 0 0 16px; } #sd-admin .sec-h { margin-top: 0; } #sd-f-sg ul { margin: 6px 0 0; padding-left: 18px; } #sd-f-sg li { margin: 8px 0; line-height: 1.45; } #sd-f-sg h4 { margin: 16px 0 0; }

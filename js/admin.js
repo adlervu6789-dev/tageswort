@@ -1,4 +1,4 @@
-// Màn Quản trị (chủ app mở từ Trang chủ) và Phân quyền quản trị (Cài đặt): chỉ quản trị viên thấy; chỉ chủ app thêm/gỡ quyền.
+// Quản trị: tài khoản chủ app chỉ thấy các màn này. Ngoài cùng là số liệu và việc cần giải quyết, bên trong chia theo từng giới.
 (function () {
   'use strict';
   var A = window.TWApp;
@@ -58,56 +58,88 @@
   });
 
   // ---------- Màn Quản trị ----------
+  var FN = ['Từ vựng', 'Ngữ pháp', 'Động từ', 'Sổ lỗi', 'Luyện đọc', 'Luyện nghe', 'Luyện viết', 'Luyện nói', 'Luyện thi'];
   var REALMS = ['Midgard', 'Svartalfheim', 'Jötunheim', 'Hel', 'Alfheim', 'Niflheim', 'Vanaheim', 'Muspelheim', 'Asgard'];
+  var DAYS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'], LONG = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+  // Nội dung của từng giới nằm ở đâu. Midgard có kho riêng nên không cần dòng này.
+  function content(n) {
+    var G = window.TWGrammarData, S = window.TWSprechenData;
+    return ['', (G ? Object.keys(G.TOPICS).length + ' chủ đề ngữ pháp, ' + G.DAYS.length + ' ngày học' : 'Bài ngữ pháp') + ' có sẵn trong app.', (window.TW_VERBS ? window.TW_VERBS.length : 461) + ' động từ có sẵn trong app.',
+      'Sổ lỗi là dữ liệu riêng của từng người học, không có nội dung chung.', 'Bài đọc do người học tạo với AI theo chủ đề và trình độ, chưa có kho bài chung.', 'Chưa có bài học.', 'Chưa có bài học.',
+      (S ? S.PARTS.length : 21) + ' phần nói có sẵn trong app.', 'Người học luyện đề đọc theo dạng Goethe, ÖSD, telc với AI.'][n - 1] + (n === 1 || n === 4 ? '' : ' Giới này chưa có chức năng nạp file.');
+  }
+  var V = null, F = null, K = null; // số liệu chung, góp ý chưa xong, số từ trong kho
   function num(n, label, note) { return '<div><b>' + n + '</b><span>' + label + '</span>' + (note ? '<small>' + note + '</small>' : '') + '</div>'; }
   function hours(sec) { return sec < 3600 ? Math.round(sec / 60) + ' phút' : (Math.round(sec / 360) / 10).toLocaleString('vi-VN') + ' giờ'; }
-  function todo(id, n, some, none) {
-    var el = $(id); el.textContent = n ? n + ' ' + some : none; el.classList.toggle('due', !!n);
+  function todo(el, n, unit) {
+    el.textContent = n == null ? 'Chưa tải được' : n ? n + ' ' + unit + ' chờ xử lý' : 'Không có gì chờ'; el.classList.toggle('due', !!n);
   }
-  function paintHome(v) {
-    $('ad-nums').innerHTML = num(v.users, 'người học', v.new_7d ? '+' + v.new_7d + ' trong 7 ngày' : 'chưa có người mới') + num(v.active_today, 'học hôm nay') +
-      num(v.active_7d, 'học trong 7 ngày') + num(hours(v.seconds_7d), 'tổng giờ học, 7 ngày');
-    todo('ad-feedback-n', v.feedback_new, 'góp ý mới', 'Không có góp ý mới');
-    todo('ad-reports-n', v.reports, 'báo cáo chờ xem', 'Không có báo cáo nào');
-    $('ad-posts-n').textContent = (v.posts ? v.posts + ' bài đang hiện' : 'Chưa có bài nào') ;
-    var max = Math.max.apply(null, REALMS.map(function (_, i) { return v.realms_7d[i + 1] || 0; }));
+  function state(n) {
+    var O = window.TWOpen, p = O.PLAN.filter(function (x) { return x.n === n; })[0];
+    if (O.pub(n)) return 'Đang mở';
+    return O.label(n) + (p && !p.ready ? ', chưa có bài' : '');
+  }
+  function waiting(k) { return F && F.filter(function (f) { return window.TWFeedback.fits(f, k); }).length; }
+  async function loadAll() {
+    var out = await Promise.all([db().rpc('admin_overview'), db().from('feedback').select('id, kind, page, status').neq('status', 'xong').order('created_at', { ascending: false }).limit(1000)]);
+    if (out[0].error) throw out[0].error; if (out[1].error) throw out[1].error;
+    V = out[0].data; F = out[1].data || [];
+  }
+  function paintHome() {
+    var d = new Date(), days = V.days_7d || [], max = Math.max.apply(null, days.map(function (x) { return x.users; }).concat(1));
+    $('ad-date').textContent = LONG[d.getDay()] + ', ' + d.getDate() + '/' + (d.getMonth() + 1);
+    $('ad-nums').innerHTML = num(V.users, 'người học', V.new_7d ? '+' + V.new_7d + ' trong 7 ngày' : 'chưa có người mới') + num(V.active_today, 'học hôm nay') +
+      num(V.active_7d, 'học trong 7 ngày') + num(hours(V.seconds_7d), 'tổng giờ học, 7 ngày');
+    todo($('ad-n-tu'), waiting('tu'), 'từ'); todo($('ad-n-loi'), waiting('loi'), 'lỗi'); todo($('ad-n-gop-y'), waiting('gop-y'), 'góp ý'); todo($('ad-n-bao-cao'), V.reports, 'báo cáo');
+    $('ad-posts-n').textContent = V.posts ? V.posts + ' bài đang hiện. Đăng bài, xoá bài vi phạm' : 'Chưa có bài nào';
+    $('ad-days').innerHTML = '<div class="bars">' + days.map(function (x, i) { return '<i class="' + (i === 6 ? 'now' : '') + '" style="height:' + Math.max(4, Math.round(x.users / max * 100)) + '%" title="' + x.users + ' người"></i>'; }).join('') + '</div>' +
+      '<div class="bar-days">' + days.map(function (x, i) { return '<span class="' + (i === 6 ? 'now' : '') + '">' + DAYS[new Date(x.day + 'T12:00').getDay()] + '<br><b>' + x.users + '</b></span>'; }).join('') + '</div>';
     $('ad-realms').innerHTML = REALMS.map(function (name, i) {
-      var s = v.realms_7d[i + 1] || 0;
-      return '<div class="ad-r"><span>' + name + '</span><i><u style="width:' + (max && s ? Math.max(2, Math.round(s / max * 100)) : 0) + '%"></u></i><b>' + (s ? hours(s) : '–') + '</b></div>';
+      var n = i + 1, w = waiting('gioi-' + n) + (n === 1 ? waiting('tu') : 0);
+      return '<button type="button" class="hrow" data-ad-realm="' + n + '"><span class="tile art"><img src="img/cuu-gioi/gioi-' + n + '-144.webp" width="40" height="40" alt=""></span><span class="h-t"><b>' + name + ' <em>' + FN[i] + '</em></b><small>' +
+        state(n) + ' · ' + hours(V.realms_7d[n] || 0) + ' / 7 ngày' + (w ? ' · <span class="due">' + w + ' việc chờ</span>' : '') + '</small></span>' + window.TWIcon('chevron-right', 'chev') + '</button>';
     }).join('');
   }
-  // Trang chủ của chủ app: số liệu người dùng (thay bảng thời gian) và việc cần xử lý ở dòng Quản trị.
-  var DAYS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
-  async function board() {
-    var r = await db().rpc('admin_overview');
-    if (!A.isOwner()) return; // vừa chuyển sang vai trò Người dùng
-    if (r.error) throw r.error;
-    var v = r.data, a = [], days = v.days_7d, max = Math.max.apply(null, days.map(function (d) { return d.users; })) || 1;
-    if (v.feedback_new) a.push(v.feedback_new + ' góp ý mới');
-    if (v.reports) a.push(v.reports + ' báo cáo');
-    $('open-admin-n').textContent = a.length ? a.join(' · ') : 'Số liệu, góp ý, báo cáo, phân quyền';
-    $('open-admin-n').classList.toggle('due', !!a.length);
-    function cell(n, t) { return '<span><b>' + n + '</b><small>' + t + '</small></span>'; }
-    $('time-board').innerHTML =
-      '<div class="jt-top"><small>Người dùng Tageswort</small><b>' + v.users + ' người</b></div>' +
-      '<div class="jt-row jt-4">' + cell(v.new_7d, 'Mới trong 7 ngày') + cell(v.active_today, 'Học hôm nay') + cell(v.active_7d, 'Học trong 7 ngày') + cell(hours(v.seconds_7d), 'Giờ học, 7 ngày') + '</div>' +
-      '<small class="jt-cap">Số người học mỗi ngày</small>' +
-      '<div class="bars">' + days.map(function (d, i) {
-        return '<i class="' + (i === 6 ? 'now' : '') + '" style="height:' + Math.max(4, Math.round(d.users / max * 100)) + '%" title="' + d.users + ' người"></i>';
-      }).join('') + '</div>' +
-      '<div class="bar-days">' + days.map(function (d, i) { return '<span class="' + (i === 6 ? 'now' : '') + '">' + DAYS[new Date(d.day + 'T12:00').getDay()] + '</span>'; }).join('') + '</div>';
-  }
   async function home() {
-    A.say('ad-msg', '');
-    try {
-      var r = await db().rpc('admin_overview');
-      if (r.error) throw r.error;
-      paintHome(r.data);
-    } catch (e) { A.say('ad-msg', 'Chưa tải được số liệu: ' + A.err(e)); }
+    A.say('ad-msg', ''); load();
+    if (V && F) paintHome();
+    if (window.TWCommunity) window.TWCommunity.checkNew();
+    if (window.TWProfile) window.TWProfile.loadMine().catch(function () { /* chỉ mất tên và ảnh */ });
+    try { await loadAll(); paintHome(); } catch (e) { A.say('ad-msg', 'Chưa tải được số liệu: ' + A.err(e)); }
   }
-  $('ad-feedback').onclick = function () { A.fromAdmin(true); window.TWFeedback.open(); };
+
+  // ---------- Một giới theo góc quản trị ----------
+  var LV = ['A1', 'A2', 'B1'];
+  function paintRealm(n) {
+    $('ar-name').textContent = REALMS[n - 1]; $('ar-func').textContent = FN[n - 1];
+    $('ar-nums').innerHTML = num(V ? hours(V.realms_7d[n] || 0) : '–', 'giờ học, 7 ngày') + num(state(n).split(',')[0], 'trạng thái với người học', state(n).split(', ')[1] || '');
+    var kinds = n === 1 ? [['tu', 'sprout', 'Từ đóng góp cho kho', 'từ']] : [];
+    $('ar-todo').innerHTML = kinds.concat([['gioi-' + n, 'message', 'Lỗi và góp ý về giới này', 'việc']]).map(function (x) {
+      return '<button type="button" class="hrow" data-ad-fb="' + x[0] + '"><span class="tile hc-b">' + window.TWIcon(x[1]) + '</span><span class="h-t"><b>' + x[2] + '</b><small data-n="' + x[0] + '" data-u="' + x[3] + '"></small></span>' + window.TWIcon('chevron-right', 'chev') + '</button>';
+    }).join('');
+    $('ar-todo').querySelectorAll('[data-n]').forEach(function (el) { todo(el, waiting(el.getAttribute('data-n')), el.getAttribute('data-u')); });
+    $('ar-kho').hidden = n !== 1; $('ar-text').hidden = n === 1; $('ar-text').textContent = content(n);
+    if (n === 1) $('ar-kho-n').innerHTML = '<b>Kho Tageswort</b>' + (K ? '<table><tr><th>Trình độ</th><th>Số từ</th><th>Có gợi ý</th></tr>' + K.map(function (k) { return '<tr><td>' + k[0] + '</td><td>' + k[1].toLocaleString('vi-VN') + '</td><td>' + k[2].toLocaleString('vi-VN') + '</td></tr>'; }).join('') + '</table>' : '<p class="muted small">Đang đếm…</p>');
+  }
+  async function loadKho() {
+    function count(l, none) { var q = db().from('seed_words').select('id', { count: 'exact', head: true }); if (l) q = q.eq('level', l); return none ? q.eq('suggests', '[]') : q; }
+    var r = await Promise.all(LV.reduce(function (a, l) { return a.concat([count(l), count(l, true)]); }, []));
+    r.forEach(function (x) { if (x.error) throw x.error; });
+    K = LV.map(function (l, i) { return [l, r[2 * i].count || 0, (r[2 * i].count || 0) - (r[2 * i + 1].count || 0)]; });
+    K.push(['Tổng', K[0][1] + K[1][1] + K[2][1], K[0][2] + K[1][2] + K[2][2]]);
+  }
+  async function realm(n) {
+    A.say('ar-msg', ''); paintRealm(n);
+    try { await Promise.all([loadAll(), n === 1 ? loadKho() : null]); if (A.realm() === n) paintRealm(n); } catch (e) { A.say('ar-msg', 'Chưa tải được số liệu: ' + A.err(e)); }
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-ad-realm], [data-ad-fb], [data-ad-kho]'); if (!b) return;
+    if (b.hasAttribute('data-ad-realm')) return A.openRealm(+b.getAttribute('data-ad-realm'));
+    if (b.hasAttribute('data-ad-kho')) return window.TWSeed.open(b.getAttribute('data-ad-kho'));
+    window.TWFeedback.open(b.getAttribute('data-ad-fb'));
+  });
   $('ad-reports').onclick = function () { window.TWCommunity.openNotif(); };
   $('ad-walhalla').onclick = function () { A.fromAdmin(true); $('open-walhalla').click(); };
 
-  window.TWAdmin = { load: load, home: home, board: board };
+  window.TWAdmin = { load: load, home: home, realm: realm };
 })();

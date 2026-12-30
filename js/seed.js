@@ -6,7 +6,7 @@
   var OPEN = ['A1', 'A2', 'B1'];
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return A.esc(s); }, ic = function (n) { return window.TWIcon(n); };
-  var byLevel = {}, mine = [], picked = {}, level = 'A1', topic = '', type = '', shown = 60, run = 0, busy = false, ready = null;
+  var byLevel = {}, mine = [], picked = {}, level = 'A1', topic = '', type = '', shown = 60, run = 0, busy = false, ready = null, mode = 'xem';
   try { var l0 = localStorage.getItem(KEY); if (OPEN.indexOf(l0) >= 0) level = l0; } catch (e) { /* không đọc được bộ nhớ máy: dùng A1 */ }
 
   async function pages(make) { // Supabase trả tối đa 1000 dòng/lần
@@ -21,6 +21,10 @@
   // Đánh dấu từ đã có trong Kho từ hoặc túi hạt giống (so như màn Chuẩn bị: der See khác die See).
   async function loadMine() { mine = await pages(function () { return A.db().from('words').select('id, word, status').order('id'); }); }
   function mark() {
+    if (A.isOwner()) { // chủ app: đánh dấu từ đã có gợi ý thay cho từ đã lấy
+      Object.keys(byLevel).forEach(function (l) { byLevel[l].forEach(function (s) { s.has = (s.suggests || []).length ? 'hint' : ''; }); });
+      return;
+    }
     var by = {};
     mine.forEach(function (w) { var k = P.wordKey(w.word); (by[k] = by[k] || []).push(w); });
     Object.keys(byLevel).forEach(function (l) {
@@ -33,22 +37,31 @@
   }
   async function loadLevel(l) {
     if (byLevel[l]) return;
-    var got = await pages(function () { return A.db().from('seed_words').select(COLS).eq('level', l).order('id'); });
+    var got = await pages(function () { return A.db().from('seed_words').select(COLS + (A.isOwner() ? ', suggests' : '')).eq('level', l).order('id'); });
     got.forEach(function (s) { s.show = C.show(s); });
     byLevel[l] = got.sort(function (a, b) { return a.word.replace(/^sich /, '').localeCompare(b.word.replace(/^sich /, ''), 'de'); });
   }
 
-  async function open() {
+  // Chủ app mở để quản lý: 'xem' danh sách, 'tu' nạp file từ, 'goi-y' nạp file gợi ý, 'them' thêm một từ.
+  function setMode(m) {
+    mode = m;
+    $('sd-modes').querySelectorAll('button').forEach(function (b) { var on = b.getAttribute('data-sd-mode') === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    document.querySelectorAll('[data-sd-pane]').forEach(function (p) { p.hidden = p.getAttribute('data-sd-pane') !== m; });
+    $('sd-body').hidden = m !== 'xem';
+    if (m === 'them') setForm({ level: level, word_type: 'Nomen' }, {}); else closeForm();
+  }
+  async function open(m) {
     A.show('seed-view');
     byLevel = {}; picked = {}; topic = ''; type = ''; shown = 60; ready = null;
-    $('sd-q').value = ''; $('sd-done').hidden = $('sd-admin').hidden = $('sd-form').hidden = true; $('sd-edit').checked = false; A.say('sd-g-msg', ''); A.say('sd-msg', '');
-    A.isAdmin().then(function (on) { $('sd-admin').hidden = !on; }).catch(function () { /* mất mạng: không hiện ô nạp */ });
+    $('sd-q').value = ''; $('sd-done').hidden = $('sd-form').hidden = true; $('sd-admin').hidden = !A.isOwner(); A.say('sd-g-msg', ''); A.say('sd-msg', '');
+    $('sd-fresh').checked = false; $('sd-fresh-t').textContent = A.isOwner() ? 'Chỉ từ chưa có gợi ý' : 'Chỉ hiện từ mới';
+    if (A.isOwner()) setMode(typeof m === 'string' ? m : 'xem'); else $('sd-body').hidden = false;
     return load(true);
   }
   async function load(again) {
     var my = ++run; ready = null; paint();
     try {
-      await Promise.all([again ? loadMine() : null, loadLevel(level)]);
+      await Promise.all([again && !A.isOwner() ? loadMine() : null, loadLevel(level)]);
       if (my !== run) return;
       mark(); ready = true;
     } catch (e) { if (my !== run) return; ready = false; A.say('sd-msg', A.err(e)); }
@@ -61,9 +74,9 @@
     $('sd-tools').hidden = !ready || !all.length;
     $('sd-count').textContent = ready && all.length ? all.length + ' từ ' + level : '';
     // Nút chỉ hiện khi bậc này có từ người học đã lấy, và nói rõ sẽ ẩn bao nhiêu từ nào.
-    var bag = all.filter(function (s) { return s.has === 'bag'; }).length, gard = all.filter(function (s) { return s.has === 'garden'; }).length;
-    $('sd-fresh-row').hidden = !bag && !gard;
-    $('sd-fresh-n').textContent = 'Ẩn ' + [bag ? bag + ' từ trong túi' : '', gard ? gard + ' từ trong vườn' : ''].filter(Boolean).join(', ');
+    var bag = all.filter(function (s) { return s.has === 'bag'; }).length, gard = all.filter(function (s) { return s.has === 'garden'; }).length, hinted = all.filter(function (s) { return s.has === 'hint'; }).length;
+    $('sd-fresh-row').hidden = !bag && !gard && !hinted;
+    $('sd-fresh-n').textContent = hinted ? 'Ẩn ' + hinted + ' từ đã có gợi ý' : 'Ẩn ' + [bag ? bag + ' từ trong túi' : '', gard ? gard + ' từ trong vườn' : ''].filter(Boolean).join(', ');
     $('sd-topics').hidden = topics.length < 2;
     $('sd-topics').innerHTML = [''].concat(topics).map(function (t) { return '<button type="button" class="chip' + (t === topic ? ' on' : '') + '" data-sd-topic="' + esc(t) + '" aria-pressed="' + (t === topic) + '">' + esc(t || 'Mọi chủ đề') + '</button>'; }).join('');
     var types = ['Nomen', 'Verb', 'Adjektiv', 'Adverb', 'Präposition', 'Konjunktion', 'Andere'].filter(function (t) { return all.some(function (s) { return s.word_type === t; }); });
@@ -76,7 +89,7 @@
     paintBar();
     if (ready === null) { box.innerHTML = '<p class="muted">Đang mở kho…</p>'; return; }
     if (!ready) { box.innerHTML = '<button type="button" class="btn sec" data-sd="retry">Thử lại</button>'; return; }
-    var l = list(), ed = !$('sd-admin').hidden && $('sd-edit').checked;
+    var l = list(), ed = A.isOwner();
     if (!l.length) {
       box.innerHTML = '<div class="card mg-empty">' + window.TWGarden.plant('seed') + '<p>' + (!all.length ? 'Kho ' + level + ' đang được chuẩn bị. Bạn thử bậc khác hoặc quay lại sau nhé.' : 'Không có từ nào khớp trong bậc ' + level + '. Bạn thử bậc khác nhé.') + '</p></div>';
       return;
@@ -84,7 +97,7 @@
     box.innerHTML = '<div class="list sd-list">' + l.slice(0, shown).map(function (s) {
       var on = !!picked[s.id];
       return '<button type="button" class="li" ' + (ed ? 'data-sd-edit="' + s.id + '"' : s.has ? 'disabled' : 'data-sd-pick="' + s.id + '" aria-pressed="' + on + '"') + '><i class="sd-ck">' + ic(ed ? 'pencil' : 'check') + '</i><span class="li-t"><b lang="de">' + esc(s.show.replace('|', '')) + ' ' + window.TWUi.tag(s.word_type) + '</b><small class="sd-m">' + esc(s.meaning) + '</small><small lang="de">' + esc(s.example) + '</small></span>' +
-        (s.has ? '<span class="tag' + (s.has === 'garden' ? ' green">Trong vườn' : '">Trong túi') + '</span>' : '') + '</button>';
+        (s.has === 'hint' ? '<span class="tag green">' + s.suggests.length + ' gợi ý</span>' : s.has ? '<span class="tag' + (s.has === 'garden' ? ' green">Trong vườn' : '">Trong túi') + '</span>' : '') + '</button>';
     }).join('') + '</div>' + (l.length > shown ? '<button type="button" class="btn sec" data-sd="more">Xem thêm ' + Math.min(60, l.length - shown) + ' từ</button>' : '');
   }
   function paintBar() {
@@ -267,9 +280,11 @@
       return '<label for="sf-' + c + '">' + esc(LABEL[c]) + '</label>' + (opts ? '<select id="sf-' + c + '">' + opts.map(function (o) { return '<option' + (o === v ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select>'
         : '<input id="sf-' + c + '" value="' + esc(v) + '"' + (c === 'chu_de' ? ' list="sd-f-topics"' : '') + ' autocomplete="off">');
     }).join('') + '<datalist id="sd-f-topics">' + (byLevel[level] || []).map(function (s) { return s.topic; }).filter(function (t, i, a) { return t && a.indexOf(t) === i; }).map(function (t) { return '<option value="' + esc(t) + '">'; }).join('') + '</datalist>';
+    $('sd-f-sg').innerHTML = (row.suggests || []).length ? '<h4>Gợi ý đặt câu</h4><ul>' + row.suggests.map(function (g) { return '<li>' + esc(g.vi) + '<br><span lang="de">' + esc((g.de || []).join(' | ')) + '</span><br><small class="muted">' + esc((g.hints || []).join('; ')) + '</small></li>'; }).join('') + '</ul>' : '';
     $('sd-form').hidden = false; $('sd-form').scrollIntoView({ block: 'start' });
   }
   function closeForm() { form = null; $('sd-form').hidden = true; }
+  function endForm() { closeForm(); if (mode === 'them') setMode('xem'); }
   async function edit(id) {
     A.say('sd-msg', '');
     var r = await A.db().from('seed_words').select('*').eq('id', id).maybeSingle();
@@ -287,15 +302,14 @@
       if (r.error) throw r.error;
       if (!r.data || !r.data.length) throw new Error('Tài khoản này không có quyền sửa kho.');
       if (ctx.fb) { var f = await A.db().from('feedback').update({ status: 'xong' }).eq('id', ctx.fb); if (f.error) window.TWUi.toast('Đã lưu từ, nhưng chưa đánh dấu xong đóng góp'); }
-      closeForm(); byLevel = {}; level = row.level; topic = type = ''; $('sd-q').value = row.word;
+      endForm(); byLevel = {}; level = row.level; topic = type = ''; $('sd-q').value = row.word;
       await load(false); window.TWUi.toast('Đã lưu "' + row.word + '" vào kho'); window.scrollTo(0, 0);
     } catch (e) { A.say('sd-f-msg', e.code === '23505' ? 'Kho đã có từ này với cùng loại từ và mạo từ.' : e.code || !e.message ? A.err(e) : e.message); }
     busy = false; $('sd-f-save').disabled = false; paintBar();
   }
-  $('sd-new').onclick = function () { setForm({ level: level, word_type: 'Nomen' }, {}); };
+  $('sd-modes').addEventListener('click', function (e) { var b = e.target.closest('[data-sd-mode]'); if (b && !busy) setMode(b.getAttribute('data-sd-mode')); });
   $('sd-f-save').onclick = saveForm;
-  $('sd-f-no').onclick = closeForm;
-  $('sd-edit').addEventListener('change', function () { picked = {}; paintList(); });
+  $('sd-f-no').onclick = endForm;
 
   // ---------- Người học đóng góp từ: vào hộp thư Góp ý, quản trị viên duyệt rồi mới có trong kho ----------
   var PAGE = 'kho-tageswort';

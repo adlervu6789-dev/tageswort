@@ -21,7 +21,7 @@
   <link rel="preload" href="fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css?v=eb4b00de30">
   <link rel="stylesheet" href="glass.css?v=bab67f7b14">
-  <link rel="stylesheet" href="themes.css?v=b6fab15f69">
+  <link rel="stylesheet" href="themes.css?v=971acf8b21">
   <link rel="stylesheet" href="first.css?v=fa2afa29c8">
 </head>
 <body>
@@ -81,9 +81,6 @@
           <div id="home-msg" class="msg"></div>
           <div class="card" id="fe-next" hidden></div>
           <div class="card tb-card" id="time-board"><p class="muted small" style="margin:0">Đang tính thời gian học…</p></div>
-          <div class="card hlist" id="home-admin" hidden>
-            <button type="button" class="hrow" id="open-admin"><span class="tile hc-b"><svg class="ic"><use href="#i-shield"/></svg></span><span class="h-t"><b>Quản trị</b><small id="open-admin-n">Số liệu, góp ý, báo cáo, phân quyền</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
-          </div>
         </div>
         <div class="home-b">
           <h2 class="h-sec">Nền tảng</h2>
@@ -123,32 +120,68 @@
       </div>
     </section>
 
-    <!-- Quản trị: chỉ chủ app thấy, mở từ Trang chủ -->
+    <!-- Quản trị: tài khoản chủ app chỉ có các màn này (js/admin.js) -->
     <section id="admin-view" class="hidden">
-      <button type="button" class="link back" id="ad-back"><svg class="ic"><use href="#i-chevron-left"/></svg>Cửu Giới</button>
-      <div class="page-h"><h1 class="lt">Quản trị</h1><span class="muted">Toàn cảnh Tageswort</span></div>
+      <div class="page-h"><h1 class="lt">Quản trị</h1><span class="muted" id="ad-date"></span></div>
       <div id="ad-msg" class="msg"></div>
       <div class="ad-grid">
         <div class="ad-a">
           <div class="card ad-nums" id="ad-nums" aria-live="polite"><p class="muted small" style="margin:0">Đang tải số liệu…</p></div>
-          <h2 class="h-sec">Cần xử lý</h2>
-          <div class="card hlist">
-            <button type="button" class="hrow" id="ad-feedback"><span class="tile hc-b"><svg class="ic"><use href="#i-message"/></svg></span><span class="h-t"><b>Góp ý</b><small id="ad-feedback-n">Đang tải…</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
-            <button type="button" class="hrow" id="ad-reports"><span class="tile hc-o"><svg class="ic"><use href="#i-flag"/></svg></span><span class="h-t"><b>Bài bị báo cáo</b><small id="ad-reports-n">Đang tải…</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+          <h2 class="h-sec">Cần giải quyết</h2>
+          <div class="card hlist" id="ad-todo">
+            <button type="button" class="hrow" data-ad-fb="tu"><span class="tile hc-g"><svg class="ic"><use href="#i-sprout"/></svg></span><span class="h-t"><b>Từ đóng góp cho kho</b><small id="ad-n-tu">Đang tải…</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+            <button type="button" class="hrow" data-ad-fb="loi"><span class="tile hc-o"><svg class="ic"><use href="#i-triangle-alert"/></svg></span><span class="h-t"><b>Báo lỗi</b><small id="ad-n-loi">Đang tải…</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+            <button type="button" class="hrow" data-ad-fb="gop-y"><span class="tile hc-b"><svg class="ic"><use href="#i-message"/></svg></span><span class="h-t"><b>Góp ý, ý tưởng</b><small id="ad-n-gop-y">Đang tải…</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+            <button type="button" class="hrow" id="ad-reports"><span class="tile hc-o"><svg class="ic"><use href="#i-flag"/></svg></span><span class="h-t"><b>Bài bị báo cáo</b><small id="ad-n-bao-cao">Đang tải…</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
           </div>
-          <h2 class="h-sec">Quản lý</h2>
-          <div class="card hlist">
-            <button type="button" class="hrow" data-open-tab="community"><span class="tile hc-g"><svg class="ic"><use href="#i-users"/></svg></span><span class="h-t"><b>Valkyrie</b><small id="ad-posts-n">Đăng bài, xoá bài vi phạm</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
-            <button type="button" class="hrow" id="ad-walhalla"><span class="tile hc-o"><svg class="ic"><use href="#i-trophy"/></svg></span><span class="h-t"><b>Walhalla</b><small>Xem bảng xếp hạng người học</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
-            <button type="button" class="hrow" data-open-tab="settings"><span class="tile hc-p"><svg class="ic"><use href="#i-shield"/></svg></span><span class="h-t"><b>Phân quyền quản trị</b><small>Thêm hoặc gỡ quản trị viên</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
-          </div>
-        </div>
-        <div class="ad-b">
-          <h2 class="h-sec">Giờ học theo giới, 7 ngày</h2>
-          <div class="card ad-realms" id="ad-realms"><p class="muted small" style="margin:0">Đang tải số liệu…</p></div>
+          <h2 class="h-sec">Số người học mỗi ngày</h2>
+          <div class="card ad-days" id="ad-days"><p class="muted small" style="margin:0">Đang tải số liệu…</p></div>
           <p class="muted small ad-note">Số liệu là tổng của mọi người học, không gồm tài khoản quản trị này.</p>
         </div>
+        <div class="ad-b">
+          <h2 class="h-sec">Chín giới</h2>
+          <div class="card hlist" id="ad-realms"></div>
+          <h2 class="h-sec">Người dùng</h2>
+          <div class="card hlist">
+            <button type="button" class="hrow" data-open-tab="community"><span class="tile hc-g"><svg class="ic"><use href="#i-users"/></svg></span><span class="h-t"><b>Valkyrie</b><small id="ad-posts-n">Đang tải…</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+            <button type="button" class="hrow" id="ad-walhalla"><span class="tile hc-o"><svg class="ic"><use href="#i-trophy"/></svg></span><span class="h-t"><b>Walhalla</b><small>Bảng xếp hạng người học</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+          </div>
+        <div id="adm-sec" hidden>
+          <h2 class="h-sec">Phân quyền quản trị</h2>
+          <div class="card adm-card">
+            <p class="muted small" style="margin:0 0 10px">Chỉ quản trị viên thấy mục này. Quản trị viên nhận thông báo khi có bài bị báo cáo, xoá được bài và bình luận vi phạm, đọc Góp ý.</p>
+            <div id="adm-list" class="list"></div>
+            <form id="adm-form" class="adm-form" hidden>
+              <input type="email" id="adm-email" placeholder="Email tài khoản Tageswort" autocomplete="off" data-no-umlaut aria-label="Email người được phân quyền">
+              <button class="btn sm" type="submit" id="adm-add"><svg class="ic"><use href="#i-plus"/></svg>Thêm</button>
+            </form>
+            <p class="muted small" id="adm-note" style="margin:8px 0 0"></p>
+            <div id="adm-msg" class="msg"></div>
+          </div>
+        </div>
+        </div>
       </div>
+    </section>
+
+    <!-- Một giới theo góc quản trị -->
+    <section id="ad-realm-view" class="hidden">
+      <button type="button" class="link back" id="ar-back"><svg class="ic"><use href="#i-chevron-left"/></svg>Quản trị</button>
+      <div class="page-h"><h1 class="lt" id="ar-name"></h1><span class="muted" id="ar-func"></span></div>
+      <div id="ar-msg" class="msg"></div>
+      <div class="card ad-nums" id="ar-nums"></div>
+      <h2 class="h-sec">Cần giải quyết</h2>
+      <div class="card hlist" id="ar-todo"></div>
+      <h2 class="h-sec">Nội dung</h2>
+      <div id="ar-kho" hidden>
+        <div class="card ad-kho" id="ar-kho-n"></div>
+        <div class="card hlist" style="margin-top:12px">
+          <button type="button" class="hrow" data-ad-kho="tu"><span class="tile hc-b"><svg class="ic"><use href="#i-book-a"/></svg></span><span class="h-t"><b>Nạp file từ</b><small>File Excel 15 cột, chỉ thêm từ chưa có</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+          <button type="button" class="hrow" data-ad-kho="goi-y"><span class="tile hc-g"><svg class="ic"><use href="#i-sprout"/></svg></span><span class="h-t"><b>Nạp file gợi ý đặt câu</b><small>Tối đa 3 gợi ý mỗi từ</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+          <button type="button" class="hrow" data-ad-kho="them"><span class="tile hc-o"><svg class="ic"><use href="#i-plus"/></svg></span><span class="h-t"><b>Thêm một từ</b><small>Điền tay từng ô</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+          <button type="button" class="hrow" data-ad-kho="xem"><span class="tile hc-p"><svg class="ic"><use href="#i-pencil"/></svg></span><span class="h-t"><b>Xem và sửa từ</b><small>Tìm, lọc, chạm vào từ để sửa</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+        </div>
+      </div>
+      <p class="card ad-text" id="ar-text"></p>
     </section>
 
     <!-- Bảng xếp hạng: Walhalla hoặc bảng của một giới (js/journey.js) -->
@@ -472,8 +505,8 @@
     <!-- Góp ý -->
     <section id="feedback-view" class="hidden">
       <button type="button" class="link back" id="fb-back"><svg class="ic"><use href="#i-chevron-left"/></svg><span id="fb-back-t">Cài đặt</span></button>
-      <div class="page-h"><h1 class="lt">Góp ý</h1></div>
-      <div class="card fb-card">
+      <div class="page-h"><h1 class="lt" id="fb-title">Góp ý</h1></div>
+      <div class="card fb-card no-admin">
         <div class="timer-pick" role="radiogroup" aria-label="Loại góp ý" style="margin-top:0">
           <button type="button" class="seg" data-fb-kind="loi">Báo lỗi</button>
           <button type="button" class="seg on" data-fb-kind="y_tuong">Ý tưởng</button>
@@ -493,8 +526,8 @@
         </div>
         <div id="fb-admin-list"></div>
       </div>
-      <div class="sec-h">Bạn đã gửi</div>
-      <div id="fb-mine"></div>
+      <div class="sec-h no-admin">Bạn đã gửi</div>
+      <div id="fb-mine" class="no-admin"></div>
     </section>
 
     <!-- Valkyrie: bảng tin, tên cũ là Cộng đồng -->
@@ -538,14 +571,6 @@
     <section id="settings-view" class="hidden">
       <div class="page-h"><h1 class="lt">Cài đặt</h1></div>
       <div id="panel-settings">
-        <div id="role-sec" hidden style="margin-bottom:24px">
-          <div class="sec-h" style="margin-top:4px">Vai trò</div>
-          <div class="segc" role="group" aria-label="Vai trò" style="margin-bottom:8px">
-            <button type="button" data-role="admin" aria-pressed="true" class="on">Admin</button>
-            <button type="button" data-role="user" aria-pressed="false">Người dùng</button>
-          </div>
-          <p class="set-note" id="role-note" aria-live="polite"></p>
-        </div>
         <div class="sec-h" style="margin-top:4px">Hồ sơ</div>
         <div class="set-group mode-box pf-box">
           <div class="pf-row"><span id="pf-av"></span>
@@ -585,8 +610,8 @@
         </div>
         <p class="set-note" id="theme-note">Lựa chọn này lưu trên thiết bị này.</p>
 
-        <div class="sec-h">Dữ liệu của bạn</div>
-        <div class="set-group">
+        <div class="sec-h no-admin">Dữ liệu của bạn</div>
+        <div class="set-group no-admin">
           <div class="set-row col">
             <div class="row"><svg class="ic"><use href="#i-download"/></svg><b class="sp">Tải file Excel</b></div>
             <p class="timer-hint">Tải dữ liệu từ vựng về máy: kho từ, câu bạn đã đặt (câu sửa, mã lỗi), lịch sử ôn, các phiên học, tổng hợp lỗi. Nên tải định kỳ để có bản của riêng bạn.</p>
@@ -594,7 +619,7 @@
             <div id="export-msg" class="msg"></div>
           </div>
         </div>
-        <details class="danger-box" id="reset-box">
+        <details class="danger-box no-admin" id="reset-box">
           <summary><svg class="ic" style="margin-right:8px"><use href="#i-trash-2"/></svg>Xoá dữ liệu từ vựng, học lại từ đầu</summary>
           <p class="muted small">Chỉ ảnh hưởng tài khoản đang đăng nhập. <b>Không khôi phục được</b>, nên tải file Excel ở trên trước khi xoá.</p>
           <label class="radio"><input type="radio" name="reset-kind" value="progress" checked> <span><b>Học lại các từ đang có.</b> Xoá câu đã viết, kết quả chấm, lượt ôn và lịch ôn. Mọi từ quay về Túi hạt giống.</span></label>
@@ -606,22 +631,8 @@
           <div id="reset-data-msg" class="msg"></div>
         </details>
 
-        <div id="adm-sec" hidden>
-          <div class="sec-h">Phân quyền quản trị</div>
-          <div class="card adm-card">
-            <p class="muted small" style="margin:0 0 10px">Chỉ quản trị viên thấy mục này. Quản trị viên nhận thông báo khi có bài bị báo cáo, xoá được bài và bình luận vi phạm, đọc Góp ý.</p>
-            <div id="adm-list" class="list"></div>
-            <form id="adm-form" class="adm-form" hidden>
-              <input type="email" id="adm-email" placeholder="Email tài khoản Tageswort" autocomplete="off" data-no-umlaut aria-label="Email người được phân quyền">
-              <button class="btn sm" type="submit" id="adm-add"><svg class="ic"><use href="#i-plus"/></svg>Thêm</button>
-            </form>
-            <p class="muted small" id="adm-note" style="margin:8px 0 0"></p>
-            <div id="adm-msg" class="msg"></div>
-          </div>
-        </div>
-
-        <div class="sec-h">Góp ý</div>
-        <div class="list">
+        <div class="sec-h no-admin">Góp ý</div>
+        <div class="list no-admin">
           <button type="button" class="li" id="open-feedback"><svg class="ic"><use href="#i-message"/></svg><span class="li-t"><b>Góp ý cho Tageswort</b><small id="fb-entry-info">Báo lỗi hoặc gửi ý tưởng</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
         </div>
 
@@ -630,7 +641,7 @@
           <div class="set-row"><span class="lbl">Đang đăng nhập<small id="who-email"></small></span></div>
           <button type="button" class="li" id="logout"><svg class="ic"><use href="#i-log-out"/></svg><span class="li-t">Đăng xuất</span></button>
         </div>
-        <details class="danger-box" id="del-box">
+        <details class="danger-box no-admin" id="del-box">
           <summary><svg class="ic" style="margin-right:8px"><use href="#i-trash-2"/></svg>Xoá tài khoản</summary>
           <p class="muted small" id="del-owner" hidden>Đây là tài khoản chủ app nên không xoá được ở đây.</p>
           <form id="del-form" novalidate>
@@ -1148,40 +1159,43 @@
     <section id="seed-view" class="hidden">
       <button type="button" class="link back" id="sd-back"><svg class="ic"><use href="#i-chevron-left"/></svg><span data-back>Cửu Giới</span></button>
       <div class="page-h"><h1 class="lt">Kho Tageswort</h1><span class="muted" id="sd-count"></span></div>
-      <p class="muted small">Chọn từ bạn muốn học rồi bỏ vào túi hạt giống. Đặt câu với từ nào thì từ đó mới được gieo vào vườn.</p>
+      <p class="muted small no-admin">Chọn từ bạn muốn học rồi bỏ vào túi hạt giống. Đặt câu với từ nào thì từ đó mới được gieo vào vườn.</p>
       <div id="sd-msg" class="msg" role="status"></div>
       <div class="card" id="sd-done" role="status" hidden><p id="sd-done-t"></p><button type="button" class="btn" id="sd-sow"><svg class="ic"><use href="#i-sprout"/></svg>Gieo hạt</button></div>
-      <div class="card" id="sd-form" hidden><h3 id="sd-f-t"></h3><div id="sd-f-in"></div><div id="sd-f-msg" class="msg" role="alert"></div>
-        <div class="row"><button type="button" class="btn" id="sd-f-save">Lưu vào kho</button><button type="button" class="btn sec" id="sd-f-no">Huỷ</button></div></div>
-      <div class="segc" id="sd-levels" role="group" aria-label="Bậc"></div>
-      <div id="sd-tools">
-        <div class="search-field"><svg class="ic"><use href="#i-search"/></svg><input id="sd-q" type="search" placeholder="Tìm từ Đức hoặc nghĩa Việt" aria-label="Tìm trong kho" autocomplete="off"></div>
-        <div class="chips scroll" id="sd-types" role="group" aria-label="Loại từ"></div>
-        <div class="chips scroll" id="sd-topics" role="group" aria-label="Chủ đề"></div>
-        <div class="sd-row"><label id="sd-fresh-row"><input type="checkbox" id="sd-fresh"><span><b id="sd-fresh-t">Chỉ hiện từ mới</b><small class="muted" id="sd-fresh-n"></small></span></label><button type="button" class="btn sec sm" id="sd-random"><svg class="ic"><use href="#i-dices"/></svg>Chọn giúp 5 từ</button></div>
-      </div>
-      <div id="sd-list"></div>
-      <div class="sd-bar" id="sd-bar" hidden><button type="button" class="btn" id="sd-add"></button></div>
-      <details class="card sd-admin" id="sd-give"><summary>Thiếu từ bạn cần? Đóng góp cho kho</summary>
-        <label for="sd-g-word">Từ tiếng Đức (danh từ ghi cả mạo từ)</label><input id="sd-g-word" maxlength="120" autocomplete="off" placeholder="der Termin">
-        <label for="sd-g-mean">Nghĩa tiếng Việt</label><input id="sd-g-mean" maxlength="300" autocomplete="off" placeholder="cuộc hẹn">
-        <button type="button" class="btn" id="sd-g-send" disabled>Gửi đóng góp</button><div id="sd-g-msg" class="msg" role="status"></div></details>
-      <details class="card sd-admin" id="sd-admin" hidden><summary>Quản lý kho (chỉ quản trị viên thấy)</summary>
-        <label class="sd-tog"><input type="checkbox" id="sd-edit">Chạm vào từ để sửa</label>
-        <button type="button" class="btn sec" id="sd-new"><svg class="ic"><use href="#i-plus"/></svg>Thêm một từ</button>
-        <h3 class="sec-h">Nạp file từ</h3>
+      <div id="sd-admin" hidden>
+        <div class="segc sd-modes" id="sd-modes" role="group" aria-label="Quản lý kho">
+          <button type="button" data-sd-mode="xem">Xem, sửa</button><button type="button" data-sd-mode="tu">Nạp từ</button><button type="button" data-sd-mode="goi-y">Nạp gợi ý</button><button type="button" data-sd-mode="them">Thêm từ</button></div>
+        <div class="card sd-admin" data-sd-pane="tu" hidden><h3 class="sec-h">Nạp file từ</h3>
         <p class="muted small">Chọn file Excel 15 cột. App tự lọc từ trùng, chỉ thêm từ mới. Chưa ghi gì cho đến khi bạn bấm nạp.</p>
         <input type="file" id="sd-file" accept=".xlsx,.csv" multiple aria-label="File từ">
         <div id="sd-ad-msg" class="msg" role="status"></div>
         <label id="sd-over-row" hidden><input type="checkbox" id="sd-over">Sửa cả từ đã có theo file này</label>
-        <button type="button" class="btn" id="sd-load" hidden></button><div id="sd-report"></div>
-        <h3 class="sec-h">Nạp file gợi ý đặt câu</h3>
+        <button type="button" class="btn" id="sd-load" hidden></button><div id="sd-report"></div></div>
+        <div class="card sd-admin" data-sd-pane="goi-y" hidden><h3 class="sec-h">Nạp file gợi ý đặt câu</h3>
         <p class="muted small">File có cột tu, loai_tu, mao_tu và tối đa 3 gợi ý mỗi từ. App ghép vào đúng từ trong kho, không thêm từ mới. Chọn được nhiều file một lúc.</p>
         <input type="file" id="sd-h-file" accept=".xlsx,.csv" multiple aria-label="File gợi ý">
         <div id="sd-h-msg" class="msg" role="status"></div>
         <label id="sd-h-over-row" class="sd-tog" hidden><input type="checkbox" id="sd-h-over">Thay cả gợi ý đã có theo file này</label>
         <button type="button" class="btn" id="sd-h-load" hidden></button>
-        <button type="button" class="btn sec" id="sd-h-copy" hidden><svg class="ic"><use href="#i-clipboard-copy"/></svg>Copy danh sách lỗi</button><div id="sd-h-report"></div></details>
+        <button type="button" class="btn sec" id="sd-h-copy" hidden><svg class="ic"><use href="#i-clipboard-copy"/></svg>Copy danh sách lỗi</button><div id="sd-h-report"></div></div>
+      </div>
+      <div class="card" id="sd-form" hidden><h3 id="sd-f-t"></h3><div id="sd-f-in"></div><div id="sd-f-sg"></div><div id="sd-f-msg" class="msg" role="alert"></div>
+        <div class="row"><button type="button" class="btn" id="sd-f-save">Lưu vào kho</button><button type="button" class="btn sec" id="sd-f-no">Huỷ</button></div></div>
+      <div id="sd-body">
+      <div class="segc" id="sd-levels" role="group" aria-label="Bậc"></div>
+      <div id="sd-tools">
+        <div class="search-field"><svg class="ic"><use href="#i-search"/></svg><input id="sd-q" type="search" placeholder="Tìm từ Đức hoặc nghĩa Việt" aria-label="Tìm trong kho" autocomplete="off"></div>
+        <div class="chips scroll" id="sd-types" role="group" aria-label="Loại từ"></div>
+        <div class="chips scroll" id="sd-topics" role="group" aria-label="Chủ đề"></div>
+        <div class="sd-row"><label id="sd-fresh-row"><input type="checkbox" id="sd-fresh"><span><b id="sd-fresh-t">Chỉ hiện từ mới</b><small class="muted" id="sd-fresh-n"></small></span></label><button type="button" class="btn sec sm no-admin" id="sd-random"><svg class="ic"><use href="#i-dices"/></svg>Chọn giúp 5 từ</button></div>
+      </div>
+      <div id="sd-list"></div>
+      <div class="sd-bar" id="sd-bar" hidden><button type="button" class="btn" id="sd-add"></button></div>
+      </div>
+      <details class="card sd-admin no-admin" id="sd-give"><summary>Thiếu từ bạn cần? Đóng góp cho kho</summary>
+        <label for="sd-g-word">Từ tiếng Đức (danh từ ghi cả mạo từ)</label><input id="sd-g-word" maxlength="120" autocomplete="off" placeholder="der Termin">
+        <label for="sd-g-mean">Nghĩa tiếng Việt</label><input id="sd-g-mean" maxlength="300" autocomplete="off" placeholder="cuộc hẹn">
+        <button type="button" class="btn" id="sd-g-send" disabled>Gửi đóng góp</button><div id="sd-g-msg" class="msg" role="status"></div></details>
     </section>
 
     <section id="bank-view" class="hidden">
@@ -1378,9 +1392,9 @@
   <nav class="tabbar" id="tabbar" aria-label="Mục chính">
     <span class="logo-h tb-logo" role="img" aria-label="Tageswort"></span>
     <div class="tabbar-in">
-      <button type="button" class="tab" data-tab="home"><svg class="ic"><use href="#i-house"/></svg>Cửu Giới</button>
+      <button type="button" class="tab" data-tab="home"><svg class="ic"><use href="#i-house"/></svg><span id="tab-home">Cửu Giới</span></button>
       <button type="button" class="tab" data-tab="community"><svg class="ic"><use href="#i-users"/></svg>Valkyrie</button>
-      <button type="button" class="tab" data-tab="guide"><svg class="ic"><use href="#i-circle-help"/></svg>Hướng dẫn</button>
+      <button type="button" class="tab no-admin" data-tab="guide"><svg class="ic"><use href="#i-circle-help"/></svg>Hướng dẫn</button>
       <button type="button" class="tab" data-tab="settings"><svg class="ic"><use href="#i-settings"/></svg>Cài đặt</button>
     </div>
     <div class="tb-me"><button type="button" class="me-av" data-me aria-label="Hồ sơ và cài đặt"></button></div>
@@ -1391,8 +1405,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script src="js/config.js?v=503a201883"></script>
-  <script src="js/ui.js?v=683adebd85"></script>
-  <script src="js/open.js?v=d4f454f01b"></script>
+  <script src="js/ui.js?v=310546d15a"></script>
+  <script src="js/open.js?v=d318014811"></script>
   <script src="js/motion.js?v=5a575eab80"></script>
   <script src="js/clear.js?v=bd59ff2dc4"></script>
   <script src="js/umlaut.js?v=855d50e779"></script>
@@ -1409,14 +1423,14 @@
   <script src="js/nap-core.js?v=631808a001"></script>
   <script src="js/speech.js?v=245186e21b"></script>
   <script src="js/active.js?v=9c4d1042d1"></script>
-  <script src="js/realm-time.js?v=8890b30e8f"></script>
+  <script src="js/realm-time.js?v=415e9f4d3c"></script>
   <script src="js/timeboard.js?v=4fd361b1c4"></script>
   <script src="js/stories.js?v=109c4a3364"></script>
   <script src="js/tale.js?v=20dc895a4f"></script>
-  <script src="js/journey.js?v=41036379cd"></script>
+  <script src="js/journey.js?v=8d3bf66c6c"></script>
   <script src="js/garden-core.js?v=81ffb99847"></script>
   <script src="js/realm.js?v=de5d8a73ab"></script>
-  <script src="js/app.js?v=9a6bbcdab9"></script>
+  <script src="js/app.js?v=3de1ebb9d1"></script>
   <script src="js/srs.js?v=a6c0db6199"></script>
   <script src="js/photo-core.js?v=12e5db32c5"></script>
   <script src="js/photo.js?v=82418e02f6"></script>
@@ -1428,18 +1442,18 @@
   <script src="js/bank.js?v=60df29802b"></script>
   <script src="js/export.js?v=3213917ba5"></script>
   <script src="js/seed-core.js?v=8a2567ca2d"></script>
-  <script src="js/seed.js?v=5bb5e41262"></script>
+  <script src="js/seed.js?v=469b8b5d23"></script>
   <script src="js/errors-core.js?v=e4071886cf"></script>
   <script src="js/errors.js?v=959d4a1a63"></script>
   <script src="js/verbs-data.js?v=552d7fa4de"></script>
   <script src="js/verbcore.js?v=c39eab1e42"></script>
   <script src="js/verbs.js?v=53e8fea3bb"></script>
   <script src="js/notes.js?v=a61f62d16a"></script>
-  <script src="js/feedback.js?v=69843aa9db"></script>
+  <script src="js/feedback.js?v=8019fe79a9"></script>
   <script src="js/community.js?v=8cc56f1837"></script>
   <script src="js/profile.js?v=828bbeeeca"></script>
   <script src="js/first.js?v=d5382b8213"></script>
-  <script src="js/admin.js?v=5d08dc815b"></script>
+  <script src="js/admin.js?v=61b82a1261"></script>
   <script src="js/account.js?v=e6be68efd3"></script>
   <script src="js/lesen.js?v=09b18c8e72"></script>
   <script src="js/mp3.js?v=6302b4635e"></script>

@@ -154,7 +154,7 @@
 
   // ---------- Thanh tab dưới ----------
   // Mọi phần học và Sổ tay đều mở từ Cửu Giới nên thuộc mục đó.
-  var TAB_OF = { 'home-view': 'home', 'admin-view': 'home', 'realm-view': 'home', 'walhalla-view': 'home', 'about-view': 'home', 'bank-view': 'home', 'seed-view': 'home', 'garden-view': 'home', 'care-view': 'home', 'ket-view': 'home', 'photo-view': 'home', 'reflex-view': 'home', 'hai-view': 'home', 'word-view': 'home', 'verbs-view': 'home', 'verb-view': 'home',
+  var TAB_OF = { 'home-view': 'home', 'admin-view': 'home', 'ad-realm-view': 'home', 'realm-view': 'home', 'walhalla-view': 'home', 'about-view': 'home', 'bank-view': 'home', 'seed-view': 'home', 'garden-view': 'home', 'care-view': 'home', 'ket-view': 'home', 'photo-view': 'home', 'reflex-view': 'home', 'hai-view': 'home', 'word-view': 'home', 'verbs-view': 'home', 'verb-view': 'home',
                  'errors-view': 'home', 'settings-view': 'settings', 'guide-view': 'guide',
                  'notes-view': 'home', 'note-view': 'home', 'feedback-view': 'settings',
                  'community-view': 'community', 'notif-view': 'community', 'lesen-view': 'home', 'sp-view': 'home', 'sp-part-view': 'home', 'sp-result-view': 'home', 'sp-err-view': 'home',
@@ -162,7 +162,7 @@
                  'gr-prac-view': 'home', 'gr-prof-view': 'home', 'gr-topic-view': 'home', 'nap-view': 'home', 'nap-done-view': 'home', 'hs-view': 'home' };
   function syncTabbar(view) {
     var tab = TAB_OF[view];
-    if (view === 'feedback-view' && window.TWApp.fromAdmin()) tab = 'home'; // mở Góp ý từ màn Quản trị
+    if (view === 'feedback-view' && window.TWApp.isOwner()) tab = 'home'; // chủ app mở Góp ý từ màn Quản trị
     document.body.classList.toggle('has-tabbar', !!tab);
     document.querySelectorAll('#tabbar .tab').forEach(function (b) {
       var on = b.getAttribute('data-tab') === tab;
