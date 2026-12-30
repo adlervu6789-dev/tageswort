@@ -198,7 +198,8 @@
     $('l-ex-row').hidden = cover;
     $('l-ex-show').hidden = !cover;
     $('l-cmp').hidden = !(on && a.ex && exOpen); $('l-cmp').textContent = w.example || '';
-    $('my-sentence').placeholder = on ? 'Viết câu tiếng Đức của bạn' : 'Viết một câu về chính bạn, có dùng từ này';
+    $('my-sentence').placeholder = on ? 'Viết câu tiếng Đức của bạn' : 'Viết xuống tất cả những gì bạn nghĩ về từ này để thành 1 câu hoàn chỉnh. Đừng sợ sai bạn nhé. Sai thì sửa mới nhớ lâu được!';
+    $('my-sentence').rows = on ? 2 : innerWidth < 360 ? 6 : innerWidth < 600 ? 5 : 3; // đủ chỗ cho lời nhắn dài
   }
   $('l-ask').addEventListener('click', function (e) {
     var b = e.target.closest('[data-ask]'); if (!b) return;
