@@ -80,9 +80,10 @@
       var on = b.getAttribute('data-role') === role;
       b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
-    $('role-note').textContent = role === 'admin' ? 'Mở khóa mọi huy hiệu, Ấn và câu chuyện, có thêm mục Quản trị.'
-      : 'App hiện như một người học mới: chưa có huy hiệu, không có mục Quản trị. Vai trò này cũng không tính giờ học.';
+    $('role-note').textContent = role === 'admin' ? 'Mở khóa mọi huy hiệu, Ấn, câu chuyện và các giới sắp mở, có thêm mục Quản trị.'
+      : 'App hiện như một người học mới: chưa có huy hiệu, các giới sắp mở bị khoá, không có mục Quản trị. Vai trò này cũng không tính giờ học.';
     if (window.TWProfile) window.TWProfile.paintMe();
+    window.TWOpen.paint();
     if (window.TWJourney) window.TWJourney.view();
   }
   $('role-sec').addEventListener('click', function (e) {
