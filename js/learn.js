@@ -283,7 +283,7 @@
   $('copy-p2').onclick = async function () {
     var sent = $('my-sentence').value.trim();
     if (!sent) return A.say('record-msg', 'Viết câu của bạn trước rồi mới copy prompt.');
-    var ok = await A.copyText(P.prompt2(S.words[S.index].word, sent));
+    var ok = await A.copyText(P.prompt2(S.words[S.index].word, sent, { lv: window.TWLevel.get(), meaning: S.words[S.index].meaning, suggest: P.unpackSuggest(S.words[S.index].suggest_vi).sentence }));
     A.say('record-msg', ok ? 'Đã copy. Dán vào AI, rồi dán câu trả lời vào ô số 2.' : 'Không copy được, thử lại.', ok);
     if (ok) { form.copied = true; persist(); paintGuide(); }
   };

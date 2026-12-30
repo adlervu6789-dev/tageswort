@@ -83,8 +83,8 @@
   async function load() {
     A.say('errors-msg', '');
     try {
-      rows = await pages(function () { return A.db().from('sentences').select('id, word_id, sentence, result, corrected, explanation, error_codes, context, target_code, created_at, words(word)'); });
-      var w = await A.db().from('words').select('id, word, example').order('created_at', { ascending: false }).limit(500);
+      rows = await pages(function () { return A.db().from('sentences').select('id, word_id, sentence, result, corrected, explanation, error_codes, context, target_code, created_at, words(word, meaning)'); });
+      var w = await A.db().from('words').select('id, word, meaning, example').order('created_at', { ascending: false }).limit(500);
       if (w.error) throw w.error;
       words = w.data;
       stats = compute(rows, 0.2);
@@ -159,7 +159,7 @@
     var w = words.find(function (x) { return x.id === id; });
     if (w) return w;
     var r = rows.find(function (x) { return x.word_id === id; });
-    return r ? { id: id, word: r.words ? r.words.word : '' } : null;
+    return r ? { id: id, word: r.words ? r.words.word : '', meaning: r.words ? r.words.meaning : '' } : null;
   }
 
   $('practice-copy').onclick = async function () {
@@ -167,7 +167,7 @@
     if (!w) return A.say('practice-msg', 'Chưa có từ để luyện.');
     if (!sent) return A.say('practice-msg', 'Viết câu mới trước.');
     if (copied(sent, w)) return A.say('practice-msg', COPIED);
-    var ok = await A.copyText(P.prompt2(w.word, sent));
+    var ok = await A.copyText(P.prompt2(w.word, sent, { lv: window.TWLevel.get(), meaning: w.meaning, focus: current }));
     if (ok) window.TWUi.toast('Đã copy. Dán vào AI rồi dán kết quả vào ô số 2'); else A.say('practice-msg', 'Không copy được, thử lại.');
   };
 

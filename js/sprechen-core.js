@@ -95,7 +95,7 @@
       text
         ? 'Aufgabe (reine Textaufgabe): Bewerte meine mündliche Leistung. Unten steht, was ich gesagt habe (von mir aufgeschrieben bzw. diktiert).'
         : 'Aufgabe: Ich schicke dir eine Audioaufnahme (Datei im Anhang). Höre sie genau an, schreibe auf, was ich wirklich gesagt habe (Fehler NICHT korrigieren im Transkript), und bewerte meine mündliche Leistung.',
-      'Ich bin Vietnamese/Vietnamesin und lerne Deutsch für das Goethe-Zertifikat B1. Bewerte wie zwei unabhängige Prüfende in der echten Prüfung, die sich auf eine gemeinsame Stufe einigen: streng und fair, nicht zu großzügig, nur Stufen A–E. Schreibe alle Kommentare, Erklärungen und Tipps auf VIETNAMESISCH, einfach und ermutigend.',
+      'Ich bin Vietnamese/Vietnamesin und bereite mich auf diese Prüfung vor (Niveau ' + p.lv + '). Bewerte genau nach den Anforderungen von ' + p.lv + ', nicht strenger und nicht milder, wie zwei unabhängige Prüfende in der echten Prüfung, die sich auf eine gemeinsame Stufe einigen: streng und fair, nicht zu großzügig, nur Stufen A–E. Schreibe alle Kommentare, Erklärungen und Tipps auf VIETNAMESISCH, einfach und ermutigend.',
       text ? 'Wichtig: Es gibt nur Text (Transkript), keine Audioaufnahme. Bewerte die Aussprache deshalb NICHT.' : 'Wichtig: Bewerte nur, was wirklich in der Aufnahme zu hören ist. Wenn Teile unverständlich sind, schreibe [unverständlich] ins Transkript und berücksichtige das bei Aussprache und Erfüllung.',
       '',
       'PRÜFUNGSREGELN (' + p.exam + '): ' + L.de,
@@ -147,6 +147,7 @@
     opt = opt || {};
     var out = { part: null, transcript: '', criteria: [], errors: [], strengths: '', tips: '', improved: '', red: [], problems: [] };
     var text = String(raw || '').replace(/\r/g, '').replace(/\\#/g, '#').replace(/\*\*/g, '').replace(/ /g, ' ');
+    if (/^\s*Du bist eine erfahrene, lizenzierte Prüferin/.test(text)) { out.problems.push('Đây là prompt, chưa phải câu trả lời của AI. Hãy gửi prompt cho AI trước, rồi copy câu trả lời của AI.'); return out; }
     var s = text.search(/#{2,}\s*SPRECHEN\s*#{2,}/i);
     if (s < 0) { out.problems.push('Không thấy dòng ###SPRECHEN### trong kết quả AI.'); return out; }
     text = text.slice(s).replace(/#{2,}\s*SPRECHEN\s*#{2,}/i, '');

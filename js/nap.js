@@ -22,7 +22,7 @@
   var pref = null, prefKey = '';
   function P(area) {
     if (!pref || prefKey !== key()) { prefKey = key(); try { pref = JSON.parse(localStorage.getItem(prefKey) || 'null') || {}; } catch (e) { pref = {}; } }
-    return pref[area] = Object.assign({ mode: 'auto', codes: [], kind: 'mix', diff: 'mix', count: 20, level: 'B1', src: 'yeu', sit: '', part: 1 }, pref[area]);
+    return pref[area] = Object.assign({ mode: 'auto', codes: [], kind: 'mix', diff: 'mix', count: 20, src: 'yeu', sit: '', part: 1 }, pref[area]);
   }
   function setP(area, o) { Object.assign(P(area), o); try { localStorage.setItem(prefKey, JSON.stringify(pref)); } catch (e) { /* bộ nhớ máy đầy: chỉ mất phần nhớ tuỳ chỉnh */ } }
 
@@ -97,8 +97,8 @@
   }
   // Thông số thật sẽ dùng: App chọn giúp hoặc tự chỉnh.
   function plan(ar) {
-    var p = P(ar), c = ctx[ar] || {};
-    if (p.mode !== 'auto') return Object.assign({}, p);
+    var p = Object.assign({}, P(ar), { level: window.TWLevel.get() }), c = ctx[ar] || {};
+    if (p.mode !== 'auto') return p;
     var a = N.auto(ar, { weak: c.weak, acc: c.acc });
     return Object.assign({}, p, a, { count: p.count, sit: p.sit });
   }
@@ -130,7 +130,7 @@
     // Mở để luyện đúng một chỗ yếu: chỉ áp dụng cho lần này, lần sau mở từ Menu thì trở lại "App chọn giúp".
     if (preset && preset.codes && preset.codes.length) setP(area, { mode: 'tu', codes: preset.codes.slice(), kind: 'mix', diff: 'mix', pre: 1 });
     else if (P(area).pre) setP(area, { mode: 'auto', codes: [], pre: 0 });
-    if (preset && preset.level) setP(area, { level: preset.level });
+    if (preset && preset.level && area !== 'gram' && area !== 'noi') window.TWLevel.set(preset.level);
     if (preset && preset.part) setP(area, { part: preset.part });
     if (window.TWSprechenUi) window.TWSprechenUi.leave(); // mở từ Luyện nói: dừng ghi âm
     A().show('nap-view'); window.scrollTo(0, 0); render(true);
@@ -174,7 +174,6 @@
     if (area === 'vocab') h += chips('src', { yeu: 'Từ hay quên', moi: 'Từ mới nạp', ngau: 'Ngẫu nhiên' }, p.src, 'Lấy từ nào');
     if (area === 'verb') h += chips('src', { yeu: 'Động từ đang học, hay sai', ngau: 'Ngẫu nhiên' }, p.src === 'moi' ? 'yeu' : p.src, 'Lấy động từ nào');
     h += chips('kind', N.KINDS[area], p.kind, 'Dạng bài') + chips('diff', N.DIFFS, p.diff, 'Độ khó');
-    if (area !== 'gram') h += chips('level', obj(N.LEVELS), p.level, 'Trình độ');
     return h;
   }
   function links() { return '<div class="nap-ai">' + [['Gemini', 'https://gemini.google.com/app'], ['ChatGPT', 'https://chatgpt.com/'], ['Claude', 'https://claude.ai/new']].map(function (x) { return '<a class="btn sec sm" href="' + x[1] + '" target="_blank" rel="noopener">' + x[0] + '</a>'; }).join('') + '</div>'; }
@@ -201,8 +200,15 @@
   function sits(p) {
     return '<label class="small muted" for="nap-sit">Tình huống (tuỳ chọn)</label><input id="nap-sit" data-no-umlaut maxlength="200" placeholder="Ví dụ: đi khám bệnh, xin nghỉ phép" value="' + esc(p.sit) + '"><div class="gr-kinds sm" role="group" aria-label="Chọn nhanh tình huống">' + N.SITS.map(function (x) { return '<button type="button" data-nap="sit:' + x + '">' + x + '</button>'; }).join('') + '</div>';
   }
+  // Ngữ pháp và đề nói: trình độ đi theo chủ điểm hoặc phần thi, không chọn riêng.
+  function lvRow() {
+    if (area !== 'gram' && area !== 'noi') return '<div data-ai-level>' + window.TWLevel.html() + '</div>';
+    var b = build(), lv = area === 'noi' ? S.part(b.o.part).lv : levelOf('gram', b.codes || []);
+    return '<p class="muted small ai-lv-f">Trình độ <b>' + esc(lv) + '</b>, theo ' + (area === 'noi' ? 'phần thi bạn chọn' : 'chủ điểm bạn chọn') + '.</p>';
+  }
+  window.TWLevel.on(function () { if ($('nap-prompt') && !$('nap-view').classList.contains('hidden')) $('nap-prompt').textContent = build().p; });
   function step2(n) {
-    return '<div class="step"><div class="step-h"><span class="num">' + n + '</span> Copy prompt, gửi cho AI</div>' + btn('copy', ic('clipboard-copy') + 'Copy prompt', 'btn soft') + '<p class="muted small" style="margin:10px 0 6px">Mở một AI, dán vào và gửi:</p>' + links() + '<details class="prompt-box"><summary>Xem nội dung prompt</summary><pre id="nap-prompt"></pre></details></div>';
+    return '<div class="step"><div class="step-h"><span class="num">' + n + '</span> Copy prompt, gửi cho AI</div>' + lvRow() + btn('copy', ic('clipboard-copy') + 'Copy prompt', 'btn soft') + '<p class="muted small" style="margin:10px 0 6px">Mở một AI, dán vào và gửi:</p>' + links() + '<details class="prompt-box"><summary>Xem nội dung prompt</summary><pre id="nap-prompt"></pre></details></div>';
   }
   function step3(n) {
     return '<div class="step" id="nap-s3"><div class="step-h"><span class="num">' + n + '</span> Dán câu trả lời của AI</div>' + btn('paste', ic('clipboard-copy') + 'Dán và nạp vào kho') + '<p class="muted small" style="margin:10px 0 6px">Trên AI, bấm nút Copy ở góc khung code trước. Nếu nút trên không chạy, dán vào ô này:</p>' +
@@ -228,7 +234,7 @@
     var words = ar === 'vocab' ? (c.words || []).map(function (x) { return { id: x.id, w: x.word }; }) : ar === 'verb' ? V.map(function (v) { return { id: v.id, w: v.v }; }) : [];
     var r = N.parse(ar, raw, { codes: ar === area ? memo.codes : null, known: known(ar), diff: o.diff, words: words });
     if (!r.items.length) { $('nap-raw').value = raw; return say(false, esc(r.problems.join(' ')) + ' Hãy bấm nút Copy ở góc khung code của AI rồi dán lại.'); }
-    var got = await store(r.items.map(function (x) { return N.toRow(ar, x, { level: o.level }); }));
+    var got = await store(r.items.map(function (x) { return N.toRow(ar, x, { level: P(ar).asked || o.level }); }));
     $('nap-raw').value = ''; ctx = {}; ctx[ar] = c; area = ar; setP('_', { area: ar }); last = got.map(function (x) { return x.id; });
     window.TWUi.haptic('ok'); render();
     say(true, '<b>Đã nạp ' + got.length + ' câu ' + N.AREAS[ar].vi + '.</b> ' + esc(r.problems.join(' ')) + btn('do:last', ic('play') + 'Làm ngay ' + got.length + ' câu này'));
@@ -305,8 +311,9 @@
     mode: function (v) { if (v[0] === 'tu') { var o = plan(area); if (P(area).mode === 'auto') return upd({ mode: 'tu', codes: o.codes, kind: o.kind, diff: o.diff, src: o.src }); } upd({ mode: v[0] }); },
     grp: function (v) { var g = N.GROUPS.filter(function (x) { return x[0] === v[0]; })[0][2].filter(function (c) { return G.TOPICS[c]; }), l = P('gram').codes; upd({ codes: toggle(l, g, g.every(function (c) { return l.indexOf(c) >= 0; })) }); },
     code: function (v) { var l = P(area).codes; upd({ codes: toggle(l, [v[0]], l.indexOf(v[0]) >= 0) }); },
-    kind: function (v) { upd({ kind: v[0] }); }, diff: function (v) { upd({ diff: v[0] }); }, level: function (v) { upd({ level: v[0] }); }, src: function (v) { upd({ src: v[0] }); }, count: function (v) { upd({ count: +v[0] }); }, sit: function (v) { upd({ sit: v[0] }); },
-    copy: async function () { var ok = await A().copyText(build().p); toast(ok ? 'Đã copy prompt. Mở AI, dán vào và gửi' : 'Không copy được, hãy mở "Xem nội dung prompt"'); },
+    kind: function (v) { upd({ kind: v[0] }); }, diff: function (v) { upd({ diff: v[0] }); }, src: function (v) { upd({ src: v[0] }); }, count: function (v) { upd({ count: +v[0] }); }, sit: function (v) { upd({ sit: v[0] }); },
+    copy: async function () { var ok = await A().copyText(build().p); setP(area, { asked: build().o.level }); // mức đã gửi cho AI: đổi nút sau khi copy không làm sai trình độ của bộ câu
+      toast(ok ? 'Đã copy prompt. Mở AI, dán vào và gửi' : 'Không copy được, hãy mở "Xem nội dung prompt"'); },
     paste: pasteBtn, 'do': function (v) { go(v[0]); }, resume: function () { if (!window.TWGrammarUi.resume(area)) render(); }, hoso: function () { window.TWHoSo.open(); },
     speak: function (v) { window.TWSprechenUi.openTask(+v[0], v[1]); }, ok: function (v, t) { settle(+v[0], v[1] === '1', t); },
     hide: async function (v, t) { if (!t.classList.contains('armed')) return t.classList.add('armed'); t.disabled = true; if (await hide(v[0])) render(); else t.disabled = false; }
