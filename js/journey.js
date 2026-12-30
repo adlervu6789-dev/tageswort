@@ -208,7 +208,7 @@
   function realmRow(n) {
     var R = REALMS[n - 1], got = mine(J, n), wait = R.b.filter(function (x, i) { return got.indexOf(i + 1) < 0; })[0];
     return '<button type="button" class="jm-r' + (OPEN.is(n) ? '' : ' soon" aria-disabled="true') + '" data-to-realm="' + n + '"><span class="tile art"><img src="img/cuu-gioi/gioi-' + n + '-144.webp" width="52" height="52" alt="" loading="lazy"></span><span class="h-t"><b>' + R.name + ' <em>' + fn(n) + '</em></b><small>' +
-      (!wait ? 'Đủ 5 huy hiệu, đã nhận Ấn' : !OPEN.is(n) ? 'Sắp mở' : got.length + '/5 huy hiệu · Kế tiếp: ' + esc(wait)) + '</small>' +
+      (!wait ? 'Đủ 5 huy hiệu, đã nhận Ấn' : !OPEN.is(n) ? (OPEN.when(n) ? 'Mở lúc ' + OPEN.when(n).full : 'Sắp mở') : got.length + '/5 huy hiệu · Kế tiếp: ' + esc(wait)) + '</small>' +
       '<span class="jm-b" aria-hidden="true">' + R.b.map(function (x, i) { return mini(n, i + 1, got.indexOf(i + 1) >= 0); }).join('') + ic('chevron-right') + seal(n, !wait, 34) + '</span></span>' + ic('chevron-right').replace('"ic"', '"ic chev"') + '</button>';
   }
   function group(g) {

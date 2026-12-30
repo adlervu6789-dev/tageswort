@@ -657,6 +657,7 @@
   $('bank-farm').onclick = function () { window.TWGarden.openCare(); };
   $('mg-feedback').onclick = function () { window.TWFeedback.open(); };
   $('mg-help').onclick = function () { $('tabbar').querySelector('[data-tab="guide"]').click(); setTimeout(function () { $('guide-midgard').scrollIntoView({ block: 'start' }); }, 60); };
+  $('open-plan').onclick = function () { $('tabbar').querySelector('[data-tab="guide"]').click(); setTimeout(function () { $('guide-plan').scrollIntoView({ block: 'start' }); }, 60); };
   $('open-bank').onclick = function () { window.TWBank.open(); };
   $('open-verb-review').onclick = function () { leaving(); window.TWVerbs.open('review'); };
   $('open-feedback').onclick = function () { window.TWFeedback.open(); };

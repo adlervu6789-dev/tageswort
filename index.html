@@ -21,7 +21,7 @@
   <link rel="preload" href="fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css?v=16bdf90a45">
   <link rel="stylesheet" href="glass.css?v=bab67f7b14">
-  <link rel="stylesheet" href="themes.css?v=484d1b56ab">
+  <link rel="stylesheet" href="themes.css?v=561cb9d196">
 </head>
 <body>
   <script src="js/icons.js?v=26cca35f1e"></script>
@@ -92,6 +92,7 @@
             <button type="button" class="htile" data-realm="4"><span class="tile art"><img src="img/cuu-gioi/gioi-4-144.webp" width="40" height="40" alt=""></span><span class="h-t"><b>Hel <em>Sổ lỗi</em></b><small id="rl-due-4">Xem lại và luyện đúng lỗi bạn hay mắc</small></span></button>
           </div>
           <h2 class="h-sec">Bốn kỹ năng</h2>
+          <p class="muted small rl-plan" data-plan hidden>Các giới mở lần lượt lúc 9:00, giờ Việt Nam. <button type="button" class="linkish" id="open-plan">Xem lịch</button></p>
           <div class="card hgrid realms">
             <button type="button" class="htile" data-realm="5"><span class="tile art"><img src="img/cuu-gioi/gioi-5-144.webp" width="40" height="40" alt=""></span><span class="h-t"><b>Alfheim <em>Luyện đọc</em></b><small>Đọc hiểu theo chủ đề và trình độ bạn chọn</small></span></button>
             <button type="button" class="htile" data-realm="6"><span class="tile art"><img src="img/cuu-gioi/gioi-6-144.webp" width="40" height="40" alt=""></span><span class="h-t"><b>Niflheim <em>Luyện nghe</em></b><small>Rèn kỹ năng nghe hiểu</small></span></button>
@@ -374,6 +375,10 @@
         <p class="muted small">Hạt chỉ được gieo khi bạn đã tự đặt câu với từ đó. Học đến đâu, dùng ngay đến đó.</p>
       </div>
 
+      <div id="guide-plan" data-plan hidden>
+        <div class="sec-h">Lịch mở giới</div>
+        <div class="card gd-list"><div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-calendar"/></svg></span><div><b>Các giới sẽ mở lần lượt</b><ul data-plan-list></ul><p class="muted small">Theo giờ Việt Nam. Lịch có thể thay đổi, ngày mới nhất luôn nằm ở đây.</p></div></div></div>
+      </div>
       <div class="sec-h">Chín giới</div>
       <div class="card gd-list">
         <div class="gd-item"><span class="tile"><svg class="ic"><use href="#i-crown"/></svg></span><div><b>Mỗi giới là một phần học</b><ul><li><b>Cửu Giới</b> là màn chính, cho thấy toàn cảnh: tổng thời gian học, việc cần làm hôm nay và lối vào chín giới.</li><li><b>Tổng thời gian</b> cộng giờ học ở cả chín giới. Nghỉ tay quá 30 phút thì khoảng đó không được tính.</li><li>Bấm vào một giới để mở menu của giới đó. Ô đầu tiên trong mỗi giới nền tảng chọn giúp bạn việc đáng làm nhất lúc này. Bên dưới là ba nhóm: <b>Học</b> (học cái mới), <b>Luyện</b> (ôn và làm bài), <b>Kho</b> (tra lại những gì đã có).</li><li>Bấm quay lại từ một bài học thì về đúng giới bạn vừa mở.</li><li><b>Nền tảng:</b> Midgard (từ vựng), Svartalfheim (ngữ pháp), Jötunheim (động từ), Hel (sổ lỗi).</li><li><b>Bốn kỹ năng:</b> Alfheim (đọc), Niflheim (nghe), Vanaheim (viết), Muspelheim (nói).</li><li><b>Luyện thi:</b> Asgard<span data-when-open="9">, có đề đọc Goethe, ÖSD, telc và thi thử nói Goethe B1</span>.</li><li data-when-locked="9"><b>Đang mở:</b> <span data-open-names="1"></span>.</li><li data-when-locked="9"><b>Sắp mở:</b> <span data-open-names="0"></span>. Tageswort đang hoàn thiện các giới này và sẽ mở lần lượt từng giới. Những gì bạn đã học vẫn được giữ nguyên.</li></ul></div></div>
@@ -1322,7 +1327,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script src="js/config.js?v=503a201883"></script>
   <script src="js/ui.js?v=dfab46e048"></script>
-  <script src="js/open.js?v=7114d5f1ef"></script>
+  <script src="js/open.js?v=d4f454f01b"></script>
   <script src="js/motion.js?v=5a575eab80"></script>
   <script src="js/clear.js?v=bd59ff2dc4"></script>
   <script src="js/umlaut.js?v=855d50e779"></script>
@@ -1343,10 +1348,10 @@
   <script src="js/timeboard.js?v=4fd361b1c4"></script>
   <script src="js/stories.js?v=109c4a3364"></script>
   <script src="js/tale.js?v=20dc895a4f"></script>
-  <script src="js/journey.js?v=917de58856"></script>
+  <script src="js/journey.js?v=5aa1b1ee72"></script>
   <script src="js/garden-core.js?v=81ffb99847"></script>
   <script src="js/realm.js?v=de5d8a73ab"></script>
-  <script src="js/app.js?v=a7401f2479"></script>
+  <script src="js/app.js?v=c59c500e94"></script>
   <script src="js/srs.js?v=d959ca10c6"></script>
   <script src="js/photo-core.js?v=12e5db32c5"></script>
   <script src="js/photo.js?v=82418e02f6"></script>
@@ -1373,7 +1378,7 @@
   <script src="js/sprechen.js?v=d774fd0885"></script>
   <script src="js/grammar.js?v=aea7719d57"></script>
   <script src="js/nap.js?v=e87ca61f75"></script>
-  <script src="js/hoso.js?v=65605f546b"></script>
+  <script src="js/hoso.js?v=fbd868bd28"></script>
   <script src="js/auth.js?v=ca3eadbf88"></script>
 </body>
 </html>
