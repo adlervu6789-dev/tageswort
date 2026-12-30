@@ -1,0 +1,15 @@
+// Khoá giới: chỉ các giới trong js/open.js mở được, và mọi lối vào phần học đều hỏi ở đó.
+const assert = require('assert'), fs = require('fs'), path = require('path');
+const O = require('../js/open.js');
+assert.deepStrictEqual(O.OPEN, [1, 2, 3, 4], 'bản ra mắt chỉ mở 4 giới nền tảng');
+assert(O.is(1) && !O.is(5) && O.any([4, 5]) && !O.any([5, 9]));
+const src = f => fs.readFileSync(path.join(__dirname, '..', 'js', f), 'utf8');
+[['app.js', /function openRealm\(n\) \{\n\s*if \(!window\.TWOpen\.guard\(n\)\) return;/],
+ ['lesen.js', /async function open\(raw, mode\) \{[\s\S]{0,200}TWOpen\.guard/],
+ ['sprechen.js', /async function open\(\) \{\n\s*if \(!window\.TWOpen\.guard\(8\)\) return;/],
+ ['sprechen.js', /async function openTask\(n, id\) \{\n.*TWOpen\.guard/],
+ ['nap.js', /ar === 'noi' && !window\.TWOpen\.guard\(8\)/]].forEach(x => assert(x[1].test(src(x[0])), x[0] + ' thiếu kiểm tra khoá'));
+// Trình độ chung và việc nên luyện bỏ qua kỹ năng đang khoá.
+const N = require('../js/nap-core.js');
+assert(!N.profile({ skip: ['doc', 'noi'] }).steps.some(s => s.k === 'doc' || s.k === 'noi'));
+console.log('open: OK');
