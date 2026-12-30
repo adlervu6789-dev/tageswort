@@ -188,6 +188,15 @@
   }
   function care() { return window.TWReview.start({ n: plan().care || 20, mix: prefs().mix }); }
 
+  // ---------- Các nút Thu thập hạt giống ở đầu Midgard ----------
+  // Mở màn Chuẩn bị trước để nạp lại danh sách đang dở, rồi mới gõ hay chụp; nếu không, từ thêm trước đó sẽ bị ghi đè.
+  var WAY = {
+    type: function () { A.openPrep(); if ($('type-box').hidden) $('way-type').click(); else $('word-list').focus(); },
+    text: function () { shoot('text'); }, thing: function () { shoot('thing'); },
+    search: function () { window.TWSearch.open(); }, verb: function () { window.TWVerbs.open('learn'); }
+  };
+  function shoot(k) { A.openPrep(); document.querySelector('.ph-ways [data-photo="' + k + '"]').click(); }
+
   // ---------- Bấm ----------
   var DO = {
     go: go, retry: function () { failed = ''; paint(); refresh(); }, tune: function () { tuning = !tuning; paint(); },
@@ -198,6 +207,8 @@
     if (!e.target.closest) return;
     var b = e.target.closest('[data-mg]');
     if (b) return DO[b.getAttribute('data-mg')]();
+    b = e.target.closest('[data-way]');
+    if (b) return WAY[b.getAttribute('data-way')]();
     if (e.target.closest('[data-soon]')) return window.TWUi.toast('Mục này sắp mở');
     b = e.target.closest('[data-bed]');
     if (b) { tab = b.getAttribute('data-bed'); shown = 60; return paintGarden(); }
