@@ -2,7 +2,7 @@
 
 Kho từ vựng tiếng Đức cá nhân: chuẩn bị từ vào hàng chờ, học không giới hạn phiên (đặt câu + chấm xong mới vào Kho từ), đồng hồ chỉ tính lúc đang thao tác, chấm câu tự đặt bằng AI bên ngoài, ôn tập lặp lại ngắt quãng (SM-2), sổ lỗi theo tuần.
 
-- Web: https://tageswort.adlervu.id.vn (Cloudflare Pages, trang tĩnh, không cần bước build; địa chỉ cũ https://tageswort.pages.dev vẫn chạy)
+- Web: https://hoc.tageswort.vn (Cloudflare Pages, trang tĩnh, không cần bước build; https://tageswort.pages.dev vẫn chạy; tageswort.vn dành cho trang giới thiệu)
 - Dữ liệu: Supabase (đăng nhập + dữ liệu riêng từng tài khoản)
 - Không gọi AI/API trả phí bên trong app.
 - Sau khi sửa file trong `js/` , `style.css`, `glass.css` hoặc `themes.css`: chạy `node scripts/stamp.js` để cập nhật mã phiên bản `?v=…` trong `index.html`. Tên miền chính cho trình duyệt giữ file tới 4 giờ, thiếu bước này máy người dùng có thể chạy trang mới với code cũ (kiểm thử: `node tests/stamp.test.js`).

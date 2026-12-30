@@ -1,5 +1,5 @@
 // node scripts/stamp.js — gắn mã phiên bản (?v=…) vào mọi file js/css trong các trang html.
-// Tên miền tageswort.adlervu.id.vn cho trình duyệt giữ file js/css tới 4 giờ, nên nếu địa chỉ file
+// Tên miền chính cho trình duyệt giữ file js/css tới 4 giờ, nên nếu địa chỉ file
 // không đổi thì máy người dùng có thể chạy trang mới với code cũ. Mã tính từ nội dung file:
 // file đổi thì mã đổi, trình duyệt tải lại đúng file đó. Chạy lại mỗi khi sửa js/ hoặc style.css.
 const fs = require('fs');
