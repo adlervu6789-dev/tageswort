@@ -48,6 +48,7 @@
       ANDERE: ['andere typische Fehler', 'Lỗi khác']
     }
   };
+  var LV = node ? require('./level-core.js') : root.TWLevelCore;
   var LEVELS = ['A1', 'A2', 'B1', 'B2'], COUNTS = [10, 20, 30, 40], LOW = 10;
   var SITS = ['công việc', 'nhà ở', 'khám bệnh', 'giấy tờ, hành chính', 'mua sắm', 'giao thông', 'phỏng vấn', 'bạn bè, gia đình'];
   var KINDS = {
@@ -66,7 +67,7 @@
     var codes = o.codes && o.codes.length ? o.codes : topicCodes(area), count = o.count || 20, kind = KINDS[area][o.kind] ? o.kind : 'mix', diff = G.DIFFS[o.diff] ? o.diff : 'mix';
     var topic = [o.sit, o.note].map(function (x) { return cut(x, 200); }).filter(Boolean).join('; ');
     if (area === 'gram') return G.promptExercise(null, { codes: codes, count: count, kind: kind, diff: diff, topic: topic, errors: o.errors, known: o.known }).replace('###UEBUNG###', '###UEBUNG###\nBEREICH: GRAMMATIK');
-    var lv = o.level || 'B1', use = kind === 'mix' ? ['M', 'L', 'O', 'U', 'E'] : [kind], words = (o.words || []).slice(0, 40), errs = (o.errors || []).slice(0, 10), known = (o.known || []).slice(0, 10);
+    var lv = LV.ok(o.level), use = kind === 'mix' ? ['M', 'L', 'O', 'U', 'E'] : [kind], words = (o.words || []).slice(0, 40), errs = (o.errors || []).slice(0, 10), known = (o.known || []).slice(0, 10);
     var what = { vocab: 'zu MEINEN Wörtern unten', verb: 'zu den Verben unten', loi: 'zu meinen typischen Fehlern' }[area];
     var rules = {
       M: G.RULES.M,
@@ -78,11 +79,13 @@
     };
     var lines = [
       'Du bist eine erfahrene Lehrerin für Deutsch als Fremdsprache und schreibst Übungen auf dem Niveau des Goethe-Instituts.',
-      'Aufgabe (reine Textaufgabe): Erstelle genau ' + count + ' NEUE Aufgaben ' + what + '. Ich bin erwachsen, komme aus Vietnam und lerne Deutsch für den Alltag, die Arbeit und das Goethe-Zertifikat B1.',
+      'Aufgabe (reine Textaufgabe): Erstelle genau ' + count + ' NEUE Aufgaben ' + what + '. Ich bin erwachsen, komme aus Vietnam und lerne Deutsch für den Alltag, die Arbeit und Prüfungen.',
       '',
-      'NIVEAU: ' + lv + '. Wortschatz und Satzbau nicht schwerer als ' + lv + (words.length ? ', nur die Wörter aus meiner Liste dürfen schwerer sein' : '') + '.',
+    ].concat(LV.lines(lv), [
+      words.length ? '- Nur die Wörter aus meiner Liste dürfen schwerer sein als ' + lv + '.' : '',
+      'WAS GEÜBT WIRD: Gehört eine Struktur unten noch nicht zu ' + lv + ', übe sie nur in ihrer einfachsten, häufigsten Form.',
       'WAS GEÜBT WIRD (CODE = Ziel), möglichst gleichmäßig verteilt:'
-    ].concat(codes.map(function (c) { return '- ' + c + ' = ' + TOPICS[area][c][0]; }));
+    ]).concat(codes.map(function (c) { return '- ' + c + ' = ' + TOPICS[area][c][0]; }));
     if (words.length) lines = lines.concat('', area === 'verb' ? 'VERBEN (WORT = Infinitiv genau wie hier; benutze die angegebenen Formen):' : 'MEINE WÖRTER (WORT = genau wie hier | Bedeutung):',
       words.map(function (x) { return '- ' + cut(x.w, 120) + (x.m ? ' | ' + cut(x.m, 120) : '') + (x.x ? ' | ' + cut(x.x, 160) : ''); }),
       words.length >= count ? 'Jede Aufgabe prüft ein anderes Wort aus der Liste.' : 'Benutze jedes Wort mindestens einmal, aber immer in einem anderen Satz.');
@@ -233,14 +236,28 @@
     else { l = G.shuffle(l, rnd); if (src !== 'ngau') { var w = function (x) { return (x.lapses || 0) * 3 + (x.due_date && x.due_date <= today ? 2 : 0) + (x.reps ? 0 : 1); }; l.sort(function (a, b) { return w(b) - w(a); }); } }
     return l.slice(0, n).map(function (x) { return { id: x.id, w: x.word, m: x.meaning, x: x.prep_kasus || '' }; });
   }
+  // Động từ hợp với từng nội dung: nội dung không có ở đây thì động từ nào cũng luyện được.
+  var FIXED = /\b(an|auf|aus|bei|für|gegen|in|mit|nach|über|um|unter|von|vor|zu)\s*\+\s*(Akk|Dat)/;
+  function text(v) { return v.v + ' | ' + (v.r || ''); }
+  function grp(k) { return function (v) { return (v.g || []).indexOf(k) >= 0; }; }
+  var FIT = { 'V.TRENN': grp('tach'), 'V.REFL': grp('sich'), 'V.MODAL': grp('modal'), 'V.PRAEP': function (v) { return FIXED.test(text(v)); },
+    'V.KASUS': function (v) { return grp('dativ')(v) || !FIXED.test(text(v)) && /\b(Dativ|Akkusativ|Dat|Akk)\b/.test(text(v)); } };
   // o: { level, src, codes, prog: {id: {wrong_count, due_date}}, n }
   function pickVerbs(verbs, o, rnd) {
-    var max = LEVELS.indexOf(o.level || 'B1'), only = { 'V.TRENN': 'tach', 'V.REFL': 'sich', 'V.MODAL': 'modal' }, need = (o.codes || []).map(function (c) { return only[c]; });
+    var top = LEVELS.indexOf(o.level || 'B1'), max = top < 0 ? LEVELS.length - 1 : top; // C1, C2: kho động từ mới tới B2
     var l = verbs.filter(function (v) { return LEVELS.indexOf(v.lv) <= max; });
-    if (need.length && need.every(Boolean)) { var g = l.filter(function (v) { return (v.g || []).some(function (x) { return need.indexOf(x) >= 0; }); }); if (g.length) l = g; }
     l = G.shuffle(l, rnd); var p = o.prog || {};
     if (o.src !== 'ngau') { var w = function (v) { var x = p[v.id]; return x ? 10 + Math.min(20, (x.wrong_count || 0) * 2) : v.lv === LEVELS[max] ? 1 : 0; }; l.sort(function (a, b) { return w(b) - w(a); }); }
-    return l.slice(0, o.n).map(function (v) { return { id: v.id, w: v.v.replace(/\|/g, ''), m: v.m, x: ['er ' + (v.p[2] || ''), v.pt, v.pf].filter(Boolean).join(', ') }; });
+    // Mỗi nội dung đã chọn được chia một phần đều nhau; nội dung cần loại động từ riêng thì chỉ lấy đúng loại đó.
+    var codes = o.codes || [], out = [], had = {};
+    function take(ok, n) { for (var i = 0; i < l.length && n > 0; i++) if (!had[l[i].id] && ok(l[i])) { had[l[i].id] = 1; out.push(l[i]); n--; } }
+    codes.forEach(function (c, i) { if (FIT[c]) take(FIT[c], Math.floor(o.n * (i + 1) / codes.length) - Math.floor(o.n * i / codes.length)); });
+    if (!codes.length || !codes.every(function (c) { return FIT[c]; }) || !out.length) take(function () { return true; }, o.n - out.length);
+    var rek = codes.some(function (c) { return c === 'V.PRAEP' || c === 'V.KASUS'; }); // luyện giới từ, cách: gửi kèm mẫu đi với động từ
+    return out.map(function (v) {
+      var use = rek ? text(v).split('|').map(squash).filter(function (x) { return /\b(Dativ|Akkusativ|Dat|Akk)\b/.test(x); }).join('; ') : '';
+      return { id: v.id, w: v.v.replace(/\|/g, ''), m: v.m, x: ['er ' + (v.p[2] || ''), v.pt, v.pf, use].filter(Boolean).join(', ') };
+    });
   }
 
   // App chọn giúp: chủ điểm yếu trước, độ khó theo tỉ lệ đúng gần đây.

@@ -252,7 +252,7 @@
     var use = kind === 'mix' ? ['M', 'L', 'O', 'U', 'E'] : [kind];
     var lines = [
       'Du bist eine erfahrene Lehrerin für Deutsch als Fremdsprache und schreibst Grammatikübungen auf dem Niveau des Goethe-Instituts.',
-      'Aufgabe (reine Textaufgabe): Erstelle genau ' + count + ' NEUE Grammatikaufgaben für mich. Ich bin erwachsen, komme aus Vietnam und lerne Deutsch für den Alltag, die Arbeit und das Goethe-Zertifikat B1.',
+      'Aufgabe (reine Textaufgabe): Erstelle genau ' + count + ' NEUE Grammatikaufgaben für mich. Ich bin erwachsen, komme aus Vietnam und lerne Deutsch für den Alltag, die Arbeit und Prüfungen. Niveau dieser Übung: ' + lv + '.',
       '',
       d ? 'THEMA (Tag ' + n + ' von ' + N + ' in meinem Lernplan, Niveau ' + (d.final ? 'A1 bis B1 gemischt' : d.lv.replace('→', 'bis')) + '): ' + d.de : 'THEMA: gezielte Übung zu ' + (codes.length === 1 ? 'einer Struktur' : codes.length + ' Strukturen') + ', Niveau bis ' + lv,
       'STRUKTUREN (CODE = Name):'
