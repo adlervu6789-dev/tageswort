@@ -21,7 +21,7 @@
   <link rel="preload" href="fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css?v=16bdf90a45">
   <link rel="stylesheet" href="glass.css?v=bab67f7b14">
-  <link rel="stylesheet" href="themes.css?v=0290cc2f1e">
+  <link rel="stylesheet" href="themes.css?v=87b9db18be">
   <link rel="stylesheet" href="first.css?v=fa2afa29c8">
 </head>
 <body>
@@ -1159,9 +1159,10 @@
       <div id="sd-list"></div>
       <div class="sd-bar" id="sd-bar" hidden><button type="button" class="btn" id="sd-add"></button></div>
       <details class="card sd-admin" id="sd-admin" hidden><summary>Nạp file từ (chỉ quản trị viên thấy)</summary>
-        <p class="muted small">Chọn file Excel 15 cột. App kiểm tra trước, chưa ghi gì cho đến khi bạn bấm nạp.</p>
+        <p class="muted small">Chọn file Excel 15 cột. App tự lọc từ trùng, chỉ thêm từ mới. Chưa ghi gì cho đến khi bạn bấm nạp.</p>
         <input type="file" id="sd-file" accept=".xlsx,.csv" multiple aria-label="File từ">
-        <div id="sd-ad-msg" class="msg" role="status"></div><div id="sd-report"></div>
+        <div id="sd-ad-msg" class="msg" role="status"></div>
+        <label id="sd-over-row" hidden><input type="checkbox" id="sd-over">Sửa cả từ đã có theo file này</label><div id="sd-report"></div>
         <button type="button" class="btn" id="sd-load" hidden></button></details>
     </section>
 
@@ -1409,7 +1410,7 @@
   <script src="js/bank.js?v=07315356e7"></script>
   <script src="js/export.js?v=3213917ba5"></script>
   <script src="js/seed-core.js?v=cb5d86aef1"></script>
-  <script src="js/seed.js?v=0bf97777e5"></script>
+  <script src="js/seed.js?v=f16b862d48"></script>
   <script src="js/errors-core.js?v=e4071886cf"></script>
   <script src="js/errors.js?v=959d4a1a63"></script>
   <script src="js/verbs-data.js?v=552d7fa4de"></script>

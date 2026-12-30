@@ -121,8 +121,19 @@
 
   // ---------- Quản trị viên: nạp file từ ----------
   var file = null;
+  // Trùng = giống từ, loại từ và mạo từ. Mặc định chỉ thêm từ mới, từ đã có trong kho giữ nguyên.
+  function key(w) { return [w.word, w.word_type, w.article || ''].join('|'); }
+  function toLoad() { return $('sd-over').checked ? file.words : file.words.filter(function (w) { return !file.have[key(w)]; }); }
+  function paintLoad() {
+    if (!file) return;
+    var n = toLoad().length, fresh = file.words.filter(function (w) { return !file.have[key(w)]; }), old = file.words.length - fresh.length;
+    var per = C.LEVELS.map(function (l) { var k = fresh.filter(function (w) { return w.level === l; }).length; return k ? l + ': ' + k : ''; }).filter(Boolean).join(', ');
+    A.say('sd-ad-msg', fresh.length + ' từ mới' + (per ? ' (' + per + ')' : '') + '.' + (old ? ' ' + old + ' từ đã có trong kho, ' + ($('sd-over').checked ? 'sẽ sửa theo file.' : 'giữ nguyên.') : '') + (file.bad.length ? ' ' + file.bad.length + ' dòng có vấn đề, sẽ không được nạp.' : ''), true);
+    $('sd-over-row').hidden = !old;
+    $('sd-load').hidden = !n; $('sd-load').textContent = 'Nạp ' + n + ' từ vào kho';
+  }
   async function pickFile(input) {
-    file = null; $('sd-load').hidden = true; $('sd-report').innerHTML = '';
+    file = null; $('sd-load').hidden = $('sd-over-row').hidden = true; $('sd-report').innerHTML = '';
     if (!input.files.length) return;
     A.say('sd-ad-msg', 'Đang đọc file…', true);
     try {
@@ -132,24 +143,23 @@
         var f = input.files[i], wb = window.XLSX.read(await f.arrayBuffer(), { type: 'array' });
         wb.SheetNames.forEach(function (n) { sheets.push({ name: (input.files.length > 1 ? f.name + ', ' : '') + n, rows: window.XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: false, defval: '', blankrows: true }) }); });
       }
-      file = C.read(sheets);
-      var per = C.LEVELS.map(function (l) { var n = file.words.filter(function (w) { return w.level === l; }).length; return n ? l + ': ' + n : ''; }).filter(Boolean).join(', ');
-      A.say('sd-ad-msg', file.words.length + ' từ sẵn sàng nạp' + (per ? ' (' + per + ')' : '') + '.' + (file.bad.length ? ' ' + file.bad.length + ' dòng có vấn đề, sẽ không được nạp.' : ''), !!file.words.length);
+      var got = C.read(sheets); got.have = {};
+      (await pages(function () { return A.db().from('seed_words').select('id, word, word_type, article').order('id'); })).forEach(function (w) { got.have[key(w)] = 1; });
+      file = got; $('sd-over').checked = false; paintLoad();
       $('sd-report').innerHTML = file.bad.length ? '<ul class="probs">' + file.bad.slice(0, 100).map(function (b) { return '<li>' + esc(b.at + (b.word ? ' (' + b.word + ')' : '') + ': ' + b.why) + '</li>'; }).join('') + (file.bad.length > 100 ? '<li>… và ' + (file.bad.length - 100) + ' dòng nữa</li>' : '') + '</ul>' : '';
-      $('sd-load').hidden = !file.words.length; $('sd-load').textContent = 'Nạp ' + file.words.length + ' từ vào kho';
     } catch (e) { A.say('sd-ad-msg', e && e.message && !e.code ? e.message : A.err(e)); }
   }
   async function loadFile() {
     if (!file || busy) return;
-    var rows = file.words, at = 0, now = new Date().toISOString(); busy = true; $('sd-load').disabled = true;
+    var over = $('sd-over').checked, rows = toLoad(), at = 0, now = new Date().toISOString(); busy = true; $('sd-load').disabled = true;
     try {
       for (; at < rows.length; at += 200) {
         A.say('sd-ad-msg', 'Đang nạp ' + at + '/' + rows.length + '…', true);
-        var r = await A.db().from('seed_words').upsert(rows.slice(at, at + 200).map(function (w) { return Object.assign({ updated_at: now }, w); }), { onConflict: 'word,word_type,article' });
+        var r = await A.db().from('seed_words').upsert(rows.slice(at, at + 200).map(function (w) { return Object.assign({ updated_at: now }, w); }), { onConflict: 'word,word_type,article', ignoreDuplicates: !over });
         if (r.error) throw r.error;
       }
-      A.say('sd-ad-msg', 'Đã nạp xong ' + rows.length + ' từ. Từ đã có trong kho được cập nhật theo file.', true);
-      file = null; $('sd-file').value = ''; $('sd-load').hidden = true; byLevel = {}; picked = {};
+      A.say('sd-ad-msg', 'Đã nạp xong ' + rows.length + ' từ.', true);
+      file = null; $('sd-file').value = ''; $('sd-load').hidden = $('sd-over-row').hidden = true; byLevel = {}; picked = {};
       await load(true);
     } catch (e) { A.say('sd-ad-msg', 'Mới nạp được ' + at + '/' + rows.length + ' từ. Bấm nạp lại để tiếp tục, không bị trùng. ' + A.err(e)); }
     busy = false; $('sd-load').disabled = false; paintBar();
@@ -181,6 +191,7 @@
   $('sd-add').onclick = add;
   $('sd-sow').onclick = function () { window.TWLearn.start(); };
   $('sd-file').addEventListener('change', function () { pickFile(this); });
+  $('sd-over').addEventListener('change', paintLoad);
   $('sd-load').onclick = loadFile;
   $('sd-back').onclick = function () { A.home(); };
 
