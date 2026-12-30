@@ -95,9 +95,9 @@
     $('ad-posts-n').textContent = V.posts ? V.posts + ' bài đang hiện. Đăng bài, xoá bài vi phạm' : 'Chưa có bài nào';
     $('ad-days').innerHTML = '<div class="bars">' + days.map(function (x, i) { return '<i class="' + (i === 6 ? 'now' : '') + '" style="height:' + Math.max(4, Math.round(x.users / max * 100)) + '%" title="' + x.users + ' người"></i>'; }).join('') + '</div>' +
       '<div class="bar-days">' + days.map(function (x, i) { return '<span class="' + (i === 6 ? 'now' : '') + '">' + DAYS[new Date(x.day + 'T12:00').getDay()] + '<br><b>' + x.users + '</b></span>'; }).join('') + '</div>';
-    $('ad-realms').innerHTML = REALMS.map(function (name, i) {
-      var n = i + 1, w = waiting('gioi-' + n) + (n === 1 ? waiting('tu') : 0);
-      return '<button type="button" class="hrow" data-ad-realm="' + n + '"><span class="tile art"><img src="img/cuu-gioi/gioi-' + n + '-144.webp" width="40" height="40" alt=""></span><span class="h-t"><b>' + name + ' <em>' + FN[i] + '</em></b><small>' +
+    $('ad-realms').innerHTML = window.TWOpen.ORDER.map(function (n) {
+      var name = REALMS[n - 1], w = waiting('gioi-' + n) + (n === 1 ? waiting('tu') : 0);
+      return '<button type="button" class="hrow" data-ad-realm="' + n + '"><span class="tile art"><img src="img/cuu-gioi/gioi-' + n + '-144.webp" width="40" height="40" alt=""></span><span class="h-t"><b>' + name + ' <em>' + FN[n - 1] + '</em></b><small>' +
         state(n) + ' · ' + hours(V.realms_7d[n] || 0) + ' / 7 ngày' + (w ? ' · <span class="due">' + w + ' việc chờ</span>' : '') + '</small></span>' + window.TWIcon('chevron-right', 'chev') + '</button>';
     }).join('');
   }

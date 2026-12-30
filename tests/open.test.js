@@ -19,6 +19,9 @@ O.PLAN.forEach(p => {
   assert.strictEqual(O.when(p.n, t), null); if (!p.ready) assert.strictEqual(O.label(p.n, t), 'Sắp mở');
 });
 assert.strictEqual(O.when(7, Date.parse('2027-01-01')).full, '9:00 ngày 5/1/2027');
+// Chín giới hiện theo trình tự ra mắt, ô ở Trang chủ xếp đúng như vậy.
+assert.deepStrictEqual(O.ORDER, [1, 2, 3, 4, 7, 5, 8, 6, 9]);
+assert.deepStrictEqual([...fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').matchAll(/class="htile" data-realm="(\d)"/g)].map(m => +m[1]), O.ORDER);
 // Tài khoản chủ app quản lý được cả chín giới, người học thì không vào được giới đang khoá.
 globalThis.TWApp = { isOwner: () => true }; assert(O.is(5) && O.is(9));
 globalThis.TWApp = { isOwner: () => false }; assert(!O.is(5));
