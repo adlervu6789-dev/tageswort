@@ -8,7 +8,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var timer = null, lastQ = '';
   var ret = null; // { view, y, tabbar }: màn hình đang dùng trước khi mở chi tiết từ tra cứu
-  var STATUS = { moi: 'hàng chờ', dang_hoc: 'đang học', da_thuoc: 'đã thuộc' };
+  var STATUS = { moi: 'chờ gieo', dang_hoc: 'trong vườn', da_thuoc: 'trong vườn' };
 
   function open() {
     if (!A.session()) return;
@@ -70,7 +70,7 @@
   // Một dòng tóm tắt lịch sử: số lần ôn, tỉ lệ đúng, số lần quên / tra lại.
   function histLine(w) {
     var st = window.TWBank.stats(w, w.reviews || []);
-    if (w.status === 'moi') return '<div class="muted small">Đang ở hàng chờ: chưa đặt câu nên chưa vào Kho từ, chưa ôn.</div>';
+    if (w.status === 'moi') return '<div class="muted small">Đang ở túi hạt giống: chưa đặt câu nên chưa vào Kho từ, chưa ôn.</div>';
     return '<div class="muted small">Đã ôn ' + st.total + ' lần' + (st.rate == null ? '' : ' · đúng ' + st.rate + '%') +
       ' · quên ' + (w.lapses || 0) + ' lần' + (st.lookups ? ' · tra lại ' + st.lookups + ' lần' : '') + '</div>';
   }
@@ -82,7 +82,7 @@
     lastQ = q;
     var box = $('search-results');
     if (q.length < 2) { box.innerHTML = '<p class="muted">Gõ ít nhất 2 ký tự.</p>'; return; }
-    var COLS = 'id, word, word_type, ipa, meaning, prep_kasus, example, example_vi, status, due_date, lapses, reviews(correct, question_type, reviewed_at)';
+    var COLS = 'id, word, word_type, ipa, meaning, prep_kasus, example, example_vi, status, due_date, lapses, reflex_answers(correct, created_at), fruits(step, due_date, picked_at), reviews(correct, question_type, reviewed_at)';
     var like = '%' + q + '%', today = window.TWSrs.localDate(0);
     var res = await A.db().from('words')
       .select(COLS)

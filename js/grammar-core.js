@@ -223,7 +223,7 @@
   var KINDS = { mix: 'Trộn 5 dạng', M: 'Trắc nghiệm', L: 'Điền từ', O: 'Xếp câu', U: 'Viết lại câu', E: 'Sửa lỗi' };
   var TYP_NAME = { M: 'MC', L: 'LUECKE', O: 'ORDNEN', U: 'UMFORMEN', E: 'KORRIGIEREN' };
   function codeLine(c) { return '- ' + c + ' = ' + TOPICS[c][0]; }
-  // Độ khó dùng chung cho mọi prompt soạn câu (Ngữ Pháp và mục Nạp câu hỏi).
+  // Độ khó dùng chung cho mọi prompt soạn câu (Ngữ Pháp và mục Bài tập thêm).
   var DIFFS = { mix: 'Dễ đến khó', de: 'Dễ', tb: 'Trung bình', kho: 'Khó' };
   var DIFF_DE = {
     de: 'leicht = Hauptsatz mit höchstens 8 sehr häufigen Wörtern, nur eine Regel, klarer Kontext, falsche Optionen deutlich falsch',

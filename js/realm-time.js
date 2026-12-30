@@ -14,7 +14,7 @@
 
   // Giới của một màn khi không mở từ ô ở Trang chủ (ví dụ từ Tra cứu hoặc Hồ sơ năng lực).
   var VIEWS = [
-    [/^(prep|learn|summary|review|rv-summary|bank|word)-view$/, 1], [/^gr-/, 2], [/^(verbs|verb|vrv|vrv-summary)-view$/, 3],
+    [/^(prep|learn|summary|review|rv-summary|bank|word|garden|care|ket|reflex|hai|photo)-view$/, 1], [/^gr-/, 2], [/^(verbs|verb|vrv|vrv-summary)-view$/, 3],
     [/^(errors|err-run)-view$/, 4], [/^lesen/, 5], [/^sp-/, 8]
   ];
   // Đang mở một giới thì mọi màn học tính cho giới đó. Động từ luôn là Jötunheim, kể cả khi luyện tiếp từ Kho từ.

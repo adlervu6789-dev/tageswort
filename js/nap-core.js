@@ -1,4 +1,4 @@
-// Nạp câu hỏi bằng AI: soạn prompt, tách và kiểm tra câu AI trả về, chọn câu trong kho; và cách tính Hồ sơ năng lực.
+// Bài tập thêm do AI soạn: soạn prompt, tách và kiểm tra câu AI trả về, chọn câu trong kho; và cách tính Hồ sơ năng lực.
 // Chỉ có logic, không đụng giao diện hay database (kiểm thử: tests/nap.test.js).
 (function (root) {
   'use strict';
@@ -8,11 +8,11 @@
 
   // ---------- Các phần dùng chung kho câu hỏi ----------
   var AREAS = {
-    gram: { vi: 'Ngữ Pháp', sub: '62 chủ điểm A1 đến B1', de: 'GRAMMATIK' },
-    vocab: { vi: 'Kho từ', sub: 'câu hỏi quanh các từ bạn đã nạp', de: 'WORTSCHATZ' },
-    verb: { vi: 'Động từ', sub: 'chia ngôi, thì, giới từ đi kèm', de: 'VERBEN' },
-    loi: { vi: 'Sổ lỗi', sub: 'nhắm vào lỗi bạn hay mắc', de: 'FEHLER' },
-    noi: { vi: 'Luyện nói', sub: 'đề mới cho 21 phần', de: 'SPRECHEN' },
+    gram: { vi: 'Ngữ Pháp', sub: 'Ngữ pháp A1 đến B1, AI soạn câu hỏi', de: 'GRAMMATIK' },
+    vocab: { vi: 'Từ vựng', sub: 'Từ trong vườn của bạn, AI soạn câu hỏi', de: 'WORTSCHATZ' },
+    verb: { vi: 'Động từ', sub: 'Động từ, AI soạn câu hỏi', de: 'VERBEN' },
+    loi: { vi: 'Sổ lỗi', sub: 'Nhắm vào lỗi bạn hay mắc', de: 'FEHLER' },
+    noi: { vi: 'Luyện nói', sub: 'Đề nói mới cho 21 phần', de: 'SPRECHEN' },
     lesen: { vi: 'Luyện đọc', sub: 'bài đọc và câu hỏi mới', de: 'LESEN' }
   };
   // Mã nội dung của từng phần: [tiếng Đức cho AI, tiếng Việt cho người học].
@@ -254,7 +254,7 @@
   // Bằng chứng: { sk: kỹ năng, g: nhóm ngữ pháp, c: mã, lv, ok: số câu đúng, n: số câu, at }
   var MIN = 10, WIN = 40, DAYS = 120;
   var SKILLS = [
-    ['tu', 'Từ vựng', 'vocab', 'câu ôn từ và câu AI ở Kho từ'],
+    ['tu', 'Từ vựng', 'vocab', 'câu ôn từ và Bài tập thêm ở Midgard'],
     ['verb', 'Động từ', 'verb', 'câu ôn động từ và câu AI ở Động từ'],
     ['gram', 'Ngữ pháp', 'gram', 'câu mới, tự làm, không xem gợi ý'],
     ['doc', 'Đọc hiểu', 'lesen', 'lần làm đầu tiên của mỗi bài đọc'],

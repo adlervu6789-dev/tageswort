@@ -146,7 +146,7 @@
     unlock();
     if (list.length && !root.TWTale.isOpen()) root.TWUi.toast('Có câu chuyện mới đang chờ bạn ở Cửu Giới');
   }
-  // Hàng chờ những truyện chưa xem (q), lưu trên máy để không mất khi đang học dở.
+  // Túi hạt giống những truyện chưa xem (q), lưu trên máy để không mất khi đang học dở.
   function queue(q) {
     try { localStorage.setItem('tw_journey_' + owner, JSON.stringify({ b: J.badges.map(function (b) { return b.realm + '-' + b.n; }), t: J.title, v: 2, q: q })); } catch (e) { /* trình duyệt chặn lưu tạm: bỏ qua */ }
   }

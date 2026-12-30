@@ -154,7 +154,7 @@
 
   // ---------- Thanh tab dưới ----------
   // Mọi phần học và Sổ tay đều mở từ Cửu Giới nên thuộc mục đó.
-  var TAB_OF = { 'home-view': 'home', 'admin-view': 'home', 'realm-view': 'home', 'walhalla-view': 'home', 'about-view': 'home', 'bank-view': 'home', 'word-view': 'home', 'verbs-view': 'home', 'verb-view': 'home',
+  var TAB_OF = { 'home-view': 'home', 'admin-view': 'home', 'realm-view': 'home', 'walhalla-view': 'home', 'about-view': 'home', 'bank-view': 'home', 'garden-view': 'home', 'care-view': 'home', 'ket-view': 'home', 'photo-view': 'home', 'reflex-view': 'home', 'hai-view': 'home', 'word-view': 'home', 'verbs-view': 'home', 'verb-view': 'home',
                  'errors-view': 'home', 'settings-view': 'settings', 'guide-view': 'guide',
                  'notes-view': 'home', 'note-view': 'home', 'feedback-view': 'settings',
                  'community-view': 'community', 'notif-view': 'community', 'lesen-view': 'home', 'sp-view': 'home', 'sp-part-view': 'home', 'sp-result-view': 'home', 'sp-err-view': 'home',

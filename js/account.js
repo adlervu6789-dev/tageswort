@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var A = window.TWApp, $ = function (id) { return document.getElementById(id); };
-  var BUCKETS = ['avatars', 'community'], PAGE = 100;
+  var BUCKETS = ['avatars', 'community', 'word-photos'], PAGE = 100;
   // Bản nháp và bộ lọc không ghi theo tài khoản, chỉ nằm trên máy.
   var SHARED = ['tw_prep_draft', 'tw_live_session', 'tw_lesen_lib', 'tw_lesen_draft', 'tw_sp_pref', 'tw_verb_filter'];
 

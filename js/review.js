@@ -1,13 +1,14 @@
-// Ôn tập 5 dạng, khó dần theo mức nhớ, lịch SM-2 (bước 4).
+// Chăm cây: câu hỏi chủ động (nhớ ra tiếng Đức) và bị động (nhớ ra nghĩa), khó dần theo số lần đã gặp.
+// Từ đến hạn được hỏi trước và đổi lịch SM-2 (mode 'lich'); các lần gặp khác không đổi lịch (mode 'tu_do').
 (function () {
   'use strict';
-  var A = window.TWApp, S = window.TWSrs;
+  var A = window.TWApp, S = window.TWSrs, G = window.TWGardenCore;
   var $ = function (id) { return document.getElementById(id); };
   var ROUND = 20;
   var GENERIC_PREP = ['mit + Dat', 'auf + Akk', 'für + Akk', 'an + Dat', 'über + Akk', 'von + Dat', 'zu + Dat',
                       'nach + Dat', 'um + Akk', 'in + Dat', 'an + Akk', 'bei + Dat'];
   var GENERIC_VI = ['ngôi nhà', 'công việc', 'gia đình', 'thời tiết', 'cuộc hẹn', 'đi du lịch', 'giải thích', 'quan trọng'];
-  var KIND = { mao_tu: 'Chọn mạo từ', nghe_nghia: 'Nghe và chọn nghĩa', trac_nghiem: 'Trắc nghiệm',
+  var KIND = { mao_tu: 'Chọn mạo từ', nghe_nghia: 'Chọn nghĩa', trac_nghiem: 'Trắc nghiệm',
                go_tu: 'Gõ từ tiếng Đức', dien_cau: 'Điền vào câu', gioi_tu: 'Giới từ + Kasus' };
   var FAST = { mao_tu: 4, nghe_nghia: 6, trac_nghiem: 6, gioi_tu: 6, go_tu: 12, dien_cau: 12 };
 
@@ -19,123 +20,79 @@
   function isNoun(w) { return /^(der|die|das)\s/i.test(baseWord(w)); }
   function rest(w) { return baseWord(w).replace(/^(der|die|das)\s+/i, ''); }
 
+  // Câu có chứa từ này: câu của người học và câu mẫu, mỗi lần lấy ngẫu nhiên một câu cho đỡ quen mặt.
   function clozeFor(w) {
-    var src = R.sent[w.id];
-    var c = src ? S.findCloze(src, w.word) : null;
-    if (!c && w.example) c = S.findCloze(w.example, w.word);
-    return c;
+    var all = S.shuffle((R.sent[w.id] || []).concat(w.example || []));
+    for (var i = 0; i < all.length; i++) { var c = S.findCloze(all[i], w.word); if (c) return c; }
+    return null;
   }
 
-  // Ôn tập Kho từ (tự do): trộn ngẫu nhiên dạng dễ (trắc nghiệm, nghe, mạo từ), vừa (giới từ) và khó (gõ từ, điền câu).
-  function mixedType(w, last) {
-    var types = ['trac_nghiem', 'nghe_nghia', 'go_tu'];
-    if (isNoun(w)) types.push('mao_tu');
-    if (w.prep_kasus) types.push('gioi_tu');
-    if (clozeFor(w)) types.push('dien_cau');
-    var pool = types.filter(function (t) { return t !== last; });
+  // Mới gieo thì chọn đáp án, quen rồi thì gõ. Không lặp dạng vừa hỏi cho chính từ đó hoặc ngay câu trước.
+  function chooseType(w, active, seen, avoid) {
+    var types;
+    if (!active) types = ['nghe', 'doc'].concat(clozeFor(w) ? 'cau' : []);
+    else if (seen < 4) types = ['trac_nghiem'].concat(isNoun(w) ? 'mao_tu' : [], seen > 1 ? 'go_tu' : []);
+    else types = ['go_tu'].concat(clozeFor(w) ? 'dien_cau' : [], w.prep_kasus ? 'gioi_tu' : [], isNoun(w) ? 'mao_tu' : [], seen < 10 ? 'trac_nghiem' : []);
+    var pool = types.filter(function (t) { return avoid.indexOf(t) < 0; });
+    if (!pool.length) pool = types.filter(function (t) { return t !== avoid[0]; });
     if (!pool.length) pool = types;
     return pool[Math.floor(Math.random() * pool.length)];
   }
-
-  // Chọn dạng câu hỏi theo mức nhớ, không lặp dạng ngay trước.
-  function chooseType(w, last, mode) {
-    if (mode === 'tu_do') return mixedType(w, last);
-    var hard = (w.interval_days || 0) >= 7;
-    var types = hard ? ['go_tu'] : ['trac_nghiem', 'nghe_nghia'];
-    if (!hard && isNoun(w)) types.push('mao_tu');
-    if (hard && clozeFor(w)) types.push('dien_cau');
-    if (hard && w.prep_kasus) types.push('gioi_tu');
-    var pool = types.filter(function (t) { return t !== last; });
-    if (!pool.length) pool = types;
-    return pool[Math.floor(Math.random() * pool.length)];
-  }
+  function ask(w, type, retry) { return /^(nghe|doc|cau)$/.test(type) ? { w: w, type: 'nghe_nghia', way: type, retry: retry } : { w: w, type: type, retry: retry }; }
 
   // ---------- Bắt đầu ----------
-  // Chọn từ cho Luyện tự do: từ nạp trước ra trước; từ nào đã gặp nhiều lần hôm nay thì xếp sau,
-  // mỗi từ tối đa FARM_MAX lần/ngày để không bị nhàm.
-  var FARM_MAX = 3;
-  function farmPick(words, seenToday, n) {
-    return words.filter(function (w) { return (seenToday[w.id] || 0) < FARM_MAX; })
-      .sort(function (a, b) {
-        return (seenToday[a.id] || 0) - (seenToday[b.id] || 0) || (a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : 0);
-      }).slice(0, n);
+  var last = { n: ROUND, mix: 'hh' }, starting = false;
+  // Báo ngay tại màn đang mở.
+  function note(t) {
+    var at = !$('rv-summary-view').classList.contains('hidden') ? 'rs-msg' : !$('care-view').classList.contains('hidden') ? 'care-msg' : A.msgId() || 'home-msg';
+    A.say(at, t);
   }
-
-  var lastMode = 'lich';
-  // Báo lên đúng màn đang mở: bấm "Ôn tiếp" ở màn tổng kết thì báo ngay tại đó (trước đây báo ở Trang chủ đang ẩn nên trông như bị treo).
-  function note(t, ok) {
-    var onSum = !$('rv-summary-view').classList.contains('hidden');
-    A.say(onSum ? 'rs-msg' : 'home-msg', t, ok);
-    if (window.TWNapUi) window.TWNapUi.offer(onSum ? 'rs-msg' : A.msgId() || 'home-msg', 'vocab');
-    if (onSum || !A.msgId()) window.TWUi.toast(t); // đang ở màn khác thì dòng báo bị che
-  }
-  function toVerbs(why) {
-    if (window.TWVerbs && window.TWVerbs.farm) {
-      window.TWUi.toast(why + ' → chuyển sang Động từ');
-      return window.TWVerbs.farm();
+  async function byIds(table, cols, col, ids) {
+    var out = [];
+    for (var i = 0; i < ids.length; i += 100) {
+      var x = await db().from(table).select(cols).in(col, ids.slice(i, i + 100)).order('created_at', { ascending: true });
+      if (x.error) throw x.error;
+      out = out.concat(x.data);
     }
-    note(why + '. Nạp thêm từ mới để luyện tiếp!', true);
+    return out;
   }
-  // firstId: từ cần hỏi đầu tiên (bấm "Ôn lại" ở một chiếc lá). Vẫn theo giới hạn lượt trong ngày như bình thường.
-  async function start(mode, firstId) {
-    mode = mode === 'tu_do' ? 'tu_do' : 'lich';
-    lastMode = mode;
+  // o: { n: số câu, mix: 'cd' | 'hh' | 'bd' }
+  async function start(o) {
+    if (starting) return;
+    starting = true;
+    last = o = { n: (o && o.n) || last.n, mix: (o && o.mix) || last.mix };
+    A.say('care-msg', '');
     try {
-      var today = S.localDate(0);
-      var dayStart = new Date(); dayStart.setHours(0, 0, 0, 0);
-      var due, pick;
-
-      if (mode === 'lich') {
-        due = await db().from('words').select('*').in('status', ['dang_hoc', 'da_thuoc'])
-          .lte('due_date', today).order('due_date', { ascending: true }).limit(200);
-        if (due.error) throw due.error;
-      } else {
-        var all = await db().from('words').select('*').in('status', ['dang_hoc', 'da_thuoc']).order('created_at', { ascending: true }).limit(3000);
-        if (all.error) throw all.error;
-        // Thứ tự luyện: Kho từ trước; hết từ (hoặc đã luyện đủ lượt hôm nay) thì chuyển sang Động từ.
-        if (!all.data.length) return toVerbs('Kho từ chưa có từ nào');
-        var seen = await db().from('reviews').select('word_id').eq('mode', 'tu_do').gte('reviewed_at', dayStart.toISOString()).limit(5000);
-        if (seen.error) throw seen.error;
-        var cnt = {};
-        seen.data.forEach(function (x) { cnt[x.word_id] = (cnt[x.word_id] || 0) + 1; });
-        var first = firstId && all.data.find(function (w) { return w.id === firstId; });
-        if (firstId && !first) return note('Từ này không còn trong Kho từ.');
-        if (first && (cnt[first.id] || 0) >= FARM_MAX) return note('Từ này đã luyện đủ ' + FARM_MAX + ' lượt hôm nay. Mai ôn tiếp nhé.');
-        due = { data: farmPick(all.data, cnt, ROUND) };
-        if (first) due.data = [first].concat(due.data.filter(function (w) { return w.id !== first.id; })).slice(0, ROUND);
-        if (!due.data.length) return toVerbs('Bạn đã luyện hết Kho từ hôm nay (mỗi từ tối đa ' + FARM_MAX + ' lần)');
-      }
-      if (!due.data.length) {
-        var nx = await db().from('words').select('due_date').in('status', ['dang_hoc', 'da_thuoc']).gt('due_date', today)
-          .order('due_date', { ascending: true }).limit(1);
-        var d = nx.data && nx.data[0] && nx.data[0].due_date;
-        return note('Chưa có từ nào đến hạn ôn theo lịch.' +
-          (d ? ' Lần ôn gần nhất: ' + d.slice(8, 10) + '/' + d.slice(5, 7) + '.' : ' Kho từ chưa có từ nào: hãy học hết hàng chờ trước.'), true);
-      }
-
+      await window.TWGarden.load();
+      var today = S.localDate(0), list = G.round(window.TWGarden.trees(), o.n, today);
+      if (!list.length) return note('Vườn chưa có cây nào. Hãy gieo hạt trước.');
+      var ids = list.map(function (t) { return t.id; }).filter(function (id, i, a) { return a.indexOf(id) === i; });
+      var rows = await byIds('words', '*', 'id', ids), word = {};
+      rows.forEach(function (w) { word[w.id] = w; });
+      list = list.filter(function (t) { return word[t.id]; });
       var bank = await db().from('words').select('id, word, meaning, word_type, prep_kasus').limit(500);
       if (bank.error) throw bank.error;
-
-      var size = Math.min(ROUND, due.data.length);
-      pick = mode === 'tu_do' ? due.data.slice()
-        : S.shuffle(due.data.slice(0, Math.max(size, Math.min(due.data.length, size * 2)))).slice(0, size);
-      var ids = pick.map(function (w) { return w.id; });
-      var sres = await db().from('sentences').select('word_id, sentence, corrected, result, created_at')
-        .in('word_id', ids).order('created_at', { ascending: true });
-      if (sres.error) throw sres.error;
       var sent = {};
-      sres.data.forEach(function (r) { // câu mới nhất; nếu câu sai thì dùng câu đã sửa
+      (await byIds('sentences', 'word_id, sentence, corrected, result, created_at', 'word_id', ids)).forEach(function (r) { // câu sai thì dùng câu đã sửa
         var t = r.result === 'sai' ? r.corrected : r.sentence;
-        if (t) sent[r.word_id] = t;
+        if (t) (sent[r.word_id] = sent[r.word_id] || []).push(t);
       });
 
-      R = { secs: 0, mode: mode, bank: bank.data, sent: sent, queue: [], i: 0, streak: 0,
-            log: [], retried: {}, t0: 0, timer: null, answered: false, lastType: '', act: 0 };
-      var last = '';
-      pick.forEach(function (w) { var t = chooseType(w, last, mode); last = t; R.queue.push({ w: w, type: t, retry: false }); });
+      R = { secs: 0, bank: bank.data, sent: sent, queue: [], i: 0, streak: 0, ups: [],
+            log: [], retried: {}, t0: 0, timer: null, answered: false, act: 0 };
+      var used = {}, seen = {}, prev = '';
+      var side = G.sides(list.length, o.mix, list.map(function (t) { var w = word[t.id]; return w.due_date && w.due_date <= today && (w.interval_days || 0) >= 7; }));
+      list.forEach(function (t, i) {
+        var w = word[t.id], had = used[w.id] = used[w.id] || [];
+        if (seen[w.id] == null) seen[w.id] = t.g.meets;
+        var type = chooseType(w, side[i], seen[w.id], [prev].concat(had));
+        seen[w.id] += 1; had.push(type); prev = type;
+        R.queue.push(ask(w, type, false));
+      });
       A.show('review-view');
       render();
     } catch (e) { note(A.err(e)); }
+    finally { starting = false; }
   }
 
   // Đếm giây đang thao tác trong màn Ôn tập (trang mở + có thao tác trong 2 phút).
@@ -169,7 +126,7 @@
     $('rv-pos').textContent = 'Câu ' + (R.i + 1) + '/' + R.queue.length;
     $('rv-bar').style.width = (R.i / R.queue.length * 100) + '%';
     $('rv-streak').textContent = R.streak;
-    $('rv-kind').textContent = (R.mode === 'tu_do' ? 'Luyện · ' : '') + KIND[q.type] + (q.retry ? ' · làm lại' : '');
+    $('rv-kind').textContent = (q.way === 'nghe' ? 'Nghe và chọn nghĩa' : q.way === 'cau' ? 'Đọc câu, chọn nghĩa của từ' : q.way === 'doc' ? 'Đọc và chọn nghĩa' : KIND[q.type]) + (q.retry ? ' · làm lại' : '');
     $('rv-feedback').hidden = true;
     $('rv-next').hidden = true;
     var qh = '', ah = '', opts = null, answerText = '';
@@ -181,7 +138,10 @@
         return '<button type="button" class="opt" data-opt="' + o + '"><span class="k">' + 'ABCD'[i] + '</span>' + o + '</button>';
       }).join('') + '</div>';
     } else if (q.type === 'nghe_nghia') {
-      qh = '<button type="button" class="icon-btn big-speak" id="rv-say" aria-label="Nghe lại">' + window.TWIcon('volume-2') + '</button><span class="hint">Nghe từ tiếng Đức, chọn nghĩa đúng (chạm loa để nghe lại)</span>';
+      var inSent = q.way === 'cau' && clozeFor(w);
+      if (inSent) qh = '<span class="rv-sent" lang="de">' + esc(inSent.before) + '<mark>' + esc(inSent.answer) + '</mark>' + esc(inSent.after) + '</span><span class="hint">Từ được tô màu nghĩa là gì?</span>';
+      else if (q.way === 'doc') qh = '<span class="big" lang="de">' + esc(baseWord(w)) + '</span><span class="hint">Từ này nghĩa là gì?</span>';
+      else qh = '<button type="button" class="icon-btn big-speak" id="rv-say" aria-label="Nghe lại">' + window.TWIcon('volume-2') + '</button><span class="hint">Nghe từ tiếng Đức, chọn nghĩa đúng (chạm loa để nghe lại)</span>';
       answerText = w.meaning;
       opts = S.shuffle(fill([w.meaning].concat(others(w, 3, function (x) { return x.meaning; })), 4, GENERIC_VI));
     } else if (q.type === 'trac_nghiem') {
@@ -221,7 +181,7 @@
     q.answerText = answerText;
     $('rv-q').innerHTML = qh;
     $('rv-answer').innerHTML = ah;
-    if (q.type === 'nghe_nghia') { window.twSpeak(baseWord(w)); $('rv-say').onclick = function () { window.twSpeak(baseWord(w), true); }; }
+    if (q.way === 'nghe') { window.twSpeak(baseWord(w)); $('rv-say').onclick = function () { window.twSpeak(baseWord(w), true); }; }
     var inp = $('rv-input'); if (inp) inp.focus();
     R.t0 = Date.now();
     clearInterval(R.timer);
@@ -280,7 +240,7 @@
   async function finish(ok, nearly, given, note) {
     R.answered = true;
     clearInterval(R.timer);
-    var q = R.queue[R.i], w = q.w;
+    var round = R, q = R.queue[R.i], w = q.w;
     var now = Date.now(), secs = (now - R.t0) / 1000;
     // Thời gian học thật: số giây đang thao tác kể từ lần trả lời trước (gồm đọc phản hồi), như Phiên học và Động từ.
     var spent = R.act;
@@ -300,6 +260,9 @@
       '<br><b>' + esc(w.meaning) + '</b>' + (w.prep_kasus ? ' · ' + esc(w.prep_kasus) : '') +
       (w.example ? '<br>' + esc(w.example) + ' <button type="button" class="icon-btn" data-say="' + esc(w.example) + '" aria-label="Nghe câu">' + window.TWIcon('volume-2') + '</button><br><span class="muted">' + esc(w.example_vi || '') + '</span>' : '') +
       (!ok && !q.retry ? '<br><span class="muted">Từ này sẽ được hỏi lại ở cuối lượt.</span>' : '');
+    // Cây lớn tới đâu sau câu này. Lưu lỗi thì dòng này được thay bằng thông báo lỗi.
+    var grown = window.TWGarden.after(w.id, ok), top = grown && G.STAGES[grown.g.stage];
+    if (grown) fb += '<div class="rv-grow' + (grown.up ? ' up' : '') + '" id="rv-grow">' + window.TWGarden.plant(top.icon) + '<span>' + (grown.up ? 'Cây vừa ' + top.verb + '!' : G.leftText(grown.g, S.localDate(0))) + '</span></div>';
     $('rv-feedback').innerHTML = fb;
     $('rv-feedback').className = 'rv-feedback ' + (ok ? 'ok' : 'bad');
     $('rv-feedback').hidden = false;
@@ -310,14 +273,14 @@
     if (!ok && !q.retry && !R.retried[w.id]) {
       R.retried[w.id] = 1;
       var alt = q.type === 'go_tu' || q.type === 'dien_cau' ? 'trac_nghiem' : (isNoun(w) && q.type !== 'mao_tu' ? 'mao_tu' : 'go_tu');
-      R.queue.push({ w: w, type: alt, retry: true });
+      R.queue.push(ask(w, alt, true));
     }
 
     try {
-      var upd = null;
-      if (!q.retry && R.mode === 'lich') upd = S.sm2(w, S.quality(ok, secs, FAST[q.type], nearly));
-      // Luyện tự do: đúng thì giữ nguyên lịch; sai thì kéo hạn ôn về ngày mai (không trừ độ nhớ).
-      if (!q.retry && R.mode === 'tu_do' && !ok && (!w.due_date || w.due_date > S.localDate(1))) upd = { due_date: S.localDate(1) };
+      var upd = null, plan = !q.retry && w.due_date && w.due_date <= S.localDate(0);
+      if (plan) upd = S.sm2(w, S.quality(ok, secs, FAST[q.type], nearly));
+      // Chưa đến hạn: đúng thì giữ nguyên lịch, sai thì kéo hạn ôn về ngày mai (không trừ độ nhớ).
+      else if (!q.retry && !ok && (!w.due_date || w.due_date > S.localDate(1))) upd = { due_date: S.localDate(1) };
       if (upd) {
         var u = await db().from('words').update(upd).eq('id', w.id);
         if (u.error) throw u.error;
@@ -325,12 +288,16 @@
       var ins = await db().from('reviews').insert({
         word_id: w.id, question_type: q.type, answer: String(given || '').slice(0, 300),
         correct: ok, interval_before: w.interval_days || 0, interval_after: upd && upd.interval_days != null ? upd.interval_days : (w.interval_days || 0),
-        seconds: Math.round(Math.min(spent, 3600) * 10) / 10, mode: R.mode
+        seconds: Math.round(Math.min(spent, 3600) * 10) / 10, mode: plan ? 'lich' : 'tu_do'
       });
       if (ins.error) throw ins.error;
       if (upd) Object.assign(w, upd);
+      window.TWGarden.met(w.id, ok);
+      if (grown && grown.up && round === R) R.ups.push({ w: w, s: top });
     } catch (e) {
-      $('rv-feedback').innerHTML += '<br><span class="up">Lỗi lưu: ' + esc(A.err(e)) + '</span>';
+      if (R !== round || R.queue[R.i] !== q) return window.TWUi.toast('Câu vừa rồi chưa lưu được');
+      if ($('rv-grow')) $('rv-grow').remove();
+      $('rv-feedback').insertAdjacentHTML('beforeend', '<br><span class="up">Chưa lưu được câu này: ' + esc(A.err(e)) + '</span>');
     }
   }
 
@@ -341,7 +308,6 @@
     render();
   }
   $('rv-next').onclick = next;
-  function shortDate(d) { if (!d) return ''; var p = String(d).split('-'); return p.length === 3 ? +p[2] + '/' + +p[1] : d; }
   // Vuốt thẻ lên để sang câu tiếp (chỉ khi đã trả lời)
   window.TWUi.swipeCard($('rv-card'), function () { return R && R.answered; }, next);
 
@@ -369,42 +335,29 @@
     $('rs-ok').textContent = ok;
     $('rs-bad').textContent = first.length - ok;
     $('rs-fast').textContent = first.filter(function (l) { return l.fast; }).length;
-    var learned = first.filter(function (l) { return l.w.status === 'da_thuoc'; }).length;
-    $('rs-title').textContent = R.mode === 'tu_do' ? 'Xong phiên luyện tự do!' : 'Gut gemacht!';
-    var mins = Math.round(R.secs / 60);
-    $('rs-detail').textContent = 'Bạn đã xong ' + first.length + ' câu' + (R.secs ? ' trong ' + (mins ? mins + ' phút' : Math.round(R.secs) + ' giây') : '') + '. ' + (R.mode === 'tu_do' ? 'Luyện tự do không làm thay đổi lịch ôn (câu sai được hẹn ôn lại ngày mai).' :
-      (learned ? learned + ' từ đạt "đã thuộc" (khoảng ôn > 30 ngày).' : ''));
-    var sorted = first.slice().sort(function (a, b) { return a.ok - b.ok; });
-    $('rs-list').innerHTML = sorted.map(function (l) {
-      var col = l.ok ? 'var(--ok)' : 'var(--bad)';
-      return '<div class="li" style="cursor:default"><span class="dot" style="background:' + col + '"></span><span class="li-t"><b>' + esc(l.w.word) + '</b><small>' + esc(l.w.meaning) +
-        (l.fast ? ' · nhanh' : '') + '</small></span><span class="tag">ôn ' + esc(shortDate(l.w.due_date)) + '</span></div>';
+    var mins = Math.round(R.secs / 60), ups = G.STAGES.map(function (g) { var n = R.ups.filter(function (u) { return u.s === g; }).length; return n ? n + ' cây ' + g.verb : ''; }).filter(Boolean);
+    $('rs-title').textContent = ups.length ? 'Vườn vừa lớn thêm!' : 'Cây đã được chăm';
+    $('rs-detail').textContent = 'Bạn đã trả lời ' + first.length + ' câu' + (R.secs ? ' trong ' + (mins ? mins + ' phút' : Math.round(R.secs) + ' giây') : '') + '. ' +
+      (ups.length ? 'Vừa có ' + ups.join(', ') + '.' : ok < first.length ? 'Câu sai chỉ làm cây lớn chậm hơn, không mất đi.' : 'Tất cả đều đúng.');
+    // Mỗi từ một dòng, từ còn sai lên trước.
+    var rows = [], by = {};
+    first.forEach(function (l) {
+      var x = by[l.w.id]; if (!x) { x = by[l.w.id] = { w: l.w, n: 0, ok: 0 }; rows.push(x); }
+      x.n += 1; if (l.ok) x.ok += 1;
+    });
+    rows.sort(function (a, b) { return a.ok / a.n - b.ok / b.n; });
+    $('rs-list').innerHTML = rows.map(function (x) {
+      var t = window.TWGarden.tree(x.w.id);
+      return '<div class="li" style="cursor:default">' + (t ? window.TWGarden.plant(G.STAGES[t.g.stage].icon) : '') + '<span class="li-t"><b lang="de">' + esc(x.w.word) + '</b><small>' + esc(x.w.meaning) + '</small>' +
+        (t ? '<small class="mg-left">' + G.leftText(t.g, S.localDate(0)) + '</small>' : '') + '</span><span class="tag ' + (x.ok === x.n ? 'green' : 'red') + '">đúng ' + x.ok + '/' + x.n + '</span></div>';
     }).join('');
     A.say('rs-msg', '');
-    setMore(R.mode);
     A.show('rv-summary-view');
-    if (R.mode === 'lich') checkMore();
   }
-  // Nút cuối màn tổng kết: còn từ đến hạn thì "Ôn tiếp", hết thì chuyển sang luyện Kho từ.
-  var moreMode = 'lich';
-  function setMore(m) {
-    moreMode = m;
-    $('rs-more').innerHTML = '<svg class="ic"><use href="#i-play"/></svg>' + (m === 'lich' || m === lastMode ? 'Ôn tiếp' : 'Luyện Kho từ');
-  }
-  async function checkMore() {
-    try {
-      var r = await db().from('words').select('id', { count: 'exact', head: true }).in('status', ['dang_hoc', 'da_thuoc']).lte('due_date', S.localDate(0));
-      if (r.error || r.count) return;
-      A.say('rs-msg', 'Bạn đã ôn hết các từ đến hạn hôm nay. Muốn ôn thêm thì luyện Kho từ (không đổi lịch ôn).', true);
-      setMore('tu_do');
-    } catch (e) {}
-  }
-
-  $('review-start').onclick = function () { start('lich'); };
   $('rs-more').onclick = async function () {
     var b = this; if (b.disabled) return;
     b.disabled = true; var html = b.innerHTML; b.textContent = 'Đang tải…';
-    try { await start(moreMode); } finally { b.disabled = false; b.innerHTML = html; }
+    try { await start(last); } finally { b.disabled = false; b.innerHTML = html; }
   };
   $('rs-home').onclick = function () { A.home(); };
   $('rv-quit').onclick = function () { clearInterval(R && R.timer); R = null; A.home(); };

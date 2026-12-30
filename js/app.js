@@ -5,7 +5,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var db, session;
   var parsed = [];          // từ đã tách, đang xem trước
-  var knownWords = null;    // mọi từ đã có (Kho từ + hàng chờ) → để tự loại từ trùng khi chuẩn bị
+  var knownWords = null;    // mọi từ đã có (Kho từ + túi hạt giống) → để tự loại từ trùng khi chuẩn bị
   var DRAFT_KEY = 'tw_prep_draft';
 
   function esc(s) {
@@ -14,7 +14,7 @@
     });
   }
   function say(id, text, ok) {
-    if (id === 'home-msg') say('realm-msg', text, ok); // hàng chờ nằm trong giới Midgard: báo ở cả hai màn
+    if (id === 'home-msg') { say('realm-msg', text, ok); say('garden-msg', text, ok); } // túi hạt giống nằm trong Vườn của bạn: báo ở mọi màn liên quan
     var el = $(id);
     el.textContent = text || '';
     el.className = 'msg' + (text ? (ok ? ' ok' : ' err') : '');
@@ -33,13 +33,14 @@
   function saveDraft() {
     try {
       localStorage.setItem(DRAFT_KEY, JSON.stringify({
-        list: $('word-list').value, result: $('ai-result').value, parsed: parsed
+        list: $('word-list').value, result: $('ai-result').value, parsed: parsed, photos: window.TWPhoto.draft()
       }));
     } catch (e) { /* trình duyệt chặn lưu tạm: bỏ qua */ }
   }
   function loadDraft() {
     try {
       var d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+      window.TWPhoto.restore(d && d.photos);
       if (!d) return;
       $('word-list').value = d.list || '';
       $('ai-result').value = d.result || '';
@@ -124,6 +125,7 @@
   function backName() { return realm ? realmTile().querySelector('b').firstChild.textContent.trim() : 'Cửu Giới'; }
   function setRealm(n) {
     realm = n; fromAdmin = false;
+    document.body.classList.toggle('realm-1', n === 1);
     var name = backName();
     document.querySelectorAll('[data-back]').forEach(function (el) { el.textContent = name; });
     document.querySelectorAll('[data-back-label]').forEach(function (el) { el.setAttribute('aria-label', 'Về ' + name); });
@@ -135,6 +137,7 @@
     document.querySelectorAll('[data-realm-panel]').forEach(function (el) { el.hidden = el.getAttribute('data-realm-panel') !== String(n); });
     window.TWJourney.paintRealm();
     show('realm-view');
+    if (n === 1) window.TWGarden.refresh();
     if (n === 2) window.TWGrammarUi.homeInfo();
   }
   function openAdmin() { setRealm(0); show('admin-view'); return window.TWAdmin.home(); }
@@ -161,29 +164,19 @@
     $('who-email').textContent = session.user.email;
     try {
       var today = window.TWSrs.localDate(0);
-      var dayStart = new Date(); dayStart.setHours(0, 0, 0, 0);
-      var doneToday = await db.from('reviews').select('id', { count: 'exact', head: true })
-        .neq('question_type', 'tra_cuu').eq('mode', 'lich').gte('reviewed_at', dayStart.toISOString());
-      if (doneToday.error) throw doneToday.error;
       var all = await db.from('words').select('id', { count: 'exact', head: true }).neq('status', 'moi');
       if (all.error) throw all.error;
       var due = await db.from('words').select('id', { count: 'exact', head: true }).neq('status', 'moi').lte('due_date', today);
       if (due.error) throw due.error;
       $('stat-words').textContent = all.count || 0;
-      $('bank-entry-info').textContent = Math.min(all.count || 0, 99999) + ' từ';
       $('stat-due').textContent = due.count || 0;
-      $('rl-due-1').textContent = due.count ? due.count + ' từ cần ôn hôm nay' : 'Nạp từ, đặt câu và ôn đúng lúc sắp quên';
+      $('rl-due-1').textContent = due.count ? due.count + ' từ cần ôn hôm nay' : 'Gieo từ mới, chăm cho cây lớn';
       $('rl-due-1').classList.toggle('due', !!due.count);
-      var done = doneToday.count || 0, n = due.count || 0;
-      $('review-info').textContent = n ? n + ' từ đến hạn · ~' + Math.max(1, Math.round(n * 20 / 60)) + ' phút' +
-        (done ? ' · hôm nay đã ôn ' + done + ' lượt' : '') : 'chưa có từ đến hạn';
-      $('review-start').disabled = false; // Ôn tập luôn mở; chỉ có từ đến hạn theo lịch ôn mới xuất hiện
       if (window.TWVerbs) window.TWVerbs.homeInfo();
       window.TWErrors.homeInfo();
       if (window.TWCommunity) window.TWCommunity.checkNew();
       if (window.TWProfile) window.TWProfile.loadMine().catch(function () {});
-      var waiting = await loadQueue();
-      window.TWRealm.paint(1, { due: n, queue: waiting, words: all.count || 0 });
+      window.TWGarden.setQueue(await loadQueue());
       loadMonth().catch(function () {});
       window.TWJourney.load().catch(function () {});
       // Bảng đầu Trang chủ: người học xem thời gian của mình, chủ app xem số liệu người dùng.
@@ -194,9 +187,8 @@
     }
   }
 
-  // ---------- Hàng chờ: từ đã chuẩn bị nhưng chưa ghi nhận câu (chưa vào Kho từ) ----------
-  var QUEUE_WARN_DAYS = 3, QUEUE_WARN_COUNT = 24;
-  // Hàng chờ: tự xoá từ trùng với Kho từ hoặc trùng với từ chờ cũ hơn (giữ bản cũ nhất). Từ trong Kho từ không bị đụng tới.
+  // ---------- Túi hạt giống: từ đã chuẩn bị nhưng chưa ghi nhận câu (chưa vào Kho từ) ----------
+  // Túi hạt giống: tự xoá từ trùng với Kho từ hoặc trùng với từ chờ cũ hơn (giữ bản cũ nhất). Từ trong Kho từ không bị đụng tới.
   var queueChecked = false, queueOpen = {};
   async function cleanQueue() {
     if (queueChecked) return 0;
@@ -210,36 +202,17 @@
     var del = await db.from('words').delete().in('id', ids).eq('status', 'moi');
     if (del.error) return 0;
     var old = r.dropped.filter(function (d) { return d.reason === 'old'; }).length;
-    window.TWUi.toast('Đã tự loại ' + ids.length + ' từ trùng khỏi hàng chờ');
-    say('home-msg', 'Đã tự loại ' + ids.length + ' từ trùng khỏi hàng chờ: ' + r.dropped.map(function (d) { return d.item.word; }).slice(0, 8).join(', ') + (ids.length > 8 ? '…' : '') + '.', true);
+    window.TWUi.toast('Đã tự loại ' + ids.length + ' từ trùng khỏi túi hạt giống');
+    say('home-msg', 'Đã tự loại ' + ids.length + ' từ trùng khỏi túi hạt giống: ' + r.dropped.map(function (d) { return d.item.word; }).slice(0, 8).join(', ') + (ids.length > 8 ? '…' : '') + '.', true);
     return ids.length;
   }
   async function loadQueue() {
     await cleanQueue().catch(function () {});
     var res = await db.from('words').select('id, word, meaning, created_at').eq('status', 'moi').order('created_at', { ascending: true });
     if (res.error) throw res.error;
-    var going = await db.from('learn_sessions').select('id', { count: 'exact', head: true }).eq('status', 'dang_hoc');
-    if (going.error) throw going.error;
-    var q = res.data, n = q.length, live = liveState();
-    var resume = !!going.count && n > 0 && !!live;
-    $('stat-ready').textContent = n ? '· ' + n : '';
-    $('go-learn').setAttribute('data-has-queue', n ? '1' : '');
-    if (n) {
-      $('learn-title').textContent = resume ? 'Học tiếp phiên' : 'Học hàng chờ';
-      $('learn-info').textContent = n + ' từ chờ đặt câu';
-    } else {
-      $('learn-title').textContent = 'Học hàng chờ';
-      $('learn-info').textContent = 'Hàng chờ trống';
-    }
-    var oldest = n ? new Date(q[0].created_at) : null;
-    var days = oldest ? Math.floor((Date.now() - oldest.getTime()) / 86400000) : 0;
-    var warn = n > QUEUE_WARN_COUNT || days > QUEUE_WARN_DAYS;
-    $('queue-warn').hidden = !warn;
-    if (warn) $('queue-warn').textContent = 'Tồn đọng: ' + n + ' từ chưa đặt câu' +
-      (days > QUEUE_WARN_DAYS ? ', từ cũ nhất đã chờ ' + days + ' ngày' : '') +
-      '. Các từ này chưa vào Kho từ nên chưa được ôn. Hãy học cho hết hàng chờ trước khi chuẩn bị thêm.';
+    var q = res.data, n = q.length;
     $('panel-learn').hidden = !n;
-    // Hàng chờ chia khối theo ngày nạp (cũ nhất trước, đúng thứ tự phiên học lấy từ).
+    // Túi hạt giống chia khối theo ngày nạp (cũ nhất trước, đúng thứ tự phiên học lấy từ).
     // Mỗi khối là 1 dòng thu gọn: tên ngày + số từ; bấm để mở danh sách từ, mỗi từ có nút xoá.
     var groups = [], byDay = {};
     q.forEach(function (w) {
@@ -256,28 +229,20 @@
       var dm = g.d.getDate() + '/' + (g.d.getMonth() + 1);
       var name = age === 0 ? 'Hôm nay' : age === 1 ? 'Hôm qua' : WD[g.d.getDay()] + ', ' + dm;
       var sub = (age <= 1 ? WD[g.d.getDay()] + ', ' + dm : 'Chờ ' + age + ' ngày') + ' · ' + g.items.length + ' từ';
-      var old = age > QUEUE_WARN_DAYS, open = !!queueOpen[g.key];
-      return '<div class="qd' + (old ? ' old' : '') + (open ? ' open' : '') + '" data-qday="' + g.key + '">' +
+      var open = !!queueOpen[g.key];
+      return '<div class="qd' + (open ? ' open' : '') + '" data-qday="' + g.key + '">' +
         '<button type="button" class="qd-h" aria-expanded="' + open + '">' +
           '<span class="qd-n">' + g.items.length + '</span>' +
           '<span class="qd-t"><b>' + name + '</b><small>' + sub + '</small></span>' +
           '<svg class="ic qd-chev"><use href="#i-chevron-right"/></svg></button>' +
         '<div class="qd-body"><div class="qd-in">' + g.items.map(function (w) {
           return '<div class="qw"><span class="qw-t"><b>' + esc(w.word) + '</b>' + (w.meaning ? '<small>' + esc(w.meaning) + '</small>' : '') + '</span>' +
-            '<button type="button" class="qw-del" data-del-word="' + w.id + '" aria-label="Xoá ' + esc(w.word) + ' khỏi hàng chờ">' +
+            '<button type="button" class="qw-del" data-del-word="' + w.id + '" aria-label="Xoá ' + esc(w.word) + ' khỏi túi hạt giống">' +
             '<svg class="ic"><use href="#i-trash-2"/></svg><span>Xoá</span></button></div>';
         }).join('') + '</div></div></div>';
     }).join('');
-    $('queue-note').textContent = n ? 'Từ cũ nhất chờ từ ngày ' + oldest.getDate() + '/' + (oldest.getMonth() + 1) : '';
     return n;
   }
-  $('go-learn').onclick = function () {
-    if (!this.getAttribute('data-has-queue')) return openPrep();
-    window.TWLearn.start();
-  };
-
-  function liveState() { try { return JSON.parse(localStorage.getItem('tw_live_session') || 'null'); } catch (e) { return null; } }
-
   // Bấm tiêu đề khối: mở/thu danh sách. Xoá 2 chạm: chạm 1 hiện nút đỏ "Xoá", chạm 2 mới xoá.
   function disarm(except) {
     document.querySelectorAll('.qw-del.armed').forEach(function (x) { if (x !== except) x.classList.remove('armed'); });
@@ -299,10 +264,11 @@
     b.disabled = true;
     var row = b.closest('.qw');
     try {
-      var r = await db.from('words').delete().eq('id', b.getAttribute('data-del-word')).eq('status', 'moi');
+      var r = await db.from('words').delete().eq('id', b.getAttribute('data-del-word')).eq('status', 'moi').select('photo_path');
       if (r.error) throw r.error;
+      window.TWPhoto.remove((r.data || []).map(function (w) { return w.photo_path; }));
       row.classList.add('gone');
-      setTimeout(refresh, 220); // việc nên làm ngay ở đầu Midgard cũng đổi theo hàng chờ
+      setTimeout(refresh, 220); // việc nên làm ngay ở đầu Midgard cũng đổi theo túi hạt giống
     } catch (ex) { b.disabled = false; say('home-msg', err(ex)); }
   });
 
@@ -311,10 +277,31 @@
     return $('word-list').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
   }
   function updateCount() {
-    var n = listWords().length;
-    $('list-count').textContent = n + ' từ';
-    $('p1-text').textContent = P.prompt1(listWords());
+    var all = allWords();
+    $('list-count').textContent = all.length + ' từ';
+    $('p1-text').textContent = P.prompt1(all);
+    paintList();
   }
+  // Từ gõ, từ quét trên ảnh có chữ (đều nằm trong ô danh sách) và tên đồ vật đã chụp.
+  function allWords() { return P.dedupe(listWords().concat(window.TWPhoto.items().map(function (p) { return p.name; })), []).keep; }
+  function paintList() {
+    function row(pic, name, small, del) {
+      return '<div class="li" style="cursor:default">' + pic + '<span class="li-t"><b>' + esc(name) + '</b>' + (small ? '<small>' + small + '</small>' : '') + '</span>' +
+        '<button type="button" class="icon-btn" ' + del + ' aria-label="Bỏ ' + esc(name) + '">' + window.TWIcon('x') + '</button></div>';
+    }
+    var h = window.TWPhoto.items().map(function (p, i) { return row(window.TWPhoto.thumb(p), p.name, p.failed ? '<span class="bad">Chưa lưu được ảnh</span> <button type="button" class="linkish" data-ph-retry="' + i + '">Thử lại</button>' : p.path ? 'từ ảnh đồ vật' : 'đang lưu ảnh…', 'data-ph-del="' + i + '"'); }).join('') +
+      listWords().map(function (w, i) { return row('<span class="tile hc-g"><svg class="pl"><use href="#p-seed"/></svg></span>', w, '', 'data-line-del="' + i + '"'); }).join('');
+    $('prep-list').innerHTML = h ? '<div class="list">' + h + '</div>' : '<p class="muted small" style="margin:0">Từ bạn gõ hoặc chụp sẽ nằm ở đây. Gợi ý khoảng 12 từ mỗi lần.</p>';
+  }
+  $('prep-list').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-line-del]'); if (!b) return;
+    var l = listWords(); l.splice(+b.getAttribute('data-line-del'), 1);
+    $('word-list').value = l.join('\n'); updateCount(); saveDraft();
+  });
+  $('way-type').onclick = function () {
+    var on = $('type-box').hidden; $('type-box').hidden = !on; this.setAttribute('aria-expanded', on);
+    if (on) $('word-list').focus();
+  };
 
   async function openPrep() {
     show('prep-view'); $('prep-done').hidden = true;
@@ -337,7 +324,7 @@
     if (res.error) throw res.error;
     knownWords = res.data.map(function (w) { return w.word; });
   }
-  // Ô số 1: bỏ từ đã có trong Kho từ/hàng chờ hoặc gõ lặp. Trả về danh sách bị loại.
+  // Ô số 1: bỏ từ đã có trong Kho từ/túi hạt giống hoặc gõ lặp. Trả về danh sách bị loại.
   function cleanList() {
     if (!knownWords) return [];
     var lines = listWords(), r = P.dedupe(lines, knownWords);
@@ -345,7 +332,7 @@
     $('word-list').value = r.keep.join('\n'); updateCount(); saveDraft();
     return r.dropped;
   }
-  // Kết quả AI đã tách: bỏ từ trùng với Kho từ/hàng chờ hoặc trùng nhau trong danh sách.
+  // Kết quả AI đã tách: bỏ từ trùng với Kho từ/túi hạt giống hoặc trùng nhau trong danh sách.
   function cleanParsed() {
     if (!knownWords || !parsed.length) return [];
     var r = P.dedupe(parsed, knownWords, function (w) { return w.word; });
@@ -359,7 +346,7 @@
     var old = all.filter(function (d) { return d.reason === 'old'; }).length;
     var names = all.map(function (d) { var w = typeof d.item === 'string' ? d.item : d.item.word; return w; });
     return 'Đã tự loại ' + all.length + ' từ trùng' +
-      (old ? ' (' + old + ' từ đã có trong Kho từ hoặc hàng chờ' + (all.length - old ? ', ' + (all.length - old) + ' từ lặp lại' : '') + ')' : ' (lặp lại trong ' + where + ')') +
+      (old ? ' (' + old + ' từ đã có trong Kho từ hoặc túi hạt giống' + (all.length - old ? ', ' + (all.length - old) + ' từ lặp lại' : '') + ')' : ' (lặp lại trong ' + where + ')') +
       ': ' + names.slice(0, 8).join(', ') + (names.length > 8 ? '…' : '') + '.';
   }
 
@@ -399,7 +386,7 @@
   function addBox(q, state) {
     q = cleanQuery(q);
     if (!P.looksGerman(q)) return '';
-    if (state === 'queue') return '<div class="add-prep" data-add-box><div>"<b>' + esc(q) + '</b>" đã có trong <b>hàng chờ</b>, đang chờ bạn đặt câu. Mở Midgard → Học hàng chờ để học.</div></div>';
+    if (state === 'queue') return '<div class="add-prep" data-add-box><div>"<b>' + esc(q) + '</b>" đã có trong <b>túi hạt giống</b>, đang chờ bạn đặt câu. Mở Midgard → Gieo hạt.</div></div>';
     return '<div class="add-prep" data-add-box>' +
       '<div>"<b>' + esc(q) + '</b>" chưa có trong kho từ.</div>' +
       '<button type="button" class="btn sm" data-add-prep="' + esc(q) + '">' + window.TWIcon('plus') + 'Thêm vào danh sách chuẩn bị</button></div>';
@@ -434,9 +421,9 @@
 
   $('copy-p1').onclick = async function () {
     var t = dupText(cleanList(), 'danh sách từ');
-    var words = listWords();
+    var words = allWords();
     if (t && !words.length) return say('prep-msg', t + ' Không còn từ mới nào để tra.', true);
-    if (!words.length) return say('prep-msg', 'Nhập ít nhất 1 từ ở ô số 1 trước.');
+    if (!words.length) return say('prep-msg', 'Hãy gõ hoặc chụp ít nhất 1 từ trước.');
     var ok = await copyText(P.prompt1(words));
     say('prep-msg', (t ? t + ' ' : '') + (ok ? 'Đã copy prompt với ' + words.length + ' từ. Mở công cụ AI (Gemini, ChatGPT…) và dán vào.' : 'Không copy được. Mở "Xem nội dung prompt" và copy tay.'), ok);
   };
@@ -446,8 +433,9 @@
     if (!text.trim()) return say('prep-msg', 'Chưa dán câu trả lời của AI.');
     var found = P.parseWords(text);
     if (!found.length) return say('prep-msg', 'Không tìm thấy khối ###TAGESWORT### nào. Hãy copy bằng nút Copy ở góc khung code của AI rồi dán lại.');
-    parsed = found;
-    var t = dupText(cleanParsed(), 'kết quả AI');
+    parsed = window.TWPhoto.match(found);
+    var drops = cleanParsed(), t = dupText(drops, 'kết quả AI');
+    window.TWPhoto.giveToOld(drops); // từ đã có trong vườn mà vừa được chụp: gắn ảnh vào từ đó
     saveDraft();
     renderPreview();
     if (!parsed.length) return say('prep-msg', t + ' Không còn từ mới nào để lưu.', true);
@@ -455,6 +443,13 @@
     say('prep-msg', 'Tách được ' + parsed.length + ' từ mới' + (bad ? ', ' + bad + ' từ cần sửa (viền đỏ).' : '.') + (t ? ' ' + t : ''), !bad);
     if (t) window.TWUi.toast(t.split(' (')[0].split(':')[0]);
     $('preview-step').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  $('paste-p1').onclick = async function () {
+    var t = '';
+    try { t = await navigator.clipboard.readText(); } catch (e) { $('ai-result').focus(); return say('prep-msg', 'Trình duyệt không cho đọc bộ nhớ tạm. Hãy chạm giữ vào ô bên dưới rồi chọn Dán.'); }
+    if (t.trim()) $('ai-result').value = t;
+    saveDraft(); $('parse-btn').click();
   };
 
   var FIELDS = [
@@ -487,7 +482,7 @@
       if (w.word_type && P.WORD_TYPES.indexOf(w.word_type) < 0) typeOpts = '<option selected>' + esc(w.word_type) + '</option>' + typeOpts;
       if (!w.word_type) typeOpts = '<option value="" selected>— chọn —</option>' + typeOpts;
       return '<div class="wcard' + (w.problems.length ? ' bad' : '') + '" data-i="' + i + '">' +
-        '<div class="wcard-h"><span class="num">' + (i + 1) + '</span><b>' + esc(w.word || '(chưa có từ)') + '</b>' +
+        '<div class="wcard-h">' + (window.TWPhoto.of(w) || '<span class="num">' + (i + 1) + '</span>') + '<b>' + esc(w.word || '(chưa có từ)') + '</b>' +
         '<button class="del" title="Bỏ từ này" aria-label="Bỏ từ này" data-remove="' + i + '">' + window.TWIcon('x') + '</button></div>' +
         '<p class="wc-sum">' + sumHtml(w) + '</p>' +
         '<details class="wc-ed"' + (w.problems.length || editing.has(w) ? ' open' : '') + '><summary>Sửa</summary><div class="grid2"><div class="full"><label>Loại từ</label><select data-f="word_type">' + typeOpts + '</select></div>' +
@@ -534,30 +529,34 @@
     var btn = $('save-btn');
     btn.disabled = true;
     try {
+      await window.TWPhoto.settle(); // ảnh còn đang tải lên thì chờ cho xong
       // Kiểm tra lại với dữ liệu mới nhất (có thể vừa thêm từ ở máy khác) rồi tự loại trùng.
       await loadKnown();
       var t = dupText(cleanParsed(), 'kết quả AI');
       if (!parsed.length) { renderPreview(); return say('prep-msg', t + ' Không còn từ mới nào để lưu.', true); }
-      // Từ mới vào hàng chờ (chưa vào Kho từ cho đến khi được ghi nhận câu trong phiên học).
+      // Từ mới vào túi hạt giống (chưa vào Kho từ cho đến khi được ghi nhận câu trong phiên học).
       var rows = parsed.map(function (w) {
         return { word_type: w.word_type || null, word: w.word, ipa: w.ipa || null,
                  meaning: w.meaning, prep_kasus: w.prep_kasus || null, example: w.example, example_vi: w.example_vi || null,
-                 suggest_vi: P.packSuggest(w.suggest_vi, w.hint) || null };
+                 suggest_vi: P.packSuggest(w.suggest_vi, w.hint) || null, photo_path: window.TWPhoto.pathOf(w) };
       });
       var ins = await db.from('words').insert(rows);
       if (ins.error) throw ins.error;
       var n = rows.length;
       queueChecked = false;
+      window.TWPhoto.used(rows.map(function (w) { return w.photo_path; }));
       parsed = []; $('word-list').value = ''; $('ai-result').value = '';
       clearDraft();
-      renderPreview(); updateCount(); say('prep-msg', '');
-      // Ở lại màn này và mời học luôn; phiên học lấy mọi từ đang ở hàng chờ.
+      var left = window.TWPhoto.items().length;
+      if (left) saveDraft(); // ảnh AI chưa trả lời vẫn nằm trong danh sách
+      renderPreview(); updateCount(); say('prep-msg', left ? left + ' ảnh chưa có từ tiếng Đức nên vẫn ở trong danh sách.' : '', true);
+      // Ở lại màn này và mời học luôn; phiên học lấy mọi từ đang ở túi hạt giống.
       var wait = await db.from('words').select('id', { count: 'exact', head: true }).eq('status', 'moi'), all = wait.error ? n : Math.max(n, wait.count || 0);
-      $('prep-done-t').textContent = 'Đã lưu ' + n + ' từ' + (all > n ? '. Hàng chờ đang có ' + all + ' từ' : '');
-      $('prep-now').textContent = 'Học ngay ' + all + ' từ';
+      $('prep-done-t').textContent = 'Đã lưu ' + n + ' từ' + (all > n ? '. Túi hạt giống đang có ' + all + ' từ' : '');
+      $('prep-now').textContent = 'Gieo ngay ' + all + ' hạt';
       $('prep-done').hidden = false; window.scrollTo(0, 0);
       refresh();
-      window.TWUi.toast('Đã thêm ' + n + ' từ vào hàng chờ' + (t ? ' · ' + t.split(' (')[0].split(':')[0].replace('Đã tự loại', 'đã loại') : ''));
+      window.TWUi.toast('Đã thêm ' + n + ' từ vào túi hạt giống' + (t ? ' · ' + t.split(' (')[0].split(':')[0].replace('Đã tự loại', 'đã loại') : ''));
     } catch (e) {
       say('prep-msg', err(e));
     } finally {
@@ -575,6 +574,8 @@
       var r;
       r = await db.from('reviews').delete().eq('user_id', uid); if (r.error) throw r.error;
       r = await db.from('sentences').delete().eq('user_id', uid); if (r.error) throw r.error;
+      r = await db.from('reflex_answers').delete().eq('user_id', uid); if (r.error) throw r.error;
+      r = await db.from('fruits').delete().eq('user_id', uid); if (r.error) throw r.error;
       if (kind === 'all') {
         r = await db.from('ai_answers').delete().eq('user_id', uid).eq('area', 'vocab'); if (r.error) throw r.error;
         r = await db.from('ai_questions').delete().eq('user_id', uid).eq('area', 'vocab'); if (r.error) throw r.error;
@@ -583,18 +584,19 @@
       } else {
         r = await db.from('words').update({ status: 'moi', due_date: null, ease: 2.5, interval_days: 0, reps: 0, lapses: 0, learn_seconds: null })
           .eq('user_id', uid); if (r.error) throw r.error;
-        // Không còn câu nào nên mọi từ quay về hàng chờ; xoá các phiên cũ.
+        // Không còn câu nào nên mọi từ quay về túi hạt giống; xoá các phiên cũ.
         r = await db.from('learn_sessions').delete().eq('user_id', uid); if (r.error) throw r.error;
       }
       try { localStorage.removeItem('tw_live_session'); } catch (x) {}
       if (kind === 'all') {
         clearDraft(); parsed = []; $('word-list').value = ''; $('ai-result').value = '';
+        await window.TWPhoto.removeAll();
         await window.TWNapUi.load();
       }
       knownWords = null;
       $('reset-confirm').value = ''; say('reset-data-msg', '');
       await loadHome();
-      window.TWUi.toast(kind === 'all' ? 'Đã xoá toàn bộ từ vựng. Bạn bắt đầu lại từ đầu.' : 'Đã xoá lịch sử học từ. Mọi từ đã về Hàng chờ.');
+      window.TWUi.toast(kind === 'all' ? 'Đã xoá toàn bộ từ vựng. Bạn bắt đầu lại từ đầu.' : 'Đã xoá lịch sử học từ. Mọi từ đã về Túi hạt giống.');
     } catch (e) {
       say('reset-data-msg', err(e));
     } finally { btn.disabled = false; }
@@ -649,7 +651,9 @@
   });
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-me]')) $('tabbar').querySelector('[data-tab="settings"]').click(); });
   // Chín giới và menu con
-  $('farm-start').onclick = $('bank-farm').onclick = function () { window.TWReview.start('tu_do'); };
+  $('bank-farm').onclick = function () { window.TWGarden.openCare(); };
+  $('mg-feedback').onclick = function () { window.TWFeedback.open(); };
+  $('mg-help').onclick = function () { $('tabbar').querySelector('[data-tab="guide"]').click(); setTimeout(function () { $('guide-midgard').scrollIntoView({ block: 'start' }); }, 60); };
   $('open-bank').onclick = function () { window.TWBank.open(); };
   $('open-verb-review').onclick = function () { leaving(); window.TWVerbs.open('review'); };
   $('open-feedback').onclick = function () { window.TWFeedback.open(); };
@@ -677,7 +681,8 @@
   $('realm-back').onclick = loadHome;
 
   window.TWApp = {
-    esc: esc, say: say, show: show, copyText: copyText, err: err, addBox: addBox, cleanQuery: cleanQuery, addToPrep: addToPrep, openPrep: function () { return openPrep(); },
+    esc: esc, say: say, show: show, copyText: copyText, err: err, addBox: addBox, cleanQuery: cleanQuery, addToPrep: addToPrep, openPrep: function () { return openPrep(); }, prepChanged: function () { updateCount(); saveDraft(); }, prepWords: allWords, showPrep: function () { show('prep-view'); updateCount(); },
+    setLines: function (list) { list.forEach(function (w) { $('word-list').value = P.addToList($('word-list').value, w).text; }); updateCount(); saveDraft(); },
     home: function () { return goBack(); }, realm: function () { return realm; }, openRealm: openRealm, backName: backName,
     // Ô báo của màn đang mở: trong một giới, ở Trang chủ, hoặc '' nếu đang ở màn khác.
     msgId: function () { return !$('realm-view').classList.contains('hidden') ? 'realm-msg' : !$('home-view').classList.contains('hidden') ? 'home-msg' : ''; },
@@ -695,9 +700,9 @@
       var sameUser = session && session.user.id === s.user.id;
       session = s; db = window.twDb;
       // Phiên đăng nhập tự làm mới (mỗi giờ) không được kéo người dùng về trang chủ.
-      var inApp = ['home-view', 'admin-view', 'realm-view', 'walhalla-view', 'about-view', 'settings-view', 'prep-view', 'learn-view', 'summary-view', 'errors-view', 'err-run-view', 'review-view', 'rv-summary-view', 'bank-view', 'word-view', 'verbs-view', 'verb-view', 'vrv-view', 'vrv-summary-view', 'guide-view', 'notes-view', 'note-view', 'feedback-view', 'community-view', 'notif-view', 'lesen-view', 'lesen-do-view', 'sp-view', 'sp-part-view', 'sp-result-view', 'sp-err-view', 'gr-view', 'gr-look-view', 'gr-day-view', 'nap-view', 'nap-done-view', 'hs-view', 'gr-run-view', 'gr-result-view', 'gr-err-view', 'gr-rep-view', 'gr-prac-view', 'gr-prof-view', 'gr-topic-view'].some(function (v) { return !$(v).classList.contains('hidden'); });
+      var inApp = ['home-view', 'admin-view', 'realm-view', 'walhalla-view', 'about-view', 'settings-view', 'prep-view', 'photo-view', 'learn-view', 'summary-view', 'errors-view', 'err-run-view', 'review-view', 'rv-summary-view', 'bank-view', 'word-view', 'garden-view', 'care-view', 'ket-view', 'reflex-view', 'hai-view', 'verbs-view', 'verb-view', 'vrv-view', 'vrv-summary-view', 'guide-view', 'notes-view', 'note-view', 'feedback-view', 'community-view', 'notif-view', 'lesen-view', 'lesen-do-view', 'sp-view', 'sp-part-view', 'sp-result-view', 'sp-err-view', 'gr-view', 'gr-look-view', 'gr-day-view', 'nap-view', 'nap-done-view', 'hs-view', 'gr-run-view', 'gr-result-view', 'gr-err-view', 'gr-rep-view', 'gr-prac-view', 'gr-prof-view', 'gr-topic-view'].some(function (v) { return !$(v).classList.contains('hidden'); });
       if (sameUser && inApp) return;
-      window.TWRealm.reset();
+      window.TWRealm.reset(); window.TWGarden.reset();
       var known = null, uid = s.user.id;
       try { known = localStorage.getItem('tw_owner_' + uid); } catch (e) { /* bỏ qua */ }
       setOwner(known === '1');

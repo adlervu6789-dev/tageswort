@@ -85,7 +85,7 @@
     st.prog = {}; res[0].data.forEach(function (p) { st.prog[p.verb_id] = p; });
     st.reviews = res[1].data;
     st.time = res[2].data;
-    // Kho từ: 'kho' = đã đặt câu (đang học/đã thuộc), 'cho' = còn ở hàng chờ. Ghi cả khoá đã bỏ giới từ/tân ngữ.
+    // Kho từ: 'kho' = đã đặt câu (đang học/đã thuộc), 'cho' = còn ở túi hạt giống. Ghi cả khoá đã bỏ giới từ/tân ngữ.
     st.bank = {};
     res[3].data.forEach(function (w) {
       var val = w.status === 'moi' ? 'cho' : 'kho';
@@ -110,10 +110,10 @@
     keys.forEach(function (k) { if (st.bank[k] === 'kho') r = 'kho'; else if (st.bank[k] === 'cho' && !r) r = 'cho'; });
     return r;
   }
-  var BANK_TAG = { kho: '<span class="tag c-blue">Kho từ</span>', cho: '<span class="tag c-slate">Hàng chờ</span>' };
+  var BANK_TAG = { kho: '<span class="tag c-blue">Kho từ</span>', cho: '<span class="tag c-slate">Chờ gieo</span>' };
   var BANK_NOTE = {
     kho: 'Động từ này đã có trong Kho từ.',
-    cho: 'Động từ này đang ở hàng chờ (chưa đặt câu). Học trong phiên và đặt câu để đưa vào Kho từ.'
+    cho: 'Động từ này đang ở túi hạt giống (chưa đặt câu). Học trong phiên và đặt câu để đưa vào Kho từ.'
   };
 
   function statusOf(v) {

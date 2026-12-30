@@ -1,13 +1,8 @@
-// Việc nên làm ngay của bốn giới nền tảng và lịch viết lại câu sai của Hel.
+// Việc nên làm ngay của Svartalfheim, Jötunheim, Hel và lịch viết lại câu sai của Hel.
 const assert = require('assert');
 const { suggest } = require('../js/realm.js');
 const K = require('../js/errors-core.js');
 
-// Midgard: ôn từ đến hạn trước, rồi hàng chờ, rồi nạp từ.
-assert.strictEqual(suggest(1, { due: 6, queue: 9, words: 40 }).act, 'review');
-assert.strictEqual(suggest(1, { due: 0, queue: 9, words: 40 }).act, 'learn');
-assert.strictEqual(suggest(1, { due: 0, queue: 0, words: 40 }).title, 'Thêm từ mới');
-assert.strictEqual(suggest(1, { due: 0, queue: 0, words: 0 }).title, 'Nạp những từ đầu tiên');
 // Svartalfheim
 assert.strictEqual(suggest(2, { due: 2, next: { n: 3, vi: 'x' } }).act, 'gram-prac');
 assert.strictEqual(suggest(2, { due: 0, next: { n: 3, vi: 'x', going: true } }).title, 'Học tiếp Ngày 3');
