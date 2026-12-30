@@ -76,9 +76,15 @@ assert.ok(S.prompt(8).includes('mindestens 15 von 25') && S.prompt(1).includes('
 const tr = S.parse('###SPRECHEN###\nKRITERIUM: Erfüllung | A | x\nKRITERIUM: Interaktion | B | x\nKRITERIUM: Wortschatz | B | x\nKRITERIUM: Strukturen | C | x\n###ENDE###', 15, { text: true });
 assert.deepStrictEqual(tr.problems, []);
 assert.strictEqual(S.score(15, tr.criteria).pct, Math.round((100 + 75 + 75 + 50) / 4));
-assert.deepStrictEqual(S.examPoints('A2', 68), { pts: 17, max: 25 });
-assert.deepStrictEqual(S.examPoints('A1', 70), { pts: 10.5, max: 15 });
-assert.deepStrictEqual(S.examPoints('B1', 64), { pts: 64, max: 100 });
+assert.deepStrictEqual(S.examPoints(1, 100), { pts: 3, max: 3, whole: false }); // một Teil không được quy ra cả bài thi
+assert.strictEqual(S.examPoints(2, 100).max, 6);
+assert.strictEqual(S.examPoints(8, 68), null); assert.strictEqual(S.examPoints(15, 68), null); assert.strictEqual(S.examPoints(7, 68), null);
+assert.deepStrictEqual(S.examPoints(14, 68), { pts: 17, max: 25, whole: true });
+assert.deepStrictEqual(S.examPoints(21, 64), { pts: 64, max: 100, whole: true });
+// Gõ chữ đếm riêng: vẫn mở phần sau nhưng không thành "đạt" và không vào điểm trung bình
+const ty = S.stats([{ part: 1, score: 95, input: 'text', created_at: '2026-12-10T10:00:00Z' }, { part: 1, score: 40, input: 'audio', created_at: '2026-12-10T11:00:00Z' }, { part: 2, score: 90, input: 'text', created_at: '2026-12-10T12:00:00Z' }], '2026-12-10T13:00:00Z');
+assert.strictEqual(ty.passed, 0); assert.strictEqual(ty.week, 40); assert.strictEqual(ty.total, 1); assert.strictEqual(ty.typed, 2);
+assert.strictEqual(ty.parts[1].best, 40); assert.strictEqual(ty.parts[1].typedBest, 95); assert.ok(S.unlocked(3, ty));
 assert.ok(S.crit(1).every(c => c.hint));
 console.log('goethe criteria OK');
 assert.deepStrictEqual(S.parse('###SPRECHEN###\nKRITERIUM: Sprache | C | x\nKRITERIUM: Aussprache | B | y\n###ENDE###', 1).criteria.map(c => c.k), ['REAL', 'AUS']);

@@ -188,20 +188,29 @@
 
   // ---------- Tra cứu: 62 bài, mở ra đọc ngay tại chỗ ----------
   var lk = { q: '', lv: '' }, lookText = null;
-  function openLook() { cur.view = 'gr-look-view'; show('gr-look-view'); renderLook(); }
+  function openLook(found) { cur.view = 'gr-look-view'; lk.found = found === true; show('gr-look-view'); renderLook(); document.querySelector('#gr-look-view [data-back]').textContent = lk.found ? 'Kết quả tra cứu' : A().backName(); }
   function lookIndex() {
-    if (!lookText) { lookText = {}; Object.keys(G.TOPICS).forEach(function (c) { var t = G.topic(c); lookText[c] = [G.loose(t.vi + ' ' + t.de), G.loose(JSON.stringify(t.sec.map(function (i) { return G.day(t.day).sec[i]; })))]; }); }
+    if (!lookText) { lookText = {}; Object.keys(G.TOPICS).forEach(function (c) { var t = G.topic(c); lookText[c] = [G.findText(t.vi + ' ' + t.de), G.findText(JSON.stringify(t.sec.map(function (i) { return G.day(t.day).sec[i]; })))]; }); }
     return lookText;
   }
+  // Bài khớp với chữ cần tìm: khớp tên trước, nhắc đến trong bài sau.
+  function find(q, lv) {
+    var ix = lookIndex(), all = Object.keys(G.TOPICS).filter(function (c) { return !lv || G.level(c) === lv; }); q = G.strict(q);
+    var hit = all.filter(function (c) { return !q || G.finds(ix[c][0], q); });
+    return { hit: hit, more: q ? all.filter(function (c) { return hit.indexOf(c) < 0 && G.finds(ix[c][1], q); }) : [] };
+  }
+  // Mở màn tra cứu đúng một bài (từ nút kính lúp).
+  function lookAt(c) {
+    lk = { q: G.TOPICS[c][1], lv: '' }; $('gk-q').value = lk.q; openLook(true);
+    var d = document.querySelector('#gk-body [data-look="' + c + '"]'); if (d) { d.open = true; d.scrollIntoView({ block: 'center' }); }
+  }
   function renderLook() {
-    var ix = lookIndex(), q = G.loose(lk.q).trim();
+    var r = find(lk.q, lk.lv), hit = r.hit, more = r.more;
     mark('klv', lk.lv);
-    var all = Object.keys(G.TOPICS).filter(function (c) { return !lk.lv || G.level(c) === lk.lv; });
-    var hit = all.filter(function (c) { return !q || ix[c][0].indexOf(q) >= 0; }), more = q ? all.filter(function (c) { return hit.indexOf(c) < 0 && ix[c][1].indexOf(q) >= 0; }) : [];
     var li = function (c) { var t = G.topic(c); return '<details class="gr-th gr-lk" data-look="' + c + '"><summary><b>' + esc(t.vi) + '<small lang="de">' + esc(t.de) + '</small></b><span class="tag c-blue">' + t.lv + '</span></summary><div></div></details>'; };
     $('gk-count').textContent = hit.length + more.length + ' bài';
     $('gk-body').innerHTML = hit.map(li).join('') + (more.length ? '<div class="sec-h">Có nhắc đến trong bài</div>' + more.map(li).join('') : '') +
-      (hit.length || more.length ? '' : '<p class="muted" style="margin:12px 6px">Không có bài nào khớp. Thử một từ ngắn hơn, ví dụ “weil” hoặc “quá khứ”.</p>');
+      (hit.length || more.length ? '' : '<p class="muted" style="margin:12px 6px">Không có bài nào khớp. Thử một từ ngắn hơn, ví dụ “weil” hoặc “quá khứ” (gõ không dấu cũng được).</p>');
   }
   // Nội dung bài chỉ dựng khi người dùng mở ra.
   $('gk-body').addEventListener('toggle', function (e) {
@@ -376,19 +385,28 @@
     var html = '<p class="muted small" style="margin:0 6px 10px">4 câu nhanh, không tính điểm. Kết quả chỉ dùng để xếp lịch ôn.</p>' + list.map(function (x, i) {
       var r = st[x.id] || {}, a = r.st != null, h = '<div class="card gr-card gr-chk"><small class="muted">Câu ' + (i + 1) + ' · ' + G.TYPES[x.t] + '</small>' + qHtml(x, a);
       if (!a) return h + '<label class="sr-only" for="ck-' + i + '">Trả lời câu ' + (i + 1) + '</label><input id="ck-' + i + '" type="text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="' + (x.t === 'L' || x.t === 'M' ? 'Đáp án của bạn' : esc(G.ask(x).start || 'Viết cả câu')) + '" value="' + esc(r.u || '') + '"><div class="sp-prow">' + btn('ck:' + i, 'Kiểm tra', 'btn soft sm') + btn('cks:' + i, 'Xem đáp án', 'btn sec sm') + '</div></div>';
-      return h + (r.u ? '<p class="small">Bạn viết: ' + esc(r.u) + '</p>' : '') + verdict(x, r, r.st === 2 ? btn('ckv:' + i + ':1', 'Câu của tôi đúng', 'btn soft sm') + btn('ckv:' + i + ':0', 'Câu của tôi sai', 'btn sec sm') : '') + btn('th:' + x.c, 'Xem lý thuyết: ' + esc(G.TOPICS[x.c][1]), 'linkish') + '</div>';
+      return h + (r.u && r.st !== 2 ? '<p class="small">Bạn viết: ' + esc(r.u) + '</p>' : '') + verdict(x, r, r.st === 2 ? btn('ckv:' + i + ':1', 'Câu của tôi đúng', 'btn soft sm') + btn('ckv:' + i + ':0', 'Câu của tôi sai', 'btn sec sm') : '') + btn('th:' + x.c, 'Xem lý thuyết: ' + esc(G.TOPICS[x.c][1]), 'linkish') + '</div>';
     }).join('') + '<div class="msg" id="gd-cmsg"></div>';
     if (done && !sent) html += btn('cksend', ic('check') + 'Lưu phần tự kiểm');
     else if (sent) html += '<p class="gr-okline">' + ic('circle-check') + 'Đã lưu phần tự kiểm.</p>' + (count(st) ? btn('ckredo', ic('rotate-ccw') + 'Làm lại', 'btn sec sm') : '');
     return html + skipLine('check', s);
   }
+  // Câu mẫu gần với câu của người học nhất, để chỉ ra đúng chỗ khác.
+  function nearest(x, u) {
+    var K = window.TWErrCore, n = function (y) { return K.diff(u, y).filter(function (w) { return w.bad; }).length + K.diff(y, u).filter(function (w) { return w.bad; }).length; };
+    return x.a.reduce(function (b, y) { return n(y) < n(b) ? y : b; }, x.a[0]);
+  }
+  // Câu sai: chỉ gạch những từ khác câu đúng.
+  function wrongHtml(u, right) { return !u || u === '(bỏ qua)' ? esc(u || '(bỏ trống)') : window.TWErrCore.mark(esc, u, right); }
+  function rightOf(x, u) { return x.t === 'M' || x.t === 'L' ? x.a[0] : nearest(x, u || ''); }
   // Khối đáp án + giải thích dùng chung.
   function verdict(x, r, extra) {
     var t = r.st === 1 ? 'Đúng rồi' : r.st === 2 ? 'Chờ bạn xác nhận' : r.u ? 'Chưa đúng' : 'Đáp án';
     var many = x.a.length > 1 && x.t !== 'M' && !/_{2,}/.test(x.q) ? x.a.slice(1, 6) : x.t === 'L' ? x.a.slice(1).filter(function (y) { return !/^-/.test(y); }).slice(0, 4) : [];
+    var near = r.st === 2 && r.u ? nearest(x, r.u) : '';
     return '<div class="gr-fb ' + (r.st === 1 ? 'ok' : r.st === 2 ? 'wait' : 'bad') + '" role="status"><b>' + ic(r.st === 1 ? 'check' : r.st === 2 ? 'hourglass' : 'x') + (r.ov ? (r.st === 1 ? 'Đã tính là đúng' : 'Đã tính là sai') : t) + '</b>' +
-      (r.nt ? '<p>' + esc(r.nt) + '</p>' : '') + (r.st === 2 ? '<p>Câu của bạn khác câu mẫu nhưng có thể vẫn đúng. So với câu mẫu rồi tự xác nhận, hoặc để đó nhờ AI chấm sau.</p>' : '') +
-      '<p class="gr-sol">' + ((x.t === 'M' || x.t === 'L') && G.full(x) !== x.a[0] ? '<b>' + esc(x.a[0]) + '</b> ' : '') + '<span lang="de">' + (x.t === 'E' ? changed(G.source(x), x.a[0]) : esc(G.full(x))) + '</span> ' + say(G.full(x).replace(/ – /g, '. ')) + '</p>' +
+      (r.nt ? '<p>' + esc(r.nt) + '</p>' : '') + (r.st === 2 ? '<p>Câu của bạn khác câu mẫu ở <b>chỗ in đậm</b>. Khác chưa chắc là sai: xem lại chỗ đó rồi tự xác nhận, hoặc để đó nhờ AI chấm sau.</p>' + (near ? '<p class="gr-cmp"><small>Bạn viết</small><span lang="de">' + changed(near, r.u) + '</span></p><p class="gr-cmp"><small>Câu mẫu</small><span lang="de">' + changed(r.u, near) + '</span> ' + say(near) + '</p>' : '') : '') +
+      (near ? '' : '<p class="gr-sol">' + ((x.t === 'M' || x.t === 'L') && G.full(x) !== x.a[0] ? '<b>' + esc(x.a[0]) + '</b> ' : '') + '<span lang="de">' + (x.t === 'E' ? changed(G.source(x), x.a[0]) : esc(G.full(x))) + '</span> ' + say(G.full(x).replace(/ – /g, '. ')) + '</p>') +
       (many.length ? '<p class="small">Cũng đúng: ' + many.map(esc).join(' · ') + '</p>' : '') + (x.e ? '<p>' + md(x.e) + '</p>' : '') + (extra ? '<div class="sp-prow">' + extra + '</div>' : '') + '</div>';
   }
   function ckSet(i, r) { var o = draft(cur.n).chk || {}, x = G.checks(cur.n)[i]; o[x.id] = Object.assign(o[x.id] || {}, r); setDraft(cur.n, { chk: o }); setSec(cur.n, 'check', 'in_progress'); renderDay(true); }
@@ -410,13 +428,13 @@
   function mainPane(d, s) {
     var n = d.n, saved = read(runKey(n), null), html = '';
     if (s.tries) html += '<div class="card gr-card gr-sum"><span><b>' + s.first + '%</b><small>lần đầu</small></span><span><b>' + s.best + '%</b><small>cao nhất</small></span><span><b>' + s.last + '%</b><small>gần nhất</small></span><span><b>' + s.tries + '</b><small>lần làm</small></span></div>';
-    var used = G.seenIds(attempts), fresh = !G.builtin(n).some(function (x) { return used[x.id]; });
+    var used = G.seenIds(attempts), met = G.builtin(n).filter(function (x) { return used[x.id]; }).length, fresh = !met, need = Math.ceil(d.total * G.passOf(n) / 100), can = d.total - met >= need;
     html += '<div class="step"><div class="step-h"><span class="num">1</span> ' + (d.final ? 'Đề kiểm định' : 'Bộ bài chính') + ' <span class="count">' + d.total + ' câu</span></div>' +
-      '<p class="muted small" style="margin:0 0 10px">' + (d.final ? 'Mục tiêu 34/40 trong khoảng 45 phút. ' + (fresh ? 'Lần đầu dùng đề mẫu.' : 'Bạn đã gặp đề mẫu, nên lần này app trộn đề khác: 12 câu A1, 12 câu A2, 16 câu B1.') : 'Mục tiêu tự làm đúng ' + Math.ceil(d.total * 0.8) + '/' + d.total + '. ' + (fresh ? 'Trả lời xong từng câu sẽ thấy giải thích.' : 'Bạn đã gặp bộ này: làm lại để nhớ, còn muốn đạt mục tiêu thì dùng bộ mới ở dưới.')) + '</p>' +
+      '<p class="muted small" style="margin:0 0 10px">' + (d.final ? 'Mục tiêu 34/40 trong khoảng 45 phút. ' + (fresh ? 'Lần đầu dùng đề mẫu.' : 'Bạn đã gặp đề mẫu, nên lần này app trộn đề khác: 12 câu A1, 12 câu A2, 16 câu B1.') : 'Mục tiêu tự làm đúng ' + need + '/' + d.total + '. ' + (fresh ? 'Trả lời xong từng câu sẽ thấy giải thích.' : 'Bạn đã gặp ' + met + '/' + d.total + ' câu, các câu đó không tính vào mục tiêu nữa. ' + (can ? 'Còn ' + (d.total - met) + ' câu mới, bộ này vẫn đủ để đạt.' : 'Làm lại để nhớ, còn muốn đạt mục tiêu thì dùng bộ mới ở dưới.'))) + '</p>' +
       (saved ? btn('resume', ic('play') + 'Làm tiếp bài đang dở (' + saved.items.filter(function (x) { return x.u != null; }).length + '/' + saved.items.length + ')') : '') +
-      btn('start', ic('play') + (saved ? 'Làm lại từ đầu' : s.tries ? 'Làm lần nữa' : 'Bắt đầu'), 'btn' + (saved || (!fresh && !d.final) ? ' sec' : '')) + '</div>';
+      btn('start', ic('play') + (saved ? 'Làm lại từ đầu' : s.tries ? 'Làm lần nữa' : 'Bắt đầu'), 'btn' + (saved || (!can && !d.final) ? ' sec' : '')) + '</div>';
     cur.ctx = { slot: n, n: n, codes: d.final ? Object.keys(G.TOPICS) : d.codes, count: d.total };
-    return html + aiBox(2, d.final ? 'Đề mới do AI soạn' : 'Bộ mới do AI soạn', !fresh) + skipLine('main', s);
+    return html + aiBox(2, d.final ? 'Đề mới do AI soạn' : 'Bộ mới do AI soạn', d.final ? !fresh : !can) + skipLine('main', s);
   }
   // Khối soạn đề bằng AI, dùng cho ngày học, luyện tập cá nhân và từng chủ điểm (cur.ctx).
   var SIT = ['phỏng vấn xin việc', 'công việc', 'giao thông', 'nhà ở', 'khám bệnh', 'giấy tờ, hành chính'];
@@ -723,7 +741,7 @@
     $('gx-sub').textContent = (a.day ? 'Ngày ' + a.day + ' · ' : '') + name(a) + ' · ' + fmtDate(a.created_at);
     var tr = a.tr || [], ind = tr.filter(function (r) { return r[2] === 1 && !(r[3] & 3); }).length, help = tr.filter(function (r) { return r[3] & 1; }).length, old = tr.filter(function (r) { return (r[3] & 2) && !(r[3] & 1); }).length;
     if (pend) note = 'Điểm tạm trên ' + graded + ' câu đã chấm. Xác nhận ' + pend + ' chỗ còn chờ để có kết quả cuối.';
-    else if (a.kind === 'ueben') note = ok ? 'Bạn đạt mục tiêu của phần bài tập.' : !G.counts(a) ? 'Bộ này ít câu hơn yêu cầu nên chỉ tính là luyện thêm.' : a.v && a.correct * 100 >= G.passOf(a.day) * a.total ? 'Đúng nhiều, nhưng mục tiêu chỉ tính câu mới và tự làm (' + ind + '/' + a.total + ').' : 'Mục tiêu là ' + Math.ceil(a.total * G.passOf(a.day) / 100) + '/' + a.total + ' câu. Bạn vẫn đi tiếp ngày sau được, câu sai đã vào lịch ôn.';
+    else if (a.kind === 'ueben') note = ok ? 'Bạn đạt mục tiêu của phần bài tập.' : !G.counts(a) ? 'Bộ này ít câu hơn yêu cầu nên chỉ tính là luyện thêm.' : a.v && a.correct * 100 >= G.passOf(a.day) * a.total ? 'Bạn làm đúng nhiều, nhưng mục tiêu chỉ tính câu mới và tự làm, không mở lý thuyết hay đáp án.' : 'Mục tiêu là ' + Math.ceil(a.total * G.passOf(a.day) / 100) + '/' + a.total + ' câu. Bạn vẫn đi tiếp ngày sau được, câu sai đã vào lịch ôn.';
     else if (ex) note = ctx.fixed ? 'Đã sửa được ' + ctx.fixed + ' lỗi trong Sổ lỗi.' : a.mode === 'fix' ? 'Làm lại không thay đổi điểm lần đầu.' : 'Lịch ôn của các chủ điểm đã được cập nhật.';
     else if (a.mode === 'satz') note = 'Mỗi lượt dùng đúng là một bằng chứng cho chủ điểm này.';
     else {
@@ -731,7 +749,7 @@
       note = ok ? 'Đủ ý và dùng cấu trúc đúng từ 80%.' : a.v ? [a.total < G.MIN_USES || gr < G.MIN_GROUPS ? 'Chưa đủ độ bao phủ: ' + a.total + ' lượt, ' + gr + ' nhóm (cần ' + G.MIN_USES + ' lượt, ' + G.MIN_GROUPS + ' nhóm).' : '', miss ? 'Thiếu ' + miss + ' ý bắt buộc.' : '', a.correct * 100 < G.PASS * a.total ? 'Cần dùng đúng từ 80%.' : ''].filter(Boolean).join(' ') : 'Cần từ ' + G.MIN_USES + ' lượt dùng cấu trúc, đúng 80%.';
     }
     var label = pend ? 'Chờ chấm ' + pend : a.kind === 'loi' ? 'Kết quả' : ok ? 'Đạt mục tiêu' : 'Chưa đạt mục tiêu';
-    var html = '<div class="sp-score ' + (ok ? 'ok' : 'lo') + '"><div class="sp-ring" style="--p:' + a.score + '"><b>' + a.score + '%</b></div><div><b class="sp-pass">' + label + ' <small>' + a.correct + '/' + graded + (ex ? ' câu đúng' : ' lượt dùng đúng') + '</small></b><p class="small" style="margin:6px 0 0">' + esc(note) + '</p>' +
+    var html = '<div class="sp-score ' + (ok ? 'ok' : 'lo') + '"><div class="sp-ring" style="--p:' + a.score + '"><b>' + a.score + '%</b></div><div><b class="sp-pass">' + label + ' <small>' + a.correct + '/' + graded + (ex ? ' câu đúng' : ' lượt dùng đúng') + '</small></b>' + (a.kind === 'ueben' && a.v ? '<p class="gr-own">Tự làm đúng <b>' + ind + '/' + a.total + '</b> · mục tiêu ' + Math.ceil(a.total * G.passOf(a.day) / 100) + '</p>' : '') + '<p class="small" style="margin:6px 0 0">' + esc(note) + '</p>' +
       (ex && a.v && (help || old) ? '<p class="muted small" style="margin:2px 0 0">' + [help ? help + ' câu có hỗ trợ' : '', old ? old + ' câu đã gặp trước đó' : ''].filter(Boolean).join(', ') + ' nên không tính là tự làm.</p>' : '') + (a.seconds >= 60 ? '<p class="muted small" style="margin:2px 0 0">Thời gian làm: ' + fmtMin(a.seconds) + '</p>' : '') + '</div></div>';
     if (a.kind === 'ueben' && a.day === G.N && a.v) {
       var lv = G.byLevel(tr);
@@ -768,7 +786,7 @@
   function qText(x) { var k = G.ask(x), de = x.t === 'O' ? G.chips(x.q).parts.join(' / ') : k.de || k.vi; return k.do.replace(/\*\*/g, '').replace(/\.$/, '') + (de ? ': ' + de : ''); }
   function qLine(x) { var k = G.ask(x), de = x.t === 'O' ? G.chips(x.q).parts.join(' / ') : k.de; return '<small>' + md(k.do) + '</small>' + (de ? '<p class="gr-ql" lang="de">' + esc(de) + '</p>' : '') + (k.vi ? '<small>Nghĩa: ' + esc(k.vi) + '</small>' : ''); }
   function itemHtml(x, act) {
-    return '<div class="sp-err">' + qLine(x) + (x.st === 1 ? '' : '<p class="' + (x.st === 2 ? '' : 'w') + '" lang="de">' + esc(x.u || '(bỏ trống)') + '</p>') + '<p class="r" lang="de">' + esc(G.full(x)) + ' ' + say(G.full(x)) + '</p>' + (x.nt ? '<small>' + esc(x.nt) + '</small>' : '') + (x.ai ? '<small>AI: ' + esc(x.ai) + '</small>' : '') + (x.e ? '<small>' + md(x.e) + '</small>' : '') + (act ? '<div class="sp-prow">' + act + '</div>' : '') + '</div>';
+    return '<div class="sp-err">' + qLine(x) + (x.st === 1 ? '' : '<p class="' + (x.st === 2 ? '' : 'w') + '" lang="de">' + (x.st === 2 && x.u ? changed(rightOf(x, x.u), x.u) : wrongHtml(x.u, rightOf(x, x.u))) + '</p>') + '<p class="r" lang="de">' + esc(G.full(x)) + ' ' + say(G.full(x)) + '</p>' + (x.nt ? '<small>' + esc(x.nt) + '</small>' : '') + (x.ai ? '<small>AI: ' + esc(x.ai) + '</small>' : '') + (x.e ? '<small>' + md(x.e) + '</small>' : '') + (act ? '<div class="sp-prow">' + act + '</div>' : '') + '</div>';
   }
   // Ghi lại lượt đang xem sau khi chấm nốt câu chờ hoặc đính chính.
   async function resave(a, patch, fbPatch) {
@@ -806,7 +824,7 @@
     var c = errCode(e), q = e.item && e.item.q ? qLine(e.item) : '';
     return '<div class="sp-err' + (e.fixed ? ' fixed' : '') + '"><div class="sp-err-h">' + (c && G.TOPICS[c] ? '<span class="tag c-blue">' + esc(G.TOPICS[c][1]) + '</span>' : e.code ? '<span class="tag">' + esc(G.CODES[e.code] || e.code) + '</span>' : e.id ? '<span class="tag c-blue">Bài tập</span>' : '') +
       (e.id ? '<button type="button" class="sp-fix' + (e.fixed ? ' on' : '') + '" data-gr="fix:' + e.id + '">' + ic('check') + (e.fixed ? 'Đã sửa' : 'Đánh dấu đã sửa') + '</button>' : '') + '</div>' + q +
-      '<p class="w" lang="de">' + esc(e.wrong) + '</p>' + (e.correct ? '<p class="r" lang="de">' + esc(e.correct) + ' ' + say(e.correct) + '</p>' : '') + (e.note ? '<small>' + md(e.note) + '</small>' : '') + '</div>';
+      '<p class="w" lang="de">' + (e.item && e.item.a ? wrongHtml(e.wrong, rightOf(e.item, e.wrong)) : wrongHtml(e.wrong, e.correct)) + '</p>' + (e.correct ? '<p class="r" lang="de">' + esc(e.correct) + ' ' + say(e.correct) + '</p>' : '') + (e.note ? '<small>' + md(e.note) + '</small>' : '') + '</div>';
   }
   async function delAttempt(b) {
     if (!b.classList.contains('armed')) { b.classList.add('armed'); b.innerHTML = ic('trash-2') + 'Bấm lần nữa để xoá (cả lỗi đi kèm)'; return; }
@@ -970,7 +988,7 @@
   function mark(k, v) { document.querySelectorAll('[data-gr^="' + k + ':"]').forEach(function (b) { var on = b.getAttribute('data-gr') === k + ':' + v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); paint(); }
   var ACT = {
     say: function (v, t) { if (window.twSpeak) window.twSpeak(t.getAttribute('data-t')); },
-    home: function () { flush(); A().home(); }, map: function () { if (direct === 'look') { direct = ''; return openLook(); } toMap(); }, tback: function () { if (direct === 'gr-topic-view') { direct = ''; return openLook(); } openProf(); },
+    home: function () { flush(); if (lk.found && visibleView() === 'gr-look-view') { lk.found = false; if (window.TWSearch.back()) return; } A().home(); }, map: function () { if (direct === 'look') { direct = ''; return openLook(); } toMap(); }, tback: function () { if (direct === 'gr-topic-view') { direct = ''; return openLook(); } openProf(); },
     klv: function (v) { lk.lv = v[0]; renderLook(); }, ltopic: function (v) { lookTopic(v[0]); }, lday: function (v) { lookDay(v[0]); }, report: openReport, errors: openErrors, prac: openPrac, prof: openProf,
     day: function (v) { openDay(+v[0]); }, pane: function (v) { openDay(cur.n, v[0]); }, dayp: function (v) { openDay(cur.n, v[0]); },
     topic: function (v) { openTopic(v[0], v[1]); }, th: function (v) { var t = G.topic(v[0]); openDay(t.day, 'theory', t.sec[0]); },
@@ -1048,5 +1066,13 @@
   function paused(area) { var r = read(area === 'gram' ? runKey(null) : 'runnap', null); return r && (area === 'gram' ? r.ret === 'nap' : r.ext === area) ? r : null; }
   window.TWGrammarUi = { open: open, go: go, homeInfo: homeInfo, leave: flush, play: play, paused: paused, resume: function (area) { return resume(null, area === 'gram' ? null : 'runnap'); },
     data: async function () { await reload(); if (loadErr) throw new Error(loadErr); return { attempts: attempts, errs: errs, tops: tops(), stats: stats() }; },
-    topics: function () { direct = ''; showMap(); openProf(); }, topic: function (c) { direct = ''; openTopic(c); }, verdict: verdict };
+    topics: function () { direct = ''; showMap(); openProf(); }, topic: function (c) { direct = ''; openTopic(c); }, verdict: verdict, find: find, look: lookAt,
+    // Luyện thẳng vài chủ điểm (từ Hồ sơ năng lực), chỉ lấy câu chưa gặp. Trả về false khi không đủ câu mới.
+    practice: async function (codes) {
+      await Promise.all([reload(), nap() ? nap().load() : null]);
+      if (read(runKey(null), null)) { openPrac(); return true; } // còn phiên dở: để người học làm tiếp trước
+      var l = G.pick(codes, { per: codes.length > 3 ? 3 : 5, max: 12, seen: G.seenIds(attempts), done: doneDays(), extra: banked(), fresh: true });
+      if (l.length < 5) return false;
+      direct = ''; startRun(l, { kind: 'loi', mode: 'mix', ret: 'gr-prac-view' }); return true;
+    } };
 })();

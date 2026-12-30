@@ -99,3 +99,21 @@ assert.deepStrictEqual(C.search(V, 'a'), []);                      // dưới 2 
 assert.ok(C.search(V, 'en').length <= 20);
 console.log('verbcore search: OK');
 
+assert.ok(names('khoi hanh').includes('ab|fahren'));                // nghĩa gõ không dấu
+
+// Lời nhắc không bao giờ chứa đáp án; hỏi lại sau khi sai thì giữ nguyên ngôi và thì
+const nm = (s) => String(s).toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').trim();
+V.forEach((vb) => [1, 2, 3].forEach((st) => C.typesFor(vb, st).forEach((t) => {
+  for (let p = 0; p < 6; p++) {
+    const qu = C.build(vb, t, st, null, t === 'dien_cau' ? undefined : p);
+    C.tips(vb, qu).forEach((x) => (x.match(/"([^"]+)"/g) || []).forEach((e) => {
+      const ex = nm(e.replace(/"/g, ''));
+      assert.ok(qu.accept.concat(qu.answer).every((a) => nm(a) !== ex), vb.v + ': lời nhắc trùng đáp án ' + ex);
+    }));
+    const q2 = C.again(vb, qu);
+    assert.strictEqual(q2.person, qu.person, vb.v); assert.strictEqual(q2.tense, qu.tense, vb.v); assert.strictEqual(q2.answer, qu.answer, vb.v);
+  }
+})));
+assert.ok(/wir\/sie \+en/.test(C.praetNote(get('gehen'))), C.praetNote(get('gehen')));
+assert.ok(/wir\/sie \+n/.test(C.praetNote(get('machen'))), C.praetNote(get('machen')));
+console.log('verbcore tips: OK');

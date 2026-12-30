@@ -230,7 +230,8 @@
     return pick([0, 1, 2, 3, 4, 5], rnd);
   }
 
-  function build(v, type, stage, rnd) {
+  // person: giữ đúng ngôi này (hỏi lại câu vừa sai), bỏ trống thì chọn ngẫu nhiên.
+  function build(v, type, stage, rnd, person) {
     var I = info(v), q = { type: type, verbId: v.id, stage: stage };
     if (type === 'dien_cau') {
       var c = findCloze(v);
@@ -238,7 +239,7 @@
       q.accept = [c.answer]; q.answer = c.answer;
       return q;
     }
-    var i = personFor(type, stage, rnd);
+    var i = person == null ? personFor(type, stage, rnd) : person;
     q.person = i;
     if (type === 'ngoi_tn' || type === 'ngoi_go') {
       q.tense = 'praesens'; q.accept = I.praes[i]; q.answer = I.praes[i][0];
@@ -277,6 +278,35 @@
     return build(v, pick(pool.length ? pool : types, rnd), stage, rnd);
   }
 
+  // Hỏi lại câu vừa sai: đúng ngôi và đúng thì đó.
+  function again(v, q) { return build(v, q.type, q.stage, null, q.person); }
+
+  // Lời nhắc cách gõ. Ví dụ lấy từ động từ khác và đúng thì đang hỏi, để không bao giờ trùng đáp án.
+  function eg(v, list) {
+    var I = info(v), all = I.praes.concat(I.praet, I.perf).reduce(function (a, l) { return a.concat(l.map(norm)); }, []);
+    return list.filter(function (x) { return x[0] !== norm(I.inf.verb) && all.indexOf(norm(x[1])) < 0; })[0][1];
+  }
+  var EG = {
+    praesens: [['an|kommen', 'komme an'], ['auf|raeumen', 'räume auf']], praeteritum: [['an|kommen', 'kam an'], ['auf|raeumen', 'räumte auf']],
+    perfekt: [['lernen', 'habe gelernt'], ['kaufen', 'habe gekauft']], tach: [['auf|raeumen', 'habe aufgeräumt'], ['ein|kaufen', 'habe eingekauft']]
+  };
+  function tips(v, q) {
+    if (q.type === 'ngoi_tn' || q.type === 'thi_tro' || q.type === 'dien_cau') return [];
+    var I = info(v), out = [];
+    if (q.type === 'thi_perfekt') out.push('gõ haben hoặc sein đã chia + Partizip II, vd. "' + eg(v, I.inf.prefix ? EG.tach : EG.perfekt) + '"');
+    else if (I.inf.prefix) out.push('động từ tách: gõ cả tiền tố ở cuối, vd. "' + eg(v, EG[q.tense]) + '"');
+    if (I.inf.refl) out.push('gõ cả đại từ phản thân (mich, dich…)');
+    return out;
+  }
+  // Đuôi thêm vào dạng gốc Präteritum, đúng như praetForm chia.
+  function praetNote(v) {
+    var seen = {}, alts = String(v.pt || '').split(/\s+\/\s+/).filter(Boolean).map(function (a) { return tokens(a)[0]; });
+    return alts.map(function (b) {
+      var end = function (i) { return '+' + praetForm(b, i)[0].slice(b.length); };
+      return 'du ' + end(1) + ' · wir/sie ' + end(3) + ' · ihr ' + end(4);
+    }).filter(function (x) { if (seen[x]) return false; seen[x] = 1; return true; }).join(' hoặc ');
+  }
+
   // Chấm câu trả lời: {ok, code}
   function check(v, q, given) {
     var ok = q.type === 'thi_tro' ? norm(given) === norm(q.answer) : matches(given, q.accept, q.person);
@@ -288,7 +318,9 @@
 
   // ---------- Tra cứu: tìm động từ theo nguyên mẫu, dạng chia, nghĩa hoặc câu ví dụ ----------
   // Xếp hạng: trùng nguyên mẫu > nguyên mẫu bắt đầu bằng q > trùng 1 dạng chia > chứa trong nguyên mẫu > nghĩa/ví dụ.
+  function noTone(s) { return norm(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'); }
   function search(list, q, max) {
+    var fb = noTone(q); // nghĩa tiếng Việt: gõ không dấu vẫn tìm được
     var f = norm(String(q || '').replace(/\|/g, ''));
     if (f.length < 2) return [];
     var out = [];
@@ -300,7 +332,7 @@
         : inf.indexOf(f) === 0 || bare.indexOf(f) === 0 ? 1
         : forms.some(function (x) { return x === f || x.split(' ').indexOf(f) >= 0; }) ? 2
         : inf.indexOf(f) >= 0 ? 3
-        : norm(v.m).indexOf(f) >= 0 || forms.some(function (x) { return x.indexOf(f) >= 0; }) || norm(v.ex).indexOf(f) >= 0 ? 4 : -1;
+        : norm(v.m).indexOf(f) >= 0 || noTone(v.m).indexOf(fb) >= 0 || forms.some(function (x) { return x.indexOf(f) >= 0; }) || norm(v.ex).indexOf(f) >= 0 ? 4 : -1;
       if (rank >= 0) out.push({ v: v, r: rank });
     });
     out.sort(function (a, b) { return a.r - b.r || (a.v.v < b.v.v ? -1 : 1); });
@@ -310,7 +342,7 @@
   var api = { PERSONS: PERSONS, HABEN: HABEN, SEIN: SEIN, GROUPS: GROUPS, TENSES: TENSES, ERRORS: ERRORS, KINDS: KINDS, FAST: FAST,
               norm: norm, fold: fold, parseInf: parseInf, info: info, praetForm: praetForm, regularForm: regularForm,
               irregular: irregular, classify: classify, findCloze: findCloze, stageOf: stageOf, typesFor: typesFor,
-              build: build, question: question, check: check, shuffle: shuffle, search: search };
+              build: build, again: again, tips: tips, praetNote: praetNote, question: question, check: check, shuffle: shuffle, search: search };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.TWVerb = api;
 })(this);

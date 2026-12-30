@@ -21,6 +21,7 @@
   function realmOf(view, realm) {
     if (/^(home|admin|settings|guide|notes|note|community|notif|feedback|hs|walhalla|auth|reset)-view$/.test(view || '')) return 0;
     if (/^(verbs|verb|vrv|vrv-summary)-view$/.test(view || '')) return 3;
+    if (realm === 6 || realm === 7) return 0; // Nghe, Viết chưa có bài học: không cộng giờ. Mở bài thì bỏ dòng này.
     if (realm) return realm;
     var hit = VIEWS.filter(function (v) { return v[0].test(view || ''); })[0];
     return hit ? hit[1] : 0;

@@ -185,3 +185,6 @@ const csv = G.csv(G.stats(low, [], now, {}), G.topics(low)); assert.ok(csv.start
   assert.ok(G.promptExercise(null, { codes: [cd], count: 10, kind: 'E' }).includes('BEDEUTUNG:'));
 }
 console.log('grammar: ok');
+// Tra cứu: gõ có dấu, không dấu, ä/ae/a đều ra
+assert.ok(G.finds(G.findText('Quá khứ với haben'), 'qua khu') && G.finds(G.findText('Quá khứ'), 'quá khứ') && G.finds(G.findText('für'), 'fur') && G.finds(G.findText('für'), 'fuer') && !G.finds(G.findText('für'), 'gegen'));
+console.log('grammar search ok');

@@ -30,7 +30,7 @@
       recent('reviews', 'question_type, correct, reviewed_at', 'reviewed_at', 2000),
       recent('verb_reviews', 'verb_id, mode, correct, reviewed_at', 'reviewed_at', 1000),
       recent('reading_sets', 'meta, last, created_at', 'created_at', 200, function (q) { return q.gt('tries', 0); }),
-      recent('sprechen_attempts', 'part, score, created_at', 'created_at', 200),
+      recent('sprechen_attempts', 'part, score, input, created_at', 'created_at', 200),
       recent('sentences', 'result, created_at', 'created_at', 500),
       recent('ai_answers', 'area, topic, level, correct, helped, first, created_at', 'created_at', 3000),
       count('words', function (q) { return q.in('status', ['dang_hoc', 'da_thuoc']); }),
@@ -39,7 +39,7 @@
     ]);
     var lv = {}; window.TW_VERBS.forEach(function (v) { lv[v.id] = v.lv; });
     P = N.profile({ attempts: x[0].attempts, reviews: x[1], verbs: x[2], verbLv: lv, reading: x[3], speaking: x[4], sentences: x[5], answers: x[6], partLv: function (n) { return (S.part(n) || {}).lv; } });
-    var spoken = {}; x[4].forEach(function (a) { if (a.score >= S.PASS) spoken[a.part] = 1; });
+    var spoken = {}; x[4].forEach(function (a) { if (a.score >= S.PASS && a.input !== 'text') spoken[a.part] = 1; });
     prog = [['Giáo trình Ngữ Pháp', x[0].stats.learned, 14, 'ngày'], ['Luyện nói', Object.keys(spoken).length, 21, 'phần đạt'], ['Từ đã thuộc', x[8], x[7], 'từ trong kho'], ['Động từ đã học', x[9], window.TW_VERBS.length, 'động từ']];
   }
 
@@ -56,7 +56,7 @@
   // Một mức của một kỹ năng: thanh đầy theo tỉ lệ đúng; chưa đủ câu thì ghi còn thiếu gì.
   function lvCell(l, unit) {
     var none = l.pct == null, p = none ? Math.min(100, l.n / l.need * 100) : l.pct;
-    var txt = !l.n ? 'Chưa làm' : none ? (l.n < l.need ? l.n + '/' + l.need + ' ' + unit : l.days + '/' + l.span + ' ngày') : l.pct + '%';
+    var txt = !l.n ? 'Chưa đo' : none ? (l.n < l.need ? l.n + '/' + l.need + ' ' + unit : l.days + '/' + l.span + ' ngày') : l.pct + '%';
     return '<span class="hv-l ' + l.tone + '"><span class="hs-bar" aria-hidden="true"><i class="' + l.tone + '" style="width:' + (l.n ? Math.max(4, p) : 0) + '%"></i></span><b>' + l.k + (l.tone === 'ok' ? ic('check') : '') + '</b><small>' + txt + '</small></span>';
   }
   function skillRow(s) {
@@ -87,13 +87,13 @@
   function render() {
     var weak = P.groups.filter(function (g) { return g.pct != null && g.pct < 80; }).length;
     $('hs-body').innerHTML = '<div class="hv-grid"><div>' + levelCard() + stepsCard() + '</div><div class="hv-s">' +
-      '<h2 class="h-sec">Bảy kỹ năng</h2><div class="card hv-list">' + P.skills.map(skillRow).join('') +
+      '<h2 class="h-sec">Bảy kỹ năng</h2><div class="card hv-list">' + '<p class="muted small" style="margin:10px 0 2px"><b>Chưa đo</b> không có nghĩa là bạn chưa học. App chỉ tính câu mới do bạn tự làm, không xem gợi ý hay đáp án.</p>' + P.skills.map(skillRow).join('') +
       '<div class="hv-row"><span class="hv-h"><b>Nghe</b><em>Sắp có</em></span></div></div></div><div>' +
       '<details class="card gr-card hs-how"><summary>9 nhóm ngữ pháp<small>' + (weak ? weak + ' nhóm cần luyện thêm' : 'Xem từng nhóm') + '</small>' + ic('chevron-down') + '</summary><div class="hs-list">' + P.groups.map(groupRow).join('') + '</div>' + btn('topics', 'Xem 62 chủ điểm', 'btn sec') + '</details>' +
       '<details class="card gr-card hs-how"><summary>Đã học được bao nhiêu<small>Khối lượng, không nói lên trình độ</small>' + ic('chevron-down') + '</summary><div class="hs-list">' + prog.map(function (x) { var p = x[2] ? Math.min(100, Math.round(x[1] / x[2] * 100)) : 0; return '<div class="hs-row"><span class="hs-l"><span>' + x[0] + '</span><b>' + x[1] + '/' + x[2] + ' ' + x[3] + '</b></span><span class="hs-bar" aria-hidden="true"><i class="prog" style="width:' + p + '%"></i></span></div>'; }).join('') + '</div></details>' +
       '<details class="card gr-card hs-how"><summary>Trình độ được tính thế nào?' + ic('chevron-down') + '</summary><ul>' +
       '<li>Mỗi kỹ năng đo riêng ở từng mức, bằng ' + N.RULE.win + ' câu mới nhất trong ' + N.DAYS + ' ngày.</li>' +
-      '<li>Cần ít nhất ' + N.RULE.need + ' câu, làm trong ' + N.RULE.span + ' ngày khác nhau. Phần Nói cần 3 lượt chấm trong 2 ngày.</li>' +
+      '<li>Cần ít nhất ' + N.RULE.need + ' câu, làm trong ' + N.RULE.span + ' ngày khác nhau. Phần Nói cần 3 lượt chấm bằng file ghi âm trong 2 ngày, bài gõ chữ không tính.</li>' +
       '<li><b>Vững</b> là đúng từ 80%. Làm càng ít câu thì càng phải đúng nhiều mới được công nhận.</li>' +
       '<li>Trình độ chung lấy theo kỹ năng thấp nhất trong các kỹ năng đã đo được.</li>' +
       '<li>Chỉ tính lần làm đầu tiên và câu bạn tự làm, không xem gợi ý. Riêng ôn động từ tính mọi lần ôn.</li>' +
@@ -105,10 +105,12 @@
     $('hs-body').hidden = k !== 'nl'; $('hs-journey').hidden = k !== 'hh'; $('hs-vk').hidden = k !== 'vk';
   }
   // step: { codes, lv } khi bấm từ "Luyện gì tiếp".
-  function go(k, step) {
+  async function go(k, step) {
     var x = P.skills.concat(P.groups).filter(function (y) { return y.k === k; })[0]; if (!x) return;
     if (x.area === 'lesen') return window.TWLesenUi.open();
     if (x.area === 'noi') return window.TWSprechenUi.open();
+    if (x.area === 'verb') return window.TWVerbs.open('review');
+    if (x.area === 'gram' && (step || x).codes.length) { try { if (await window.TWGrammarUi.practice((step || x).codes)) return; } catch (e) { return window.TWUi.toast(A().err(e)); } }
     window.TWNapUi.open(x.area, step ? { codes: step.codes, level: step.lv } : { codes: x.codes });
   }
   document.addEventListener('click', function (e) {
