@@ -488,13 +488,19 @@
       return '<div class="wcard' + (w.problems.length ? ' bad' : '') + '" data-i="' + i + '">' +
         '<div class="wcard-h">' + (window.TWPhoto.of(w) || '<span class="num">' + (i + 1) + '</span>') + '<b>' + esc(w.word || '(chưa có từ)') + '</b>' +
         '<button class="del" title="Bỏ từ này" aria-label="Bỏ từ này" data-remove="' + i + '">' + window.TWIcon('x') + '</button></div>' +
-        '<p class="wc-sum">' + sumHtml(w) + '</p>' +
+        '<p class="wc-sum">' + sumHtml(w) + '</p><div class="sd-v"></div>' +
         '<details class="wc-ed"' + (w.problems.length || editing.has(w) ? ' open' : '') + '><summary>Sửa</summary><div class="grid2"><div class="full"><label>Loại từ</label><select data-f="word_type">' + typeOpts + '</select></div>' +
         FIELDS.map(function (f) {
           return '<div class="' + f[2] + '"><label>' + f[1] + '</label><input data-f="' + f[0] + '" value="' + esc(w[f[0]]) + '"></div>';
         }).join('') + '</div></details>' +
         '<ul class="probs">' + probHtml(w) + '</ul></div>';
     }).join('');
+    verify(parsed.slice(), $('preview').querySelectorAll('.sd-v'));
+  }
+  // So từ sắp lưu với Kho Tageswort: khớp thì có dấu, khác thì nhắc tra lại. Không chặn lưu; mất mạng thì bỏ qua.
+  function verify(list, boxes) {
+    var sig = function (w) { return w.word + '|' + w.meaning; }, was = list.map(sig);
+    window.TWSeed.check(list).then(function (v) { list.forEach(function (w, i) { if (sig(w) === was[i]) boxes[i].innerHTML = window.TWSeed.badge(v[i]); }); }).catch(function () { /* không hiện dấu */ });
   }
   function sumHtml(w) {
     return '<b>' + esc(w.meaning || '(chưa có nghĩa)') + '</b>' + (w.word_type ? ' <small class="muted">' + esc(w.word_type) + '</small>' : '') + (w.example ? '<span lang="de">' + esc(w.example) + '</span>' : '') + (w.example_vi ? '<small class="muted">' + esc(w.example_vi) + '</small>' : '');
@@ -517,6 +523,7 @@
     card.querySelector('.wcard-h b').textContent = w.word || '(chưa có từ)';
     card.querySelector('.wc-sum').innerHTML = sumHtml(w);
     card.querySelector('.probs').innerHTML = probHtml(w);
+    verify([w], [card.querySelector('.sd-v')]);
   });
   $('preview').addEventListener('click', function (e) {
     var i = e.target.getAttribute('data-remove');

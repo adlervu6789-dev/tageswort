@@ -41,7 +41,7 @@
   async function open() {
     A.show('seed-view');
     byLevel = {}; picked = {}; topic = ''; type = ''; shown = 60; ready = null;
-    $('sd-q').value = ''; $('sd-done').hidden = true; $('sd-admin').hidden = true; A.say('sd-msg', '');
+    $('sd-q').value = ''; $('sd-done').hidden = $('sd-admin').hidden = $('sd-form').hidden = true; $('sd-edit').checked = false; A.say('sd-g-msg', ''); A.say('sd-msg', '');
     A.isAdmin().then(function (on) { $('sd-admin').hidden = !on; }).catch(function () { /* mất mạng: không hiện ô nạp */ });
     return load(true);
   }
@@ -72,14 +72,14 @@
     paintBar();
     if (ready === null) { box.innerHTML = '<p class="muted">Đang mở kho…</p>'; return; }
     if (!ready) { box.innerHTML = '<button type="button" class="btn sec" data-sd="retry">Thử lại</button>'; return; }
-    var l = list();
+    var l = list(), ed = !$('sd-admin').hidden && $('sd-edit').checked;
     if (!l.length) {
       box.innerHTML = '<div class="card mg-empty">' + window.TWGarden.plant('seed') + '<p>' + (!all.length ? 'Kho ' + level + ' đang được chuẩn bị. Bạn thử bậc khác hoặc quay lại sau nhé.' : 'Không có từ nào khớp trong bậc ' + level + '. Bạn thử bậc khác nhé.') + '</p></div>';
       return;
     }
     box.innerHTML = '<div class="list sd-list">' + l.slice(0, shown).map(function (s) {
       var on = !!picked[s.id];
-      return '<button type="button" class="li" ' + (s.has ? 'disabled' : 'data-sd-pick="' + s.id + '" aria-pressed="' + on + '"') + '><i class="sd-ck">' + ic('check') + '</i><span class="li-t"><b lang="de">' + esc(s.show.replace('|', '')) + ' ' + window.TWUi.tag(s.word_type) + '</b><small class="sd-m">' + esc(s.meaning) + '</small><small lang="de">' + esc(s.example) + '</small></span>' +
+      return '<button type="button" class="li" ' + (ed ? 'data-sd-edit="' + s.id + '"' : s.has ? 'disabled' : 'data-sd-pick="' + s.id + '" aria-pressed="' + on + '"') + '><i class="sd-ck">' + ic(ed ? 'pencil' : 'check') + '</i><span class="li-t"><b lang="de">' + esc(s.show.replace('|', '')) + ' ' + window.TWUi.tag(s.word_type) + '</b><small class="sd-m">' + esc(s.meaning) + '</small><small lang="de">' + esc(s.example) + '</small></span>' +
         (s.has ? '<span class="tag' + (s.has === 'garden' ? ' green">Trong vườn' : '">Trong túi') + '</span>' : '') + '</button>';
     }).join('') + '</div>' + (l.length > shown ? '<button type="button" class="btn sec" data-sd="more">Xem thêm ' + Math.min(60, l.length - shown) + ' từ</button>' : '');
   }
@@ -173,6 +173,7 @@
       if (picked[v]) delete picked[v]; else picked[v] = 1;
       b.setAttribute('aria-pressed', !!picked[v]); return paintBar();
     }
+    if ((v = b.getAttribute('data-sd-edit'))) return edit(v);
     if ((v = b.getAttribute('data-sd-level'))) {
       if (busy || v === level) return;
       level = v; topic = ''; type = ''; shown = 60; A.say('sd-msg', '');
@@ -195,5 +196,89 @@
   $('sd-load').onclick = loadFile;
   $('sd-back').onclick = function () { A.home(); };
 
-  window.TWSeed = { open: open };
+  // ---------- Quản trị viên thêm, sửa từng từ ----------
+  var MAP = { tu: 'word', loai_tu: 'word_type', mao_tu: 'article', so_nhieu: 'plural', dang_dong_tu: 'verb_forms', gioi_tu_cach: 'prep_kasus', ipa: 'ipa', trinh_do: 'level', nghia_vi: 'meaning', nghia_khac: 'meanings', vi_du_de: 'example', vi_du_vi: 'example_vi', chu_de: 'topic', nguon: 'source', ghi_chu: 'note' };
+  var LABEL = { tu: 'Từ (không kèm mạo từ)', loai_tu: 'Loại từ', mao_tu: 'Mạo từ', so_nhieu: 'Số nhiều', dang_dong_tu: 'Dạng động từ (ruft an, rief an, hat angerufen)', gioi_tu_cach: 'Giới từ + Kasus', ipa: 'IPA', trinh_do: 'Trình độ', nghia_vi: 'Nghĩa chính', nghia_khac: 'Nghĩa khác (ngăn bằng ;)', vi_du_de: 'Câu ví dụ', vi_du_vi: 'Bản dịch câu ví dụ', chu_de: 'Chủ đề', nguon: 'Nguồn', ghi_chu: 'Ghi chú' };
+  var form = null; // { id: từ đang sửa, fb: góp ý đang duyệt }
+  function setForm(row, ctx) {
+    form = ctx; A.say('sd-f-msg', '');
+    $('sd-f-t').textContent = ctx.id ? 'Sửa từ trong kho' : 'Thêm từ vào kho';
+    $('sd-f-in').innerHTML = C.COLS.map(function (c) {
+      var v = row[MAP[c]], opts = c === 'loai_tu' ? C.TYPES : c === 'trinh_do' ? OPEN : null;
+      v = Array.isArray(v) ? v.join('; ') : v || '';
+      return '<label for="sf-' + c + '">' + esc(LABEL[c]) + '</label>' + (opts ? '<select id="sf-' + c + '">' + opts.map(function (o) { return '<option' + (o === v ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select>'
+        : '<input id="sf-' + c + '" value="' + esc(v) + '"' + (c === 'chu_de' ? ' list="sd-f-topics"' : '') + ' autocomplete="off">');
+    }).join('') + '<datalist id="sd-f-topics">' + (byLevel[level] || []).map(function (s) { return s.topic; }).filter(function (t, i, a) { return t && a.indexOf(t) === i; }).map(function (t) { return '<option value="' + esc(t) + '">'; }).join('') + '</datalist>';
+    $('sd-form').hidden = false; $('sd-form').scrollIntoView({ block: 'start' });
+  }
+  function closeForm() { form = null; $('sd-form').hidden = true; }
+  async function edit(id) {
+    A.say('sd-msg', '');
+    var r = await A.db().from('seed_words').select('*').eq('id', id).maybeSingle();
+    if (r.error || !r.data) return A.say('sd-msg', r.error ? A.err(r.error) : 'Không tìm thấy từ này.');
+    setForm(r.data, { id: id });
+  }
+  async function saveForm() {
+    if (busy || !form) return;
+    var got = C.read([{ name: 'Từ', rows: [C.COLS, C.COLS.map(function (c) { return $('sf-' + c).value; })] }]);
+    if (!got.words.length) return A.say('sd-f-msg', got.bad.length ? 'Chưa lưu được: ' + got.bad[0].why + '.' : 'Chưa có nội dung.');
+    var row = Object.assign({ updated_at: new Date().toISOString() }, got.words[0]), t = A.db().from('seed_words'), ctx = form;
+    busy = true; $('sd-f-save').disabled = true;
+    try {
+      var r = await (ctx.id ? t.update(row).eq('id', ctx.id) : t.insert(row)).select('id');
+      if (r.error) throw r.error;
+      if (!r.data || !r.data.length) throw new Error('Tài khoản này không có quyền sửa kho.');
+      if (ctx.fb) { var f = await A.db().from('feedback').update({ status: 'xong' }).eq('id', ctx.fb); if (f.error) window.TWUi.toast('Đã lưu từ, nhưng chưa đánh dấu xong đóng góp'); }
+      closeForm(); byLevel = {}; level = row.level; topic = type = ''; $('sd-q').value = row.word;
+      await load(false); window.TWUi.toast('Đã lưu "' + row.word + '" vào kho'); window.scrollTo(0, 0);
+    } catch (e) { A.say('sd-f-msg', e.code === '23505' ? 'Kho đã có từ này với cùng loại từ và mạo từ.' : e.code || !e.message ? A.err(e) : e.message); }
+    busy = false; $('sd-f-save').disabled = false; paintBar();
+  }
+  $('sd-new').onclick = function () { setForm({ level: level, word_type: 'Nomen' }, {}); };
+  $('sd-f-save').onclick = saveForm;
+  $('sd-f-no').onclick = closeForm;
+  $('sd-edit').addEventListener('change', function () { picked = {}; paintList(); });
+
+  // ---------- Người học đóng góp từ: vào hộp thư Góp ý, quản trị viên duyệt rồi mới có trong kho ----------
+  var PAGE = 'kho-tageswort';
+  function giveReady() { $('sd-g-send').disabled = busy || !$('sd-g-word').value.trim() || !$('sd-g-mean').value.trim(); }
+  async function give() {
+    var w = $('sd-g-word').value.trim(), m = $('sd-g-mean').value.trim(); if (busy || !w || !m) return;
+    busy = true; giveReady();
+    var r = await A.db().from('feedback').insert({ kind: 'khac', page: PAGE, body: w + '\n' + m });
+    busy = false;
+    if (r.error) A.say('sd-g-msg', A.err(r.error));
+    else { $('sd-g-word').value = $('sd-g-mean').value = ''; A.say('sd-g-msg', 'Cảm ơn bạn! Tageswort sẽ kiểm tra rồi thêm vào kho. Bạn xem trạng thái ở Cài đặt, mục Góp ý.', true); }
+    giveReady();
+  }
+  $('sd-g-word').addEventListener('input', giveReady); $('sd-g-mean').addEventListener('input', giveReady);
+  $('sd-g-send').onclick = give;
+  // Mở kho với ô đóng góp điền sẵn (từ trang chi tiết từ).
+  async function contribute(word, meaning) {
+    await open();
+    $('sd-give').open = true; $('sd-g-word').value = word; $('sd-g-mean').value = meaning; giveReady(); $('sd-give').scrollIntoView({ block: 'center' });
+  }
+  // Quản trị viên duyệt một đóng góp: mở biểu mẫu điền sẵn.
+  async function review(body, fb) {
+    var p = String(body).split('\n'), w = p[0].trim(), art = (/^(der|die|das)\s+/i.exec(w) || [])[1] || '';
+    await open();
+    setForm({ word: w.replace(/^(der|die|das)\s+/i, '').split(',')[0].trim(), article: art.toLowerCase(), word_type: art ? 'Nomen' : 'Verb', level: level, meaning: p.slice(1).join(' ').trim(), source: 'Người học đóng góp' }, { fb: fb });
+  }
+
+  // ---------- Đối chiếu từ của người học với kho ----------
+  async function check(list) {
+    var want = []; list.forEach(function (w) { C.spellings(w.word).forEach(function (x) { if (want.indexOf(x) < 0) want.push(x); }); });
+    var seeds = [];
+    for (var i = 0; i < want.length; i += 80) {
+      var r = await A.db().from('seed_words').select(COLS).in('word', want.slice(i, i + 80)); if (r.error) throw r.error;
+      seeds = seeds.concat(r.data || []);
+    }
+    return list.map(function (w) { return C.verdict(w, seeds); });
+  }
+  function badge(v) {
+    if (v.state === 'ok') return '<span class="tag c-blue sd-ok">' + ic('badge-check') + 'Đã xác thực</span>';
+    return v.state === 'diff' ? '<span class="sd-diff"><b>Khác Kho Tageswort.</b> ' + esc(v.why.join('. ')) + '. Bạn tra lại từ này nhé.</span>' : '';
+  }
+
+  window.TWSeed = { open: open, check: check, badge: badge, contribute: contribute, review: review, PAGE: PAGE };
 })();

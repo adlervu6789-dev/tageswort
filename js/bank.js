@@ -160,7 +160,7 @@
     var h = '<div class="card" style="padding:18px 16px">' + (w.photo_path ? window.TWPhoto.big(w.photo_path, w.meaning) : '') + '<div class="wd-head"><h1 class="lt" style="font-size:30px">' + artWord(w.word) + '</h1>' +
       '<button type="button" class="icon-btn" data-say="' + esc(base) + '" aria-label="Nghe">' + I('volume-2') + '</button></div>' +
       '<div class="wd-tags">' + (w.word_type ? window.TWUi.tag(w.word_type) + ' ' : '') + statusTag(w, st) +
-      (w.ipa ? ' <span class="muted small">' + esc(w.ipa) + '</span>' : '') + '</div>' +
+      (w.ipa ? ' <span class="muted small">' + esc(w.ipa) + '</span>' : '') + '</div><div class="sd-v" id="wd-seed"></div>' +
       '<div class="wd-mean">' + esc(w.meaning) + '</div>' +
       (w.prep_kasus ? '<div class="muted small">Giới từ + Kasus: <b style="color:var(--text)">' + esc(w.prep_kasus) + '</b></div>' : '') +
       (w.example ? '<div class="wd-ex"><div>' + esc(w.example) + '<div class="muted small">' + esc(w.example_vi || '') + '</div></div>' +
@@ -210,6 +210,11 @@
       field('we-prep', 'Giới từ + Kasus', w.prep_kasus) + field('we-ex', 'Câu mẫu', w.example) + field('we-exvi', 'Nghĩa câu mẫu', w.example_vi) +
       '<button class="btn" id="we-save" type="button" style="margin-top:14px">Lưu thay đổi</button></div></details>';
     $('wd-body').innerHTML = h;
+    // Đối chiếu với Kho Tageswort; lỗi mạng thì bỏ qua, không cản xem từ.
+    window.TWSeed.check([w]).then(function (v) {
+      if (current !== w || !$('wd-seed')) return;
+      $('wd-seed').innerHTML = window.TWSeed.badge(v[0]) || '<span class="muted small">Chưa có trong Kho Tageswort.</span> <button type="button" class="link small" id="wd-give">Đóng góp từ này</button>';
+    }).catch(function () { /* mất mạng: không hiện dấu */ });
   }
   function cell(v, l) { return '<div class="stat"><b>' + esc(v) + '</b><span>' + esc(l) + '</span></div>'; }
   function field(id, l, v) { return '<label for="' + id + '">' + esc(l) + '</label><input id="' + id + '" value="' + esc(v || '') + '">'; }
@@ -261,6 +266,7 @@
       } catch (err) { rl.disabled = false; window.TWUi.toast(A.err(err)); }
       return;
     }
+    if (e.target.id === 'wd-give' && current) return window.TWSeed.contribute(current.word, current.meaning);
     if (e.target.id === 'wd-relearn' && current) {
       e.target.disabled = true;
       try { await relearn(current); await detail(current.id); window.TWUi.haptic('ok'); window.TWUi.toast('Đã đưa vào danh sách ôn hôm nay'); }

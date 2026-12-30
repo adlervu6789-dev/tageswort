@@ -80,6 +80,44 @@
     });
   }
 
-  var api = { COLS: COLS, LEVELS: LEVELS, read: read, show: show, toRow: toRow, filter: filter, pluralEnd: pluralEnd };
+  // ---------- So một từ của người học với kho (kho là chuẩn chung) ----------
+  function base(w) { return clean(String(w || '').split(',')[0]).replace(/\|/g, '').replace(/\[.*?\]|\(.*?\)/g, '').replace(/^(der|die|das)\s+/i, '').replace(/^sich\s+/i, '').replace(/\s+/g, ' ').trim(); }
+  // Các cách viết cần tra trong kho cho một từ.
+  function spellings(w) {
+    var b = base(w); if (!b) return [];
+    return [b, b.charAt(0).toUpperCase() + b.slice(1), b.toLowerCase(), 'sich ' + b.toLowerCase()].filter(function (x, i, a) { return a.indexOf(x) === i; });
+  }
+  function senses(s) {
+    return clean(s).toLowerCase().split(/[,;/()]+/).map(function (x) {
+      x = clean(x.replace(/[.!?"“”…]/g, ' ')); return x.replace(/^((sự|cái|chiếc|con|việc|cuộc)\s+)+(?=\S)/, '');
+    }).filter(Boolean);
+  }
+  // Hai cách dịch được coi là khớp khi một nghĩa nằm trọn trong nghĩa kia hoặc chung ít nhất nửa số tiếng.
+  function near(a, b) {
+    if ((' ' + a + ' ').indexOf(' ' + b + ' ') >= 0 || (' ' + b + ' ').indexOf(' ' + a + ' ') >= 0) return true;
+    var x = a.split(' '), y = b.split(' '), n = x.filter(function (t) { return y.indexOf(t) >= 0; }).length;
+    return n * 2 >= Math.min(x.length, y.length) && n > 0;
+  }
+  function plur(w) { var m = /,\s*([^,(]*)/.exec(String(w || '')); return m ? m[1].replace(/^die\s+/, '').replace(/[^a-zäöüß]/gi, '').toLowerCase() : ''; }
+  // Trả về { state: 'ok' | 'diff' | 'none', why: [câu], hit: từ trong kho }.
+  function verdict(w, seeds) {
+    var b = base(w.word).toLowerCase(), art = (/^(der|die|das)\s/i.exec(clean(w.word)) || [])[1], noun = !!art || w.word_type === 'Nomen';
+    var same = seeds.filter(function (s) { return base(s.word).toLowerCase() === b && (s.word_type === 'Nomen') === noun; });
+    if (!b || !same.length) return { state: 'none', why: [], hit: null };
+    var arts = function (s) { return s.article ? s.article.split('/') : ['die']; };
+    var byArt = noun ? same.filter(function (s) { return art && arts(s).indexOf(art.toLowerCase()) >= 0; }) : same;
+    if (!byArt.length) return { state: 'diff', why: ['Mạo từ: kho ghi ' + same.map(function (s) { return arts(s).join('/') + ' ' + s.word; }).join(', ')], hit: same[0] };
+    var mine = senses(w.meaning), hit = byArt.filter(function (s) {
+      var std = senses([s.meaning].concat(s.meanings || []).join(';'));
+      return mine.some(function (m) { return std.some(function (t) { return near(m, t); }); });
+    })[0], why = [];
+    if (!hit) why.push('Nghĩa: kho ghi ' + byArt.map(function (s) { return '"' + s.meaning + '"'; }).join(', '));
+    var s0 = hit || byArt[0], p = plur(w.word), q = plur(show(s0));
+    if (noun && s0.article && p && p !== 'pl' && q && p.slice(-q.length) !== q && q.slice(-p.length) !== p) why.push('Số nhiều: kho ghi ' + s0.plural);
+    if (noun && base(w.word).charAt(0) !== s0.word.charAt(0)) why.push('Chính tả: kho ghi ' + s0.word);
+    return { state: why.length ? 'diff' : 'ok', why: why, hit: s0 };
+  }
+
+  var api = { spellings: spellings, verdict: verdict, TYPES: TYPES, COLS: COLS, LEVELS: LEVELS, read: read, show: show, toRow: toRow, filter: filter, pluralEnd: pluralEnd };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.TWSeedCore = api;
 })(typeof window !== 'undefined' ? window : this);

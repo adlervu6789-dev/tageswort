@@ -17,15 +17,17 @@
     return p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
   }
   function item(f, adm) {
+    var seed = f.page === window.TWSeed.PAGE; // đóng góp từ cho Kho Tageswort
     var who = adm ? (f.user_id === me() ? 'Bạn' : 'Người dùng ' + f.user_id.slice(0, 4).toUpperCase()) + ' · ' : '';
     var acts = adm
       ? '<div class="fb-acts">' +
+          (seed && f.status !== 'xong' ? '<button type="button" class="btn sm" data-fb-seed="' + f.id + '">Kiểm tra, thêm vào kho</button>' : '') +
           (f.status === 'moi' ? '<button type="button" class="btn sec sm" data-fb-set="da_xem" data-id="' + f.id + '">Đã xem</button>' : '') +
           (f.status !== 'xong' ? '<button type="button" class="btn sec sm" data-fb-set="xong" data-id="' + f.id + '"><svg class="ic"><use href="#i-check"/></svg>Xong</button>'
                                : '<button type="button" class="btn sec sm" data-fb-set="da_xem" data-id="' + f.id + '">Mở lại</button>') +
           '<button type="button" class="btn sec sm danger-t" data-fb-del="' + f.id + '"><svg class="ic"><use href="#i-trash-2"/></svg>Xoá</button></div>'
       : '';
-    return '<div class="fb-item card"><div class="row small"><span class="tag ' + KIND_C[f.kind] + '">' + KIND[f.kind] + '</span>' +
+    return '<div class="fb-item card"><div class="row small"><span class="tag ' + KIND_C[f.kind] + '">' + (seed ? 'Từ cho kho' : KIND[f.kind]) + '</span>' +
       '<span class="muted sp">' + esc(who + fmt(f.created_at)) + '</span><span class="tag ' + STATUS_C[f.status] + '">' + STATUS[f.status] + '</span></div>' +
       '<p class="fb-text">' + esc(f.body) + '</p>' + acts + '</div>';
   }
@@ -46,7 +48,7 @@
 
   async function load() {
     admin = await A.isAdmin();
-    var r = await db().from('feedback').select('id,user_id,kind,body,status,created_at').order('created_at', { ascending: false }).limit(300);
+    var r = await db().from('feedback').select('id,user_id,kind,body,page,status,created_at').order('created_at', { ascending: false }).limit(300);
     if (r.error) throw r.error;
     all = r.data || [];
   }
@@ -94,6 +96,8 @@
     paint();
   });
   $('feedback-view').addEventListener('click', async function (e) {
+    var sd = e.target.closest('[data-fb-seed]'), one = sd && all.filter(function (f) { return f.id === sd.getAttribute('data-fb-seed'); })[0];
+    if (one) return window.TWSeed.review(one.body, one.id);
     var s = e.target.closest('[data-fb-set]'), d = e.target.closest('[data-fb-del]');
     if (s) {
       var id = s.getAttribute('data-id'), st = s.getAttribute('data-fb-set');

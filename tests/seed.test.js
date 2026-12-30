@@ -47,4 +47,10 @@ const eltern = C.toRow(read(row({ tu: 'Eltern', mao_tu: '', so_nhieu: 'die Elter
 const list = [Object.assign({ has: '' }, seed), { word: 'Käse', meaning: 'phô mai', meanings: ['pho mát'], topic: 'Ăn uống', has: 'bag' }], f = o => C.filter(list, o).map(x => x.word);
 assert.deepStrictEqual(f({ q: 'cuoc hen' }), ['Termin']); assert.deepStrictEqual(f({ q: 'der term' }), ['Termin']); assert.deepStrictEqual(f({ q: 'kase' }), ['Käse']);
 assert.deepStrictEqual(f({ topic: 'Ăn uống' }), ['Käse']); assert.deepStrictEqual(f({ fresh: true }), ['Termin']); assert.strictEqual(f({}).length, 2);
+// So từ của người học với kho: khớp, khác mạo từ, số nhiều, nghĩa, chưa có.
+const V = (word, meaning, word_type) => C.verdict({ word, meaning, word_type }, [seed]);
+assert.strictEqual(V('der Termin, -e', 'một cuộc hẹn').state, 'ok'); assert.strictEqual(V('das Quatsch', 'x').state, 'none'); assert.strictEqual(V('terminieren', 'x').state, 'none');
+assert(/Mạo từ/.test(V('die Termin', 'cuộc hẹn').why[0])); assert(/Số nhiều/.test(V('der Termin, -en', 'cuộc hẹn').why[0])); assert(/Nghĩa/.test(V('der Termin', 'con mèo').why[0]));
+assert.deepStrictEqual(C.spellings('sich an|melden'), ['anmelden', 'Anmelden', 'sich anmelden']);
+assert.strictEqual(C.verdict(C.toRow(seed), [seed]).state, 'ok');
 console.log('seed: OK');
