@@ -123,22 +123,31 @@
     if (r.error) throw r.error;
   }
 
+  // Lưu ảnh JPEG đã cắt làm ảnh đại diện rồi xoá ảnh cũ.
+  async function saveAvatar(blob) {
+    var old = paths[me()], path = me() + '/' + Date.now().toString(36) + '.jpg';
+    var up = await db().storage.from(BUCKET).upload(path, blob, { contentType: 'image/jpeg', upsert: true });
+    if (up.error) throw up.error;
+    await save({ avatar_path: path });
+    if (old && old !== path) db().storage.from(BUCKET).remove([old]);
+    delete urls[path];
+    await loadMine();
+  }
+  async function saveName(n) {
+    await save({ nickname: n || null });
+    names[me()] = n;
+    paintSettings(); paintMe();
+  }
+  function mine() { var p = paths[me()]; return { name: names[me()] || '', path: p || '', url: fresh(p) ? urls[p] : '' }; }
+
   $('pf-pick').onclick = function () { $('pf-file').click(); };
   $('pf-file').onchange = async function () {
     var f = this.files && this.files[0]; this.value = '';
     if (!f) return;
     A.say('pf-msg', 'Đang tải ảnh lên…', true);
     $('pf-pick').disabled = true;
-    var old = paths[me()];
     try {
-      var b = await crop(f);
-      var path = me() + '/' + Date.now().toString(36) + '.jpg';
-      var up = await db().storage.from(BUCKET).upload(path, b, { contentType: 'image/jpeg', upsert: true });
-      if (up.error) throw up.error;
-      await save({ avatar_path: path });
-      if (old && old !== path) db().storage.from(BUCKET).remove([old]);
-      delete urls[path];
-      await loadMine();
+      await saveAvatar(await crop(f));
       A.say('pf-msg', 'Đã đổi ảnh đại diện.', true);
     } catch (e) { A.say('pf-msg', A.err(e)); }
     $('pf-pick').disabled = false;
@@ -155,15 +164,23 @@
   };
 
   $('pf-nick-save').onclick = async function () {
-    var n = $('pf-nick').value.trim();
+    var n = window.TWFirst.clean($('pf-nick').value), s;
+    $('pf-sug').innerHTML = '';
     try {
       if (n && (n.length < 2 || n.length > 24)) throw new Error('Tên hiển thị dài 2–24 ký tự.');
-      await save({ nickname: n || null });
-      names[me()] = n;
-      paintSettings(); paintMe();
+      if (n && (s = await window.TWFirst.clash(n))) {
+        $('pf-sug').innerHTML = window.TWFirst.sugHtml(s);
+        return A.say('pf-msg', 'Tên ' + n + ' đã có người dùng. Bạn chọn một tên còn trống bên trên, hoặc gõ tên khác.');
+      }
+      await saveName(n);
       A.say('pf-msg', 'Đã lưu tên hiển thị.', true);
     } catch (e) { A.say('pf-msg', A.err(e)); }
   };
 
-  window.TWProfile = { av: av, fetch: fetch, loadMine: loadMine, paintMe: paintMe, paintSettings: paintSettings };
+  $('pf-sug').onclick = function (e) {
+    var b = e.target.closest('[data-use]'); if (!b) return;
+    $('pf-nick').value = b.getAttribute('data-use'); $('pf-nick-save').click();
+  };
+
+  window.TWProfile = { mine: mine, crop: crop, saveAvatar: saveAvatar, saveName: saveName, av: av, fetch: fetch, loadMine: loadMine, paintMe: paintMe, paintSettings: paintSettings };
 })();

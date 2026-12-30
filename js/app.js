@@ -171,6 +171,7 @@
       var due = await db.from('words').select('id', { count: 'exact', head: true }).neq('status', 'moi').lte('due_date', today);
       if (due.error) throw due.error;
       $('stat-words').textContent = all.count || 0;
+      window.TWFirst.count(all.count || 0);
       $('stat-due').textContent = due.count || 0;
       $('rl-due-1').textContent = due.count ? due.count + ' từ cần ôn hôm nay' : 'Gieo từ mới, chăm cho cây lớn';
       $('rl-due-1').classList.toggle('due', !!due.count);
@@ -711,9 +712,11 @@
       try { known = localStorage.getItem('tw_owner_' + uid); } catch (e) { /* bỏ qua */ }
       setOwner(known === '1');
       loadHome();
+      if (asAdmin()) window.TWFirst.close(); else window.TWFirst.check(); // tài khoản mới: đặt tên, chọn avatar, hướng dẫn, Lữ Khách
       checkOwner().then(function (on) {
         if (!session || session.user.id !== uid || on === owner) return;
         setOwner(on);
+        if (asAdmin()) window.TWFirst.close(); // chủ app ở vai trò Admin không qua phần làm quen
         if (!$('home-view').classList.contains('hidden')) refresh();
       }).catch(function () { /* mất mạng: giữ kết quả lần trước */ });
     }

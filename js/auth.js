@@ -140,7 +140,7 @@
     // Gọi ra ngoài callback để tránh khoá phiên của thư viện.
     setTimeout(function () {
       if (session) loadHome(session); else {
-        window.twShow('auth-view');
+        window.TWFirst.close(); window.twShow('auth-view');
         if (linkError) {
           say('auth-msg', 'Link trong email đã hết hạn hoặc đã được dùng. Nếu bạn vừa xác nhận email, hãy thử đăng nhập.');
           linkError = null;
