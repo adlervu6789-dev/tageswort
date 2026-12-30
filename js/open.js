@@ -13,6 +13,8 @@
     { n: 6, at: '2027-01-20T09:00:00+07:00', ready: false },
     { n: 9, at: '2027-01-25T09:00:00+07:00', ready: true }
   ];
+  // Thứ tự hiện chín giới ở mọi nơi: theo trình tự ra mắt. Đổi lịch thì xếp lại cả các ô .htile trong index.html (tests/open.test.js kiểm tra).
+  var ORDER = OPEN.concat(PLAN.map(function (p) { return p.n; }));
   var NAMES = ['Midgard (từ vựng)', 'Svartalfheim (ngữ pháp)', 'Jötunheim (động từ)', 'Hel (sổ lỗi)', 'Alfheim (đọc)', 'Niflheim (nghe)', 'Vanaheim (viết)', 'Muspelheim (nói)', 'Asgard (luyện thi)'];
   function plan(n) { return PLAN.filter(function (p) { return p.n === n; })[0]; }
   function come(p, now) { return (now || Date.now()) >= Date.parse(p.at); }
@@ -35,7 +37,7 @@
     var w = when(n); root.TWUi.toast(NAMES[n - 1] + (w ? ' mở lúc ' + w.full : ' sắp mở'));
     return false;
   }
-  function names(open) { return NAMES.filter(function (x, i) { return pub(i + 1) === open; }).join(', '); }
+  function names(open) { return ORDER.filter(function (n) { return pub(n) === open; }).map(function (n) { return NAMES[n - 1]; }).join(', '); }
   // Vẽ lại khi đăng nhập. Ô ở Trang chủ, và các đoạn chữ gắn data-when-open="5 9" (hiện khi có giới mở) hoặc data-when-locked (hiện khi tất cả còn khoá).
   function paint() {
     document.querySelectorAll('.htile[data-realm]').forEach(function (b) {
@@ -61,7 +63,7 @@
     var old = state();
     setInterval(function () { var s = state(); if (s === old) return; old = s; paint(); if (root.TWJourney) root.TWJourney.view(); }, 30000);
   }
-  var api = { OPEN: OPEN, PLAN: PLAN, NAMES: NAMES, pub: pub, when: when, label: label, is: is, any: any, guard: guard, paint: paint };
+  var api = { OPEN: OPEN, PLAN: PLAN, ORDER: ORDER, NAMES: NAMES, pub: pub, when: when, label: label, is: is, any: any, guard: guard, paint: paint };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   root.TWOpen = api;
   paint(); watch();

@@ -40,10 +40,10 @@
     { name: 'Asgard', seal: 'Giáo Gungnir', b: ['Idun', 'Týr', 'Frigg', 'Thor', 'Odin'] }
   ];
   var ART = [1, 2, 3, 4, 5, 6, 7, 8, 9]; // Các giới đã có tranh huy hiệu, giới còn lại hiện biểu tượng tạm.
-  var GROUPS = [{ k: 'f', name: 'Nền tảng', r: [1, 2, 3, 4] }, { k: 's', name: 'Kỹ năng', r: [5, 6, 7, 8] }, { k: 'e', name: 'Luyện thi', r: [9] }];
+  var OPEN = typeof module !== 'undefined' && module.exports ? require('./open.js') : root.TWOpen; // giới nào đang mở
+  var GROUPS = [{ k: 'f', name: 'Nền tảng', r: [1, 2, 3, 4] }, { k: 's', name: 'Kỹ năng', r: OPEN.ORDER.filter(function (n) { return n > 4 && n < 9; }) }, { k: 'e', name: 'Luyện thi', r: [9] }];
   // Tổng huy hiệu cần có cho từng danh hiệu, giống hàm journey_needs trên máy chủ (máy chủ quyết định, đây chỉ để hiện).
   var NEEDS = [[0, 0, 0, 0], [4, 0, 0, 0], [8, 4, 0, 0], [12, 8, 0, 0], [16, 12, 2, 1], [20, 16, 4, 4], [20, 20, 5, 4, true]].map(function (x) { return { f: x[0], s: x[1], e: x[2], weeks: x[3], final: !!x[4] }; });
-  var OPEN = typeof module !== 'undefined' && module.exports ? require('./open.js') : root.TWOpen; // giới nào đang mở
   function soon(k) { return OPEN.any(GROUPS.filter(function (g) { return g.k === k; })[0].r) ? '' : ' (sắp mở)'; } // cả nhóm còn khoá
   function title(n) { return TITLES[n - 1] || TITLES[0]; }
   function start(n) { return MEANS[n - 1][1]; }
@@ -269,7 +269,7 @@
     var top = rows.filter(function (x) { return x.pos <= 3; }), rest = rows.filter(function (x) { return x.pos > 3; }), mineRow = rows.some(function (x) { return x.me; });
     return podium(top) + (rest.length ? '<div class="wh-h"><h2>Bảng xếp hạng</h2>' + (mineRow ? '<button type="button" id="wh-find">' + ic('arrow-down') + 'Vị trí của bạn</button>' : '') + '</div>' : '') + table(rest) +
       (mineRow || A().isOwner() ? '' : '<p class="muted small jw-m">Bạn sẽ có tên ở đây khi nhận huy hiệu đầu tiên.</p>') +
-      '<h2 class="wh-line wh-nine"><span>Chín Ấn</span></h2><div class="wh-seals">' + REALMS.map(function (r, i) { return '<img src="' + sealSrc(i + 1, 192) + '" width="58" height="58" alt="' + esc(r.seal) + '" loading="lazy">'; }).join('') + '</div>';
+      '<h2 class="wh-line wh-nine"><span>Chín Ấn</span></h2><div class="wh-seals">' + OPEN.ORDER.map(function (n) { return '<img src="' + sealSrc(n, 192) + '" width="58" height="58" alt="' + esc(REALMS[n - 1].seal) + '" loading="lazy">'; }).join('') + '</div>';
   }
   function emptyHall() {
     return '<div class="wh-empty"><img src="img/cuu-gioi/ghe-trong-640.webp" width="245" height="245" alt=""><p>Một chỗ ngồi đang chờ bạn<br>tại Walhalla.</p><button type="button" class="btn" id="wh-home">Về ' + (A().fromAdmin() ? 'Quản trị' : 'Cửu Giới') + '</button></div>';
