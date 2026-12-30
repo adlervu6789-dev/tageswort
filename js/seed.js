@@ -60,6 +60,10 @@
     var all = byLevel[level] || [], topics = all.map(function (s) { return s.topic; }).filter(function (t, i, a) { return t && a.indexOf(t) === i; }).sort(function (a, b) { return a === 'Khác' ? 1 : b === 'Khác' ? -1 : a.localeCompare(b, 'vi'); });
     $('sd-tools').hidden = !ready || !all.length;
     $('sd-count').textContent = ready && all.length ? all.length + ' từ ' + level : '';
+    // Nút chỉ hiện khi bậc này có từ người học đã lấy, và nói rõ sẽ ẩn bao nhiêu từ nào.
+    var bag = all.filter(function (s) { return s.has === 'bag'; }).length, gard = all.filter(function (s) { return s.has === 'garden'; }).length;
+    $('sd-fresh-row').hidden = !bag && !gard;
+    $('sd-fresh-n').textContent = 'Ẩn ' + [bag ? bag + ' từ trong túi' : '', gard ? gard + ' từ trong vườn' : ''].filter(Boolean).join(', ');
     $('sd-topics').hidden = topics.length < 2;
     $('sd-topics').innerHTML = [''].concat(topics).map(function (t) { return '<button type="button" class="chip' + (t === topic ? ' on' : '') + '" data-sd-topic="' + esc(t) + '" aria-pressed="' + (t === topic) + '">' + esc(t || 'Mọi chủ đề') + '</button>'; }).join('');
     var types = ['Nomen', 'Verb', 'Adjektiv', 'Adverb', 'Präposition', 'Konjunktion', 'Andere'].filter(function (t) { return all.some(function (s) { return s.word_type === t; }); });
@@ -116,7 +120,7 @@
       window.TWGarden.setQueue(bag); A.recheck();
       window.TWUi.haptic('ok'); window.scrollTo(0, 0);
     } catch (e) { A.say('sd-msg', A.err(e)); window.scrollTo(0, 0); }
-    busy = false; paintList();
+    busy = false; paint();
   }
 
   // ---------- Quản trị viên: nạp file từ ----------
