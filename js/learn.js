@@ -179,9 +179,9 @@
 
   // ---------- Hai cách đặt câu ----------
   // 'goi_y': dịch một câu tiếng Việt. Câu lấy từ gợi ý của AI; từ không có gợi ý (như từ Kho Tageswort) thì dùng bản dịch câu ví dụ và che câu tiếng Đức.
-  // 'rieng': tự viết câu của mình. App nhớ lựa chọn trên máy này.
+  // 'rieng' (mặc định): tự viết câu của mình. App nhớ lựa chọn trên máy này.
   var ASK = 'tw_ask', exOpen = false;
-  function askMode() { try { return localStorage.getItem(ASK) === 'rieng' ? 'rieng' : 'goi_y'; } catch (e) { return 'goi_y'; } }
+  function askMode() { try { return localStorage.getItem(ASK) === 'goi_y' ? 'goi_y' : 'rieng'; } catch (e) { return 'rieng'; } }
   function askOf(w) {
     var sg = window.TWPrompts.unpackSuggest(w.suggest_vi), ex = !sg.sentence && !!w.example && !!w.example_vi;
     return { sentence: sg.sentence || (ex ? w.example_vi : ''), hints: sg.hints, ex: ex };
