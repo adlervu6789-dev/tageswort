@@ -262,7 +262,7 @@
       (!ok && !q.retry ? '<br><span class="muted">Từ này sẽ được hỏi lại ở cuối lượt.</span>' : '');
     // Cây lớn tới đâu sau câu này. Lưu lỗi thì dòng này được thay bằng thông báo lỗi.
     var grown = window.TWGarden.after(w.id, ok), top = grown && G.STAGES[grown.g.stage];
-    if (grown) fb += '<div class="rv-grow' + (grown.up ? ' up' : '') + '" id="rv-grow">' + window.TWGarden.plant(top.icon) + '<span>' + (grown.up ? 'Cây vừa ' + top.verb + '!' : G.leftText(grown.g)) + '</span></div>';
+    if (grown) fb += '<div class="rv-grow' + (grown.up ? ' up' : '') + '" id="rv-grow">' + window.TWGarden.plant(top.icon) + '<span>' + (grown.up ? 'Cây vừa ' + top.verb + '!' : G.leftText(grown.g, S.localDate(0))) + '</span></div>';
     $('rv-feedback').innerHTML = fb;
     $('rv-feedback').className = 'rv-feedback ' + (ok ? 'ok' : 'bad');
     $('rv-feedback').hidden = false;
@@ -349,7 +349,7 @@
     $('rs-list').innerHTML = rows.map(function (x) {
       var t = window.TWGarden.tree(x.w.id);
       return '<div class="li" style="cursor:default">' + (t ? window.TWGarden.plant(G.STAGES[t.g.stage].icon) : '') + '<span class="li-t"><b lang="de">' + esc(x.w.word) + '</b><small>' + esc(x.w.meaning) + '</small>' +
-        (t ? '<small class="mg-left">' + G.leftText(t.g) + '</small>' : '') + '</span><span class="tag ' + (x.ok === x.n ? 'green' : 'red') + '">đúng ' + x.ok + '/' + x.n + '</span></div>';
+        (t ? '<small class="mg-left">' + G.leftText(t.g, S.localDate(0)) + '</small>' : '') + '</span><span class="tag ' + (x.ok === x.n ? 'green' : 'red') + '">đúng ' + x.ok + '/' + x.n + '</span></div>';
     }).join('');
     A.say('rs-msg', '');
     A.show('rv-summary-view');
