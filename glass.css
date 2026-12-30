@@ -172,3 +172,7 @@ details.wd-edit[open] > summary ~ *, .prompt-box[open] > summary ~ * { animation
   .toast { filter: none; }
   [data-lens]::before { transition: none !important; }
 }
+
+/* Quên mật khẩu: chưa mục nào được chọn, nên tách "Đăng nhập" và "Đăng ký" thành hai nút riêng, không dính liền một khối */
+#auth-view .tabs:not(:has(> .on)) { gap: 10px; padding: 0; background: none; box-shadow: none; }
+#auth-view .tabs:not(:has(> .on)) button { min-height: 44px; border-radius: 15px; color: var(--text); background: var(--g-chip); box-shadow: inset 0 0 0 1px var(--line-strong); }
