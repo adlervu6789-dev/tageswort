@@ -142,5 +142,58 @@
   $('ad-reports').onclick = function () { window.TWCommunity.openNotif(); };
   $('ad-walhalla').onclick = function () { A.fromAdmin(true); $('open-walhalla').click(); };
 
-  window.TWAdmin = { load: load, home: home, realm: realm };
+  // ---------- Sổ tay quản trị: dùng bảng notes (chỉ chủ ghi chú đọc được). Chữ đang gõ dở giữ trên máy. ----------
+  var N = [], editing = null, armed = null, savingNote = false, DRAFT = 'tw_ad_draft';
+  function draft(v) { try { if (v === undefined) return localStorage.getItem(DRAFT) || ''; if (v) localStorage.setItem(DRAFT, v); else localStorage.removeItem(DRAFT); } catch (e) { /* trình duyệt chặn lưu tạm */ } return ''; }
+  function text(n) { return [n.title, n.body].map(function (x) { return (x || '').trim(); }).filter(Boolean).join('\n'); }
+  function day(n) { var d = new Date(n.created_at); return d.getDate() + '/' + (d.getMonth() + 1) + '/' + d.getFullYear(); }
+  function typed() { $('an-save').disabled = !$('an-body').value.trim(); if (!editing) draft($('an-body').value); }
+  function setEdit(n) {
+    editing = n; $('an-body').value = n ? text(n) : draft(); $('an-save').textContent = n ? 'Lưu thay đổi' : 'Lưu ghi chú'; $('an-cancel').hidden = !n; typed();
+    if (n) { $('an-body').focus(); $('an-body').scrollIntoView({ block: 'center' }); }
+  }
+  function paintNotes() {
+    $('an-n').textContent = N.length || ''; $('an-all').hidden = N.length < 2;
+    $('an-list').innerHTML = N.length ? N.map(function (n) {
+      var b = function (k, icon, label, cls) { return '<button type="button" class="btn sm ' + cls + '" data-an="' + k + '" data-id="' + n.id + '">' + window.TWIcon(icon) + label + '</button>'; };
+      return '<article class="card an-i"><small class="muted">' + day(n) + '</small><p>' + A.esc(text(n)) + '</p><div class="an-row">' + b('copy', 'clipboard-copy', 'Copy', 'soft') + b('edit', 'pencil', 'Sửa', 'sec') + b('del', 'trash-2', armed === n.id ? 'Chạm lần nữa để xoá' : 'Xoá', 'sec') + '</div></article>';
+    }).join('') : '<p class="card ad-text muted">Chưa có ghi chú nào.</p>';
+  }
+  async function loadNotes() {
+    var r = await db().from('notes').select('id, title, body, created_at').order('created_at', { ascending: false }).limit(500);
+    if (r.error) throw r.error; N = r.data || []; paintNotes();
+  }
+  async function notes() {
+    A.show('ad-notes-view'); A.say('an-msg', ''); armed = null; setEdit(null);
+    try { await loadNotes(); } catch (e) { A.say('an-msg', 'Chưa tải được ghi chú: ' + A.err(e)); }
+  }
+  async function saveNote() {
+    var body = $('an-body').value.trim(), was = editing; if (!body || savingNote) return;
+    savingNote = true; $('an-save').disabled = true; A.say('an-msg', '');
+    try {
+      var t = db().from('notes'), r = was ? await t.update({ title: '', body: body, updated_at: new Date().toISOString() }).eq('id', was.id).select('id') : await t.insert({ body: body }).select('id');
+      if (r.error) throw r.error; if (!(r.data || []).length) throw new Error('Không tìm thấy ghi chú này.');
+      if (!was) draft(''); setEdit(null); window.TWUi.toast('Đã lưu ghi chú'); await loadNotes();
+    } catch (e) { A.say('an-msg', 'Chưa lưu được: ' + A.err(e)); } finally { savingNote = false; typed(); }
+  }
+  async function copyOut(s) { window.TWUi.toast(await A.copyText(s) ? 'Đã copy, dán vào chat với agent' : 'Trình duyệt không cho copy'); }
+  $('an-body').addEventListener('input', typed);
+  $('an-save').onclick = saveNote;
+  $('an-cancel').onclick = function () { setEdit(null); };
+  // Cũ trước, mới sau, để agent làm theo đúng thứ tự đã ghi.
+  $('an-all').onclick = function () { copyOut('Ghi chú về app Tageswort:\n\n' + N.slice().reverse().map(function (n, i) { return (i + 1) + '. (' + day(n) + ') ' + text(n); }).join('\n\n')); };
+  $('an-list').addEventListener('click', async function (e) {
+    var b = e.target.closest('[data-an]'); if (!b) return;
+    var k = b.getAttribute('data-an'), n = N.filter(function (x) { return x.id === b.getAttribute('data-id'); })[0]; if (!n) return;
+    if (k === 'copy') return copyOut(text(n));
+    if (k === 'edit') return setEdit(n);
+    if (armed !== n.id) { armed = n.id; return paintNotes(); }
+    armed = null;
+    var r = await db().from('notes').delete().eq('id', n.id);
+    if (r.error) return A.say('an-msg', 'Chưa xoá được: ' + A.err(r.error));
+    if (editing && editing.id === n.id) setEdit(null);
+    N = N.filter(function (x) { return x !== n; }); paintNotes();
+  });
+
+  window.TWAdmin = { load: load, home: home, realm: realm, notes: notes };
 })();
