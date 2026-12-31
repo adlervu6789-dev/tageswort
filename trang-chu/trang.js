@@ -71,13 +71,29 @@
   moc.forEach(function (b) { b.onclick = function () { ghe(b.dataset.gioi); }; });
   $$('[data-qua]').forEach(function (b) { b.onclick = function () { ghe(thuTu[(thuTu.indexOf(dangO) + +b.dataset.qua + thuTu.length) % thuTu.length]); }; });
 
-  /* Huy hiệu */
-  $$('[data-hh]').forEach(function (b) {
-    b.onclick = function () {
-      $$('[data-hh]').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
-      $$('[data-truyen]').forEach(function (t) { t.hidden = t.dataset.truyen !== b.dataset.hh; });
-    };
-  });
+  /* Sơ đồ hành trình: chọn giới, rồi chọn huy hiệu của giới đó */
+  (function () {
+    var K = $('#hanh-trinh'), DL = JSON.parse($('#gioi-du-lieu').textContent), sd = $('.so-do', K), nay = '1', tr = $('.truyen', K), dau = tr.innerHTML;
+    function the(tag, c, chu, lang) { var e = document.createElement(tag); if (c) e.className = c; if (lang) e.lang = lang; e.textContent = chu; tr.appendChild(e); }
+    function huy(k) {
+      var h = DL[nay].h[k];
+      $$('[data-hh]', K).forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.hh === k); });
+      if (nay === '1' && k === 0) { tr.innerHTML = dau; return; }
+      tr.textContent = ''; the('h3', '', h[0]); the('p', 'duc', h[1], 'de'); the('p', 'nghia', h[2]);
+      the('p', 'khoa', 'Câu chuyện của ' + h[0] + ' chỉ mở ra khi bạn giành được huy hiệu này.');
+    }
+    function gioi(n) {
+      if (n === nay) return; nay = n; var d = DL[n];
+      $$('[data-n]', sd).forEach(function (e) { var c = e.getAttribute('data-n') === n; if (e.tagName === 'BUTTON') e.setAttribute('aria-pressed', c); else e.setAttribute('class', (e.getAttribute('class') || '').replace(/ ?chon/, '') + (c ? ' chon' : '')); });
+      $('.hanh-ten b', K).textContent = d.ten; $('.hanh-ten span', K).textContent = d.viec + (d.sap ? ', sắp mở ' + d.sap : '');
+      $$('[data-hh]', K).forEach(function (b, k) { $('img', b).src = 'tai-san/hanh-trinh/hh/' + n + '-' + (k + 1) + '.webp'; $('span', b).textContent = d.h[k][0]; });
+      $('.an-nhan img', K).src = 'tai-san/hanh-trinh/an/' + n + '.webp'; $('.an-nhan span', K).textContent = d.ten; $('.an-nhan b', K).textContent = d.an;
+      huy(0);
+    }
+    sd.addEventListener('click', function (e) { var b = e.target.closest('[data-n]'); if (b) gioi(b.getAttribute('data-n')); });
+    $$('[data-hh]', K).forEach(function (b) { b.onclick = function () { huy(+b.dataset.hh); }; });
+    new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { sd.classList.add('ve'); o.disconnect(); } }, { rootMargin: '900px 0px' }).observe(sd);
+  })();
 
   /* Cuộn trang thì hạt giống lớn thành cây vàng. Máy tắt chuyển động: bốn bức tranh xếp dọc. */
   (function () {

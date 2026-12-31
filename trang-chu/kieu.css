@@ -150,9 +150,41 @@ html:not([data-skin]) .mau-nut .i-binh-minh,html[data-skin=binh-minh] .mau-nut .
 /* Hành trình */
 .san{background:var(--san);color:var(--san-text)}
 .san .phu{color:var(--san-muted)}
-.hanh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:48px 72px;align-items:center}
-.hanh .dau-muc>*+*{margin-top:16px}
+.hanh{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);gap:48px 56px;align-items:center}
+.hanh-dau .ke{margin-top:16px;max-width:50rem;color:var(--san-muted)}
+.bon{display:grid;grid-template-columns:repeat(4,1fr);gap:24px 32px;margin:36px 0 44px}
+.bon li{padding-top:16px;border-top:2px solid var(--san-line);font-size:.97rem;line-height:1.55;color:var(--san-muted)}
+.bon b{display:block;margin-bottom:4px;font:700 1.45rem/1.3 Lora,serif;color:#F4C75E}
+.so-do{position:relative;width:100%;aspect-ratio:1}
+.so-do svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#F4C75E;stroke-width:2.4}
+.so-do circle{stroke-opacity:.55}
+.so-do path{stroke-opacity:.3;transition:stroke-opacity .25s}
+.so-do path.chon{stroke-opacity:1;stroke-width:3.4}
+.sd-giua{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:15%;text-align:center;line-height:1.2}
+.sd-dh{position:absolute;transform:translate(-50%,-50%);width:calc(5.4% + var(--i)*.35%)}
+.sd-giua b{display:block;font:700 1.7rem/1 Lora,serif;color:#F4C75E}
+.sd-giua span{display:block;margin-top:3px;font-size:.86rem;white-space:nowrap}
+.so-do button,.sd-hh,.sd-an{position:absolute;transform:translate(-50%,-50%)}
+.so-do button{width:12%;aspect-ratio:1;padding:0;border:0;border-radius:50%;background:none;z-index:1}
+.so-do i{border-radius:50%;background-color:var(--san-line);background-repeat:no-repeat}
+.sd-gioi{display:block;width:100%;height:100%;background-size:900% 100%;box-shadow:0 0 0 2px var(--san),0 0 0 4px rgba(244,199,94,.5);transition:box-shadow .2s,transform .2s}
+.so-do button:hover .sd-gioi{transform:scale(1.07)}
+.so-do [aria-pressed=true] .sd-gioi{box-shadow:0 0 0 2px var(--san),0 0 0 6px #F4C75E}
+.so-do button b{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);padding:1px 8px;border-radius:7px;background:var(--san);color:var(--san-text);font-size:.8rem;line-height:1.45;font-weight:600;box-shadow:0 0 0 1px rgba(244,199,94,.45)}
+.so-do [aria-pressed=true] b{background:#F4C75E;color:#1D1606}
+.sd-hh{width:4.2%;aspect-ratio:1;background-size:500% 900%;cursor:pointer}
+.so-do .sd-an{width:8.8%;aspect-ratio:1;border-radius:0;background-color:transparent;background-size:900% 100%;cursor:pointer}
+.ve .sd-gioi,html:not(.js) .sd-gioi{background-image:url(tai-san/hanh-trinh/so-do-gioi.webp)}
+.ve .sd-hh,html:not(.js) .sd-hh{background-image:url(tai-san/hanh-trinh/so-do-hh.webp)}
+.ve .sd-an,html:not(.js) .sd-an{background-image:url(tai-san/hanh-trinh/so-do-an.webp)}
+.sd-goi{margin-top:14px;text-align:center;font-size:.97rem}
+.hanh-ten{margin-bottom:12px;color:var(--san-muted)}
+.hanh-ten b{margin-right:8px;font:700 1.5rem/1.3 Lora,serif;color:var(--san-text)}
+.an-nhan{display:flex;align-items:center;gap:16px;margin-top:18px}
+.an-nhan img{width:68px}
+.an-nhan b{color:#F4C75E;font-weight:600}
 .hh{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.hh li{display:grid}
 .hh button{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 4px;border:0;border-radius:16px;background:none;color:inherit;font-size:.92rem;font-weight:600;line-height:1.3}
 .hh button img{width:100%;max-width:104px;transition:transform .2s}
 .hh button:hover img{transform:translateY(-3px)}
@@ -167,7 +199,6 @@ html:not([data-skin]) .mau-nut .i-binh-minh,html[data-skin=binh-minh] .mau-nut .
 .bac ol{display:grid;grid-template-columns:repeat(7,1fr);align-items:end;margin-top:20px}
 .bac li{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;font-weight:600;font-size:.97rem;line-height:1.3}
 .bac li img{width:clamp(44px,calc(46px + var(--i)*9px),104px)}
-.bac-tong{margin-top:34px;display:flex;flex-wrap:wrap;gap:8px 28px;align-items:baseline;justify-content:space-between}
 
 /* Cộng đồng */
 .cd-ke{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px 72px}
@@ -326,6 +357,7 @@ html:not([data-skin]) .mau-nut .i-binh-minh,html[data-skin=binh-minh] .mau-nut .
   .wal-chu{grid-template-columns:minmax(0,1fr) 230px}
   .wal-chu .ghe{width:230px;grid-row:span 2}
   .hanh,.hs{grid-template-columns:minmax(0,1fr)}
+  .so-do{max-width:640px;margin-inline:auto}
 }
 @media (max-width:900px){
   .mo{min-height:100vh;min-height:100svh}
@@ -365,6 +397,7 @@ html:not([data-skin]) .mau-nut .i-binh-minh,html[data-skin=binh-minh] .mau-nut .
   .moc[aria-pressed=true] span{display:block}
   .cay-tranh{width:116%;margin-left:-8%}
   .gioi{width:calc(100% - 40px)}
+  .bon{grid-template-columns:1fr 1fr;gap:20px;margin:28px 0 32px}.so-do{width:calc(100% + 16px);margin-inline:-8px}.so-do [aria-pressed=false] b{display:none}.sd-giua b{font-size:1.15rem}.sd-giua span{margin-top:1px;font-size:.66rem}
   .hh{gap:2px}.hh button{padding:8px 2px;font-size:.82rem}
   .truyen{padding:22px 20px}
   .bac ol{grid-template-columns:repeat(4,1fr);gap:22px 6px}
