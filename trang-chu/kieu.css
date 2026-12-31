@@ -125,7 +125,7 @@ html:not([data-skin]) .mau-nut .i-binh-minh,html[data-skin=binh-minh] .mau-nut .
 .gioi-qua button:hover{border-color:var(--accent)}
 
 /* Hạt giống lớn thành cây khi cuộn */
-.lon{position:relative;margin-top:clamp(40px,4vw,56px)}
+.lon{position:relative;margin-top:clamp(96px,13vw,184px)}
 .lon h2{text-align:center;font-size:clamp(1.8rem,1.2rem + 2.2vw,2.9rem);line-height:1.2}
 .lon h2 span{display:inline-block}
 .lon-dinh{width:min(820px,100% - 48px);margin-inline:auto}
