@@ -297,7 +297,7 @@ html:not([data-skin]) .mau-nut .i-binh-minh,html[data-skin=binh-minh] .mau-nut .
 .chan-tren img{width:240px}
 .chan-tren .ke{margin-top:18px;color:var(--san-muted)}
 .chan h2{font:600 1rem/1.4 Inter,sans-serif;letter-spacing:0}
-.chan a{display:block;padding:7px 0;color:var(--san-muted);text-decoration:none}
+.chan a{display:block;overflow-wrap:anywhere;padding:7px 0;color:var(--san-muted);text-decoration:none}
 .chan a:hover{color:var(--san-text);text-decoration:underline;text-underline-offset:5px}
 .chan h2+a{margin-top:8px}
 .chan-duoi{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 28px;padding-block:20px 28px;border-top:1px solid var(--san-line);color:var(--san-muted);font-size:.95rem}
