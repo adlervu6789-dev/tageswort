@@ -48,6 +48,7 @@
     if (m.indexOf('password should be') >= 0 || m.indexOf('at least') >= 0) return 'Mật khẩu cần ít nhất 8 ký tự.';
     if (m.indexOf('rate limit') >= 0 || m.indexOf('security purposes') >= 0) return 'Gửi quá nhiều lần. Chờ vài phút rồi thử lại.';
     if (m.indexOf('not authorized') >= 0 || m.indexOf('error sending') >= 0) return 'Chưa gửi được email tới địa chỉ này. Bạn thử lại sau ít phút nhé.';
+    if (m.indexOf('database error saving new user') >= 0) return FULL;
     if (m.indexOf('failed to fetch') >= 0) return 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.';
     return 'Có lỗi: ' + (err && err.message || 'không rõ');
   }
@@ -78,6 +79,15 @@
   $('tab-login').onclick = function () { setMode('login'); };
   $('tab-signup').onclick = function () { setMode('signup'); };
   $('forgot').onclick = function () { setMode(mode === 'forgot' ? 'login' : 'forgot'); };
+
+  // Nút Đăng ký ở trang chủ tageswort.vn dẫn tới #dang-ky: mở sẵn thẻ Đăng ký.
+  if (location.hash === '#dang-ky') { setMode('signup'); history.replaceState(null, '', location.pathname + location.search); }
+  // Đợt đăng ký có giới hạn chỗ: đủ người thì khoá thẻ Đăng ký. Không hỏi được máy chủ thì để nguyên, máy chủ vẫn tự chặn.
+  var FULL = 'Đợt đăng ký đầu tiên đã đủ người. Bạn để lại email ở tageswort.vn hoặc theo dõi facebook.com/tageswort.vn để nhận tin đợt sau.';
+  var full = false;
+  function lockSignup() { $('auth-submit').disabled = full && mode === 'signup'; if (full && mode === 'signup') say('auth-msg', FULL); }
+  $('tab-login').addEventListener('click', lockSignup); $('tab-signup').addEventListener('click', lockSignup); $('forgot').addEventListener('click', lockSignup);
+  db.rpc('signup_slots').then(function (r) { if (r && r.data && r.data.left === 0) { full = true; lockSignup(); } }, function () {});
 
   $('auth-form').onsubmit = async function (e) {
     e.preventDefault();
