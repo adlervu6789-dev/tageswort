@@ -28,11 +28,12 @@
   function hienSuat(d) {
     if (!d || typeof d.left !== 'number' || !(d.total > 0)) return;
     $$('[data-con]').forEach(function (e) { e.hidden = false; e.textContent = d.left > 0 ? 'Còn ' + d.left + ' suất.' : 'Đã đủ ' + d.total + ' người.'; });
-    $$('[data-thanh]').forEach(function (e) { e.hidden = false; e.firstElementChild.style.transform = 'scaleX(' + Math.max(0, Math.min(1, d.left / d.total)) + ')'; });
+    $$('[data-so]').forEach(function (e) { e.innerHTML = d.left > 0 ? 'Còn <b>' + d.left + '</b> suất' : 'Đã đủ <b>' + d.total + '</b>'; });
+    $$('[data-thanh]').forEach(function (e) { e.firstElementChild.style.transform = 'scaleX(' + Math.max(0, Math.min(1, d.left / d.total)) + ')'; });
     if (d.left > 0) return;
     $$('[data-dang-ky]').forEach(function (a) { a.classList.add('het'); a.removeAttribute('href'); a.setAttribute('role', 'link'); a.setAttribute('aria-disabled', 'true'); a.textContent = a.closest('.dau,.thanh') ? 'Đã đủ chỗ' : 'Đợt đầu tiên đã đủ chỗ'; });
     if (thanh) $('p', thanh).textContent = 'Đợt sau: nhận tin ở cuối trang';
-    var f = $('#form-email'); if (f) { f.hidden = false; $('#mo-email').setAttribute('aria-expanded', 'true'); }
+    $$('.cho-email').forEach(function (f) { f.hidden = false; $('[aria-controls=' + f.id + ']').setAttribute('aria-expanded', 'true'); });
   }
   goi('signup_slots').then(function (r) { return r.ok ? r.json() : null; }).then(hienSuat).catch(function () {});
 
@@ -78,58 +79,24 @@
     };
   });
 
-  /* Thử gieo: 3 giây để nhớ, 3 giây để chọn nghĩa, giống phần Phản xạ trong app */
+  /* Cuộn trang thì hạt giống lớn thành cây vàng. Máy tắt chuyển động: bốn bức tranh xếp dọc. */
   (function () {
-    var o = $('#thu-o'), dauTien = o.innerHTML, LOI = JSON.parse(o.dataset.loi), anh = $$('.thu-canh img'), loi = $('#thu-loi');
-    var TU = [['der Tag', 'ngày', ['từ', 'đêm']], ['das Wort', 'từ', ['đích đến', 'câu hỏi']], ['der Schritt', 'bước chân', ['ngày', 'con đường']], ['das Ziel', 'đích đến', ['bước chân', 'khởi đầu']]];
-    var hang, nho, hen, khongGio = false;
-    function canh(n) { anh.forEach(function (a, i) { a.classList.toggle('hien', i === n); }); loi.textContent = LOI[n]; }
-    function dem(giay, xong) {
-      var i = $('.dong i', o), bd = performance.now(); clearTimeout(hen); cancelAnimationFrame(dem.f);
-      if (khongGio) { i.style.transform = 'scaleX(1)'; return; }
-      (function v(t) { i.style.transform = 'scaleX(' + Math.max(0, 1 - (Math.max(t, bd) - bd) / (giay * 1000)) + ')'; dem.f = requestAnimationFrame(v); })(bd);
-      hen = setTimeout(function () { cancelAnimationFrame(dem.f); i.style.transform = 'scaleX(0)'; xong(); }, giay * 1000);
+    var k = $('#hat-giong'), buc = $$('figure', k), vach = $$('.lon-vach i', k), nay = 0, doi = false;
+    if (it) return;
+    k.classList.add('cuon');
+    function ve() {
+      doi = false;
+      var r = k.getBoundingClientRect(), n = Math.max(0, Math.min(3, Math.floor(-r.top / (r.height - innerHeight) * 4)));
+      if (n === nay) return; nay = n;
+      buc.forEach(function (b, x) { b.classList.toggle('hien', x === n); });
+      vach.forEach(function (b, x) { b.classList.toggle('hien', x === n); });
     }
-    function dung() { clearTimeout(hen); cancelAnimationFrame(dem.f); }
-    function tron(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
-    function hoi() {
-      if (!hang.length) return ket_();
-      var w = hang[0];
-      o.innerHTML = '<div class="hoi-dau"><span id="h-loi">Nhớ nghĩa trong đầu</span><span>' + nho + ' / 4 hạt đã gieo</span></div><p class="hoi-tu" lang="de" tabindex="-1"></p><div class="dong"><i></i></div><div class="chon"></div><p class="bao" role="status"></p><label class="khong-gio"><input type="checkbox">Không tính giờ</label>';
-      $('.hoi-tu', o).textContent = w[0]; $('.hoi-tu', o).focus({ preventScroll: true });
-      var cb = $('.khong-gio input', o); cb.checked = khongGio;
-      cb.onchange = function () { khongGio = cb.checked; if (khongGio) { dung(); $('.dong i', o).style.transform = 'scaleX(1)'; if (!$('.chon button', o)) chon(w); } };
-      if (khongGio) chon(w); else dem(3, function () { chon(w); });
-    }
-    function chon(w) {
-      $('#h-loi', o).textContent = 'Chọn nghĩa đúng';
-      var c = $('.chon', o), xong = false;
-      function tra(b) {
-        if (xong) return; xong = true; dung();
-        var dungRoi = b && b.textContent === w[1], bao = $('.bao', o);
-        $$('button', c).forEach(function (x) { x.disabled = true; if (x.textContent === w[1]) x.className = 'dung'; }); if (b && !dungRoi) b.className = 'sai';
-        hang.shift();
-        if (dungRoi) { canh(nho); nho++; bao.textContent = nho < 4 ? 'Đúng rồi. Cây của bạn đang lớn.' : 'Đúng rồi. Cây của bạn đã ngả vàng.'; }
-        else { hang.push(w); bao.textContent = (b ? 'Chưa đúng. ' : 'Hết giờ. ') + w[0] + ' là ' + w[1] + '. Từ này sẽ quay lại.'; }
-        hen = setTimeout(hoi, dungRoi ? 1500 : 2600);
-      }
-      tron([w[1]].concat(w[2])).forEach(function (n) { var b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.onclick = function () { tra(b); }; c.appendChild(b); });
-      dem(3, function () { tra(null); });
-    }
-    function ket_() {
-      var nut = $('.mo .nut[data-dang-ky]').cloneNode(true);
-      o.innerHTML = '<div class="xong"><h3 tabindex="-1">Bạn vừa gieo xong bốn hạt giống.</h3><p>Ghép hai hạt đầu tiên lại, <b lang="de">Tag</b> và <b lang="de">Wort</b>, bạn có <b lang="de">Tageswort</b>: từ của mỗi ngày.</p><p>Hạt mới gieo rất dễ quên. Trong Tageswort, bạn viết câu của riêng mình với từng từ, và được hẹn ngày ôn lại để từ ở lại lâu dài.</p><div class="mo-nut"></div></div>';
-      if (nut.hasAttribute('href')) nut.textContent = 'Gieo tiếp trong Tageswort';
-      var l = document.createElement('button'); l.type = 'button'; l.className = 'nut2'; l.textContent = 'Chơi lại'; l.onclick = batDau;
-      var k = $('.mo-nut', o); k.appendChild(nut); k.appendChild(l); $('h3', o).focus({ preventScroll: true });
-    }
-    function batDau() { var khu = $('#hat-giong'); khu.classList.add('choi'); if (innerWidth <= 860) khu.scrollIntoView(); hang = TU.slice(); nho = 0; canh(0); hoi(); }
-    function gan() { $('#thu-bat').onclick = batDau; }
-    gan();
+    addEventListener('scroll', function () { if (!doi) { doi = true; requestAnimationFrame(ve); } }, { passive: true }); ve();
   })();
 
   /* Để lại email chờ đợt sau */
-  var f = $('#form-email'), nutMail = $('#mo-email');
+  $$('.cho-email').forEach(function (f) {
+  var nutMail = $('[aria-controls=' + f.id + ']');
   nutMail.onclick = function () { f.hidden = !f.hidden; nutMail.setAttribute('aria-expanded', !f.hidden); if (!f.hidden) f.email.focus(); };
   f.onsubmit = function (e) {
     e.preventDefault();
@@ -142,4 +109,5 @@
       noi('Đã lưu. Tageswort sẽ báo cho bạn khi mở đợt tiếp theo.', 'on'); f.email.value = '';
     }).catch(function () { noi('Chưa lưu được email. Bạn thử lại sau, hoặc theo dõi fanpage để nhận tin.', 'loi'); }).then(function () { nut.disabled = false; });
   };
+  });
 })();
