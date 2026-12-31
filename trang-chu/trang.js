@@ -79,7 +79,7 @@
       var d = DL[n];
       $$('[data-n]', sd).forEach(function (e) { var c = e.getAttribute('data-n') === n; if (e.tagName === 'BUTTON') e.setAttribute('aria-pressed', c); else e.classList.toggle('chon', c); });
       loi.textContent = ''; dam(d.ten);
-      loi.append(' (' + d.viec.toLowerCase() + (d.sap ? ', sắp mở ' + d.sap : '') + '): ' + d.h.slice(0, 4).join(', ') + ' và ' + d.h[4] + '. Đủ 5 huy hiệu, bạn nhận Ấn '); dam(d.an); loi.append('.');
+      loi.append(' (' + d.viec.toLowerCase() + (d.sap ? ', sắp mở ' + d.sap : '') + '): ' + d.h.slice(0, 4).join(', ') + ' và ' + d.h[4] + '. Ấn: '); dam(d.an); loi.append('.');
     }
     sd.addEventListener('click', function (e) { var b = e.target.closest('[data-n]'); if (b) gioi(b.getAttribute('data-n')); });
     new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { sd.classList.add('ve'); o.disconnect(); } }, { rootMargin: '900px 0px' }).observe(sd);
