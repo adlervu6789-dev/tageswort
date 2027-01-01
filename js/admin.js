@@ -81,9 +81,10 @@
   }
   function waiting(k) { return F && F.filter(function (f) { return window.TWFeedback.fits(f, k); }).length; }
   async function loadAll() {
-    var out = await Promise.all([db().rpc('admin_overview'), db().from('feedback').select('id, kind, page, status').neq('status', 'xong').order('created_at', { ascending: false }).limit(1000), db().rpc('admin_streaks')]);
-    if (out[0].error) throw out[0].error; if (out[1].error) throw out[1].error;
-    V = out[0].data; F = out[1].data || []; S = out[2].error ? null : out[2].data; // thiếu chuỗi ngày thì các số khác vẫn hiện
+    var out = await Promise.all([db().rpc('admin_overview'), db().from('feedback').select('id, kind, page, status').neq('status', 'xong').order('created_at', { ascending: false }).limit(1000), db().rpc('admin_streaks'),
+      db().from('gop_y').select('id, kind, page, status').neq('status', 'xong').order('created_at', { ascending: false }).limit(1000)]); // tin gửi từ bong bóng
+    if (out[0].error) throw out[0].error; if (out[1].error) throw out[1].error; if (out[3].error) throw out[3].error;
+    V = out[0].data; F = (out[1].data || []).concat(out[3].data || []); S = out[2].error ? null : out[2].data; // thiếu chuỗi ngày thì các số khác vẫn hiện
   }
   function paintHome() {
     var d = new Date(), days = V.days_7d || [], max = Math.max.apply(null, days.map(function (x) { return x.users; }).concat(1));

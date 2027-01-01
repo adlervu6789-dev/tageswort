@@ -36,6 +36,8 @@ Kho từ vựng tiếng Đức cá nhân: chuẩn bị từ vào hàng chờ, h�
 - `quyen-rieng-tu.html`: trang Quyền riêng tư và Điều khoản (mở được khi chưa đăng nhập). Thêm chỗ lưu dữ liệu mới hoặc dịch vụ mới thì sửa trang này và ngày cập nhật.
 - Xoá tài khoản: `js/account.js` (hỏi lại mật khẩu, xoá ảnh, gọi `delete_my_account`), migration `0036_delete_account.sql`. Bảng mới có `user_id` phải `references auth.users(id) on delete cascade` (có kiểm thử trong `tests/protect.test.js`).
 - Màn đăng nhập (`js/auth.js`): gửi lại email xác nhận, báo khi link trong email hết hạn.
+- Tra từ trong bong bóng và ở kính lúp: `js/tra.js` (tải kho, hiện kết quả, thêm từ), `js/tra-core.js` (xếp hạng kết quả, `node tests/tra.test.js`).
+- Bong bóng Báo lỗi / Góp ý ở mọi màn: `js/gop-y.js`, bảng `gop_y` và hàm `gop_y_gui` (migration `0047_bubble_reports.sql`, máy chủ giới hạn số lần gửi và ảnh). Quản trị đọc ở màn Góp ý (`js/feedback.js`) chung với bảng `feedback`. Thêm màn mới vào `index.html` thì thêm tên màn vào `SCREENS`.
 
 ## Chủ đề giao diện
 

@@ -9,7 +9,8 @@
   function render() {
     bar.innerHTML = '<div class="uml-in">' + (upper ? UPPER : LOWER).map(function (c) {
       return '<button type="button" data-ch="' + c + '" aria-label="Gõ ' + c + '">' + c + '</button>';
-    }).join('') + '<button type="button" class="uml-shift' + (upper ? ' on' : '') + '" data-shift aria-pressed="' + upper + '" aria-label="Chữ hoa">⇧</button></div>';
+    }).join('') + '<button type="button" class="uml-shift' + (upper ? ' on' : '') + '" data-shift aria-pressed="' + upper + '" aria-label="Chữ hoa">⇧</button>' +
+      '<button type="button" class="uml-tra" data-tra aria-label="Tra từ">' + window.TWIcon('search') + '</button></div>';
   }
   render();
   document.body.appendChild(bar);
@@ -26,7 +27,9 @@
     bar.style.bottom = gap + 'px';
     document.documentElement.style.setProperty('--uml-h', (bar.offsetHeight || 58) + 'px');
   }
-  function show(el) { clearTimeout(hideT); target = el; bar.hidden = false; place(); document.body.classList.add('uml-on'); }
+  // Kính lúp: tra từ mà không rời câu đang viết (js/gop-y.js). Không hiện ở màn đăng nhập và ngay trong ô tra từ.
+  function canLook(el) { var G = window.TWGopY; return !!G && G.can() && !G.inside(el) && el.id !== 'search-input'; }
+  function show(el) { clearTimeout(hideT); target = el; bar.hidden = false; bar.classList.toggle('no-tra', !canLook(el)); place(); document.body.classList.add('uml-on'); }
   // Đang bấm chuột hoặc chạm: chờ bấm xong mới ẩn. Ẩn ngay thì trang ngắn lại, nút bên dưới con trỏ chạy đi và cú bấm bị trượt.
   var down = false, later = false;
   ['pointerup', 'pointercancel'].forEach(function (ev) { document.addEventListener(ev, function () { setTimeout(function () { down = false; if (later && !ok(document.activeElement)) hide(); later = false; }, 60); }, true); });
@@ -52,6 +55,7 @@
   bar.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || !target) return;
     if (b.hasAttribute('data-shift')) { upper = !upper; render(); return; }
+    if (b.hasAttribute('data-tra')) return window.TWGopY.open('tra');
     insert(target, b.getAttribute('data-ch'));
     if (upper) { upper = false; render(); }
   });
