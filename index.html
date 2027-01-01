@@ -21,7 +21,7 @@
   <link rel="preload" href="fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css?v=eb4b00de30">
   <link rel="stylesheet" href="glass.css?v=bab67f7b14">
-  <link rel="stylesheet" href="themes.css?v=6be3e41184">
+  <link rel="stylesheet" href="themes.css?v=73fde19c2b">
   <link rel="stylesheet" href="first.css?v=fa2afa29c8">
 </head>
 <body>
@@ -122,33 +122,33 @@
 
     <!-- Quản trị: tài khoản chủ app chỉ có các màn này (js/admin.js) -->
     <section id="admin-view" class="hidden">
-      <div class="page-h"><h1 class="lt">Quản trị</h1><span class="muted" id="ad-date"></span></div>
-      <div id="ad-msg" class="msg"></div>
-      <div class="ad-grid">
-        <div class="ad-a">
-          <div class="card ad-nums" id="ad-nums" aria-live="polite"><p class="muted small" style="margin:0">Đang tải số liệu…</p></div>
-          <div class="card ad-st" id="ad-streaks" aria-live="polite"></div>
-          <div class="card hlist ad-learn">
-            <button type="button" class="hrow" id="ad-learners"><span class="tile hc-g"><svg class="ic"><use href="#i-users"/></svg></span><span class="h-t"><b>Người học</b><small id="ad-learn-n">Đang tải…</small></span><span class="al-badge" id="ad-learn-new" hidden></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+      <div class="page-h"><h1 class="lt">Quản trị</h1><span class="muted" id="qt-date"></span></div>
+      <div id="qt-msg" class="msg"></div>
+      <div class="qt-grid">
+        <div class="qt-a">
+          <div class="card qt-nums" id="qt-nums" aria-live="polite"><p class="muted small" style="margin:0">Đang tải số liệu…</p></div>
+          <div class="card qt-st" id="qt-streaks" aria-live="polite"></div>
+          <div class="card hlist qt-learn">
+            <button type="button" class="hrow" id="qt-learners"><span class="tile hc-g"><svg class="ic"><use href="#i-users"/></svg></span><span class="h-t"><b>Người học</b><small id="qt-learn-n">Đang tải…</small></span><span class="al-badge" id="qt-learn-new" hidden></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
           </div>
           <h2 class="h-sec">Cần giải quyết</h2>
-          <div class="card hlist" id="ad-todo">
-            <button type="button" class="hrow" data-ad-fb="tu"><span class="tile hc-g"><svg class="ic"><use href="#i-sprout"/></svg></span><span class="h-t"><b>Từ đóng góp cho kho</b><small id="ad-n-tu">Đang tải…</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
-            <button type="button" class="hrow" data-ad-fb="loi"><span class="tile hc-o"><svg class="ic"><use href="#i-triangle-alert"/></svg></span><span class="h-t"><b>Báo lỗi</b><small id="ad-n-loi">Đang tải…</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
-            <button type="button" class="hrow" data-ad-fb="gop-y"><span class="tile hc-b"><svg class="ic"><use href="#i-message"/></svg></span><span class="h-t"><b>Góp ý, ý tưởng</b><small id="ad-n-gop-y">Đang tải…</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
-            <button type="button" class="hrow" id="ad-reports"><span class="tile hc-o"><svg class="ic"><use href="#i-flag"/></svg></span><span class="h-t"><b>Bài bị báo cáo</b><small id="ad-n-bao-cao">Đang tải…</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+          <div class="card hlist" id="qt-todo">
+            <button type="button" class="hrow" data-ad-fb="tu"><span class="tile hc-g"><svg class="ic"><use href="#i-sprout"/></svg></span><span class="h-t"><b>Từ đóng góp cho kho</b><small id="qt-n-tu">Đang tải…</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+            <button type="button" class="hrow" data-ad-fb="loi"><span class="tile hc-o"><svg class="ic"><use href="#i-triangle-alert"/></svg></span><span class="h-t"><b>Báo lỗi</b><small id="qt-n-loi">Đang tải…</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+            <button type="button" class="hrow" data-ad-fb="gop-y"><span class="tile hc-b"><svg class="ic"><use href="#i-message"/></svg></span><span class="h-t"><b>Góp ý, ý tưởng</b><small id="qt-n-gop-y">Đang tải…</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+            <button type="button" class="hrow" id="qt-reports"><span class="tile hc-o"><svg class="ic"><use href="#i-flag"/></svg></span><span class="h-t"><b>Bài bị báo cáo</b><small id="qt-n-bao-cao">Đang tải…</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
           </div>
           <h2 class="h-sec">Số người học mỗi ngày</h2>
-          <div class="card ad-days" id="ad-days"><p class="muted small" style="margin:0">Đang tải số liệu…</p></div>
-          <p class="muted small ad-note">Số liệu là tổng của mọi người học, không gồm tài khoản quản trị này.</p>
+          <div class="card qt-days" id="qt-days"><p class="muted small" style="margin:0">Đang tải số liệu…</p></div>
+          <p class="muted small qt-note">Số liệu là tổng của mọi người học, không gồm tài khoản quản trị này.</p>
         </div>
-        <div class="ad-b">
+        <div class="qt-b">
           <h2 class="h-sec">Chín giới</h2>
-          <div class="card hlist" id="ad-realms"></div>
+          <div class="card hlist" id="qt-realms"></div>
           <h2 class="h-sec">Người dùng</h2>
           <div class="card hlist">
-            <button type="button" class="hrow" data-open-tab="community"><span class="tile hc-g"><svg class="ic"><use href="#i-users"/></svg></span><span class="h-t"><b>Valkyrie</b><small id="ad-posts-n">Đang tải…</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
-            <button type="button" class="hrow" id="ad-walhalla"><span class="tile hc-o"><svg class="ic"><use href="#i-trophy"/></svg></span><span class="h-t"><b>Walhalla</b><small>Bảng xếp hạng người học</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+            <button type="button" class="hrow" data-open-tab="community"><span class="tile hc-g"><svg class="ic"><use href="#i-users"/></svg></span><span class="h-t"><b>Valkyrie</b><small id="qt-posts-n">Đang tải…</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+            <button type="button" class="hrow" id="qt-walhalla"><span class="tile hc-o"><svg class="ic"><use href="#i-trophy"/></svg></span><span class="h-t"><b>Walhalla</b><small>Bảng xếp hạng người học</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
           </div>
         <div id="adm-sec" hidden>
           <h2 class="h-sec">Phân quyền quản trị</h2>
@@ -168,7 +168,7 @@
     </section>
 
     <!-- Sổ tay quản trị: ghi ý tưởng, việc cần đổi rồi copy cho agent -->
-    <section id="ad-notes-view" class="hidden">
+    <section id="qt-notes-view" class="hidden">
       <div class="page-h"><h1 class="lt">Sổ tay quản trị</h1></div>
       <div class="card an-new">
         <label for="an-body" class="sr-only">Nội dung ghi chú</label>
@@ -181,33 +181,33 @@
     </section>
 
     <!-- Người học: danh sách và số liệu từng người (js/learners.js) -->
-    <section id="ad-learners-view" class="hidden">
+    <section id="qt-learners-view" class="hidden">
       <button type="button" class="link back" id="al-back"><svg class="ic"><use href="#i-chevron-left"/></svg>Quản trị</button>
       <div class="page-h"><h1 class="lt">Người học</h1><span class="muted" id="al-n"></span></div>
       <div id="al-msg" class="msg" role="status"></div>
       <div id="al-list"></div>
     </section>
-    <section id="ad-learner-view" class="hidden">
+    <section id="qt-learner-view" class="hidden">
       <button type="button" class="link back" id="au-back"><svg class="ic"><use href="#i-chevron-left"/></svg>Người học</button>
       <div class="au-head" id="au-head"></div>
-      <div class="card ad-nums" id="au-nums"></div>
+      <div class="card qt-nums" id="au-nums"></div>
       <dl class="card au-dl" id="au-info"></dl>
       <h2 class="h-sec">Các giới đã vào</h2>
       <dl class="card au-dl" id="au-realms"></dl>
-      <p class="muted small ad-note">Chỉ hiện con số. Từ, câu và ghi chú riêng của người học không hiện ở đây.</p>
+      <p class="muted small qt-note">Chỉ hiện con số. Từ, câu và ghi chú riêng của người học không hiện ở đây.</p>
     </section>
 
     <!-- Một giới theo góc quản trị -->
-    <section id="ad-realm-view" class="hidden">
+    <section id="qt-realm-view" class="hidden">
       <button type="button" class="link back" id="ar-back"><svg class="ic"><use href="#i-chevron-left"/></svg>Quản trị</button>
       <div class="page-h"><h1 class="lt" id="ar-name"></h1><span class="muted" id="ar-func"></span></div>
       <div id="ar-msg" class="msg"></div>
-      <div class="card ad-nums" id="ar-nums"></div>
+      <div class="card qt-nums" id="ar-nums"></div>
       <h2 class="h-sec">Cần giải quyết</h2>
       <div class="card hlist" id="ar-todo"></div>
       <h2 class="h-sec">Nội dung</h2>
       <div id="ar-kho" hidden>
-        <div class="card ad-kho" id="ar-kho-n"></div>
+        <div class="card qt-kho" id="ar-kho-n"></div>
         <div class="card hlist" style="margin-top:12px">
           <button type="button" class="hrow" data-ad-kho="tu"><span class="tile hc-b"><svg class="ic"><use href="#i-book-a"/></svg></span><span class="h-t"><b>Nạp file từ</b><small>File Excel 15 cột, chỉ thêm từ chưa có</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
           <button type="button" class="hrow" data-ad-kho="goi-y"><span class="tile hc-g"><svg class="ic"><use href="#i-sprout"/></svg></span><span class="h-t"><b>Nạp file gợi ý đặt câu</b><small>Tối đa 3 gợi ý mỗi từ</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
@@ -215,7 +215,7 @@
           <button type="button" class="hrow" data-ad-kho="xem"><span class="tile hc-p"><svg class="ic"><use href="#i-pencil"/></svg></span><span class="h-t"><b>Xem và sửa từ</b><small>Tìm, lọc, chạm vào từ để sửa</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
         </div>
       </div>
-      <p class="card ad-text" id="ar-text"></p>
+      <p class="card qt-text" id="ar-text"></p>
     </section>
 
     <!-- Bảng xếp hạng: Walhalla hoặc bảng của một giới (js/journey.js) -->
@@ -1429,7 +1429,7 @@
       <button type="button" class="tab" data-tab="home"><svg class="ic"><use href="#i-house"/></svg><span id="tab-home">Cửu Giới</span></button>
       <button type="button" class="tab" data-tab="community"><svg class="ic"><use href="#i-users"/></svg>Valkyrie</button>
       <button type="button" class="tab no-admin" data-tab="guide"><svg class="ic"><use href="#i-circle-help"/></svg>Hướng dẫn</button>
-      <button type="button" class="tab only-admin" data-tab="ad-notes"><svg class="ic"><use href="#i-sticky-note"/></svg>Sổ tay</button>
+      <button type="button" class="tab only-admin" data-tab="qt-notes"><svg class="ic"><use href="#i-sticky-note"/></svg>Sổ tay</button>
       <button type="button" class="tab" data-tab="settings"><svg class="ic"><use href="#i-settings"/></svg>Cài đặt</button>
     </div>
     <div class="tb-me"><button type="button" class="me-av" data-me aria-label="Hồ sơ và cài đặt"></button></div>
@@ -1440,7 +1440,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script src="js/config.js?v=503a201883"></script>
-  <script src="js/ui.js?v=2dc884b855"></script>
+  <script src="js/ui.js?v=ed257cba1f"></script>
   <script src="js/open.js?v=f7698b0136"></script>
   <script src="js/motion.js?v=5a575eab80"></script>
   <script src="js/clear.js?v=bd59ff2dc4"></script>
@@ -1465,7 +1465,7 @@
   <script src="js/journey.js?v=5167ddf479"></script>
   <script src="js/garden-core.js?v=81ffb99847"></script>
   <script src="js/realm.js?v=de5d8a73ab"></script>
-  <script src="js/app.js?v=3b4e035026"></script>
+  <script src="js/app.js?v=74de5b6e74"></script>
   <script src="js/srs.js?v=a6c0db6199"></script>
   <script src="js/photo-core.js?v=12e5db32c5"></script>
   <script src="js/photo.js?v=82418e02f6"></script>
@@ -1488,8 +1488,8 @@
   <script src="js/community.js?v=8cc56f1837"></script>
   <script src="js/profile.js?v=828bbeeeca"></script>
   <script src="js/first.js?v=d5382b8213"></script>
-  <script src="js/admin.js?v=ee58a0952a"></script>
-  <script src="js/learners.js?v=5d29bc9c94"></script>
+  <script src="js/admin.js?v=35b83c18b3"></script>
+  <script src="js/learners.js?v=3572dd128d"></script>
   <script src="js/account.js?v=e6be68efd3"></script>
   <script src="js/lesen.js?v=09b18c8e72"></script>
   <script src="js/mp3.js?v=6302b4635e"></script>

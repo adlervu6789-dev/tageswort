@@ -87,26 +87,26 @@
   }
   function paintHome() {
     var d = new Date(), days = V.days_7d || [], max = Math.max.apply(null, days.map(function (x) { return x.users; }).concat(1));
-    $('ad-date').textContent = LONG[d.getDay()] + ', ' + d.getDate() + '/' + (d.getMonth() + 1);
-    $('ad-nums').innerHTML = num(V.users, 'người học', V.new_7d ? '+' + V.new_7d + ' trong 7 ngày' : 'chưa có người mới') + num(V.active_today, 'học hôm nay') +
+    $('qt-date').textContent = LONG[d.getDay()] + ', ' + d.getDate() + '/' + (d.getMonth() + 1);
+    $('qt-nums').innerHTML = num(V.users, 'người học', V.new_7d ? '+' + V.new_7d + ' trong 7 ngày' : 'chưa có người mới') + num(V.active_today, 'học hôm nay') +
       num(V.active_7d, 'học trong 7 ngày') + num(hours(V.seconds_7d), 'tổng giờ học, 7 ngày');
-    $('ad-streaks').innerHTML = '<p>Người đang học liên tục</p><div class="ad-nums">' + [3, 7, 14, 30].map(function (d) { return num(S ? S['d' + d] : '–', 'từ ' + d + ' ngày'); }).join('') + '</div>';
-    todo($('ad-n-tu'), waiting('tu'), 'từ'); todo($('ad-n-loi'), waiting('loi'), 'lỗi'); todo($('ad-n-gop-y'), waiting('gop-y'), 'góp ý'); todo($('ad-n-bao-cao'), V.reports, 'báo cáo');
-    $('ad-posts-n').textContent = V.posts ? V.posts + ' bài đang hiện. Đăng bài, xoá bài vi phạm' : 'Chưa có bài nào';
-    $('ad-days').innerHTML = '<div class="bars">' + days.map(function (x, i) { return '<i class="' + (i === 6 ? 'now' : '') + '" style="height:' + Math.max(4, Math.round(x.users / max * 100)) + '%" title="' + x.users + ' người"></i>'; }).join('') + '</div>' +
+    $('qt-streaks').innerHTML = '<p>Người đang học liên tục</p><div class="qt-nums">' + [3, 7, 14, 30].map(function (d) { return num(S ? S['d' + d] : '–', 'từ ' + d + ' ngày'); }).join('') + '</div>';
+    todo($('qt-n-tu'), waiting('tu'), 'từ'); todo($('qt-n-loi'), waiting('loi'), 'lỗi'); todo($('qt-n-gop-y'), waiting('gop-y'), 'góp ý'); todo($('qt-n-bao-cao'), V.reports, 'báo cáo');
+    $('qt-posts-n').textContent = V.posts ? V.posts + ' bài đang hiện. Đăng bài, xoá bài vi phạm' : 'Chưa có bài nào';
+    $('qt-days').innerHTML = '<div class="bars">' + days.map(function (x, i) { return '<i class="' + (i === 6 ? 'now' : '') + '" style="height:' + Math.max(4, Math.round(x.users / max * 100)) + '%" title="' + x.users + ' người"></i>'; }).join('') + '</div>' +
       '<div class="bar-days">' + days.map(function (x, i) { return '<span class="' + (i === 6 ? 'now' : '') + '">' + DAYS[new Date(x.day + 'T12:00').getDay()] + '<br><b>' + x.users + '</b></span>'; }).join('') + '</div>';
-    $('ad-realms').innerHTML = window.TWOpen.ORDER.map(function (n) {
+    $('qt-realms').innerHTML = window.TWOpen.ORDER.map(function (n) {
       var name = REALMS[n - 1], w = waiting('gioi-' + n) + (n === 1 ? waiting('tu') : 0);
       return '<button type="button" class="hrow" data-ad-realm="' + n + '"><span class="tile art"><img src="img/cuu-gioi/gioi-' + n + '-144.webp" width="40" height="40" alt=""></span><span class="h-t"><b>' + name + ' <em>' + FN[n - 1] + '</em></b><small>' +
         state(n) + ' · ' + hours(V.realms_7d[n] || 0) + ' / 7 ngày' + (w ? ' · <span class="due">' + w + ' việc chờ</span>' : '') + '</small></span>' + window.TWIcon('chevron-right', 'chev') + '</button>';
     }).join('');
   }
   async function home() {
-    A.say('ad-msg', ''); load(); window.TWLearners.row();
+    A.say('qt-msg', ''); load(); window.TWLearners.row();
     if (V && F) paintHome();
     if (window.TWCommunity) window.TWCommunity.checkNew();
     if (window.TWProfile) window.TWProfile.loadMine().catch(function () { /* chỉ mất tên và ảnh */ });
-    try { await loadAll(); paintHome(); } catch (e) { A.say('ad-msg', 'Chưa tải được số liệu: ' + A.err(e)); }
+    try { await loadAll(); paintHome(); } catch (e) { A.say('qt-msg', 'Chưa tải được số liệu: ' + A.err(e)); }
   }
 
   // ---------- Một giới theo góc quản trị ----------
@@ -139,8 +139,8 @@
     if (b.hasAttribute('data-ad-kho')) return window.TWSeed.open(b.getAttribute('data-ad-kho'));
     window.TWFeedback.open(b.getAttribute('data-ad-fb'));
   });
-  $('ad-reports').onclick = function () { window.TWCommunity.openNotif(); };
-  $('ad-walhalla').onclick = function () { A.fromAdmin(true); $('open-walhalla').click(); };
+  $('qt-reports').onclick = function () { window.TWCommunity.openNotif(); };
+  $('qt-walhalla').onclick = function () { A.fromAdmin(true); $('open-walhalla').click(); };
 
   // ---------- Sổ tay quản trị: dùng bảng notes (chỉ chủ ghi chú đọc được). Chữ đang gõ dở giữ trên máy. ----------
   var N = [], editing = null, armed = null, savingNote = false, DRAFT = 'tw_ad_draft';
@@ -157,14 +157,14 @@
     $('an-list').innerHTML = N.length ? N.map(function (n) {
       var b = function (k, icon, label, cls) { return '<button type="button" class="btn sm ' + cls + '" data-an="' + k + '" data-id="' + n.id + '">' + window.TWIcon(icon) + label + '</button>'; };
       return '<article class="card an-i"><small class="muted">' + day(n) + '</small><p>' + A.esc(text(n)) + '</p><div class="an-row">' + b('copy', 'clipboard-copy', 'Copy', 'soft') + b('edit', 'pencil', 'Sửa', 'sec') + b('del', 'trash-2', armed === n.id ? 'Chạm lần nữa để xoá' : 'Xoá', 'sec') + '</div></article>';
-    }).join('') : '<p class="card ad-text muted">Chưa có ghi chú nào.</p>';
+    }).join('') : '<p class="card qt-text muted">Chưa có ghi chú nào.</p>';
   }
   async function loadNotes() {
     var r = await db().from('notes').select('id, title, body, created_at').order('created_at', { ascending: false }).limit(500);
     if (r.error) throw r.error; N = r.data || []; paintNotes();
   }
   async function notes() {
-    A.show('ad-notes-view'); A.say('an-msg', ''); armed = null; setEdit(null);
+    A.show('qt-notes-view'); A.say('an-msg', ''); armed = null; setEdit(null);
     try { await loadNotes(); } catch (e) { A.say('an-msg', 'Chưa tải được ghi chú: ' + A.err(e)); }
   }
   async function saveNote() {
