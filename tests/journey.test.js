@@ -33,6 +33,15 @@ assert.deepStrictEqual(J.openings({ b: [], t: 3 }, have([], 4)), []);
 assert.deepStrictEqual(J.keep({ q: ['1-2', 't-3', 'm-4'] }, have([], 3)), ['1-2']);
 assert.deepStrictEqual(J.keep({ v: 2, q: ['1-2', 't-3', 'm-4'] }, have([], 5)), ['1-2', 't-3']);
 assert.deepStrictEqual(J.keep({ v: 2, q: ['t-3', 'm-4'] }, have([], 4)), ['t-3', 'm-4']);
+// Dấu đã xem gộp từ máy và tài khoản: xem ở một nơi là đủ, món chưa xem ở cả hai nơi vẫn còn chờ.
+const M = function (b, t, q) { return { b: b, t: t, v: 2, q: q || [] }; };
+assert.strictEqual(J.merge(null, null), null);
+assert.deepStrictEqual(J.merge(null, M(['1-1'], 1)), M(['1-1'], 1));
+assert.deepStrictEqual(J.merge(M(['1-1'], 1, ['1-1']), M(['1-1'], 1)).q, []);
+assert.deepStrictEqual(J.merge(M(['1-1'], 1, ['1-1']), M([], 1)).q, ['1-1']);
+assert.deepStrictEqual(J.merge(M(['1-1'], 1, ['1-1']), M(['1-1'], 1, ['1-1'])).q, ['1-1']);
+assert.deepStrictEqual(J.merge(M(['1-1'], 2, ['t-1', 'm-2']), M(['2-1'], 1)), M(['1-1', '2-1'], 2, ['t-1', 'm-2']));
+assert.deepStrictEqual(J.merge(M([], 2, ['t-1', 'm-2']), M([], 2)).q, []);
 J.TITLES.forEach(function (x, i) { assert.strictEqual(J.start(i + 1).length, 2); assert(/\?$/.test(J.start(i + 1)[1])); assert(J.reached(i + 1).length > 40); });
 
 // Mỗi huy hiệu và mỗi Ấn có đúng một câu chuyện ngắn kèm một câu tiếng Đức có nghĩa.

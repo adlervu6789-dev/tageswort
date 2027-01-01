@@ -96,11 +96,25 @@
     return ((old && old.q) || []).filter(function (k) { return k[0] !== 'm' && k[0] !== 't' ? true : old.v && (k[0] === 't' || +k.slice(2) >= j.title); });
   }
 
+  // Dấu đã xem { b, t, v, q } có ở hai nơi: trên máy và trong tài khoản. Gộp lại: món nào đã xem ở một nơi thì coi như đã xem.
+  function knows(o, k) {
+    var p = k.split('-'), n = +p[1];
+    if (p[0] === 't') return o.t > n || o.t === TITLES.length;
+    if (p[0] === 'm') return o.t >= n;
+    return p[1] === 'an' ? o.b.filter(function (x) { return x[0] === p[0]; }).length === 5 : o.b.indexOf(k) >= 0;
+  }
+  function merge(a, b) {
+    if (!a || !b) return a || b || null;
+    function left(x, y) { return (x.q || []).filter(function (k) { return !knows(y, k) || (y.q || []).indexOf(k) >= 0; }); }
+    return { b: a.b.concat(b.b.filter(function (k) { return a.b.indexOf(k) < 0; })), t: Math.max(a.t, b.t), v: a.v || b.v,
+      q: left(a, b).concat(left(b, a).filter(function (k) { return (a.q || []).indexOf(k) < 0; })) };
+  }
+
   // Ấn 9 đã vẽ lại nên mang tên mới, trình duyệt không lấy nhầm ảnh cũ.
   function sealSrc(n, w) { return 'img/cuu-gioi/an-' + (n === 9 ? '9c' : n) + '-' + w + '.webp'; }
   // Mức 5 Loki và mức 6 Bifröst có hình mới ở v3.
   function rankSrc(n, w) { return 'img/rank/' + (n === 5 || n === 6 ? 'v3' : 'v1') + '/H' + n + '-' + w + '.webp'; }
-  var api = { sealSrc: sealSrc, rankSrc: rankSrc, TITLES: TITLES, REALMS: REALMS, title: title, start: start, reached: reached, missing: missing, news: news, openings: openings, keep: keep, pick: pick, NEEDS: NEEDS };
+  var api = { sealSrc: sealSrc, rankSrc: rankSrc, TITLES: TITLES, REALMS: REALMS, title: title, start: start, reached: reached, missing: missing, news: news, openings: openings, keep: keep, merge: merge, pick: pick, NEEDS: NEEDS };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
 
   var $ = function (id) { return document.getElementById(id); };
@@ -136,20 +150,48 @@
     J = A().isOwner() ? all() : real;
     paint();
   }
-  function tell() {
-    var key = 'tw_journey_' + owner, old = null;
+  async function tell() {
+    var id = owner, key = 'tw_journey_' + id, old = null;
     try { old = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { /* coi như chưa xem lần nào */ }
-    var list = news(old || { b: [], t: 1 }, J);
-    // Máy mới của người đã có nhiều huy hiệu: không mở lại từng truyện cũ.
-    if (!old && list.length > 2) list = [];
-    list = list.concat(openings(old, J)).filter(function (k) { return !seen[owner + k]; });
-    queue(keep(old, J).concat(list));
+    // Hỏi tài khoản lần đầu mở app và mỗi khi sắp báo có món mới: có thể đã xem ở máy khác.
+    if (cloud.id !== id || news(old, J).length || keep(old, J).length) await pull(id);
+    if (!ready() || id !== owner) return;
+    try { old = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { /* như trên */ }
+    old = merge(old, cloud.id === id ? cloud.mark : null);
+    // Chưa có dấu ở cả hai nơi (máy mới của người học từ trước): không báo lại huy hiệu cũ.
+    var list = news(old, J).concat(openings(old, J)).filter(function (k) { return !seen[id + k]; });
+    queue(keep(old, J).filter(function (k) { return !seen[id + k]; }).concat(list));
     unlock();
     if (list.length && !root.TWTale.isOpen() && !root.TWFirst.isOpen()) root.TWUi.toast('Có câu chuyện mới đang chờ bạn ở Cửu Giới');
   }
-  // Túi hạt giống những truyện chưa xem (q), lưu trên máy để không mất khi đang học dở.
+  // Dấu đã xem trong tài khoản (user_metadata.tw_journey của Supabase Auth), nhờ vậy đổi máy hay trình duyệt không phải xem lại.
+  var cloud = { id: '', mark: null }, want = null, sending = false;
+  async function pull(id) {
+    try {
+      var r = await A().db().auth.getUser();
+      if (r.error || r.data.user.id !== id) return;
+      var m = (r.data.user.user_metadata || {}).tw_journey;
+      cloud = { id: id, mark: m && Array.isArray(m.b) ? m : null };
+    } catch (e) { /* mất mạng: dùng dấu trên máy */ }
+  }
+  async function push() {
+    if (sending) return;
+    sending = true;
+    try {
+      while (want && want.id === uid() && cloud.id === want.id && JSON.stringify(want.mark) !== JSON.stringify(cloud.mark)) {
+        var w = want, r = await A().db().auth.updateUser({ data: { tw_journey: w.mark } });
+        if (r.error) break; // lần mở sau gửi lại
+        cloud = { id: w.id, mark: w.mark };
+      }
+    } catch (e) { /* mất mạng: lần mở sau gửi lại */ }
+    sending = false;
+  }
+  // Túi hạt giống những truyện chưa xem (q), lưu trên máy để không mất khi đang học dở, và chép lên tài khoản.
   function queue(q) {
-    try { localStorage.setItem('tw_journey_' + owner, JSON.stringify({ b: J.badges.map(function (b) { return b.realm + '-' + b.n; }), t: J.title, v: 2, q: q })); } catch (e) { /* trình duyệt chặn lưu tạm: bỏ qua */ }
+    var m = { b: J.badges.map(function (b) { return b.realm + '-' + b.n; }).sort(), q: q, t: J.title, v: 2 };
+    try { localStorage.setItem('tw_journey_' + owner, JSON.stringify(m)); } catch (e) { /* trình duyệt chặn lưu tạm: bỏ qua */ }
+    want = { id: owner, mark: m };
+    push();
   }
   function waiting() { try { return JSON.parse(localStorage.getItem('tw_journey_' + owner)).q || []; } catch (e) { return []; } }
   // Truyện vừa xem ở nơi khác (Lữ Khách trong js/first.js): không mở lại, kể cả khi danh sách tải xong sau.
@@ -160,7 +202,7 @@
     if (!ready() || root.TWFirst.isOpen() || root.TWTale.isOpen() || document.querySelector('.modal:not([hidden])')) return;
     var el = document.querySelector('#main > section:not(.hidden)');
     if (!el || !/^(home|realm|hs)-view$/.test(el.id)) return;
-    root.TWTale.open(waiting(), { seen: function (key) { queue(waiting().filter(function (k) { return k !== key; })); } });
+    root.TWTale.open(waiting(), { seen: met });
   }
   function ready() { return J && owner === uid(); }
 
