@@ -102,7 +102,7 @@
     }).join('');
   }
   async function home() {
-    A.say('ad-msg', ''); load();
+    A.say('ad-msg', ''); load(); window.TWLearners.row();
     if (V && F) paintHome();
     if (window.TWCommunity) window.TWCommunity.checkNew();
     if (window.TWProfile) window.TWProfile.loadMine().catch(function () { /* chỉ mất tên và ảnh */ });
