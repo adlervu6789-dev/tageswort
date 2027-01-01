@@ -18,7 +18,32 @@
   if (link && !(link.refresh_token && claims(link.access_token).exp * 1000 > Date.now())) link = null;
 
   var pending = ''; // email vừa đăng ký, đang chờ xác nhận
-  var db = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, { auth: { detectSessionInUrl: false } });
+  // Nơi lưu phiên: localStorage, kèm một bản trong lúc trang đang mở. Trình duyệt có lúc xoá trắng localStorage giữa chừng
+  // (gặp trên Safari iPhone): phiên mất mà trang vẫn như đang đăng nhập, mọi lần lưu đều bị máy chủ từ chối.
+  // Dấu MARK luôn đi cùng phiên và không bị xoá khi đăng xuất: mất cả hai là trình duyệt xoá, thì ghi lại phiên;
+  // chỉ mất phiên là đã đăng xuất (kể cả ở tab khác), thì bỏ luôn bản đang giữ.
+  var MARK = 'tw_phien', held = {};
+  var store = {
+    getItem: function (k) {
+      var v = null, mark = null;
+      try { v = localStorage.getItem(k); mark = localStorage.getItem(MARK); } catch (e) { return held[k] || null; }
+      if (v !== null) { held[k] = v; if (!mark) store.setItem(k, v); return v; }
+      if (mark) delete held[k];
+      if (!held[k]) return null;
+      store.setItem(k, held[k]);
+      return held[k];
+    },
+    setItem: function (k, v) {
+      held[k] = v;
+      try { localStorage.setItem(k, v); localStorage.setItem(MARK, '1'); } catch (e) { /* trình duyệt chặn lưu: dùng bản đang giữ */ }
+    },
+    removeItem: function (k) {
+      delete held[k];
+      try { localStorage.setItem(MARK, '1'); } catch (e) { /* bỏ qua */ }
+      try { localStorage.removeItem(k); } catch (e) { /* bỏ qua */ }
+    }
+  };
+  var db = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, { auth: { detectSessionInUrl: false, storage: store } });
   window.twDb = db; // dùng lại ở các bước sau
 
   var $ = function (id) { return document.getElementById(id); };
@@ -63,7 +88,8 @@
     if (m.indexOf('rate limit') >= 0 || m.indexOf('security purposes') >= 0) return 'Gửi quá nhiều lần. Chờ vài phút rồi thử lại.';
     if (m.indexOf('not authorized') >= 0 || m.indexOf('error sending') >= 0) return 'Chưa gửi được email tới địa chỉ này. Bạn thử lại sau ít phút nhé.';
     if (m.indexOf('database error saving new user') >= 0) return FULL;
-    if (m.indexOf('failed to fetch') >= 0) return 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.';
+    if (m.indexOf('row-level security') >= 0 || m.indexOf('jwt') >= 0) return 'Phiên đăng nhập đã hết nên chưa lưu được. Bạn đăng nhập lại rồi thử tiếp nhé.';
+    if (m.indexOf('failed to fetch') >= 0 || m.indexOf('load failed') >= 0) return 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.';
     return 'Có lỗi: ' + (err && err.message || 'không rõ');
   }
 
@@ -168,6 +194,17 @@
       linkError = null;
     }
   }
+
+  // Trang tưởng còn đăng nhập mà phiên đã mất hẳn: mời đăng nhập lại. Trả về true nếu đúng là đã mất.
+  window.twSignInAgain = async function (user, text) {
+    var s = await db.auth.getSession();
+    if (s.error || s.data.session) return false;
+    go(null); setMode('login');
+    $('email').value = user && user.email || '';
+    say('auth-msg', text);
+    setTimeout(function () { $('auth-msg').scrollIntoView({ block: 'end' }); }, 500); // màn trượt vào xong mới kéo lời nhắn vào tầm nhìn
+    return true;
+  };
 
   var recovering = false, entering = !!link;
   db.auth.onAuthStateChange(function (event, session) {
