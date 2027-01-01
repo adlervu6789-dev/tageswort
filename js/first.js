@@ -242,7 +242,7 @@
     if (my !== run || id !== uid()) return;
     if (!at) { close(); paintNext(); root.TWJourney.unlock(); return; }
     S = fresh('new'); S.word = WORDS[st.word] ? st.word : 0; S.sown = !!st.sown;
-    show(at);
+    show(restore() && at === 'name' ? 'avatar' : at);
   }
   function leave() {
     var mode = S.mode, sown = S.sown, word = S.word;
@@ -280,8 +280,25 @@
   async function task(b, fn, then) {
     if (busy) return;
     var my = run; busy = true; b.disabled = true; say('');
-    try { await fn(); if (my === run) { busy = false; then(); } } catch (e) { if (my === run) { b.disabled = false; say(A.err(e)); } }
+    try { await fn(); if (my === run) { busy = false; then(); } } catch (e) { if (my === run && !(await again())) { b.disabled = false; say(A.err(e)); } }
     if (my === run) busy = false;
+  }
+  // Lưu không được vì phiên đăng nhập đã mất: về màn đăng nhập, giữ tên và hình đang chọn để đăng nhập xong là làm tiếp.
+  var kept = null;
+  async function again() {
+    var mine = { uid: S.uid, name: S.name, av: S.av, bg: S.bg, blob: S.blob }, pickHere = S.mode === 'new' && S.at === 'avatar';
+    try {
+      if (!(await root.twSignInAgain(A.session().user, 'Phiên đăng nhập trên máy này đã mất. Bạn đăng nhập lại nhé' + (pickHere ? ', tên và hình bạn vừa chọn vẫn còn.' : '.')))) return false;
+    } catch (e) { return false; }
+    if (pickHere) kept = mine;
+    return true;
+  }
+  function restore() {
+    var k = kept; kept = null;
+    if (!k || k.uid !== S.uid) return false;
+    S.name = k.name; S.av = k.av; S.bg = k.bg; S.blob = k.blob;
+    if (k.blob) S.photo = URL.createObjectURL(k.blob);
+    return true;
   }
   function sheet() { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { no(new Error('Chưa tải được hình. Bạn thử lại nhé.')); }; i.src = 'img/cuu-gioi/con-vat.webp'; }); }
   // Vẽ con vật lên màu nền thành một ảnh 320 x 320, lưu như ảnh đại diện thường.
