@@ -1,4 +1,5 @@
 // Góp ý: người dùng gửi lỗi/ý tưởng. Chỉ người gửi và chủ app (quản trị) đọc được.
+// Hai nguồn chung một danh sách: bảng feedback (form ở màn này, từ đóng góp cho kho) và bảng gop_y (bong bóng, js/gop-y.js, có thể kèm ảnh và gửi khi chưa đăng nhập).
 (function () {
   'use strict';
   var A = window.TWApp;
@@ -22,9 +23,18 @@
     var seed = f.page === window.TWSeed.PAGE;
     return !k || (k === 'tu' ? seed : !seed && (k === 'loi' ? f.kind === 'loi' : k === 'gop-y' ? f.kind !== 'loi' : f.page === k));
   }
+  // Tin từ bong bóng: màn hình và loại máy; ảnh chỉ tải khi bấm xem.
+  var pics = {};
+  function extra(f, adm) {
+    if (f.src !== 'gop_y') return '';
+    if (!adm) return f.has_image ? '<p class="muted small fb-meta">Kèm 1 ảnh</p>' : '';
+    return '<p class="muted small fb-meta">' + esc([f.screen, f.device].filter(Boolean).join(' · ')) + '</p>' +
+      (!f.has_image ? '' : pics[f.id] ? '<img class="fb-pic" src="data:image/jpeg;base64,' + esc(pics[f.id]) + '" alt="Ảnh người dùng gửi kèm">'
+        : '<button type="button" class="btn sec sm fb-see" data-fb-pic="' + f.id + '"><svg class="ic"><use href="#i-image"/></svg>Xem ảnh</button>');
+  }
   function item(f, adm) {
     var seed = f.page === window.TWSeed.PAGE; // đóng góp từ cho Kho Tageswort
-    var who = adm ? (f.user_id === me() ? 'Bạn' : 'Người dùng ' + f.user_id.slice(0, 4).toUpperCase()) + ' · ' : '';
+    var who = adm ? (!f.user_id ? 'Khách chưa đăng nhập' : f.user_id === me() ? 'Bạn' : 'Người dùng ' + f.user_id.slice(0, 4).toUpperCase()) + ' · ' : '';
     var acts = adm
       ? '<div class="fb-acts">' +
           (seed && f.status !== 'xong' ? '<button type="button" class="btn sm" data-fb-seed="' + f.id + '">Kiểm tra, thêm vào kho</button>' : '') +
@@ -35,8 +45,10 @@
       : '';
     return '<div class="fb-item card"><div class="row small"><span class="tag ' + KIND_C[f.kind] + '">' + (seed ? 'Từ cho kho' : KIND[f.kind]) + '</span>' +
       '<span class="muted sp">' + esc(who + fmt(f.created_at)) + '</span><span class="tag ' + STATUS_C[f.status] + '">' + STATUS[f.status] + '</span></div>' +
-      '<p class="fb-text">' + esc(f.body) + '</p>' + acts + '</div>';
+      '<p class="fb-text">' + esc(f.body) + '</p>' + extra(f, adm) + acts + '</div>';
   }
+
+  function table(id) { return all.some(function (f) { return f.id === id && f.src === 'gop_y'; }) ? 'gop_y' : 'feedback'; }
 
   function paint() {
     var mine = all.filter(function (f) { return f.user_id === me(); });
@@ -53,9 +65,11 @@
 
   async function load() {
     admin = await A.isAdmin();
-    var r = await db().from('feedback').select('id,user_id,kind,body,page,status,created_at').order('created_at', { ascending: false }).limit(300);
-    if (r.error) throw r.error;
-    all = r.data || [];
+    var r = await Promise.all([db().from('feedback').select('id,user_id,kind,body,page,status,created_at').order('created_at', { ascending: false }).limit(300),
+      db().from('gop_y').select('id,user_id,kind,body,page,screen,device,has_image,status,created_at').order('created_at', { ascending: false }).limit(300)]);
+    r.forEach(function (x) { if (x.error) throw x.error; });
+    (r[1].data || []).forEach(function (f) { f.src = 'gop_y'; });
+    all = (r[0].data || []).concat(r[1].data || []).sort(function (a, b) { return new Date(b.created_at) - new Date(a.created_at); });
   }
 
   async function open(k) {
@@ -63,10 +77,10 @@
     $('fb-title').textContent = SCOPE[scope] || 'Góp ý' + (scope ? ' về ' + A.backName() : '');
     $('fb-back-t').textContent = A.realm() || A.isOwner() ? A.backName() : 'Cài đặt';
     A.show('feedback-view');
-    A.say('fb-msg', '');
+    A.say('fb-msg', ''); A.say('fb-msg-adm', '');
     $('fb-mine').innerHTML = '<p class="muted small" style="margin:4px 2px">Đang tải…</p>';
     try { await load(); paint(); }
-    catch (e) { $('fb-mine').innerHTML = '<div class="msg err">' + esc(A.err(e)) + '</div>'; }
+    catch (e) { $('fb-mine').innerHTML = '<div class="msg err">' + esc(A.err(e)) + '</div>'; if (A.isOwner()) { $('fb-admin').hidden = false; A.say('fb-msg-adm', 'Chưa tải được góp ý: ' + A.err(e)); } }
   }
 
   function count() {
@@ -105,11 +119,19 @@
   $('feedback-view').addEventListener('click', async function (e) {
     var sd = e.target.closest('[data-fb-seed]'), one = sd && all.filter(function (f) { return f.id === sd.getAttribute('data-fb-seed'); })[0];
     if (one) return window.TWSeed.review(one.body, one.id);
+    var pb = e.target.closest('[data-fb-pic]');
+    if (pb) {
+      var pid = pb.getAttribute('data-fb-pic'); pb.disabled = true;
+      var pr = await db().rpc('gop_y_xem_anh', { p_id: pid });
+      pb.disabled = false;
+      if (pr.error || !pr.data) return A.say('fb-msg-adm', 'Chưa mở được ảnh' + (pr.error ? ': ' + A.err(pr.error) : '.'));
+      pics[pid] = pr.data; return paint();
+    }
     var s = e.target.closest('[data-fb-set]'), d = e.target.closest('[data-fb-del]');
     if (s) {
       var id = s.getAttribute('data-id'), st = s.getAttribute('data-fb-set');
-      var r = await db().from('feedback').update({ status: st }).eq('id', id);
-      if (r.error) return A.say('fb-msg', A.err(r.error));
+      var r = await db().from(table(id)).update({ status: st }).eq('id', id);
+      if (r.error) return A.say('fb-msg-adm', A.err(r.error));
       all.forEach(function (f) { if (f.id === id) f.status = st; }); paint();
     } else if (d) {
       if (!d.classList.contains('confirm')) {
@@ -118,8 +140,8 @@
         return;
       }
       var id2 = d.getAttribute('data-fb-del');
-      var r2 = await db().from('feedback').delete().eq('id', id2);
-      if (r2.error) return A.say('fb-msg', A.err(r2.error));
+      var r2 = await db().from(table(id2)).delete().eq('id', id2);
+      if (r2.error) return A.say('fb-msg-adm', A.err(r2.error));
       all = all.filter(function (f) { return f.id !== id2; }); paint();
     }
   });
