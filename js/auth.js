@@ -1,10 +1,24 @@
 (function () {
   'use strict';
   var cfg = window.TW_CONFIG;
-  // Link trong email hết hạn hoặc đã dùng: Supabase đưa về trang kèm #error_code=…; đọc trước khi thư viện dọn địa chỉ.
+  // Link trong email đưa về trang kèm #access_token=… (hợp lệ) hoặc #error_code=… (hết hạn, đã dùng).
+  // App tự đọc và xoá ngay khỏi địa chỉ, không để thư viện làm: gặp link cũ (dấu trang, lịch sử, tab mở lại)
+  // thư viện xoá luôn phiên đang lưu trên máy, nên người dùng phải gõ lại mật khẩu mỗi lần mở.
   var linkError = /[#&?]error_code=([^&]+)/.exec(location.hash + '&' + location.search);
+  var link = null;
+  if (/[#&]access_token=/.test(location.hash)) {
+    var q = new URLSearchParams(location.hash.slice(1));
+    link = { access_token: q.get('access_token'), refresh_token: q.get('refresh_token'), recovery: q.get('type') === 'recovery' };
+  }
+  if (link || linkError) history.replaceState(null, '', location.pathname);
+  function claims(token) {
+    try { return JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); } catch (e) { return {}; }
+  }
+  // Link đã quá giờ thì bỏ qua, dùng phiên đang có.
+  if (link && !(link.refresh_token && claims(link.access_token).exp * 1000 > Date.now())) link = null;
+
   var pending = ''; // email vừa đăng ký, đang chờ xác nhận
-  var db = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey);
+  var db = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, { auth: { detectSessionInUrl: false } });
   window.twDb = db; // dùng lại ở các bước sau
 
   var $ = function (id) { return document.getElementById(id); };
@@ -133,30 +147,56 @@
     var res = await db.auth.updateUser({ password: pw });
     if (res.error) return say('reset-msg', viError(res.error));
     say('reset-msg', 'Đã đổi mật khẩu.', true);
+    recovering = false;
     var s = await db.auth.getSession();
     if (s.data.session) loadHome(s.data.session);
   };
 
   $('logout').onclick = async function () {
-    await db.auth.signOut();
+    // Chỉ đăng xuất trên máy này; mặc định của thư viện là đăng xuất mọi máy của người dùng.
+    var r = await db.auth.signOut({ scope: 'local' });
+    if (r.error) window.TWUi.toast('Chưa đăng xuất được. Kiểm tra mạng rồi thử lại.');
   };
 
   function loadHome(session) { window.TWApp.start(session); }
 
-  var recovering = false;
+  function go(session) {
+    if (session) return loadHome(session);
+    window.TWFirst.close(); window.twShow('auth-view');
+    if (linkError) {
+      say('auth-msg', 'Link trong email đã hết hạn hoặc đã được dùng. Nếu bạn vừa xác nhận email, hãy thử đăng nhập.');
+      linkError = null;
+    }
+  }
+
+  var recovering = false, entering = !!link;
   db.auth.onAuthStateChange(function (event, session) {
-    if (event === 'PASSWORD_RECOVERY') { recovering = true; window.twShow('reset-view'); return; }
-    if (recovering) return;
+    // USER_UPDATED: vừa đổi mật khẩu hoặc lưu dấu đã xem huy hiệu, không phải đăng nhập mới.
+    if (entering || recovering || event === 'USER_UPDATED') return;
     // Gọi ra ngoài callback để tránh khoá phiên của thư viện.
-    setTimeout(function () {
-      if (session) loadHome(session); else {
-        window.TWFirst.close(); window.twShow('auth-view');
-        if (linkError) {
-          say('auth-msg', 'Link trong email đã hết hạn hoặc đã được dùng. Nếu bạn vừa xác nhận email, hãy thử đăng nhập.');
-          linkError = null;
-          history.replaceState(null, '', location.pathname);
-        }
-      }
-    }, 0);
+    setTimeout(function () { go(session); }, 0);
   });
+
+  // Vào bằng link trong email còn hạn. Link hỏng thì phiên đang lưu vẫn còn nguyên.
+  async function enter() {
+    var saved = null;
+    try {
+      saved = (await db.auth.getSession()).data.session;
+      var c = claims(link.access_token), old = saved ? claims(saved.access_token) : {};
+      if (!saved || (old.session_id !== c.session_id && (link.recovery || old.sub !== c.sub))) {
+        // Hỏi máy chủ bằng một phiên riêng, không lưu lại, trước khi thay phiên trên máy.
+        var probe = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey,
+          { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'tw_link' } });
+        var r = await probe.auth.getUser(link.access_token);
+        if (r.error) throw r.error;
+        r = await db.auth.setSession({ access_token: link.access_token, refresh_token: link.refresh_token });
+        if (r.error) throw r.error;
+        saved = r.data.session;
+      }
+      recovering = link.recovery;
+    } catch (e) { linkError = linkError || true; }
+    entering = false;
+    if (recovering) window.twShow('reset-view'); else go(saved);
+  }
+  if (entering) enter();
 })();
