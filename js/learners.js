@@ -39,8 +39,8 @@
 
   // ---------- Dòng "Người học" ở màn Quản trị ----------
   function paintRow() {
-    var n = L ? L.list.filter(function (u) { return isNew(u, L.seen); }).length : 0, b = $('ad-learn-new');
-    $('ad-learn-n').textContent = !L ? 'Chưa tải được' : !L.list.length ? 'Chưa có ai đăng ký' : n ? n + ' người mới từ lần xem trước' : 'Không có người mới từ lần xem trước';
+    var n = L ? L.list.filter(function (u) { return isNew(u, L.seen); }).length : 0, b = $('qt-learn-new');
+    $('qt-learn-n').textContent = !L ? 'Chưa tải được' : !L.list.length ? 'Chưa có ai đăng ký' : n ? n + ' người mới từ lần xem trước' : 'Không có người mới từ lần xem trước';
     b.hidden = !n; b.textContent = n > 99 ? '99+' : n;
   }
   async function row() {
@@ -55,11 +55,11 @@
       return '<button type="button" class="hrow al-r" data-learner="' + esc(u.id) + '">' + root.TWProfile.av(u.id, nameOf(u), 44) +
         '<span class="h-t"><b>' + esc(nameOf(u)) + (isNew(u, L.seen) ? ' <i class="al-new">Mới</i>' : '') + '</b><small class="al-mail">' + esc(u.email) + '</small>' +
         '<small>Đăng ký ' + when(u.created_at) + '</small><small>' + last(u) + '</small>' + tag(u) + '</span>' + root.TWIcon('chevron-right', 'chev') + '</button>';
-    }).join('') + '</div>' : '<p class="card ad-text muted">Chưa có ai đăng ký.</p>';
+    }).join('') + '</div>' : '<p class="card qt-text muted">Chưa có ai đăng ký.</p>';
   }
   async function open() {
-    A.show('ad-learners-view'); A.say('al-msg', ''); listY = 0;
-    if (L) paintList(); else $('al-list').innerHTML = '<p class="card ad-text muted">Đang tải danh sách…</p>';
+    A.show('qt-learners-view'); A.say('al-msg', ''); listY = 0;
+    if (L) paintList(); else $('al-list').innerHTML = '<p class="card qt-text muted">Đang tải danh sách…</p>';
     try {
       L = await load(); paintList();
       A.db().rpc('admin_learners_seen', { p_at: L.at }).then(function () {}, function () { /* lần mở sau đánh dấu lại */ });
@@ -82,12 +82,12 @@
       line('Học gần nhất', u.last_at ? when(u.last_at) : 'Chưa học') + line('Số ngày đã học', u.days);
     var R = root.TWOpen.ORDER.filter(function (n) { return u.realms[n]; });
     $('au-realms').innerHTML = R.length ? R.map(function (n) { return line(root.TWOpen.NAMES[n - 1], root.TWTime.fmt(u.realms[n])); }).join('') : '<p class="muted">Chưa vào giới nào.</p>';
-    A.show('ad-learner-view');
+    A.show('qt-learner-view');
   }
 
-  $('ad-learners').onclick = open;
+  $('qt-learners').onclick = open;
   $('al-back').onclick = A.openAdmin;
-  $('au-back').onclick = function () { A.show('ad-learners-view'); root.scrollTo(0, listY); };
+  $('au-back').onclick = function () { A.show('qt-learners-view'); root.scrollTo(0, listY); };
   $('al-list').addEventListener('click', function (e) { var b = e.target.closest('[data-learner]'); if (b) one(b.getAttribute('data-learner')); });
   root.TWLearners = { row: row };
 })(typeof window !== 'undefined' ? window : globalThis);
