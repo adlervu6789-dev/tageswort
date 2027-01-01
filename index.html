@@ -21,7 +21,7 @@
   <link rel="preload" href="fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css?v=eb4b00de30">
   <link rel="stylesheet" href="glass.css?v=bab67f7b14">
-  <link rel="stylesheet" href="themes.css?v=3cd2009e7a">
+  <link rel="stylesheet" href="themes.css?v=6be3e41184">
   <link rel="stylesheet" href="first.css?v=fa2afa29c8">
 </head>
 <body>
@@ -128,6 +128,9 @@
         <div class="ad-a">
           <div class="card ad-nums" id="ad-nums" aria-live="polite"><p class="muted small" style="margin:0">Đang tải số liệu…</p></div>
           <div class="card ad-st" id="ad-streaks" aria-live="polite"></div>
+          <div class="card hlist ad-learn">
+            <button type="button" class="hrow" id="ad-learners"><span class="tile hc-g"><svg class="ic"><use href="#i-users"/></svg></span><span class="h-t"><b>Người học</b><small id="ad-learn-n">Đang tải…</small></span><span class="al-badge" id="ad-learn-new" hidden></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
+          </div>
           <h2 class="h-sec">Cần giải quyết</h2>
           <div class="card hlist" id="ad-todo">
             <button type="button" class="hrow" data-ad-fb="tu"><span class="tile hc-g"><svg class="ic"><use href="#i-sprout"/></svg></span><span class="h-t"><b>Từ đóng góp cho kho</b><small id="ad-n-tu">Đang tải…</small></span><svg class="ic chev"><use href="#i-chevron-right"/></svg></button>
@@ -175,6 +178,23 @@
       </div>
       <div class="an-h"><h2 class="h-sec">Đã ghi <span class="muted" id="an-n"></span></h2><button type="button" class="btn soft sm" id="an-all" hidden><svg class="ic"><use href="#i-clipboard-copy"/></svg>Copy tất cả</button></div>
       <div id="an-list"></div>
+    </section>
+
+    <!-- Người học: danh sách và số liệu từng người (js/learners.js) -->
+    <section id="ad-learners-view" class="hidden">
+      <button type="button" class="link back" id="al-back"><svg class="ic"><use href="#i-chevron-left"/></svg>Quản trị</button>
+      <div class="page-h"><h1 class="lt">Người học</h1><span class="muted" id="al-n"></span></div>
+      <div id="al-msg" class="msg" role="status"></div>
+      <div id="al-list"></div>
+    </section>
+    <section id="ad-learner-view" class="hidden">
+      <button type="button" class="link back" id="au-back"><svg class="ic"><use href="#i-chevron-left"/></svg>Người học</button>
+      <div class="au-head" id="au-head"></div>
+      <div class="card ad-nums" id="au-nums"></div>
+      <dl class="card au-dl" id="au-info"></dl>
+      <h2 class="h-sec">Các giới đã vào</h2>
+      <dl class="card au-dl" id="au-realms"></dl>
+      <p class="muted small ad-note">Chỉ hiện con số. Từ, câu và ghi chú riêng của người học không hiện ở đây.</p>
     </section>
 
     <!-- Một giới theo góc quản trị -->
@@ -1420,7 +1440,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script src="js/config.js?v=503a201883"></script>
-  <script src="js/ui.js?v=bbac20e251"></script>
+  <script src="js/ui.js?v=2dc884b855"></script>
   <script src="js/open.js?v=f7698b0136"></script>
   <script src="js/motion.js?v=5a575eab80"></script>
   <script src="js/clear.js?v=bd59ff2dc4"></script>
@@ -1445,7 +1465,7 @@
   <script src="js/journey.js?v=aec7a2a637"></script>
   <script src="js/garden-core.js?v=81ffb99847"></script>
   <script src="js/realm.js?v=de5d8a73ab"></script>
-  <script src="js/app.js?v=31e2299e3d"></script>
+  <script src="js/app.js?v=3b4e035026"></script>
   <script src="js/srs.js?v=a6c0db6199"></script>
   <script src="js/photo-core.js?v=12e5db32c5"></script>
   <script src="js/photo.js?v=82418e02f6"></script>
@@ -1468,7 +1488,8 @@
   <script src="js/community.js?v=8cc56f1837"></script>
   <script src="js/profile.js?v=828bbeeeca"></script>
   <script src="js/first.js?v=d5382b8213"></script>
-  <script src="js/admin.js?v=d37ed64756"></script>
+  <script src="js/admin.js?v=ee58a0952a"></script>
+  <script src="js/learners.js?v=5d29bc9c94"></script>
   <script src="js/account.js?v=e6be68efd3"></script>
   <script src="js/lesen.js?v=09b18c8e72"></script>
   <script src="js/mp3.js?v=6302b4635e"></script>

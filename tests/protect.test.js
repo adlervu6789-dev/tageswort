@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path'), assert = require('assert');
 const dir = path.join(__dirname, '..', 'supabase', 'migrations');
 const OWN = /user_id = \(select auth\.uid\(\)\)|\(storage\.foldername\(name\)\)\[1\] = \(select auth\.uid\(\)\)::text/;
-const ADMIN = /is_admin\(\)/;
+const ADMIN = /is_admin\(\)|is_app_owner\(\)/;
 // Mỗi nhánh "or" đều phải đòi chủ dữ liệu hoặc quản trị viên.
 function safe(expr) { return expr.split(/\bor\b/).every(function (x) { return OWN.test(x) || ADMIN.test(x); }); }
 
