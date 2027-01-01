@@ -1,5 +1,5 @@
 // Tra cứu nhanh (nút kính lúp), mở được ở mọi màn hình sau khi đăng nhập.
-// Tìm trong toàn bộ Kho từ (bảng words, gồm cả từ nạp sau này) và danh sách Động từ.
+// Tìm trong Kho từ của người học (bảng words), Kho Tageswort (js/tra.js), Động từ và bài ngữ pháp.
 // Mở chi tiết từ kết quả → nút "← Kết quả tra cứu" đưa về đúng màn hình cũ (phiên học, câu ôn đang làm…)
 // và mở lại bảng tra cứu với kết quả cũ.
 (function () {
@@ -98,10 +98,15 @@
     // Chỉ coi là "đã có" khi trùng đúng từ (bỏ mạo từ/sich); trùng một phần (Haus ⊂ Haushalt) vẫn cho thêm.
     var key = window.TWPrompts.wordKey(q);
     var exact = res.data.some(function (w) { return window.TWPrompts.wordKey(w.word) === key; });
-    var add = exact ? '' : A.addBox(q);
+    // Kho Tageswort: từ chưa có trong kho của người học, thêm thẳng vào túi được. Không tải được thì các phần khác vẫn hiện.
+    var seeds = [];
+    try { await window.TWTra.load(); seeds = window.TWTra.find(q).store.filter(function (x) { return x.seed; }); } catch (e) { /* bỏ qua */ }
+    if (q !== lastQ) return;
+    var inStore = seeds.some(function (x) { return window.TWPrompts.wordKey(x.show) === key; }), seedHtml = window.TWTra.section('Kho Tageswort', seeds);
+    var add = exact || inStore ? '' : A.addBox(q);
     var verbs = window.TWVerb && window.TW_VERBS ? window.TWVerb.search(window.TW_VERBS, q, 20) : [];
     var gram = window.TWGrammarUi ? window.TWGrammarUi.find(q) : { hit: [], more: [] };
-    if (!res.data.length && !verbs.length && !gram.hit.length && !gram.more.length) { box.innerHTML = '<p class="muted">Không tìm thấy "' + A.esc(q) + '".</p>' + add; return; }
+    if (!res.data.length && !seeds.length && !verbs.length && !gram.hit.length && !gram.more.length) { box.innerHTML = '<p class="muted">Không tìm thấy "' + A.esc(q) + '".</p>' + add; return; }
     box.innerHTML = add + '<h3 class="sr-sec">Kho từ <span class="muted small">' + (res.data.length ? res.data.length + ' kết quả' + (res.data.length === 30 ? ' (hiện tối đa 30)' : '') : 'không có') + '</span></h3>' +
       res.data.map(function (w) {
         return '<div class="wcard"><div class="sr-head"><b>' + A.esc(w.word) + '</b>' +
@@ -118,7 +123,7 @@
           '<div class="sr-actions"><button type="button" class="btn ghost sm" data-sword="' + w.id + '">Chi tiết & lịch sử</button>' +
           (w.status !== 'moi' && w.due_date > today ? '<button type="button" class="btn sm" data-relearn="' + w.id + '">' + window.TWIcon('repeat-2') + 'Vẫn phải tra, ôn lại</button>' : '') +
           '</div></div>';
-      }).join('') + (gram.hit.length ? gramHtml(gram) + verbHtml(verbs) : verbHtml(verbs) + gramHtml(gram));
+      }).join('') + seedHtml + (gram.hit.length ? gramHtml(gram) + verbHtml(verbs) : verbHtml(verbs) + gramHtml(gram));
   }
 
   // Bài ngữ pháp: khớp tên bài trước; bài chỉ nhắc đến chữ này thì hiện tối đa 5 bài.

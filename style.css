@@ -1392,3 +1392,16 @@ body.gy-on .gy-dot { opacity: 0; visibility: hidden; }
 .gy-shot { display: flex; align-items: center; gap: 12px; } .gy-shot img { width: 56px; height: 72px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line-strong); } .gy-shot .sp { flex: 1; } .gy-shot .btn { width: auto; flex: none; }
 @media (min-width: 700px) { .gy-box { align-items: center; } .gy-box .modal-card { max-width: 460px; border-radius: 24px; } .gy-box .grabber { display: none; } .gy-box .sheet-h { margin-top: 8px; } }
 .fb-meta { margin: 6px 0 0; } .fb-see { margin-top: 10px; } .fb-pic { display: block; max-width: 100%; margin-top: 10px; border-radius: 12px; border: 1px solid var(--line); }
+.uml-bar .uml-tra { flex: .9; display: grid; place-items: center; color: var(--accent, var(--text)); } .uml-tra .ic { width: 20px; height: 20px; } .uml-bar.no-tra .uml-tra { display: none; }
+/* Tra từ trong bong bóng: khung cao cố định để ô tìm không nhảy khi kết quả đổi */
+.gy-box #gy-tra[hidden], .gy-box #gy-form[hidden], .gy-box [data-gy][hidden] { display: none; }
+.gy-box.tra .modal-card { height: min(100%, 640px); display: flex; flex-direction: column; overflow: hidden; padding-bottom: 0; } .gy-box.tra .modal-card > * { flex: none; }
+.gy-box.tra #gy-tra { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.gy-find { position: relative; display: block; margin: 0; } .gy-find .ic { position: absolute; left: 14px; top: 50%; width: 20px; height: 20px; margin-top: -10px; color: var(--muted); pointer-events: none; } .gy-find input { padding-left: 44px; }
+#gy-out { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 10px -18px 0; padding: 0 18px calc(env(safe-area-inset-bottom) + 18px); -webkit-overflow-scrolling: touch; }
+#gy-out > .sr-sec:first-child { margin-top: 4px; }
+.tra-c .sr-head { align-items: center; } .tra-c .sr-head b { font-size: 17px; } .tra-c .icon-btn { flex: none; } .tra-m { margin-top: 2px; font-weight: 600; } .tra-m .muted { font-weight: 400; }
+.tra-e { display: flex; align-items: center; gap: 6px; margin-top: 6px; } .tra-e > span { min-width: 0; } .gy-box .tra-c .btn, .gy-box #gy-out > .btn { width: auto; }
+.tra-ok { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; color: var(--ok); font-weight: 600; font-size: 14px; }
+.gy-box.tra.short .grabber { margin-bottom: 6px; } .gy-box.tra.short .sheet-h { position: absolute; right: 14px; top: 20px; margin: 0; } .gy-box.tra.short .sheet-h b { display: none; } .gy-box.tra.short .modal-card { position: relative; }
+.gy-box.tra.short #gy-tabs { margin: 0 46px 8px 0; }
