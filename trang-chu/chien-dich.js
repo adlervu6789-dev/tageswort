@@ -92,7 +92,7 @@
     dich = chonDich(n);
     $('#cd-ten').textContent = trang.title; document.title = trang.title;
     $('#cd-loi').textContent = trang.intro;
-    $('#cd-quan').hidden = !chu; $('#cd-vao').hidden = chu;
+    $('#cd-quan').hidden = !chu; $('#cd-vao').hidden = $('#cd-vao-tren').hidden = chu;
     $$('#cd-quan .nut, #cd-sua-trang, #cd-copy').forEach(function (b) { b.hidden = khach; });
     $('#cd-khach').textContent = khach ? 'Quay lại sửa' : 'Xem như khách';
     $('#cd-tien').hidden = !moc.length;
@@ -171,10 +171,11 @@
         o.f.mk.value = '';
         if (!dung) { ra(); throw { noi: 'Tài khoản này không có quyền sửa trang.' }; }
         if (trang) ve();
+        setTimeout(function () { $('#cd-quan').scrollIntoView({ block: 'start' }); }, 50); // đăng nhập từ đầu trang thì đưa tới các nút sửa
       }).catch(function (e) { throw e.noi ? e : { noi: e.ma === 400 ? 'Email hoặc mật khẩu chưa đúng.' : 'Chưa đăng nhập được. Kiểm tra mạng rồi thử lại.' }; });
     });
   });
-  $('#cd-vao').onclick = function () { hVao.mo(); };
+  $('#cd-vao').onclick = $('#cd-vao-tren').onclick = function () { hVao.mo(); };
   $('#cd-ra').onclick = ra;
   $('#cd-khach').onclick = function () { khach = !khach; ve(); };
   $('#cd-copy').onclick = function () {

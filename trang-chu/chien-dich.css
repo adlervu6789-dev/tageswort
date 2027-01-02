@@ -55,6 +55,8 @@
 .cd-cuoi button{min-height:44px;padding:0;border:0;background:none;text-decoration:underline;text-underline-offset:5px}
 
 /* Phần chỉ chủ trang thấy */
+.cd-vao-tren{min-height:44px;border:0;background:none;color:inherit}
+.cd-quan{scroll-margin-top:92px}
 .cd-quan{margin-bottom:48px;padding:20px 22px;border-radius:18px;background:var(--dip)}
 .cd-quan div{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .cd-quan .nut,.cd-quan .nut2{min-height:46px;padding:8px 18px;border-radius:12px;font-size:.97rem}
