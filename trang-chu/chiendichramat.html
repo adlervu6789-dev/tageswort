@@ -24,7 +24,7 @@
 <link rel="preload" href="tai-san/font/lora-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="tai-san/font/lora-vietnamese-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="kieu.css">
-<link rel="stylesheet" href="chien-dich.css?v=1">
+<link rel="stylesheet" href="chien-dich.css?v=2">
 </head>
 <body class="trang-trong">
 <a class="bo-qua" href="#noi-dung">Bỏ qua đến nội dung chính</a>
@@ -35,7 +35,7 @@
 <div class="dau-phai">
 <div class="mau"><button type="button" class="mau-nut" aria-label="Chọn giao diện" aria-expanded="false" aria-controls="mau-bang"><svg class="i-binh-minh" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M6.5 18a5.5 5.5 0 0 1 11 0M12 5v3M4.6 9.6l2 2M19.4 9.6l-2 2"/></svg><svg class="i-rung-thieng" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l5 6.5h-3l4 5.5H6l4-5.5H7zM12 15v6"/></svg><svg class="i-cuc-quang" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15c3-9 6 1 9-6 1.800-4 4-4 7-2M4 20c4-6 7 0 10-5 1.600-2.600 3.500-3 6-2"/></svg></button>
 <div class="mau-bang" id="mau-bang" role="group" aria-label="Chọn giao diện" hidden><button type="button" data-mau="auto"><svg class="i-auto" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M12 7l5.5 0M12 12h8.4M12 17h5.5"/></svg>Theo máy</button><button type="button" data-mau="binh-minh"><svg class="i-binh-minh" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M6.5 18a5.5 5.5 0 0 1 11 0M12 5v3M4.6 9.6l2 2M19.4 9.6l-2 2"/></svg>Bình minh</button><button type="button" data-mau="rung-thieng"><svg class="i-rung-thieng" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l5 6.5h-3l4 5.5H6l4-5.5H7zM12 15v6"/></svg>Rừng thiêng</button><button type="button" data-mau="cuc-quang"><svg class="i-cuc-quang" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15c3-9 6 1 9-6 1.800-4 4-4 7-2M4 20c4-6 7 0 10-5 1.600-2.600 3.500-3 6-2"/></svg>Cực quang</button></div></div>
-<a class="dau-nhap" href="https://hoc.tageswort.vn">Đăng nhập</a>
+<button type="button" class="dau-nhap cd-vao-tren" id="cd-vao-tren">Đăng nhập</button>
 <a class="nut" data-dang-ky href="https://hoc.tageswort.vn/#dang-ky">Đăng ký</a>
 </div>
 </div>
@@ -64,7 +64,7 @@
 </section>
 
 <dialog class="cd-hop" id="hop-vao" aria-labelledby="hop-vao-ten"><form novalidate>
-<h2 id="hop-vao-ten">Đăng nhập để sửa trang</h2><p class="phu">Dùng tài khoản chủ trang, giống khi vào hoc.tageswort.vn.</p>
+<h2 id="hop-vao-ten">Đăng nhập để sửa trang</h2><p class="phu">Chỉ tài khoản chủ trang sửa được. Bạn là người học? <a href="https://hoc.tageswort.vn">Đăng nhập vào app học</a>.</p>
 <label>Email<input type="email" name="email" autocomplete="username" required></label>
 <label>Mật khẩu<input type="password" name="mk" autocomplete="current-password" required></label>
 <p class="loi" role="alert"></p>
@@ -98,13 +98,13 @@
 <div class="chan-tren">
 <div><img src="tai-san/logo/chan-trang-trang.svg" alt="Tageswort, Der erste Schritt nach Deutschland" width="2135" height="711" loading="lazy" decoding="async"><p class="ke">Học hôm nay,<br>dùng mãi về sau.</p></div>
 <div><h2>Khám phá</h2><a href="index.html#cuu-gioi">Cửu Giới là gì</a><a href="index.html#cach-hoc">Cách học</a><a href="index.html#walhalla">Đại sảnh Walhalla</a><a href="index.html#valkyrie">Trại Valkyrie</a><a href="index.html#lo-trinh">Lộ trình</a></div>
-<div><h2>Tageswort</h2><a href="tam-nhin.html">Tầm nhìn</a><a href="tam-nhin.html#su-menh">Sứ mệnh</a><a href="tam-nhin.html#gia-tri">Giá trị cốt lõi</a><a href="https://hoc.tageswort.vn">Đăng nhập</a></div>
+<div><h2>Tageswort</h2><a href="tam-nhin.html">Tầm nhìn</a><a href="tam-nhin.html#su-menh">Sứ mệnh</a><a href="tam-nhin.html#gia-tri">Giá trị cốt lõi</a><a href="https://hoc.tageswort.vn">Vào học</a></div>
 <div><h2>Kết nối</h2><a href="https://www.facebook.com/tageswort.vn" target="_blank" rel="noopener">Facebook Tageswort</a><a href="mailto:adlervu@tageswort.vn">adlervu@tageswort.vn</a></div>
 </div>
 <div class="chan-duoi"><p>© 2027 Tageswort</p><div><a href="https://hoc.tageswort.vn/quyen-rieng-tu.html">Quyền riêng tư</a><a href="https://hoc.tageswort.vn/quyen-rieng-tu.html#dieu-khoan">Điều khoản</a></div></div>
 </div>
 </footer>
 <script src="trang.js"></script>
-<script src="chien-dich.js?v=1"></script>
+<script src="chien-dich.js?v=2"></script>
 </body>
 </html>
